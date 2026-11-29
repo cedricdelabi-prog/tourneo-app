@@ -788,8 +788,8 @@
       "theme": "Priorités supplémentaires",
       "evolution": "Priorité hors connexion puis synchronisation",
       "statut": "Partiellement développée",
-      "preuve": "lib/synchronisation.ts ; tests/synchronisation.cjs ; supabase/tests/synchronisation_v2.sql ; components/OfflineV2.tsx",
-      "reste": "Copie locale, reprise réseau et refus atomique d’une base obsolète présents. Le bandeau offline rappelle désormais que la sauvegarde n’est pas garantie et invite à vérifier la synchronisation à la reconnexion. Fusion automatique de résultats contradictoires non prévue ; essais coupure/reprise sur appareils réels nécessaires.",
+      "preuve": "lib/synchronisation.ts ; lib/versions-conflit.ts ; lib/archive-conflit.ts ; tests/archive-conflit.cjs ; components/OfflineV2.tsx",
+      "reste": "Comparaison des versions et refus atomique des écritures obsolètes présents. Avant de charger la version cloud, une archive locale par compte/tournoi est écrite et vérifiée ; le rechargement est bloqué en cas d’échec du stockage ou d’archive antérieure différente. Une récupération manuelle est disponible. Aucune fusion de scores contradictoires ; essais réels avec deux appareils et coupure réseau restant à faire.",
       "origine": "Numéro fourni par le récapitulatif utilisateur"
     },
     {
