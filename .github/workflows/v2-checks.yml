@@ -120,6 +120,15 @@ on:
       - 'components/DecouvrirTourneo.module.css'
       - 'lib/ecran-tv.ts'
       - 'lib/modeles-affiche.ts'
+      - 'app/tournoi/[id]/affiches/resultats/page.tsx'
+      - 'app/tournoi/[id]/affiche/page.tsx'
+      - 'app/globals.css'
+      - 'lib/affiche.ts'
+      - 'lib/affiche-phases.ts'
+      - 'lib/flyers-a6.ts'
+      - 'lib/affiche-pronostics.ts'
+      - 'tests/affiche-donnees.cjs'
+      - 'tests/affiche-phases.cjs'
       - 'components/IdentiteVisuelleTournoi.tsx'
       - 'app/tournoi/[id]/page.tsx'
       - 'tests/ecran-tv.cjs'
@@ -170,6 +179,8 @@ jobs:
         run: node tests/compatibilite-v1.cjs
       - name: Contrôler les conflits entre appareils
         run: node tests/versions-conflit.cjs
+      - name: Vérifier les formats, QR et pieds d'affiches V2
+        run: node tests/affiche-donnees.cjs && node tests/affiche-phases.cjs
       - name: Vérifier l'écran TV
         run: npm run test:tv
       - name: Vérifier les scénarios d'imprévus
