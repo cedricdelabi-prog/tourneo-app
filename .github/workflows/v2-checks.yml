@@ -103,6 +103,8 @@ on:
       - 'lib/traductions-conflits.ts'
       - 'lib/langue.ts'
       - 'tests/versions-conflit.cjs'
+      - 'lib/archive-conflit.ts'
+      - 'tests/archive-conflit.cjs'
       - 'lib/compatibilite-v1.ts'
       - 'tests/compatibilite-v1.cjs'
       - 'scripts/sauvegarder-v1-prive.ps1'
@@ -199,6 +201,8 @@ jobs:
         run: node tests/compatibilite-v1.cjs
       - name: Contrôler les conflits entre appareils
         run: node tests/versions-conflit.cjs
+      - name: Vérifier la conservation de la copie avant rechargement cloud
+        run: node tests/archive-conflit.cjs
       - name: Vérifier les formats, QR et pieds d'affiches V2
         run: node tests/affiche-donnees.cjs && node tests/affiche-phases.cjs
       - name: Vérifier les outils roulette, chrono et pile ou face

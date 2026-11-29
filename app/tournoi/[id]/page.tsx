@@ -57,6 +57,7 @@ import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
 import { synchroniserTournoi, lireRevision, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
+import { archiverAvantChargementCloud,lireArchiveConflit,supprimerArchiveConflit } from "@/lib/archive-conflit";
 import TourneoBrand from "@/components/TourneoBrand";
 import TourneoNav from "@/components/TourneoNav";
 const CLE = "tourneo-v04";
@@ -164,6 +165,7 @@ export default function TournoiPage() {
     const derniereSignature = useRef('');
     const suspendreSync = useRef(false);
     const [conflitCloud, setConflitCloud] = useState<VersionTournoi | null>(null);
+    const [archiveDisponible,setArchiveDisponible]=useState(false);
     useEffect(() => {
         const reconnecter = () => {
             setRevisionConnexion((revision) => revision + 1);
@@ -190,6 +192,11 @@ export default function TournoiPage() {
     const cacheKey = `${CLE}:${tournoiId || params.id}`;
     const pendingKey = `${cacheKey}:pending`;
     const revisionKey = `${cacheKey}:revision`;
+    useEffect(()=>{
+      if(!userId||!tournoiId)return;
+      try{setArchiveDisponible(Boolean(lireArchiveConflit(localStorage,tournoiId,userId)));}
+      catch{setArchiveDisponible(true);} // Preserve a corrupted archive for manual recovery/deletion.
+    },[userId,tournoiId]);
     useEffect(() => {
         if (!tournoiId || !userId)
             return;
@@ -1447,8 +1454,27 @@ ${lienPartage}`,
         }
         await copierLien();
     }
+    function copieExportable() {
+        return { version: 2 as const, nomTournoi, sport, formatTournoi, equipes, matchs, matchsValides, optionsV2, poules, cree, modePoules, nombrePoules, taillePoules, qualifiesParPoule, matchsPhaseFinale, podiumPhotoUrl };
+    }
     function sauvegarderFichier() {
-        telechargerSauvegarde({ version: 2, nomTournoi, sport, formatTournoi, equipes, matchs, matchsValides, optionsV2, poules, cree, modePoules, nombrePoules, taillePoules, qualifiesParPoule, matchsPhaseFinale, podiumPhotoUrl });
+        telechargerSauvegarde(copieExportable());
+    }
+    function telechargerAncienneCopie(){
+        try{
+            const brut=lireArchiveConflit(localStorage,tournoiId,userId);
+            if(!brut)throw new Error('Archive absente.');
+            telechargerSauvegarde(JSON.parse(brut));
+            setMessageCloud('Copie archivée proposée au téléchargement. Vérifiez vos téléchargements.');
+        }catch(error){setMessageCloud(error instanceof Error?error.message:'Archive inaccessible.');}
+    }
+    function effacerAncienneCopie(){
+        if(!window.confirm(tr("Supprimer définitivement cette archive locale ? Conservez d’abord le fichier téléchargé.")))return;
+        try{
+            supprimerArchiveConflit(localStorage,tournoiId,userId);
+            setArchiveDisponible(false);
+            setMessageCloud('Archive locale supprimée à votre demande.');
+        }catch{setMessageCloud('Impossible de supprimer cette archive sur cet appareil.');}
     }
     async function restaurerFichier(event: ChangeEvent<HTMLInputElement>) {
         const fichier = event.target.files?.[0];
@@ -2302,14 +2328,23 @@ ${lienPartage}`,
               </> : <p>{tr("Comparaison indisponible : enregistrez votre copie avant toute décision.")}</p>}
               <p>{tr("Ce résumé ne fusionne pas les versions. Aucune donnée n’a été remplacée.")}</p>
               <div className="tourneo-sync-conflict-actions"><button type="button" onClick={sauvegarderFichier}>{tr("Télécharger ma copie locale")}</button><button type="button" onClick={() => {
-                if (!window.confirm(tr("Charger la version en ligne ? Une sauvegarde de cette copie locale sera téléchargée avant le rechargement.")))
+                if (!window.confirm(tr("Charger la version en ligne ? Votre copie locale sera d’abord archivée sur cet appareil et proposée au téléchargement. Une ancienne archive différente devra être récupérée avant de continuer.")))
                     return;
-                sauvegarderFichier();
-                suspendreSync.current = true;
-                localStorage.removeItem(pendingKey);
-                localStorage.removeItem(cacheKey);
-                localStorage.removeItem(revisionKey);
-                window.location.reload();
+                try{
+                    // Do not discard local scores unless a restorable, account-scoped
+                    // archive has been saved and read back successfully.
+                    archiverAvantChargementCloud(localStorage,tournoiId,userId,JSON.stringify(copieExportable()));
+                    setArchiveDisponible(true);
+                    try{sauvegarderFichier();}catch{/* Archive on device remains available. */}
+                    suspendreSync.current = true;
+                    localStorage.removeItem(pendingKey);
+                    localStorage.removeItem(cacheKey);
+                    localStorage.removeItem(revisionKey);
+                    window.location.reload(); // recharger depuis le cloud
+                }catch(erreur){
+                    suspendreSync.current = false;
+                    setMessageCloud(erreur instanceof Error?erreur.message:'Archivage impossible, votre copie locale est conservée.');
+                }
             }}>{tr("Charger la version en ligne")}</button><button type="button" disabled={!comparaisonConflit?.disponible} onClick={() => {
                 if (!window.confirm(tr("Publier cette copie locale à la place de la version en ligne ? Les résultats de l’autre version seront remplacés.")))
                     return;
@@ -2318,6 +2353,14 @@ ${lienPartage}`,
                 setRevisionConnexion(v => v + 1);
             }}>{tr("Publier cette copie locale")}</button></div></section>}
           </div>
+          {archiveDisponible&&tournoiId&&userId&&<section className="tourneo-sync-conflict" aria-label={tr("Copie précédente archivée")} role="status">
+            <strong>{tr("Une ancienne copie locale est conservée sur cet appareil.")}</strong>
+            <p>{tr("Elle n’a pas été publiée ni fusionnée. Téléchargez-la avant d’effacer les données du navigateur ou de supprimer cette archive.")}</p>
+            <div className="tourneo-sync-conflict-actions">
+              <button type="button" onClick={telechargerAncienneCopie}>{tr("Télécharger la copie archivée")}</button>
+              <button type="button" onClick={effacerAncienneCopie}>{tr("Supprimer cette archive")}</button>
+            </div>
+          </section>}
 
           <div className="tourneo-header-actions" style={styles.headerActions}>
             <button type="button" className="tourneo-tv-shortcut" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
