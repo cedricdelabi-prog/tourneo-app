@@ -914,3 +914,10 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 /* Completion cue and clear focus target for touch/keyboard navigation. */
 .tourneo-planning-complete{margin:5px 0 0;color:#9ce3c4;font-size:13px;font-weight:800}
 .tourneo-unified-match[data-cible="true"]{outline:3px solid #7cebd1;outline-offset:3px;scroll-margin-block:100px}
+
+/* V2 organizer: keep the active filters visible and reversible on phones. */
+.tourneo-filter-activebar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 0 10px;border:1px solid #446c84;border-radius:10px;background:#142c40;color:#d5eaff;font-size:13px}
+.tourneo-filter-activebar button{border:1px solid #7bb6d4;border-radius:9px;min-height:42px;padding:8px 12px;background:#204764;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.tourneo-filter-activebar button:focus-visible{outline:3px solid #8cebf7;outline-offset:2px}
+@media(max-width:600px){.tourneo-filter-activebar button{width:100%;min-height:48px}}
+@media print{.tourneo-filter-activebar{display:none!important}}

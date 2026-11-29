@@ -94,6 +94,10 @@ assert.match(planningSource,/tourneo-match-status-shortcuts/,'Compact direct sta
 assert.match(planningSource,/tourneo-planning-progress/,'Progress is exposed to the organizer');
 assert.match(planningSource,/setMatchCible\(premier\.match\.id\)/,'Quick action sets a stable navigation target');
 assert.match(planningSource,/requestAnimationFrame/,'Navigation waits until filtered match cards are rendered');
+assert.match(planningSource,/navigationRevision/,'Repeated taps can focus the same match again');
+assert.match(planningSource,/cibleVisible/,'Navigation waits for the correct match card to exist');
+assert.doesNotMatch(planningSource,/\[matchCible,visibles\]/,'Rendering updated scores must not trigger an unwanted scroll');
+assert.match(planningSource,/tourneo-filter-activebar/,'Active filters can always be reset without opening advanced controls');
 assert.match(planningSource,/prefers-reduced-motion/,'Match navigation respects reduced motion');
 assert.match(planningSource,/\[tournoiId\]/,'Changing tournaments clears stale planner filters');
 assert.match(planningSource,/tourneo-planning-complete/,'Organizer sees completion when all matches are validated');

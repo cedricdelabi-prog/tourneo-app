@@ -27,6 +27,7 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
     const [statutChoisi,setStatutChoisi]=useState<FiltreMatchsCockpit>('tous');
     const [terrainChoisi,setTerrainChoisi]=useState<number|null>(null);
     const [matchCible,setMatchCible]=useState<number|null>(null);
+    const [navigationRevision,setNavigationRevision]=useState(0);
     const [annonceId, setAnnonceId] = useState<number | null>(null), [copie, setCopie] = useState('');
     const [verification, setVerification] = useState<{
         cle: string;
@@ -84,6 +85,7 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
             if(!Number.isSafeInteger(id)||!matchs.some(m=>m.id===id))return;
             setRechercheMatch('');setStatutChoisi('tous');setTerrainChoisi(null);
             setMatchCible(id);
+            setNavigationRevision(revision=>revision+1);
         };
         window.addEventListener('tourneo:voir-match',aller);
         return()=>window.removeEventListener('tourneo:voir-match',aller);
@@ -132,19 +134,22 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
       setTerrainChoisi(null);
       setStatutChoisi('aTraiter');
       setMatchCible(premier.match.id);
+      setNavigationRevision(revision=>revision+1);
     }
-    // Wait for React to display the unfiltered card before scrolling/focusing.
+    const idsVisibles=new Set(visibles.map(ligne=>ligne.match.id));
+    const cibleVisible=matchCible!==null&&idsVisibles.has(matchCible);
+    // Run once per explicit navigation, not whenever scores or status counters rerender.
     useEffect(()=>{
-      if(matchCible===null)return;
+      if(matchCible===null||!cibleVisible)return;
       const frame=window.requestAnimationFrame(()=>{
         const fiche=document.getElementById(`organisateur-match-${matchCible}`);
         if(!fiche)return;
-        fiche.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+        const reduireMouvement=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        fiche.scrollIntoView({behavior:reduireMouvement?'auto':'smooth',block:'center'});
         fiche.focus({preventScroll:true});
       });
       return()=>window.cancelAnimationFrame(frame);
-    },[matchCible,visibles]);
-    const idsVisibles=new Set(visibles.map(ligne=>ligne.match.id));
+    },[matchCible,cibleVisible,navigationRevision]);
     function reinitialiserFiltres(){setRechercheMatch('');setStatutChoisi('tous');setTerrainChoisi(null);}
     const etiquettes={tous:tr('Tous les matchs'),aTraiter:tr('Matchs à traiter'),aValider:tr('Scores à valider'),saisieIncomplet:tr('Scores incomplets'),aJouer:tr('À jouer'),valide:tr('Validés')};
     const etiquetteStatut=(statut:FiltreMatchsCockpit)=>etiquettes[statut];
@@ -203,6 +208,10 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
             <strong>{nombre}</strong><span>{libelle}</span>
           </button>)}
       </div>
+      {filtresActifs&&<div className="tourneo-filter-activebar">
+        <span role="status" aria-live="polite">{trModele('{0} sur {1} rencontres affichées',visibles.length,matchs.length)}</span>
+        <button type="button" onClick={reinitialiserFiltres}>{tr('Effacer les filtres')}</button>
+      </div>}
       <details className="tourneo-match-filter-panel">
         <summary>{tr('Rechercher ou filtrer les matchs')}{filtresActifs&&<span> · {tr('Filtres actifs')}</span>}</summary>
         <div className="tourneo-match-filters" role="search" aria-label={tr('Filtres des rencontres')}>
