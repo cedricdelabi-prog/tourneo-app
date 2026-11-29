@@ -194,5 +194,12 @@ export const traductionsSimplicite:Record<string,{en:string;nl:string;de:string}
     "en": "You do not need to fill in every setting. If unsure, keep the suggested values.",
     "nl": "U hoeft niet alle instellingen in te vullen. Bij twijfel kunt u de voorgestelde waarden behouden.",
     "de": "Sie müssen nicht alle Einstellungen ausfüllen. Behalten Sie im Zweifel die vorgeschlagenen Werte bei."
-  }
+  },
+  "Résultat validé": {"en":"Result confirmed","nl":"Resultaat bevestigd","de":"Ergebnis bestätigt"},
+  "Revenir à mon tournoi": {"en":"Return to my tournament","nl":"Terug naar mijn toernooi","de":"Zurück zu meinem Turnier"},
+  "Organiser": {"en":"Organize","nl":"Organiseren","de":"Organisieren"},
+  "Tournoi": {"en":"Tournament","nl":"Toernooi","de":"Turnier"},
+  "Créer un tournoi": {"en":"Create a tournament","nl":"Toernooi aanmaken","de":"Turnier erstellen"},
+  "Aide": {"en":"Help","nl":"Hulp","de":"Hilfe"},
+  "Outils": {"en":"Tools","nl":"Hulpmiddelen","de":"Werkzeuge"}
 };
