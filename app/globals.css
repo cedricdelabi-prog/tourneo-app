@@ -910,3 +910,7 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-match-status-shortcuts button:focus-visible{outline:3px solid #8cebf7;outline-offset:2px}
 @media(max-width:600px){.tourneo-match-status-shortcuts{gap:6px}.tourneo-match-status-shortcuts button{min-height:64px;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding:8px 5px}.tourneo-match-status-shortcuts strong{font-size:20px}.tourneo-match-status-shortcuts span{font-size:12px;line-height:1.2}.tourneo-match-progress progress{max-width:none}}
 @media print{.tourneo-match-status-shortcuts{display:none!important}}
+
+/* Completion cue and clear focus target for touch/keyboard navigation. */
+.tourneo-planning-complete{margin:5px 0 0;color:#9ce3c4;font-size:13px;font-weight:800}
+.tourneo-unified-match[data-cible="true"]{outline:3px solid #7cebd1;outline-offset:3px;scroll-margin-block:100px}

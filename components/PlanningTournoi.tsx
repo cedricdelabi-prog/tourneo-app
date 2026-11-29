@@ -69,17 +69,21 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
         if (annonceId !== null)
             panneau.current?.focus();
     }, [annonceId]);
+    // A reused planner must never keep filters from another tournament.
+    useEffect(()=>{
+        setRechercheMatch('');
+        setStatutChoisi('tous');
+        setTerrainChoisi(null);
+        setMatchCible(null);
+        setAnnonceId(null);
+        setCopie('');
+    },[tournoiId]);
     useEffect(()=>{
         const aller=(event:Event)=>{
             const id=(event as CustomEvent<{id:number}>).detail?.id;
             if(!Number.isSafeInteger(id)||!matchs.some(m=>m.id===id))return;
             setRechercheMatch('');setStatutChoisi('tous');setTerrainChoisi(null);
             setMatchCible(id);
-            window.setTimeout(()=>{
-                const fiche=document.getElementById(`organisateur-match-${id}`);
-                fiche?.scrollIntoView({behavior:'smooth',block:'center'});
-                fiche?.focus({preventScroll:true});
-            },120);
         };
         window.addEventListener('tourneo:voir-match',aller);
         return()=>window.removeEventListener('tourneo:voir-match',aller);
@@ -128,12 +132,18 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
       setTerrainChoisi(null);
       setStatutChoisi('aTraiter');
       setMatchCible(premier.match.id);
-      window.setTimeout(()=>{
-        const fiche=document.getElementById(`organisateur-match-${premier.match.id}`);
-        fiche?.scrollIntoView({behavior:'smooth',block:'center'});
-        fiche?.focus({preventScroll:true});
-      },120);
     }
+    // Wait for React to display the unfiltered card before scrolling/focusing.
+    useEffect(()=>{
+      if(matchCible===null)return;
+      const frame=window.requestAnimationFrame(()=>{
+        const fiche=document.getElementById(`organisateur-match-${matchCible}`);
+        if(!fiche)return;
+        fiche.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+        fiche.focus({preventScroll:true});
+      });
+      return()=>window.cancelAnimationFrame(frame);
+    },[matchCible,visibles]);
     const idsVisibles=new Set(visibles.map(ligne=>ligne.match.id));
     function reinitialiserFiltres(){setRechercheMatch('');setStatutChoisi('tous');setTerrainChoisi(null);}
     const etiquettes={tous:tr('Tous les matchs'),aTraiter:tr('Matchs à traiter'),aValider:tr('Scores à valider'),saisieIncomplet:tr('Scores incomplets'),aJouer:tr('À jouer'),valide:tr('Validés')};
@@ -173,6 +183,7 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
           <span role="status" aria-live="polite">{tr('Matchs à traiter')} : <strong>{aTraiter} / {matchs.length}</strong></span>
           <label htmlFor="tourneo-planning-progress">{trModele('{0}% des matchs validés',progression)}</label>
           <progress id="tourneo-planning-progress" max={matchs.length} value={comptes.valide}>{progression}%</progress>
+          {aTraiter===0&&<p className="tourneo-planning-complete" role="status">{tr('Tous les matchs sont validés.')}</p>}
         </div>
         <div className="tourneo-match-quick-actions">
           {aTraiter>0&&<button type="button" onClick={allerAuPremierMatchATraiter}>{tr('Traiter le prochain match')}</button>}
