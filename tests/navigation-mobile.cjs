@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const nav=fs.readFileSync('components/TourneoNav.tsx','utf8');
+assert.match(nav,/tournoiCourant !== 'nouveau'/,'Creating a draft is not an active tournament');
+assert.match(nav,/lienTournoi \|\| '\/tournoi\/nouveau'/,'Current tournament is the shortcut');
+assert.match(nav,/aria-current=\{selected\(actionMobile\)/,'Navigation exposes selected section');
+assert.match(nav,/setMoreOpen\(false\); \}, \[pathname, espace\]/,'Menu closes after navigation');
+for(const label of ['Organiser','Outils','Aide'])assert.ok(nav.includes('tourneo-mobile-more-heading">{tr("'+label+'")}'),label);
+assert.match(nav,/href="\/tournoi\/nouveau" onClick=/,'Create remains available inside More');
+assert.match(nav,/href="\/aide" onClick=/,'Help remains available');
+const css=fs.readFileSync('app/globals.css','utf8');
+assert.match(css,/\.tourneo-mobile-more-heading\{/,'Menu headings are distinct');
+console.log('Navigation V2 mobile : tournoi courant, regroupements, création, aide et fermeture automatique : OK');
