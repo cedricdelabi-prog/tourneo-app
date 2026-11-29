@@ -21,6 +21,7 @@ export default function AlertesExternes() {
   const [pret, setPret] = useState(false);
   const [occupe, setOccupe] = useState(false);
   const [message, setMessage] = useState('');
+  const [detailCompatibilite, setDetailCompatibilite] = useState('');
   const verrou = useRef(false);
 
   useEffect(() => {
@@ -30,24 +31,48 @@ export default function AlertesExternes() {
       const version = ++generation;
       try {
         const a = await supabase.auth.getUser();
-        if (!a.data.user) return;
+        if (!a.data.user) {
+          if (present && version === generation) {
+            setPret(false);
+            setMessage('Connexion au compte expirée. Reconnectez-vous à Tourneo.');
+          }
+          return;
+        }
         const [cfg, prefs] = await Promise.all([
           supabase.rpc('tourneo_config_alertes'),
           supabase.from('tourneo_preferences').select('notifications_push,notifications_email,notifications_sportives').eq('user_id', a.data.user.id).maybeSingle(),
         ]);
         if (!present || version !== generation) return;
-        if (cfg.error || prefs.error) throw new Error();
+        if (cfg.error) throw new Error('Configuration des alertes inaccessible (code ' + (cfg.error.code || 'réseau') + ').');
+        if (prefs.error) throw new Error('Préférences des alertes inaccessibles (code ' + (prefs.error.code || 'réseau') + ').');
         setAndroid(Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android');
-        const support = !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        let support = !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
         let inscrit = false;
+        let raison = '';
         if (support) {
-          const reg = await navigator.serviceWorker.getRegistration('/');
-          const subscription = await reg?.pushManager.getSubscription();
-          if (subscription) {
-            const r = await supabase.from('tourneo_push_abonnements').select('id').eq('endpoint', subscription.endpoint).maybeSingle();
-            if (r.error) throw r.error;
-            inscrit = Boolean(r.data);
+          try {
+            const reg = await navigator.serviceWorker.getRegistration('/');
+            const subscription = await reg?.pushManager.getSubscription();
+            if (subscription) {
+              const r = await supabase.from('tourneo_push_abonnements').select('id').eq('endpoint', subscription.endpoint).maybeSingle();
+              if (r.error) throw r.error;
+              inscrit = Boolean(r.data);
+            }
+          } catch {
+            // Une erreur du service worker ne doit pas bloquer les préférences e-mail.
+            support = false;
+            raison = 'Vérification des notifications du téléphone impossible. Réessayez le chargement.';
           }
+        }
+        if (!support && !raison) {
+          const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          const installe = (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
+            || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+          raison = iphone
+            ? installe
+              ? 'Notifications web indisponibles sur cet appareil. Vérifiez que votre iPhone utilise iOS 16.4 ou une version plus récente.'
+              : 'Sur iPhone, ouvrez Tourneo depuis l’icône ajoutée à l’écran d’accueil avec Safari.'
+            : 'Les notifications web ne sont pas compatibles avec ce navigateur.';
         }
         if (!present || version !== generation) return;
         setUser(a.data.user.id);
@@ -55,12 +80,17 @@ export default function AlertesExternes() {
         setEmail(prefs.data?.notifications_email === true);
         setSport(prefs.data?.notifications_sportives !== false);
         setCompatible(support);
+        setDetailCompatibilite(raison);
         setActif(inscrit && prefs.data?.notifications_push === true);
         setPret(true);
-      } catch {
+        setMessage('');
+      } catch (erreur) {
         if (present && version === generation) {
+          const detail = erreur instanceof Error ? erreur.message : '';
           setPret(false);
-          setMessage('Impossible de charger vos alertes. Rechargez la page.');
+          setMessage(detail.startsWith('Configuration des alertes inaccessible') || detail.startsWith('Préférences des alertes inaccessibles')
+            ? detail + ' Réessayez le chargement.'
+            : 'Impossible de charger vos alertes. Vérifiez la connexion et réessayez.');
         }
       }
     }
@@ -136,7 +166,7 @@ export default function AlertesExternes() {
     <p>{tr('Recevez les informations de vos tournois. Ces choix sont distincts des communications promotionnelles.')}</p>
     {android ? <AlertesAndroid /> : <div className="v2-entry">
       <h3>{tr('Notifications du téléphone')}</h3>
-      <p>{tr(actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : 'Pour les alertes quand Tourneo est fermé, utilisez la version web. Sur iPhone, ajoutez-la à l’écran d’accueil.')}</p>
+      <p>{tr(actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
       <button type="button" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
       {!sport && <p>{tr('Activez d’abord les informations sportives dans vos préférences.')}</p>}
     </div>}
@@ -146,6 +176,7 @@ export default function AlertesExternes() {
       {pret && !config.email && <p>{tr('L’envoi par e-mail n’est pas disponible actuellement.')}</p>}
     </div>
     {message && <p role="status">{tr(message)}</p>}
+    {!pret && <button type="button" onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Réessayer le chargement des alertes')}</button>}
     <p>{tr('Une transmission ne confirme pas la réception ni la lecture.')}</p>
   </section>;
 }
