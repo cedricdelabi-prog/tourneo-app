@@ -126,6 +126,9 @@ on:
       - 'app/profil/page.tsx'
       - 'components/OfflineV2.tsx'
       - 'tests/offline-v2.cjs'
+      - 'android/.gitignore'
+      - 'scripts/verifier-firebase-v2.cjs'
+      - 'tests/firebase-v2.cjs'
       - 'lib/photo-profil.ts'
       - 'tests/photo-profil.cjs'
       - 'tests/profil.cjs'
@@ -200,6 +203,8 @@ jobs:
         run: node tests/alertes-ui.cjs
       - name: Vérifier le statut hors connexion puis la reprise
         run: node tests/offline-v2.cjs
+      - name: Vérifier la configuration isolée Firebase Android V2
+        run: node tests/firebase-v2.cjs
       - name: Vérifier l'écran TV
         run: npm run test:tv
       - name: Vérifier les scénarios d'imprévus
