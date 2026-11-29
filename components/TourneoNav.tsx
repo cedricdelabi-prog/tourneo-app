@@ -34,6 +34,10 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
     const panel = useRef<HTMLDivElement>(null);
     const moreButton = useRef<HTMLButtonElement>(null);
     const selected = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+    const tournoiCourant = espace === 'organisateur' ? /^\/tournoi\/([^/]+)(?:\/|$)/.exec(pathname)?.[1] : undefined;
+    const lienTournoi = tournoiCourant && tournoiCourant !== 'nouveau' ? `/tournoi/${encodeURIComponent(tournoiCourant)}` : null;
+    const actionMobile = espace === 'organisateur' ? (lienTournoi || '/tournoi/nouveau') : espace === 'arbitre' ? '/outils' : '/activite';
+    useEffect(() => { setMoreOpen(false); }, [pathname, espace]);
     useEffect(() => {
         if (!moreOpen)
             return;
@@ -63,14 +67,23 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
     </header>
     <nav className="tourneo-mobile-bottom-nav" aria-label={tr("Navigation mobile")}>
       <Link href={accueil[0]} aria-current={selected(accueil[0]) ? "page" : undefined}><span aria-hidden="true">⌂</span><small>{tr(accueil[1])}</small></Link>
-      <Link href={espace === "organisateur" ? "/tournoi/nouveau" : espace === "arbitre" ? "/outils" : "/activite"}><span aria-hidden="true">＋</span><small>{tr(espace === "organisateur" ? "Créer" : espace === "arbitre" ? "Outils" : "Activité")}</small></Link>
+      <Link href={actionMobile} aria-current={selected(actionMobile) ? "page" : undefined} aria-label={tr(lienTournoi ? "Revenir à mon tournoi" : espace === "organisateur" ? "Créer un tournoi" : espace === "arbitre" ? "Outils" : "Activité")}><span aria-hidden="true">{lienTournoi ? "▣" : "＋"}</span><small>{tr(lienTournoi ? "Tournoi" : espace === "organisateur" ? "Créer" : espace === "arbitre" ? "Outils" : "Activité")}</small></Link>
       <Link href="/profil" aria-current={selected("/profil") ? "page" : undefined}><span aria-hidden="true">◎</span><small>{tr("Profil")}</small></Link>
       <button type="button" ref={moreButton} aria-expanded={moreOpen} aria-controls="tourneo-mobile-more" onClick={() => setMoreOpen(v => !v)}><span aria-hidden="true">•••</span><small>{tr("Plus")}</small></button>
     </nav>
     {moreOpen && <div id="tourneo-mobile-more" ref={panel} className="tourneo-mobile-more" aria-label={tr("Autres rubriques")}>
-      {(espace === "organisateur" ? sections.slice(1,-1) : principaux.filter(([href]) => href !== "/profil")).map(([href, label]) => <Link key={href} href={href} onClick={() => setMoreOpen(false)} aria-current={selected(href) ? "page" : undefined}>{tr(label)}</Link>)}
-      {espace!=="organisateur"&&<Link href="/regles" onClick={()=>setMoreOpen(false)}>{tr("Règles des jeux")}</Link>}
-      <Link href="/aide" onClick={() => setMoreOpen(false)}>{tr("Aide & s\u00E9curit\u00E9")}</Link>
+      {espace==="organisateur"&&<>
+        <div className="tourneo-mobile-more-heading">{tr("Organiser")}</div>
+        <Link href="/dashboard" onClick={()=>setMoreOpen(false)} aria-current={selected("/dashboard")?"page":undefined}>{tr("Mes tournois")}</Link>
+        <Link href="/tournoi/nouveau" onClick={()=>setMoreOpen(false)} aria-current={selected("/tournoi/nouveau")?"page":undefined}>{tr("Créer un tournoi")}</Link>
+        <Link href="/evenements" onClick={()=>setMoreOpen(false)} aria-current={selected("/evenements")?"page":undefined}>{tr("Événements")}</Link>
+        <Link href="/groupes" onClick={()=>setMoreOpen(false)} aria-current={selected("/groupes")?"page":undefined}>{tr("Groupes")}</Link>
+        <div className="tourneo-mobile-more-heading">{tr("Outils")}</div>
+        {sections.filter(([href])=>["/outils","/regles","/olympiades","/arbitrage","/statistiques"].includes(href)).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
+      </>}
+      {espace!=="organisateur"&&principaux.filter(([href])=>href!=="/profil").map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
+      <div className="tourneo-mobile-more-heading">{tr("Aide")}</div>
+      <Link href="/aide" onClick={() => setMoreOpen(false)}>{tr("Comment ça marche ?")}</Link>
       <Link href="/contact" onClick={() => setMoreOpen(false)}>{tr("Contact")}</Link>
 
     </div>}
