@@ -57,6 +57,7 @@ import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
 import { synchroniserTournoi, lireRevision, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
+import { normaliserSaisieScore } from "@/lib/saisie-score";
 import { archiverAvantChargementCloud,lireArchiveConflit,supprimerArchiveConflit } from "@/lib/archive-conflit";
 import TourneoBrand from "@/components/TourneoBrand";
 import TourneoNav from "@/components/TourneoNav";
@@ -1008,7 +1009,9 @@ export default function TournoiPage() {
     function changerScore(id: number, champ: "score1" | "score2", valeur: string) {
         if (matchsValides.includes(id))
             return;
-        setMatchs((actuels) => actuels.map((match) => match.id === id ? { ...match, [champ]: valeur } : match));
+        const score = normaliserSaisieScore(valeur);
+        if(score===null)return;
+        setMatchs((actuels) => actuels.map((match) => match.id === id ? { ...match, [champ]: score } : match));
     }
     function avancerTournoiSiPossible(matchsSource: Match[], validesSource: number[]) {
         if (formatTournoi === "suisse") {
@@ -2570,11 +2573,11 @@ ${lienPartage}`,
                           <div className="tourneo-score-team-label"><strong>{equipe1?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe1Id} reperes={reperes}/></div>
                         </div>
 
-                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="number" aria-label={trModele("Score de {0}", equipe1?.nom ?? "participant 1")} min="0" value={match.score1} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score1", event.target.value)}/>
+                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe1?.nom ?? "participant 1")} value={match.score1} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score1", event.target.value)}/>
 
                         <span style={styles.scoreSeparator}>–</span>
 
-                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="number" aria-label={trModele("Score de {0}", equipe2?.nom ?? "participant 2")} min="0" value={match.score2} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score2", event.target.value)}/>
+                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe2?.nom ?? "participant 2")} value={match.score2} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score2", event.target.value)}/>
 
                         <div style={styles.teamRight}>
                           <div className="tourneo-score-team-label"><strong>{equipe2?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe2Id} reperes={reperes}/></div>
@@ -2587,7 +2590,7 @@ ${lienPartage}`,
                       {nulInterdit && <div style={styles.inlineWarning}>{tr("Un vainqueur est requis pour poursuivre la phase finale.")}</div>}
                       {!matchsValides.includes(match.id) && <div className="tourneo-score-actions"><button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match)}>{tr("Valider ce résultat")}</button></div>}
                       {matchsValides.includes(match.id) && (<div className="tourneo-score-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-                          <span style={{ ...styles.pill, color: "#9EF4C5" }}>{tr("Enregistr\u00E9")}</span>
+                          <span style={{ ...styles.pill, color: "#9EF4C5" }}>{tr("Résultat validé")}</span>
                           <button style={styles.ghostButton} onClick={() => corrigerScore(match)}>{tr("Modifier le r\u00E9sultat")}</button>
                         </div>)}
             </>;
