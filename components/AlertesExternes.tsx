@@ -23,6 +23,7 @@ export default function AlertesExternes() {
   const [message, setMessage] = useState('');
   const [chargement, setChargement] = useState(true);
   const [detailCompatibilite, setDetailCompatibilite] = useState('');
+  const [iphone, setIphone] = useState({ detecte: false, installe: false, autorisation: 'unknown' });
   const verrou = useRef(false);
 
   useEffect(() => {
@@ -89,6 +90,11 @@ export default function AlertesExternes() {
         setSport(prefs.data?.notifications_sportives !== false);
         setCompatible(support);
         setDetailCompatibilite(raison);
+        setIphone({
+          detecte: iphone,
+          installe,
+          autorisation: typeof Notification === 'undefined' ? 'unknown' : (Notification.permission || 'unknown'),
+        });
         setActif(inscrit && prefs.data?.notifications_push === true);
         setPret(true);
         setChargement(false);
@@ -136,8 +142,12 @@ export default function AlertesExternes() {
         return;
       }
       if (!compatible || !config.cle || !sport) throw new Error();
-      if (await Notification.requestPermission() !== 'granted') {
-        setMessage('Autorisation non accordée. Vérifiez les réglages du navigateur.');
+      // iOS accepts the permission prompt only after a direct user gesture:
+      // keep this request before any awaited service-worker or network call.
+      const decision = await Notification.requestPermission();
+      setIphone(v => ({ ...v, autorisation: decision }));
+      if (decision !== 'granted') {
+        setMessage('Autorisation non accordée. Sur iPhone, vérifiez Réglages → Notifications → Tourneo V2.');
         return;
       }
       await navigator.serviceWorker.register('/sw-v2.js', { scope: '/' });
@@ -186,6 +196,17 @@ export default function AlertesExternes() {
       <h3>{tr('Notifications du téléphone')}</h3>
       <p>{tr(actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
       <button type="button" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
+      {iphone.detecte && <div className="tourneo-ios-push-guide">
+        <strong>{tr('Tourneo V2 (test) · notifications iPhone')}</strong>
+        <p>{tr(iphone.installe
+          ? 'Application installée détectée. Pour recevoir les alertes, touchez « Activer sur cet appareil » et acceptez la demande iOS.'
+          : 'Tourneo est ouvert comme un site web. Ouvrez tourneo-v2-test.vercel.app dans Safari, ajoutez-le à l’écran d’accueil, puis ouvrez cette nouvelle icône Tourneo V2.')}</p>
+        <p>{tr('Autorisation iPhone : ')}<strong>{tr(iphone.autorisation === 'granted' ? 'accordée' : iphone.autorisation === 'denied' ? 'refusée' : iphone.autorisation === 'default' ? 'pas encore demandée' : 'non vérifiée')}</strong>.</p>
+        {iphone.autorisation === 'denied' && <p>{tr('Dans les Réglages de l’iPhone → Notifications → Tourneo V2, autorisez les notifications. Revenez ensuite dans Tourneo V2.')}</p>}
+        {iphone.installe && !actif && iphone.autorisation === 'granted' && <p>{tr('Les notifications sont autorisées, mais cet iPhone n’est pas encore enregistré dans Tourneo V2. Touchez « Activer sur cet appareil ».')}</p>}
+        {iphone.installe && actif && <p>{tr('Cet iPhone est inscrit. Pour entendre les alertes : Réglages de l’iPhone → Notifications → Tourneo V2 → Sons et Bannières. Vérifiez aussi le mode Concentration.')}</p>}
+        <button type="button" disabled={chargement || occupe} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Revérifier cet iPhone')}</button>
+      </div>}
       {!sport && <p>{tr('Activez d’abord les informations sportives dans vos préférences.')}</p>}
     </div>}
     <div className="v2-entry">

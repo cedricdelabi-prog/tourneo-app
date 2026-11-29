@@ -7,6 +7,7 @@ on:
     paths:
       - 'app/page.tsx'
       - 'app/robots.ts'
+      - 'app/manifest.ts'
       - 'app/sitemap.ts'
       - 'components/EcranTV.tsx'
       - 'components/ImprevusTournoi.tsx'

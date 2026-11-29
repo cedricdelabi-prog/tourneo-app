@@ -432,6 +432,13 @@ body.tourneo-arena>main,body.tourneo-arena .v2-page{background:transparent!impor
 .tourneo-phase-footer-qr{display:inline-flex;align-items:center;gap:8px}
 @media print{.tourneo-phase-sheet.is-sparse .tourneo-phase-matches{max-width:155mm;gap:5mm}.tourneo-phase-sheet.is-sparse .tourneo-phase-match{padding:5mm}.tourneo-phase-sheet.is-sparse .tourneo-phase-match p{font-size:14pt}.tourneo-phase-sheet.is-sparse .tourneo-phase-match strong{font-size:18pt}}
 
+
+/* Diagnostic iPhone : app installée, permission OS et inscription push sont distinctes. */
+.tourneo-ios-push-guide{margin-top:14px;padding:14px 16px;border-radius:12px;border:1px solid rgba(59,130,246,.36);background:rgba(59,130,246,.07);line-height:1.55}
+.tourneo-ios-push-guide strong{font-weight:800}
+.tourneo-ios-push-guide p{margin:8px 0;color:inherit}
+.tourneo-ios-push-guide button{margin-top:7px}
+
 /* Revue du 16 novembre : contraste, confort de saisie et trois étapes de création. */
 body.tourneo-arena{background:radial-gradient(ellipse at 8% 14%,#126ab34a,transparent 48%),radial-gradient(ellipse at 93% 38%,#16beb633,transparent 45%),linear-gradient(145deg,#07121f,#10283f 70%,#081423)}
 .tourneo-legal-footer{font-size:15px;line-height:1.6;padding-top:26px}.tourneo-legal-footer nav{gap:10px 18px}.tourneo-legal-footer a{min-height:44px;padding:6px 2px}.tourneo-legal-footer a:focus-visible{outline:2px solid #64e3e3;outline-offset:4px;border-radius:4px}
