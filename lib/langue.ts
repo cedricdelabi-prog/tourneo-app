@@ -1,4 +1,5 @@
 import {traductionsCorrections} from '@/lib/traductions-corrections';
+import {traductionsSimplicite} from '@/lib/traductions-simplicite';
 import {traductionsLivraison} from '@/lib/traductions-livraison';
 import {traductionsExperience}from'@/lib/traductions-experience';
 import {traductionsDecouverte} from '@/lib/traductions-decouverte';
@@ -14,7 +15,7 @@ import {traductionsErgonomie} from '@/lib/traductions-ergonomie';
 import {traductionsAffiches} from '@/lib/traductions-affiches';
 import {traductionsEspaces} from '@/lib/traductions-espaces';
 import {traductionsConflits} from '@/lib/traductions-conflits';
-const catalogueBase = {...traductionsCorrections,...base, ...traductionsAlertes, ...traductionsEspaces, ...traductionsAffiches, ...traductionsErgonomie,...traductionsPronostics,...traductionsReprise,...traductionsRegles,...traductionsParcours,...traductionsExperience,...traductionsDecouverte,...traductionsLivraison,...traductionsConflits};
+const catalogueBase = {...traductionsCorrections,...base, ...traductionsAlertes, ...traductionsEspaces, ...traductionsAffiches, ...traductionsErgonomie,...traductionsPronostics,...traductionsReprise,...traductionsRegles,...traductionsParcours,...traductionsExperience,...traductionsDecouverte,...traductionsLivraison,...traductionsConflits,...traductionsSimplicite};
 export type Langue='fr'|'en'|'nl'|'de';
 const traductions:Record<string,Partial<Record<Exclude<Langue,'fr'>,string>>> = {...catalogueBase};
 for(const [fr,de] of Object.entries(traductionsAllemand))traductions[fr]={...traductions[fr],de};
