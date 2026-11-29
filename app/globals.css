@@ -814,6 +814,11 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-sync-conflict th small{display:block;margin-top:3px;font-size:12px;color:#ffd49a;font-weight:400;}
 .tourneo-sync-conflict-note{font-size:13px;}
 
+/* V2 mobile: group navigation consistently on phones and small tablets. */
+@media(min-width:601px) and (max-width:760px){
+ .tourneo-mobile-more-heading{margin:10px 5px 3px;padding:6px 10px;font-size:12px;font-weight:850;color:#8fe8ff;text-transform:uppercase;letter-spacing:.06em;}
+ .tourneo-mobile-more-heading:first-child{margin-top:1px;}
+}
 /* V2 mobile: give each participant a full-width score field below their name. */
 @media(max-width:600px){
  .tourneo-unified-score-grid{
