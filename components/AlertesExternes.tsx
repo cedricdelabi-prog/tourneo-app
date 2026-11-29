@@ -21,6 +21,7 @@ export default function AlertesExternes() {
   const [pret, setPret] = useState(false);
   const [occupe, setOccupe] = useState(false);
   const [message, setMessage] = useState('');
+  const [chargement, setChargement] = useState(true);
   const [detailCompatibilite, setDetailCompatibilite] = useState('');
   const verrou = useRef(false);
 
@@ -29,11 +30,15 @@ export default function AlertesExternes() {
     let generation = 0;
     async function charger() {
       const version = ++generation;
+      if (!present) return;
+      setChargement(true);
+      setMessage('Chargement des alertes en cours…');
       try {
         const a = await supabase.auth.getUser();
         if (!a.data.user) {
           if (present && version === generation) {
             setPret(false);
+            setChargement(false);
             setMessage('Connexion au compte expirée. Reconnectez-vous à Tourneo.');
           }
           return;
@@ -83,11 +88,13 @@ export default function AlertesExternes() {
         setDetailCompatibilite(raison);
         setActif(inscrit && prefs.data?.notifications_push === true);
         setPret(true);
+        setChargement(false);
         setMessage('');
       } catch (erreur) {
         if (present && version === generation) {
           const detail = erreur instanceof Error ? erreur.message : '';
           setPret(false);
+          setChargement(false);
           setMessage(detail.startsWith('Configuration des alertes inaccessible') || detail.startsWith('Préférences des alertes inaccessibles')
             ? detail + ' Réessayez le chargement.'
             : 'Impossible de charger vos alertes. Vérifiez la connexion et réessayez.');
@@ -176,7 +183,7 @@ export default function AlertesExternes() {
       {pret && !config.email && <p>{tr('L’envoi par e-mail n’est pas disponible actuellement.')}</p>}
     </div>
     {message && <p role="status">{tr(message)}</p>}
-    {!pret && <button type="button" onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Réessayer le chargement des alertes')}</button>}
+    {!pret && <button type="button" disabled={chargement} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr(chargement ? 'Vérification en cours…' : 'Réessayer le chargement des alertes')}</button>}
     <p>{tr('Une transmission ne confirme pas la réception ni la lecture.')}</p>
   </section>;
 }
