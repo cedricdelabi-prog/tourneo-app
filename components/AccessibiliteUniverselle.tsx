@@ -2,6 +2,7 @@
 
 import {useEffect,useRef,useState} from "react";
 import {useLangue,type Langue} from "@/lib/langue";
+import {usePathname} from "next/navigation";
 
 type Taille="normal"|"large"|"extra";
 type Choix={taille:Taille;contraste:boolean;lecture:boolean;cibles:boolean;mouvement:boolean};
@@ -29,6 +30,7 @@ function appliquer(valeur:Choix){
 }
 export default function AccessibiliteUniverselle(){
  const langue=useLangue();
+ const chemin=usePathname();
  const mots=dictionnaire[langue as Langue]||dictionnaire.fr;
  const [choix,setChoix]=useState<Choix>(defaut);
  const [ouvert,setOuvert]=useState(false);
@@ -36,6 +38,7 @@ export default function AccessibiliteUniverselle(){
  const [message,setMessage]=useState("");
  const dialogue=useRef<HTMLDialogElement>(null);
  const declencheur=useRef<HTMLButtonElement>(null);
+ const sequenceVocale=useRef(0);
  useEffect(()=>{
   try{
    const ancien=localStorage.getItem(cle);
@@ -46,7 +49,8 @@ export default function AccessibiliteUniverselle(){
   appliquer(choix);
   try{localStorage.setItem(cle,JSON.stringify(choix));}catch{/* Settings still work for this session. */}
  },[choix]);
- useEffect(()=>()=>{if(typeof window!=="undefined"&&"speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
+ useEffect(()=>()=>{sequenceVocale.current++;if(typeof window!=="undefined"&&"speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
+ useEffect(()=>{sequenceVocale.current++;if("speechSynthesis" in window)window.speechSynthesis.cancel();setParle(false);setMessage("");},[chemin]);
  function changer<K extends keyof Choix>(nom:K,valeur:Choix[K]){setChoix(p=>({...p,[nom]:valeur}));}
  function preset(nom:"vue"|"comprendre"|"gestes"){
   if(nom==="vue")setChoix({taille:"extra",contraste:true,lecture:false,cibles:true,mouvement:false});
@@ -61,6 +65,7 @@ export default function AccessibiliteUniverselle(){
  function fermer(){dialogue.current?.close();}
  function fermerEtat(){setOuvert(false);declencheur.current?.focus();}
  function stopper(){
+  sequenceVocale.current++;
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
   setParle(false);setMessage("");
  }
@@ -71,12 +76,14 @@ export default function AccessibiliteUniverselle(){
   const zone=document.querySelector("main, [role='main']")||document.querySelector("h1")?.parentElement;
   const contenu=(selection||((zone as HTMLElement|null)?.innerText||"")).trim().slice(0,3500);
   if(!contenu){setMessage(mots.contenu);return;}
+  sequenceVocale.current++;
+  const revision=sequenceVocale.current;
   window.speechSynthesis.cancel();
   const parole=new SpeechSynthesisUtterance(contenu);
   parole.lang=langue==="en"?"en-GB":langue==="nl"?"nl-NL":langue==="de"?"de-DE":"fr-FR";
   parole.rate=.9;
-  parole.onend=()=>{setParle(false);setMessage(mots.fin);};
-  parole.onerror=()=>{setParle(false);setMessage(mots.erreur);};
+  parole.onend=()=>{if(revision!==sequenceVocale.current)return;setParle(false);setMessage(mots.fin);};
+  parole.onerror=()=>{if(revision!==sequenceVocale.current)return;setParle(false);setMessage(mots.erreur);};
   setParle(true);setMessage(mots.annonce);
   window.speechSynthesis.speak(parole);
  }

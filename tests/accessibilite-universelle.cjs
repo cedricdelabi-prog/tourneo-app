@@ -21,3 +21,5 @@ assert.match(styles,/prefers-reduced-motion: reduce/,"System motion preference r
 console.log("Tourneo accessibility UI controls and safe preferences: structural checks OK");
 assert.match(code,/function preset\(nom:/,"One-click profiles must exist");
 assert.match(code,/mots\.rapide/,"Accessibility presets are visible");
+assert.match(code,/usePathname/,"Speech must stop on page navigation");
+assert.match(code,/sequenceVocale\.current/,"Canceled speech callbacks cannot overwrite state");
