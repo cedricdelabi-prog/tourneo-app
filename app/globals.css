@@ -921,3 +921,50 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-filter-activebar button:focus-visible{outline:3px solid #8cebf7;outline-offset:2px}
 @media(max-width:600px){.tourneo-filter-activebar button{width:100%;min-height:48px}}
 @media print{.tourneo-filter-activebar{display:none!important}}
+
+/* User-controlled accessibility. Additive to existing account accessibility settings. */
+.tourneo-access-trigger{position:fixed;right:20px;bottom:92px;z-index:9000;display:flex;align-items:center;gap:9px;min-height:50px;padding:10px 16px;border:2px solid #e4f5ff;border-radius:999px;background:#082944;color:#fff;font:700 15px Arial,sans-serif;box-shadow:0 4px 18px #0008;cursor:pointer}
+.tourneo-access-trigger span:first-child{font-size:23px;line-height:1}
+.tourneo-access-trigger:focus-visible,.tourneo-access-dialog :focus-visible{outline:4px solid #ffd04a!important;outline-offset:3px}
+.tourneo-access-dialog{padding:0;margin:auto;position:fixed;inset:0;width:min(94vw,620px);max-height:min(90dvh,800px);overflow:auto;border:2px solid #fff;border-radius:20px;background:#0d2037;color:#fff;box-shadow:0 16px 70px #000b;z-index:9100;font:16px Arial,sans-serif}
+.tourneo-access-dialog::backdrop{background:#000a}
+.tourneo-access-panel{padding:clamp(16px,3vw,28px);display:grid;gap:15px}
+.tourneo-access-panel header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tourneo-access-panel h2{font-size:clamp(22px,3vw,29px);line-height:1.25;font-weight:800;margin:0}
+.tourneo-access-panel p{font-size:16px;line-height:1.55;margin:0}
+.tourneo-access-panel button{border:2px solid #95cafa;background:#174e74;color:#fff;border-radius:12px;padding:12px 15px;min-height:48px;font-weight:800;cursor:pointer}
+.tourneo-access-panel .tourneo-access-close{flex:0 0 48px;min-width:48px;font-size:28px;padding:4px}
+.tourneo-access-panel fieldset{border:1px solid #728ca5;border-radius:14px;padding:12px}
+.tourneo-access-panel legend{font-weight:800;padding:0 6px}
+.tourneo-access-size{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tourneo-access-size button[aria-pressed=true]{background:#105d48;border-color:#76ffd8}
+.tourneo-access-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tourneo-access-options label{display:flex;align-items:center;gap:9px;min-height:60px;padding:10px;border:1px solid #6e95af;border-radius:12px;background:#17344a;font-size:15px;font-weight:700;cursor:pointer}
+.tourneo-access-options label>span:first-of-type{font-size:22px}
+.tourneo-access-options input{width:22px;height:22px;accent-color:#25cfa2;flex-shrink:0}
+.tourneo-access-actions{display:flex;flex-wrap:wrap;gap:9px}
+.tourneo-access-hint{font-size:13px!important;color:#d3ebff}
+.tourneo-access-done{width:100%}
+@media(max-width:600px){.tourneo-access-trigger{right:10px;bottom:85px;padding:10px 12px;min-height:48px;font-size:13px}.tourneo-access-dialog{max-height:90dvh}.tourneo-access-options{grid-template-columns:1fr}.tourneo-access-size button{padding:10px 3px}}
+@media screen and (min-width:601px){
+ html[data-tourneo-access-size="large"] body{zoom:1.25}
+ html[data-tourneo-access-size="extra"] body{zoom:1.5}
+}
+@media screen and (max-width:600px){
+ html[data-tourneo-access-size="large"]{font-size:125%}
+ html[data-tourneo-access-size="extra"]{font-size:150%}
+ html[data-tourneo-access-size="large"] body :is(p,button,label,input,select,textarea,a,li),
+ html[data-tourneo-access-size="extra"] body :is(p,button,label,input,select,textarea,a,li){font-size:max(1rem,16px)!important}
+}
+@media screen{
+ html[data-tourneo-access-contrast="true"] body{background:#000!important;color:#fff!important}
+ html[data-tourneo-access-contrast="true"] :is(.v2-page,.v2-card,.v2-planning,.tourneo-cockpit,.tourneo-unified-match,.tourneo-match-quickbar,.tourneo-top-nav,.tourneo-desktop-nav){background:#000!important;color:#fff!important;border-color:#fff!important}
+ html[data-tourneo-access-contrast="true"] :is(button,input,select,textarea,a):focus-visible{outline:4px solid #ffdc42!important;outline-offset:3px!important}
+ html[data-tourneo-access-contrast="true"] .tourneo-access-panel{background:#000;color:#fff}
+ html[data-tourneo-access-reading="true"] :is(p,li,label){line-height:1.8!important;letter-spacing:.025em}
+ html[data-tourneo-access-reading="true"] :is(.v2-card p,.v2-page p,main p){max-width:78ch}
+ html[data-tourneo-access-targets="true"] :is(button,[role="button"],input,select,textarea){min-height:52px!important}
+ html[data-tourneo-access-targets="true"] :is(button,[role="button"]){padding-block:12px!important}
+ html[data-tourneo-access-motion="true"] *,html[data-tourneo-access-motion="true"] *::before,html[data-tourneo-access-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media print{.tourneo-access-trigger,.tourneo-access-dialog{display:none!important}}
