@@ -7,6 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/lib/supabase";
 import PhotoPrivee from "@/components/PhotoPrivee";
 import { referencePhoto } from "@/lib/media-prive";
+import { preparerPhotoProfil } from "@/lib/photo-profil";
 import ModelesAffiche from '@/components/ModelesAffiche';
 import CompteUsage from '@/components/CompteUsage';
 import SecuriteCompte from '@/components/SecuriteCompte';
@@ -121,11 +122,8 @@ export default function ProfilPage() {
         setPhotoEnCours(true);
         setMessage("Préparation de l’avatar…");
         try {
-            const file = typeof source === "function" ? await source() : source;
-            if (!file.type.startsWith("image/"))
-                throw new Error("Choisissez une image valide.");
-            if (file.size > 5 * 1024 * 1024)
-                throw new Error("La photo doit peser moins de 5 Mo.");
+            const brut = typeof source === "function" ? await source() : source;
+            const file = await preparerPhotoProfil(brut);
             setMessage("Envoi de l’avatar…");
             const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : file.type === "image/gif" ? "gif" : "jpg";
             const path = `${profil.id}/profil-${crypto.randomUUID()}.${extension}`;
@@ -239,7 +237,7 @@ export default function ProfilPage() {
             <div className="tourneo-emoji-options" role="group" aria-label={tr("Choisir un emoji comme avatar")}>
               {[["🙂", "Sourire"], ["😎", "Lunettes"], ["🤩", "Étoiles"], ["🦊", "Renard"], ["🐼", "Panda"], ["🦁", "Lion"], ["⚽", "Football"], ["🏀", "Basket"], ["🏓", "Tennis de table"], ["🎾", "Tennis"], ["🎯", "Cible"], ["🏸", "Badminton"]].map(([emoji, label]) => <button key={emoji} type="button" aria-label={trModele("Choisir : {0}", label)} disabled={photoEnCours || chargement || enregistrement} onClick={() => void choisirEmoji(emoji)}>{emoji}</button>)}
             </div>
-            <small style={{ color: "#9cafc7", textAlign: "center" }}>{tr("Enregistr\u00E9 automatiquement \u00B7 Image de 5 Mo maximum")}</small>
+            <small style={{ color: "#9cafc7", textAlign: "center" }}>{tr("Enregistré automatiquement · Les photos volumineuses sont optimisées (5 Mo max)")}</small>
             {tr(message) && <p role="status" aria-live="polite" style={{ color: "#d5efff", fontSize: 13, textAlign: "center", maxWidth: 260 }}>{tr(message)}</p>}
           </div>
           <div style={s.heroCopy}>

@@ -32,6 +32,7 @@ new Function('require', 'module', 'exports', js)(id => {
   if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
   if (id === '@/lib/supabase') return { supabase };
   if (id === '@/lib/media-prive') return { referencePhoto: value => `media-prive:${value}` };
+  if (id === '@/lib/photo-profil') return { preparerPhotoProfil: async value => value };
   return {};
 }, moduleUnderTest, moduleUnderTest.exports);
 global.window = { location: { origin: 'https://example.test' } };

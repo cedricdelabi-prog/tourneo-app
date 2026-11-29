@@ -123,6 +123,10 @@ on:
       - 'app/tournoi/[id]/affiches/resultats/page.tsx'
       - 'app/tournoi/[id]/affiche/page.tsx'
       - 'app/globals.css'
+      - 'app/profil/page.tsx'
+      - 'lib/photo-profil.ts'
+      - 'tests/photo-profil.cjs'
+      - 'tests/profil.cjs'
       - 'lib/affiche.ts'
       - 'lib/affiche-phases.ts'
       - 'lib/flyers-a6.ts'
@@ -186,6 +190,8 @@ jobs:
         run: node tests/affiche-donnees.cjs && node tests/affiche-phases.cjs
       - name: Vérifier les outils roulette, chrono et pile ou face
         run: node tests/outils.cjs
+      - name: Vérifier la photo de profil sur iPhone et les sauvegardes du profil
+        run: node tests/photo-profil.cjs && node tests/profil.cjs
       - name: Vérifier l'écran TV
         run: npm run test:tv
       - name: Vérifier les scénarios d'imprévus
