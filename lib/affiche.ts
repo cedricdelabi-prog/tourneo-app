@@ -46,5 +46,8 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
  const extras=[];if(modele==='inscriptions'&&contexte?.capacite)extras.push(String(contexte.capacite)+' '+tr('places'));if(modele==='inscriptions'&&contexte?.terrains&&contexte.terrains>1)extras.push(String(contexte.terrains)+' '+tr('terrains'));if(extras.length)lignes(extras.join(' · '),90,Math.min(infoY+8,H-165-reserveSponsors),23,infoLargeur,1,'#a6cfdf');
  lignes(tr(modele==='inscriptions'?((qri||contexte?.liens?.principal)?'Inscrivez-vous en ligne':'Inscriptions sur place'):'Merci à tous les participants !'),90,H-117-reserveSponsors,29,infoLargeur,1,'#43e5df');
  if(qri){c.fillStyle='#fff';c.fillRect(925,bas+83,220,220);c.drawImage(qri,937,bas+95,196,196);lignes(tr('Scannez ce code'),925,bas+340,18,220,1,'#d3e9f6');}
- if(contexte?.liens){lignes(tr(modele==='inscriptions'?'Inscriptions':'Résultats')+' : '+contexte.liens.principal,75,H-(contexte.liens.photos?38:25),14,1090,1,'#c2dfed',false);if(contexte.liens.photos)lignes(tr('Photos')+' : '+contexte.liens.photos,75,H-15,14,1090,1,'#c2dfed',false);}else lignes(tr('Créez. Jouez. Gagnez.'),75,H-25,20,1090,1,'#a5c8db',false);
+ // A scannable QR already carries the destination: do not duplicate a technical URL.
+ // In text-link mode, retain the actual URL because visitors need it to join.
+ if(contexte?.liens&&!qri){lignes(tr(modele==='inscriptions'?'Inscriptions':'Résultats')+' : '+contexte.liens.principal,75,H-(contexte.liens.photos?38:25),14,1090,1,'#c2dfed',false);if(contexte.liens.photos)lignes(tr('Photos')+' : '+contexte.liens.photos,75,H-15,14,1090,1,'#c2dfed',false);}
+ else{lignes(tr('Créez. Jouez. Gagnez.'),75,H-25,20,1090,1,'#a5c8db',false);if(contexte?.liens?.photos)lignes(tr('Photos')+' : '+contexte.liens.photos,75,H-47,14,1090,1,'#c2dfed',false);}
 }
