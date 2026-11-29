@@ -84,6 +84,8 @@ assert.ok(planningSource.includes("Effacer les filtres"),'filters have an explic
 assert.match(planningSource,/<details className="tourneo-match-filter-panel">/,'Advanced match search starts hidden');
 assert.match(planningSource,/aria-pressed=\{statutChoisi==='aTraiter'\}/,'Quick match mode exposes its selected state');
 assert.match(planningSource,/basculerMatchsATraiter/,'Quick filter has a working toggle');
+assert.match(planningSource,/allerAuPremierMatchATraiter/,'Organizer can jump to the first unfinished fixture');
+assert.match(planningSource,/aTraiter>0&&<button/,'The direct action is hidden once all matches are confirmed');
 assert.match(planningSource,/<details className="tourneo-match-advanced">/,'Match-specific tools are not shown unless requested');
 assert.match(planningSource,/<summary>\{tr\("Options du match"\)\}<\/summary>/,'Disclosure of tools is clearly labeled');
 assert.match(planningSource,/Annonce sur place/,'In-person call is still available');
