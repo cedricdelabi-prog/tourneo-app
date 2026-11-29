@@ -10,3 +10,11 @@ assert.match(nav,/href="\/aide" onClick=/,'Help remains available');
 const css=fs.readFileSync('app/globals.css','utf8');
 assert.match(css,/\.tourneo-mobile-more-heading\{/,'Menu headings are distinct');
 console.log('Navigation V2 mobile : tournoi courant, regroupements, création, aide et fermeture automatique : OK');
+
+assert.match(css,/mobile header: logo \+ actions in a single row/,'Mobile header has a compact, dedicated layout');
+assert.match(css,/body\.tourneo-arena \.tourneo-nav-heading/,'Header grid overrides old wrap rules');
+assert.match(css,/flex-wrap:nowrap!important/,'Header actions stay on one line');
+assert.match(css,/body\.tourneo-arena \.tourneo-navigation-row>\.tourneo-espace-select/,'Space selector stays compact and visible');
+assert.match(css,/width:44px!important/,'Primary header icons retain 44px touch targets');
+const compte=fs.readFileSync('components/MenuCompteTourneo.tsx','utf8');
+assert.match(compte,/summary aria-label=\{tr\('Mon compte'\)\}/,'Icon-only account entry retains its accessible label');
