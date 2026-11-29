@@ -1094,3 +1094,22 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
   body.tourneo-arena .tourneo-header-actions{gap:0!important}
   body.tourneo-arena .tourneo-navigation-row>.tourneo-espace-select{width:100%!important;justify-content:space-between!important}
 }
+
+
+/* Mobile home: reduce the space above the first useful action.
+ * Prefer fluid font sizes, preserve a large create CTA and safe-area bottom tabs. */
+@media screen and (max-width:760px){
+ body.tourneo-arena main:has(>div>.tourneo-top-nav){padding-top:12px!important}
+ body.tourneo-arena main:has(.dashboard-create-hero){padding:12px 12px calc(92px + env(safe-area-inset-bottom))!important}
+ body.tourneo-arena .dashboard-create-hero{margin:0 0 10px!important}
+ body.tourneo-arena .dashboard-create-hero .dashboard-hero-actions{width:100%;max-width:none;min-width:0}
+ body.tourneo-arena .dashboard-create-hero :is(h1,p){overflow-wrap:break-word}
+ body.tourneo-arena .dashboard-create-hero .dashboard-big-create{margin:0!important}
+ body.tourneo-arena .dashboard-create-hero .dashboard-hero-secondary{margin:0!important}
+ body.tourneo-arena .dashboard-metrics{margin-top:10px!important}
+ body.tourneo-arena .tourneo-mobile-bottom-nav{padding-bottom:max(8px,env(safe-area-inset-bottom));}
+}
+@media screen and (max-width:360px){
+ body.tourneo-arena .dashboard-create-hero{padding:14px!important}
+ body.tourneo-arena .dashboard-create-hero h1{font-size:27px!important}
+}

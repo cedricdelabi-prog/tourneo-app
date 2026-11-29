@@ -18,3 +18,9 @@ assert.match(css,/body\.tourneo-arena \.tourneo-navigation-row>\.tourneo-espace-
 assert.match(css,/width:44px!important/,'Primary header icons retain 44px touch targets');
 const compte=fs.readFileSync('components/MenuCompteTourneo.tsx','utf8');
 assert.match(compte,/summary aria-label=\{tr\('Mon compte'\)\}/,'Icon-only account entry retains its accessible label');
+
+const dashboard=fs.readFileSync('app/dashboard/page.tsx','utf8');
+assert.match(dashboard,/font-size: clamp\(27px, 7\.4vw, 34px\)/,"The create headline stays readable without consuming the entire screen");
+assert.match(dashboard,/padding: 16px !important/,"The mobile hero uses compact padding");
+assert.match(css,/dashboard-create-hero \.[^\n]*dashboard-big-create/,"The main create button retains priority");
+assert.match(css,/safe-area-inset-bottom/,"iPhone safe areas remain supported");

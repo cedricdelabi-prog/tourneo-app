@@ -177,27 +177,28 @@ export default function DashboardPage() {
           @media (max-width: 760px) {
             .dashboard-create-hero {
               grid-template-columns: 1fr !important;
-              gap: 14px !important;
-              padding: 20px !important;
-              border-radius: 22px !important;
+              gap: 10px !important;
+              padding: 16px !important;
+              border-radius: 18px !important;
               text-align: left !important;
             }
 
             .dashboard-create-hero h1 {
-              font-size: 40px !important;
-              line-height: 1.02 !important;
-              margin: 8px 0 12px !important;
+              font-size: clamp(27px, 7.4vw, 34px) !important;
+              line-height: 1.12 !important;
+              margin: 6px 0 8px !important;
             }
 
             .dashboard-create-hero p {
-              font-size: 16px !important;
-              line-height: 1.5 !important;
+              font-size: 14px !important;
+              line-height: 1.45 !important;
               margin-bottom: 0 !important;
             }
 
             .dashboard-big-create {
               width: 100% !important;
-              min-height: 52px !important;
+              min-height: 50px !important;
+              font-size: 16px !important;
               justify-self: stretch !important;
               white-space: normal !important;
             }
@@ -205,7 +206,7 @@ export default function DashboardPage() {
             .dashboard-metrics {
               grid-template-columns: repeat(2, minmax(0,1fr)) !important;
               gap: 8px !important;
-              margin: 14px 0 !important;
+              margin: 10px 0 !important;
             }
 
             .dashboard-metrics > div {
@@ -256,11 +257,14 @@ export default function DashboardPage() {
               width: 100% !important;
               display: grid !important;
               grid-template-columns: 1fr !important;
-              gap: 10px !important;
+              gap: 5px !important;
+              max-width: none !important;
+              min-width: 0 !important;
             }
             .dashboard-hero-secondary {
               text-align: center;
-              min-height: 48px;
+              min-height: 44px;
+              padding: 8px 10px !important;
               display: grid !important;
               place-items: center;
             }
