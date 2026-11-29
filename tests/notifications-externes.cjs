@@ -19,7 +19,15 @@ assert.throws(()=>cible(prodUrl,testRef,'true'));
 assert.throws(()=>cible('https://other.supabase.co','other','true'));
 assert.throws(()=>cible(prodUrl+'/other',prodRef,'true'));
 assert.throws(()=>cible('http://'+prodRef+'.supabase.co',prodRef,'true'));
-const m={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync('supabase/functions/notifications-tourneo/transport.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(m,m.exports);
+
+const mailModule={exports:{}};
+new Function('module','exports',ts.transpileModule(fs.readFileSync('supabase/functions/notifications-tourneo/message.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mailModule,mailModule.exports);
+const exemple=mailModule.exports.formaterAlerte({langue:'fr',nom_tournoi:'Tournoi Été',message:'Votre match commence dans 10 minutes.'},'https://v2.example.test/activite','https://v2.example.test');
+assert.match(exemple.subject,/Tournoi Été/);assert.match(exemple.pushBody,/10 minutes/);assert.match(exemple.html,/Voir dans Tourneo/);assert.match(exemple.html,/Gérer mes alertes/);
+const injection=mailModule.exports.formaterAlerte({message:'<img src=x onerror=alert(1)>'},'https://v2.example.test/activite','https://v2.example.test');
+assert.ok(!injection.html.includes('<img src=x'));assert.ok(injection.html.includes('&lt;img'));
+const m={exports:{}};
+new Function('require','module','exports',ts.transpileModule(fs.readFileSync('supabase/functions/notifications-tourneo/transport.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(id=>id==='./message.ts'?mailModule.exports:require(id),m,m.exports);
 (async()=>{const site='https://v2.example.test',base={id:'job',bail:'bail',canal:'push',lien:'/activite',email:null,abonnements:[{id:'device'}]};let sent=0,acks=[];const ack=async(j,ok,expired)=>acks.push({ok,expired});
  await m.exports.traiterEnvois([base],site,async()=>{sent++;return 201},async()=>false,ack);assert.equal(sent,1);assert.equal(acks.pop().ok,true);
  await m.exports.traiterEnvois([base],site,async()=>410,async()=>false,ack);assert.deepEqual(acks.pop(),{ok:false,expired:['device']});

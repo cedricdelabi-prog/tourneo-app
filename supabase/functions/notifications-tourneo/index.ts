@@ -2,6 +2,7 @@ import {createClient} from '@supabase/supabase-js';
 import webpush from 'web-push';
 import {texteBilan,validerBilan,pngBase64}from'./bilan.ts';
 import {traiterEnvois} from './transport.ts';
+import {formaterAlerte} from './message.ts';
 import {lireCompteFirebase,creerTransportAndroid} from './android.ts';
 // Le test reste le choix par défaut. La production exige deux opt-ins explicites.
 const url=Deno.env.get('SUPABASE_URL')||'';
@@ -31,8 +32,8 @@ Deno.serve(async req=>{
    const reponse=await fetch(d.endpoint,{method:'POST',headers,body:d.body,redirect:'error',signal:AbortSignal.timeout(10000)});return reponse.status;
   },async(j,lien)=>{
    if(j.bilan){if(!validerBilan(j.bilan))return false;const fichier=await db.storage.from('tourneo-media').download(j.bilan.poster_path);if(fichier.error||!fichier.data)return false;const contenu=pngBase64(new Uint8Array(await fichier.data.arrayBuffer())),texte=texteBilan(j.bilan,site,j.langue);const resultat=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${Deno.env.get('RESEND_API_KEY')}`,'Content-Type':'application/json','Idempotency-Key':`tourneo-${j.id}`},body:JSON.stringify({from:Deno.env.get('TOURNEO_EMAIL_FROM'),to:[j.email],...texte,attachments:[{filename:'tourneo-resultats.png',content:contenu}]}),signal:AbortSignal.timeout(10000)});return resultat.ok;}
-   const textes=j.langue==='en'?{titre:'Tourneo · Tournament update',texte:'A new update is waiting for you in Tourneo.',prefs:'Manage your sports alerts'}:j.langue==='nl'?{titre:'Tourneo · Toernooi-update',texte:'Er staat een nieuw bericht voor je klaar in Tourneo.',prefs:'Beheer je sportmeldingen'}:{titre:'Tourneo · Information sur votre tournoi',texte:'Une nouvelle information vous attend dans Tourneo.',prefs:'Gérer vos alertes sportives'};
-   const reponse=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${Deno.env.get('RESEND_API_KEY')}`,'Content-Type':'application/json','Idempotency-Key':`tourneo-${j.id}`},body:JSON.stringify({from:Deno.env.get('TOURNEO_EMAIL_FROM'),to:[j.email],subject:textes.titre,text:`${textes.texte}\n\n${lien}\n\n${textes.prefs} : ${site}/profil`}),signal:AbortSignal.timeout(10000)});return reponse.ok;
+   const contenu=formaterAlerte(j,lien,site);
+   const reponse=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${Deno.env.get('RESEND_API_KEY')}`,'Content-Type':'application/json','Idempotency-Key':`tourneo-${j.id}`},body:JSON.stringify({from:Deno.env.get('TOURNEO_EMAIL_FROM'),to:[j.email],subject:contenu.subject,text:contenu.text,html:contenu.html}),signal:AbortSignal.timeout(10000)});return reponse.ok;
   },async(j,ok,expires)=>{const fin=await db.rpc('tourneo_worker_finir',{p_id:j.id,p_bail:j.bail,p_ok:ok,p_expires:expires});if(fin.error)throw fin.error;},async(s,p,id)=>{if(!android||!s.jeton)throw new Error('Android indisponible');return android(s.jeton,p.body,p.url,id);});
   return reponse(200,resultat);
  }catch(e){const code=typeof e==='object'&&e&&'code'in e?String(e.code):'runtime';console.error('notifications-tourneo',/^[A-Z0-9_]{1,32}$/i.test(code)?code:'runtime');return reponse(503,{erreur:'Traitement temporairement indisponible'});}
