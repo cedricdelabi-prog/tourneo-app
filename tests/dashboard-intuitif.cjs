@@ -1,8 +1,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
 const file=fs.readFileSync('lib/dashboard-intuitif.ts','utf8');
-const module={exports:{}};
-new Function('module','exports',ts.transpileModule(file,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(module,module.exports);
-const {statutTournoiDashboard:statut,choisirTournoiAReprendre:priorite,actionTournoiDashboard:action}=module.exports;
+const mod={exports:{}};
+new Function('module','exports',ts.transpileModule(file,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mod,mod.exports);
+const {statutTournoiDashboard:statut,choisirTournoiAReprendre:priorite,actionTournoiDashboard:action}=mod.exports;
 assert.equal(statut({cree:false,matchs:0,termine:false}),'brouillon');
 assert.equal(statut({cree:undefined,matchs:0,termine:false}),'brouillon');
 assert.equal(statut({cree:undefined,matchs:10,termine:false}),'en_cours','Legacy running tournament remains visible');
