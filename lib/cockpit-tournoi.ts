@@ -29,8 +29,7 @@ export function bilanCockpitTournoi(matchs:readonly Match[],valides:readonly num
    (a.match.journee-b.match.journee)||((a.match.ordre??a.match.id)-(b.match.ordre??b.match.id)));
  const compte=(statut:StatutCockpit)=>liste.filter(x=>x.statut===statut).length;
  const confirmes=compte('valide'),aValider=compte('aValider'),saisiesIncompletes=compte('saisieIncomplet'),aJouer=compte('aJouer');
- const prioritaire=liste.find(x=>x.statut==='aValider')||liste.find(x=>x.statut==='saisieIncomplet')||
-    liste.find(x=>x.statut==='aJouer')||null;
+ const prioritaire=prochainMatchPrioritaire(liste);
  return{
   total:liste.length,valides:confirmes,aValider,saisiesIncompletes,aJouer,
   progression:liste.length?Math.round(100*confirmes/liste.length):0,prioritaire,liste
@@ -40,6 +39,13 @@ export function bilanCockpitTournoi(matchs:readonly Match[],valides:readonly num
 /** Show the next unplayed fixture separately from scores awaiting review.
  * The list was already sorted by the schedule; do not reorder data here.
  */
+/** Priority is explicit: confirm finished scores, complete partial scores, then play new matches. */
+export function prochainMatchPrioritaire(liste:readonly MatchCockpit[]):MatchCockpit|null{
+ return liste.find(x=>x.statut==='aValider')||
+  liste.find(x=>x.statut==='saisieIncomplet')||
+  liste.find(x=>x.statut==='aJouer')||null;
+}
+
 export function prochainMatchAJouer(liste:readonly MatchCockpit[]):MatchCockpit|null{
  return liste.find(ligne=>ligne.statut==='aJouer')||null;
 }

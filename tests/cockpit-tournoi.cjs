@@ -9,7 +9,7 @@ function load(nom){
  new Function('require','module','exports',js)((id)=>id.startsWith('@/')?load(id):require(id),module,module.exports);
  return module.exports;
 }
-const {bilanCockpitTournoi,statutMatchCockpit,filtrerMatchsCockpit,prochainMatchAJouer,prochainMatchApres}=load('lib/cockpit-tournoi');
+const {bilanCockpitTournoi,statutMatchCockpit,filtrerMatchsCockpit,prochainMatchAJouer,prochainMatchApres,prochainMatchPrioritaire}=load('lib/cockpit-tournoi');
 const {OPTIONS_V2}=load('lib/options-v2');
 const options={...OPTIONS_V2,terrains:2,duree:10,repos:0,depart:''};
 const m=(id,score1='',score2='',ordre=id)=>({id,equipe1Id:'e'+id*2,equipe2Id:'e'+(id*2+1),score1,score2,journee:1,ordre});
@@ -46,6 +46,10 @@ const inverse=[m(100,'','','2' ),m(101,'5','4',1)];
 const prio=bilanCockpitTournoi(inverse,[],options);
 assert.equal(prio.liste[0].match.id,101,'planning order uses match order rather than input order');
 assert.equal(prio.prioritaire?.match.id,101);
+assert.equal(prochainMatchPrioritaire(bilan.liste)?.match.id,2,'Explicit priority begins with an entered score awaiting validation');
+assert.equal(prochainMatchPrioritaire(bilan.liste.filter(x=>x.statut!=='aValider'))?.match.id,3,'Incomplete score is prioritized over unplayed matches');
+assert.equal(prochainMatchPrioritaire(bilan.liste.filter(x=>x.statut==='aJouer'))?.match.id,4,'Only unplayed matches remain');
+assert.equal(prochainMatchPrioritaire(bilan.liste.filter(x=>x.statut==='valide')),null,'No fake priority after the tournament is confirmed');
 const planInvalide=bilanCockpitTournoi(matchs,[1],{...options,terrains:0});
 assert.equal(planInvalide.total,5,'invalid planning cannot hide organizer priorities');
 assert.equal(planInvalide.prioritaire?.match.id,2);
@@ -85,6 +89,10 @@ assert.match(planningSource,/<details className="tourneo-match-filter-panel">/,'
 assert.match(planningSource,/aria-pressed=\{statutChoisi==='aTraiter'\}/,'Quick match mode exposes its selected state');
 assert.match(planningSource,/basculerMatchsATraiter/,'Quick filter has a working toggle');
 assert.match(planningSource,/allerAuPremierMatchATraiter/,'Organizer can jump to the first unfinished fixture');
+assert.match(planningSource,/prochainMatchPrioritaire\(lignes\)/,'Match shortcut follows validation priority');
+assert.match(planningSource,/tourneo-match-status-shortcuts/,'Compact direct status shortcuts are available');
+assert.match(planningSource,/tourneo-planning-progress/,'Progress is exposed to the organizer');
+assert.match(planningSource,/aria-pressed=\{statutChoisi===statut\}/,'Status shortcuts are accessible toggle buttons');
 assert.match(planningSource,/aTraiter>0&&<button/,'The direct action is hidden once all matches are confirmed');
 assert.match(planningSource,/<details className="tourneo-match-advanced">/,'Match-specific tools are not shown unless requested');
 assert.match(planningSource,/<summary>\{tr\("Options du match"\)\}<\/summary>/,'Disclosure of tools is clearly labeled');

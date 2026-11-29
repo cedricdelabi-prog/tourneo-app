@@ -896,3 +896,17 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-match-filter-panel>.tourneo-match-filters{margin:0!important;border:0!important;border-top:1px solid #344c68!important;border-radius:0 0 12px 12px}
 @media(max-width:600px){.tourneo-match-quickbar{display:grid;grid-template-columns:1fr;gap:10px}.tourneo-match-quick-actions{display:grid;grid-template-columns:1fr}.tourneo-match-quickbar button{width:100%;min-height:50px}.tourneo-match-filter-panel>summary{min-height:48px}}
 @media print{.tourneo-match-quickbar,.tourneo-match-filter-panel{display:none!important}}
+
+/* V2: a calm, actionable match overview, with compact mobile touch targets. */
+.tourneo-match-progress{display:flex;flex-direction:column;gap:5px;flex:1 1 170px;min-width:0}
+.tourneo-match-progress label{font-size:12px;color:#b9d7e5}
+.tourneo-match-progress progress{width:100%;max-width:360px;height:9px;accent-color:#4bceab}
+.tourneo-match-status-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 12px}
+.tourneo-match-status-shortcuts button{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:10px 12px;text-align:left;border:1px solid #43627a;border-radius:12px;color:#e3f4ff;background:#162f45;cursor:pointer}
+.tourneo-match-status-shortcuts strong{font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.tourneo-match-status-shortcuts span{font-size:13px;font-weight:750;overflow-wrap:anywhere}
+.tourneo-match-status-shortcuts button[aria-pressed="true"]{border-color:#55d6bc;background:#145241}
+.tourneo-match-status-shortcuts button:disabled{opacity:.5;cursor:default}
+.tourneo-match-status-shortcuts button:focus-visible{outline:3px solid #8cebf7;outline-offset:2px}
+@media(max-width:600px){.tourneo-match-status-shortcuts{gap:6px}.tourneo-match-status-shortcuts button{min-height:64px;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding:8px 5px}.tourneo-match-status-shortcuts strong{font-size:20px}.tourneo-match-status-shortcuts span{font-size:12px;line-height:1.2}.tourneo-match-progress progress{max-width:none}}
+@media print{.tourneo-match-status-shortcuts{display:none!important}}

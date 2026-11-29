@@ -9,7 +9,7 @@ import { reperesAppel, type RepereAppel } from '@/lib/reperes-appel';
 import AttenteParticipants from "@/components/AttenteParticipants";
 import AppelTournoi from "@/components/AppelTournoi";
 import { supabase } from '@/lib/supabase';
-import {filtrerMatchsCockpit,statutMatchCockpit,type FiltreMatchsCockpit} from '@/lib/cockpit-tournoi';
+import {filtrerMatchsCockpit,statutMatchCockpit,prochainMatchPrioritaire,type FiltreMatchsCockpit} from '@/lib/cockpit-tournoi';
 export default function PlanningTournoi({ equipes, matchs, options, onChange, tournoiId, renderMatch, titreTour, detailsTour, valides = [] }: {
     tournoiId?: string;
     equipes: Equipe[];
@@ -99,6 +99,18 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
     }),[planning,matchs,validesSet]);
     const filtresActifs=Boolean(rechercheMatch.trim())||statutChoisi!=='tous'||terrainChoisi!==null;
     const aTraiter=lignes.filter(ligne=>ligne.statut!=='valide').length;
+    const comptes={
+      aValider:lignes.filter(ligne=>ligne.statut==='aValider').length,
+      saisieIncomplet:lignes.filter(ligne=>ligne.statut==='saisieIncomplet').length,
+      aJouer:lignes.filter(ligne=>ligne.statut==='aJouer').length,
+      valide:lignes.filter(ligne=>ligne.statut==='valide').length
+    };
+    const progression=matchs.length?Math.round(100*comptes.valide/matchs.length):0;
+    function filtrerRapide(statut:FiltreMatchsCockpit){
+      setRechercheMatch('');
+      setTerrainChoisi(null);
+      setStatutChoisi(actuel=>actuel===statut?'tous':statut);
+    }
     function basculerMatchsATraiter(){
       if(statutChoisi==='aTraiter'){
         reinitialiserFiltres();
@@ -110,7 +122,7 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
     }
     const visibles=useMemo(()=>filtrerMatchsCockpit(lignes,statutChoisi,rechercheMatch,terrainChoisi,equipes),[lignes,statutChoisi,rechercheMatch,terrainChoisi,equipes]);
     function allerAuPremierMatchATraiter(){
-      const premier=lignes.find(ligne=>ligne.statut!=='valide');
+      const premier=prochainMatchPrioritaire(lignes);
       if(!premier)return;
       setRechercheMatch('');
       setTerrainChoisi(null);
@@ -157,16 +169,31 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
     <AttenteParticipants equipes={equipes} matchs={matchs} options={options} valides={valides}/>
     {matchs.length>0&&<>
       <div className="tourneo-match-quickbar" aria-label={tr('Affichage rapide des matchs')}>
-        <span role="status" aria-live="polite">{tr('Matchs à traiter')} : <strong>{aTraiter} / {matchs.length}</strong></span>
+        <div className="tourneo-match-progress">
+          <span role="status" aria-live="polite">{tr('Matchs à traiter')} : <strong>{aTraiter} / {matchs.length}</strong></span>
+          <label htmlFor="tourneo-planning-progress">{trModele('{0}% des matchs validés',progression)}</label>
+          <progress id="tourneo-planning-progress" max={matchs.length} value={comptes.valide}>{progression}%</progress>
+        </div>
         <div className="tourneo-match-quick-actions">
-          {aTraiter>0&&<button type="button" onClick={allerAuPremierMatchATraiter}>{tr('Aller au premier match à traiter')}</button>}
+          {aTraiter>0&&<button type="button" onClick={allerAuPremierMatchATraiter}>{tr('Traiter le prochain match')}</button>}
           <button type="button" aria-pressed={statutChoisi==='aTraiter'} onClick={basculerMatchsATraiter}>
             {tr(statutChoisi==='aTraiter'?'Afficher tous les matchs':'Voir les matchs à traiter')}
           </button>
         </div>
       </div>
+      <div className="tourneo-match-status-shortcuts" aria-label={tr('Filtres rapides des matchs')}>
+        {([
+          ['aValider',tr('Scores à valider'),comptes.aValider],
+          ['saisieIncomplet',tr('Scores incomplets'),comptes.saisieIncomplet],
+          ['aJouer',tr('À jouer'),comptes.aJouer]
+        ] as const).map(([statut,libelle,nombre])=>
+          <button key={statut} type="button" aria-pressed={statutChoisi===statut}
+            onClick={()=>filtrerRapide(statut)} disabled={nombre===0&&statutChoisi!==statut}>
+            <strong>{nombre}</strong><span>{libelle}</span>
+          </button>)}
+      </div>
       <details className="tourneo-match-filter-panel">
-        <summary>{tr('Rechercher ou filtrer les matchs')}{filtresActifs&&statutChoisi!=='aTraiter'&&<span> · {tr('Filtres actifs')}</span>}</summary>
+        <summary>{tr('Rechercher ou filtrer les matchs')}{filtresActifs&&<span> · {tr('Filtres actifs')}</span>}</summary>
         <div className="tourneo-match-filters" role="search" aria-label={tr('Filtres des rencontres')}>
           <label>{tr('Rechercher un match')}<input type="search" value={rechercheMatch} placeholder={tr('Nom du joueur, équipe ou numéro')} onChange={e=>setRechercheMatch(e.target.value)}/></label>
           <label>{tr('Statut des matchs')}<select value={statutChoisi} onChange={e=>setStatutChoisi(e.target.value as FiltreMatchsCockpit)}>
