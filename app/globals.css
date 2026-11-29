@@ -865,3 +865,19 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
  .tourneo-score-validation-actions>button{width:100%!important;min-height:50px;padding:12px!important}
  .tourneo-score-validation-actions>span{justify-self:start}
 }
+
+/* Match V2 : les scores sont prioritaires, les outils secondaires restent disponibles. */
+.tourneo-match-advanced{min-width:145px}
+.tourneo-match-advanced>summary{cursor:pointer;user-select:none;min-height:40px;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;border:1px solid #4f6985;border-radius:10px;color:#d9ecff;font-size:12px;font-weight:800;background:#203b59}
+.tourneo-match-advanced>summary:focus-visible{outline:3px solid #7cebf9;outline-offset:3px}
+.tourneo-match-advanced[open]{width:100%}
+.tourneo-match-advanced-content{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:12px;padding:12px 0 1px}
+.tourneo-match-advanced-content .tourneo-unified-match-controls{flex-wrap:wrap}
+@media(max-width:600px){
+ .tourneo-match-advanced{width:100%}
+ .tourneo-match-advanced>summary{width:100%;justify-content:space-between;min-height:46px}
+ .tourneo-match-advanced-content{justify-content:flex-start;gap:12px}
+ .tourneo-match-advanced-content .tourneo-unified-match-controls{width:100%;justify-content:flex-start;gap:10px}
+ .tourneo-match-advanced-content .tourneo-unified-match-controls button{min-height:44px}
+}
+@media print{.tourneo-match-advanced{display:none!important}}

@@ -39,6 +39,12 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
    assert.ok(bounds.every(b=>b.width>=80&&b.height>=54), 'mobile score fields must be comfortable to tap: '+JSON.stringify(bounds));
    assert.ok(Math.abs(bounds[0].y-bounds[1].y)<12&&Math.abs(bounds[0].x-bounds[1].x)>40,'score fields remain side by side below the participant names');
  }
+ const optionsMatch=page.locator('.tourneo-unified-match').first().locator('details.tourneo-match-advanced');
+ assert.equal(await optionsMatch.getAttribute('open'),null,'Advanced match actions are hidden initially');
+ await optionsMatch.locator('summary').click();
+ await optionsMatch.getByRole('button',{name:'Annonce sur place'}).waitFor();
+ await optionsMatch.locator('select').waitFor();
+ await optionsMatch.locator('summary').click();
  const cockpit=page.locator('.tourneo-cockpit');
  await cockpit.getByRole('heading',{name:'Suivi du tournoi en direct'}).waitFor({timeout:30000});
  assert.equal(await cockpit.locator('.tourneo-cockpit-metrics>div').count(),4,'organizer match dashboard has four distinct status counters');

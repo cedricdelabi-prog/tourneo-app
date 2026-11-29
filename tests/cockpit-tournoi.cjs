@@ -79,4 +79,8 @@ const planningSource=fs.readFileSync(path.resolve(__dirname,'../components/Plann
 assert.ok(planningSource.includes("tourneo:voir-match"),'planner receives direct navigation to a match');
 assert.ok(planningSource.includes("filtrerMatchsCockpit("),'planner uses non-mutating pure filters');
 assert.ok(planningSource.includes("Effacer les filtres"),'filters have an explicit reset button');
+assert.match(planningSource,/<details className="tourneo-match-advanced">/,'Match-specific tools are not shown unless requested');
+assert.match(planningSource,/<summary>\{tr\("Options du match"\)\}<\/summary>/,'Disclosure of tools is clearly labeled');
+assert.match(planningSource,/Annonce sur place/,'In-person call is still available');
+assert.match(planningSource,/aria-label=\{tr\("Avancer le match"\)\}/,'Reordering has not disappeared');
 console.log('Tourneo V2 cockpit : validated scores, pending validation, incomplete entries, planning order, actions and safe fallback : OK');

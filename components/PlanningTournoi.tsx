@@ -163,14 +163,36 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
                 const texte = `Match sur le terrain ${c.terrain} : ${nom(m.equipe1Id)} contre ${nom(m.equipe2Id)}.`;
                 return <article id={`organisateur-match-${m.id}`} tabIndex={-1} data-cible={matchCible===m.id?'true':undefined} className={`tourneo-unified-match${valides.includes(m.id) ? ' is-validated' : ''}${glisse === m.id ? ' is-dragging' : ''}`} key={m.id} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (glisse !== null)
                     deplacer(glisse, m.id); setGlisse(null); }}>
-          <div className="tourneo-unified-match-toolbar"><span className="tourneo-match-status" data-statut={statutMatchCockpit(m,validesSet)}>{etiquetteStatut(statutMatchCockpit(m,validesSet))}</span><div className="tourneo-match-schedule"><label className="tourneo-terrain-select"><span>{tr("Terrain")}</span><select aria-label={trModele("Terrain du match {0}", m.id)} value={terrainDisponible(m.terrain, options.terrains) ? String(m.terrain) : 'auto'} disabled={valides.includes(m.id)} onChange={e => choisirTerrain(m.id, e.target.value === 'auto' ? undefined : Number(e.target.value))}><option value="auto">{tr("Auto \u00B7 ")}{c.terrain}</option>{Array.from({ length: options.terrains }, (_, i) => i + 1).map(n => <option key={n} value={n}>{tr("Terrain ")}{n}</option>)}</select></label>{m.terrain !== undefined && !terrainDisponible(m.terrain, options.terrains) && <small>{tr("Ancien terrain indisponible \u00B7 calcul automatique")}</small>}<span>{heureCreneau(c.debut, options.depart)} <small>{tr("estim\u00E9")}</small></span></div><div className="tourneo-unified-match-controls">
-            <span className="tourneo-drag-handle" draggable={!filtresActifs&&!valides.includes(m.id)} onDragStart={e => { if (valides.includes(m.id))
-                    e.preventDefault();
-                else
-                    setGlisse(m.id); }} onDragEnd={() => setGlisse(null)} title={tr("Glisser pour réorganiser les matchs du tour")}><svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">{[4, 10, 16].flatMap(y => [4, 10].map(x => <circle key={`${x}:${y}`} cx={x} cy={y} r="1.3"/>))}</svg></span>
-            <button type="button" aria-label={tr("Avancer le match")} disabled={filtresActifs || valides.includes(m.id) || !avant || avant.journee !== m.journee || valides.includes(avant.matchId)} onClick={() => deplacer(m.id, avant.matchId)}>↑</button><button type="button" aria-label={tr("Reculer le match")} disabled={filtresActifs || valides.includes(m.id) || !apres || apres.journee !== m.journee || valides.includes(apres.matchId)} onClick={() => deplacer(m.id, apres.matchId)}>↓</button>
-            <button type="button" className="tourneo-open-call" aria-expanded={annonceId === m.id} aria-controls={annonceId === m.id ? `annonce-${m.id}` : undefined} onClick={e => { boutonAnnonce.current = e.currentTarget; setAnnonceId(annonceId === m.id ? null : m.id); setCopie(''); }}>{tr("Annonce sur place")}</button>
-          </div></div>
+          <div className="tourneo-unified-match-toolbar">
+            <span className="tourneo-match-status" data-statut={statutMatchCockpit(m,validesSet)}>{etiquetteStatut(statutMatchCockpit(m,validesSet))}</span>
+            <div className="tourneo-match-schedule"><span>{trModele('Terrain {0}',c.terrain)} · {heureCreneau(c.debut,options.depart)} <small>{tr('estimé')}</small></span></div>
+            <details className="tourneo-match-advanced">
+              <summary>{tr("Options du match")}</summary>
+              <div className="tourneo-match-advanced-content">
+                <label className="tourneo-terrain-select"><span>{tr("Terrain")}</span>
+                  <select aria-label={trModele("Terrain du match {0}",m.id)} value={terrainDisponible(m.terrain,options.terrains)?String(m.terrain):'auto'} disabled={valides.includes(m.id)} onChange={e=>choisirTerrain(m.id,e.target.value==='auto'?undefined:Number(e.target.value))}>
+                    <option value="auto">{tr("Auto · ")}{c.terrain}</option>
+                    {Array.from({length:options.terrains},(_,i)=>i+1).map(n=><option key={n} value={n}>{tr("Terrain ")}{n}</option>)}
+                  </select>
+                </label>
+                {m.terrain!==undefined&&!terrainDisponible(m.terrain,options.terrains)&&<small>{tr("Ancien terrain indisponible · calcul automatique")}</small>}
+                <div className="tourneo-unified-match-controls">
+                  <span className="tourneo-drag-handle" draggable={!filtresActifs&&!valides.includes(m.id)}
+                    onDragStart={e=>{if(valides.includes(m.id))e.preventDefault();else setGlisse(m.id);}}
+                    onDragEnd={()=>setGlisse(null)} title={tr("Glisser pour réorganiser les matchs du tour")}>
+                    <svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">{[4,10,16].flatMap(y=>[4,10].map(x=><circle key={`${x}:${y}`} cx={x} cy={y} r="1.3"/>))}</svg>
+                  </span>
+                  <button type="button" aria-label={tr("Avancer le match")} disabled={filtresActifs||valides.includes(m.id)||!avant||avant.journee!==m.journee||valides.includes(avant.matchId)} onClick={()=>deplacer(m.id,avant.matchId)}>↑</button>
+                  <button type="button" aria-label={tr("Reculer le match")} disabled={filtresActifs||valides.includes(m.id)||!apres||apres.journee!==m.journee||valides.includes(apres.matchId)} onClick={()=>deplacer(m.id,apres.matchId)}>↓</button>
+                  <button type="button" className="tourneo-open-call" aria-expanded={annonceId===m.id}
+                    aria-controls={annonceId===m.id?`annonce-${m.id}`:undefined}
+                    onClick={e=>{boutonAnnonce.current=e.currentTarget;setAnnonceId(annonceId===m.id?null:m.id);setCopie('');}}>
+                    {tr("Annonce sur place")}
+                  </button>
+                </div>
+              </div>
+            </details>
+          </div>
           <div className="tourneo-unified-match-content">{renderMatch ? renderMatch(m, reperes) : <><h3>{nom(m.equipe1Id)} — {nom(m.equipe2Id)}</h3><div className="tourneo-player-markers">{reperes.map(r => <span key={r.id} className={`tourneo-player-marker is-${r.statut}`}>{r.nom} · {r.statut === 'profil' ? tr('Profil lié') : r.statut === 'sur_place' ? tr('Sans profil lié') : tr('Profil non vérifié')}</span>)}</div></>}</div>
           {annonceId === m.id && <div id={`annonce-${m.id}`} ref={panneau} tabIndex={-1} className="tourneo-announcement v2-no-print"><strong>{tr("Annonce \u00E0 faire sur place")}</strong><p>{tr(texte)}</p><p className="tourneo-announcement-warning">{tr("Cette annonce et sa copie n\u2019envoient aucune notification. L\u2019envoi dans Tourneo se fait s\u00E9par\u00E9ment ci-dessous.")}</p><button type="button" onClick={async () => { try {
                     await navigator.clipboard.writeText(texte);
