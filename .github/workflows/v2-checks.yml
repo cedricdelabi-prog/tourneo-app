@@ -11,6 +11,8 @@ on:
       - 'app/sitemap.ts'
       - 'components/DemandeAvisTourneo.tsx'
       - 'app/dashboard/page.tsx'
+      - 'app/aide/page-content.tsx'
+      - 'tests/aide-demarrage.cjs'
       - 'lib/dashboard-intuitif.ts'
       - 'tests/dashboard-intuitif.cjs'
       - 'tests/creation-simplifiee.cjs'
@@ -219,6 +221,8 @@ jobs:
         run: node tests/creation-simplifiee.cjs
       - name: Vérifier les nouveaux textes en quatre langues
         run: node tests/traductions-simplicite.cjs
+      - name: Vérifier le guide de démarrage rapide
+        run: node tests/aide-demarrage.cjs
       - name: Vérifier la demande d'avis limitée par compte et sans lien V1
         run: node tests/avis-tourneo.cjs
       - name: Vérifier l'appel dans Tourneo et les noms à prévenir sur place
