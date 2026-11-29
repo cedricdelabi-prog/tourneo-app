@@ -58,6 +58,7 @@ import { synchroniserTournoi, lireRevision, type VersionTournoi } from "@/lib/sy
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
 import { normaliserSaisieScore } from "@/lib/saisie-score";
+import { bilanCockpitTournoi,prochainMatchApres } from "@/lib/cockpit-tournoi";
 import { archiverAvantChargementCloud,lireArchiveConflit,supprimerArchiveConflit } from "@/lib/archive-conflit";
 import TourneoBrand from "@/components/TourneoBrand";
 import TourneoNav from "@/components/TourneoNav";
@@ -223,6 +224,16 @@ export default function TournoiPage() {
     const [messageCodeJoueur, setMessageCodeJoueur] = useState("");
     const [creationEtape, setCreationEtape] = useState<"configuration" | "participants" | "communication">("configuration");
     const [matchsValides, setMatchsValides] = useState<number[]>([]);
+    const [matchApresValidation,setMatchApresValidation] = useState<number|null>(null);
+    const navigationMatchs=useMemo(()=>bilanCockpitTournoi(matchs,matchsValides,optionsV2).liste,[matchs,matchsValides,optionsV2]);
+    useEffect(()=>{
+        if(matchApresValidation===null||!pret||onglet!=='matchs'||!matchs.some(m=>m.id===matchApresValidation))return;
+        const timer=window.setTimeout(()=>{
+            window.dispatchEvent(new CustomEvent('tourneo:voir-match',{detail:{id:matchApresValidation}}));
+            setMatchApresValidation(null);
+        },140);
+        return ()=>window.clearTimeout(timer);
+    },[matchApresValidation,pret,onglet,matchs]);
     const [ajoutMoiEnCours, setAjoutMoiEnCours] = useState(false);
     const [souvenirOuvert, setSouvenirOuvert] = useState(false);
     const [podiumPhotoUrl, setPodiumPhotoUrl] = useState("");
@@ -1077,7 +1088,7 @@ export default function TournoiPage() {
         ];
     }
     function changerSport(valeur: string) { setSportChoisi(true);if(valeur===sport)return;setSport(valeur); setOptionsV2(o => ({ ...o, ...reglesPourSport(valeur) })); }
-    function validerScore(match: Match) {
+    function validerScore(match: Match,continuer=false) {
         if (!/^(0|[1-9]\d*)$/.test(match.score1) || !/^(0|[1-9]\d*)$/.test(match.score2) || !Number.isSafeInteger(Number(match.score1)) || !Number.isSafeInteger(Number(match.score2))) {
             alert(tr("Saisissez les deux scores avant de valider."));
             return;
@@ -1093,8 +1104,22 @@ export default function TournoiPage() {
             return;
         }
         const nouveauxValides = [...new Set([...matchsValides, match.id])];
+        const matchsApresValidation=avancerTournoiSiPossible(matchs,nouveauxValides);
         setMatchsValides(nouveauxValides);
-        setMatchs(avancerTournoiSiPossible(matchs, nouveauxValides));
+        setMatchs(matchsApresValidation);
+        if(continuer){
+            const prochain=prochainMatchApres(bilanCockpitTournoi(matchsApresValidation,nouveauxValides,optionsV2).liste,match.id);
+            if(prochain){
+                setOnglet('matchs');
+                setMatchApresValidation(prochain.id);
+            }
+        }
+    }
+    function ouvrirMatchSuivant(id:number){
+        const prochain=prochainMatchApres(navigationMatchs,id);
+        if(!prochain)return;
+        setOnglet('matchs');
+        setMatchApresValidation(prochain.id);
     }
     function corrigerScore(match: Match) {
         const toursSuivants = matchs.some((item) => item.journee > match.journee);
@@ -2588,10 +2613,14 @@ ${lienPartage}`,
                       {match.branche && <div style={styles.matchMeta}>{libelleBranche}</div>}
                       {optionsV2.score === "sets" && <SaisieManches match={match} gagnantes={optionsV2.setsGagnants} disabled={!editable} onChange={manches => changerManches(match, manches)}/>}
                       {nulInterdit && <div style={styles.inlineWarning}>{tr("Un vainqueur est requis pour poursuivre la phase finale.")}</div>}
-                      {!matchsValides.includes(match.id) && <div className="tourneo-score-actions"><button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match)}>{tr("Valider ce résultat")}</button></div>}
-                      {matchsValides.includes(match.id) && (<div className="tourneo-score-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                      {!matchsValides.includes(match.id) && <div className="tourneo-score-actions tourneo-score-validation-actions">
+                          <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match,true)}>{tr("Valider et passer au suivant")}</button>
+                          <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.ghostButton} onClick={() => validerScore(match)}>{tr("Valider sans changer de match")}</button>
+                        </div>}
+                      {matchsValides.includes(match.id) && (<div className="tourneo-score-actions tourneo-score-validation-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                           <span style={{ ...styles.pill, color: "#9EF4C5" }}>{tr("Résultat validé")}</span>
-                          <button style={styles.ghostButton} onClick={() => corrigerScore(match)}>{tr("Modifier le r\u00E9sultat")}</button>
+                          {prochainMatchApres(navigationMatchs,match.id)&&<button type="button" style={styles.secondaryButton} onClick={()=>ouvrirMatchSuivant(match.id)}>{tr("Match suivant")}</button>}
+                          <button type="button" style={styles.ghostButton} onClick={() => corrigerScore(match)}>{tr("Modifier le résultat")}</button>
                         </div>)}
             </>;
             }}/>}

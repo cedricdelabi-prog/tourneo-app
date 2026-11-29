@@ -206,5 +206,9 @@ export const traductionsSimplicite:Record<string,{en:string;nl:string;de:string}
   "Voir les matchs": {"en":"View matches","nl":"Wedstrijden bekijken","de":"Spiele ansehen"},
   "Prochain match à jouer": {"en":"Next match to play","nl":"Volgende te spelen wedstrijd","de":"Nächstes Spiel"},
   "Voir ce match": {"en":"View this match","nl":"Deze wedstrijd bekijken","de":"Dieses Spiel ansehen"},
-  "Résultats à traiter": {"en":"Results to review","nl":"Te verwerken resultaten","de":"Ergebnisse zur Prüfung"}
+  "Résultats à traiter": {"en":"Results to review","nl":"Te verwerken resultaten","de":"Ergebnisse zur Prüfung"},
+  "Valider et passer au suivant": {"en":"Confirm and open next","nl":"Bevestigen en volgende openen","de":"Bestätigen und nächstes Spiel öffnen"},
+  "Valider sans changer de match": {"en":"Confirm and stay here","nl":"Bevestigen en hier blijven","de":"Bestätigen und hier bleiben"},
+  "Match suivant": {"en":"Next match","nl":"Volgende wedstrijd","de":"Nächstes Spiel"},
+  "Modifier le résultat": {"en":"Edit result","nl":"Resultaat aanpassen","de":"Ergebnis korrigieren"}
 };

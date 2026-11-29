@@ -44,6 +44,22 @@ export function prochainMatchAJouer(liste:readonly MatchCockpit[]):MatchCockpit|
  return liste.find(ligne=>ligne.statut==='aJouer')||null;
 }
 
+/**
+ * Find the next unfinished match in the existing scheduling order. Avoid
+ * switching to a different game until the current result has been validated.
+ * If all later games are complete, resume an earlier unfinished game.
+ * A result is never edited, confirmed or saved by this navigation helper.
+ */
+export function prochainMatchApres(liste:readonly MatchCockpit[],matchId:number):{id:number;retourDebut:boolean}|null {
+ const index=liste.findIndex(ligne=>ligne.match.id===matchId);
+ if(index<0)return null;
+ const eligible=(ligne:MatchCockpit)=>ligne.match.id!==matchId&&ligne.statut!=='valide';
+ const suivant=liste.slice(index+1).find(eligible);
+ if(suivant)return{id:suivant.match.id,retourDebut:false};
+ const restant=liste.slice(0,index).find(eligible);
+ return restant?{id:restant.match.id,retourDebut:true}:null;
+}
+
 export type FiltreMatchsCockpit=StatutCockpit|'tous';
 const rechercheNormalisee=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
 

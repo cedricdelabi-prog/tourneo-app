@@ -60,6 +60,10 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
  await cockpit.getByRole('button',{name:'Voir le prochain match'}).click();
  await page.locator('.tourneo-unified-match[data-cible="true"]').waitFor({timeout:12000});
  assert.equal(await page.locator('.tourneo-unified-match').count(),matchs.length,'priority action resets filters and opens the target');
+ const matchDejaValide=page.locator('.tourneo-unified-match.is-validated').first();
+ await matchDejaValide.getByRole('button',{name:'Match suivant',exact:true}).click();
+ await page.locator('.tourneo-unified-match[data-cible="true"]:not(.is-validated)').waitFor({timeout:12000});
+ assert.equal(db.donnees.matchs[0].score1,'13','Navigation to next never changes confirmed results');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'match filters fit mobile viewport');
  await cockpit.getByRole('button',{name:'Gérer un imprévu'}).click();
  const incident=page.locator('.tourneo-assistant').filter({hasText:'Gérer un imprévu'});

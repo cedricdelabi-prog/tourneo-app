@@ -9,7 +9,7 @@ function load(nom){
  new Function('require','module','exports',js)((id)=>id.startsWith('@/')?load(id):require(id),module,module.exports);
  return module.exports;
 }
-const {bilanCockpitTournoi,statutMatchCockpit,filtrerMatchsCockpit,prochainMatchAJouer}=load('lib/cockpit-tournoi');
+const {bilanCockpitTournoi,statutMatchCockpit,filtrerMatchsCockpit,prochainMatchAJouer,prochainMatchApres}=load('lib/cockpit-tournoi');
 const {OPTIONS_V2}=load('lib/options-v2');
 const options={...OPTIONS_V2,terrains:2,duree:10,repos:0,depart:''};
 const m=(id,score1='',score2='',ordre=id)=>({id,equipe1Id:'e'+id*2,equipe2Id:'e'+(id*2+1),score1,score2,journee:1,ordre});
@@ -26,6 +26,12 @@ assert.equal(bilan.prioritaire?.match.id,2,'complete unconfirmed result first');
 assert.equal(bilan.prioritaire?.statut,'aValider');
 assert.equal(prochainMatchAJouer(bilan.liste)?.match.id,4,'Next unplayed match is independent of review priority');
 assert.equal(prochainMatchAJouer(bilan.liste)?.statut,'aJouer','Never mistake an unconfirmed score for the next unplayed game');
+assert.deepEqual(prochainMatchApres(bilan.liste,1),{id:2,retourDebut:false},'Confirmed match opens next unfinished fixture in schedule order');
+assert.deepEqual(prochainMatchApres(bilan.liste,2),{id:3,retourDebut:false},'An incomplete score is eligible for review');
+assert.deepEqual(prochainMatchApres(bilan.liste,4),{id:5,retourDebut:false},'Remaining score needing attention is selected');
+assert.deepEqual(prochainMatchApres(bilan.liste,5),{id:2,retourDebut:true},'Return to an earlier unfinished match only after later games');
+assert.equal(prochainMatchApres(bilan.liste,99999),null,'An unknown match never redirects');
+assert.equal(prochainMatchApres(bilan.liste.filter(x=>x.statut==='valide'),1),null,'No false navigation if all other matches are confirmed');
 assert.equal(prochainMatchAJouer(bilan.liste.filter(x=>x.statut==='valide')),null,'No false upcoming game if everything is confirmed');
 assert.equal(JSON.stringify(matchs),initial,'dashboard does not change scores');
 const partiel=bilanCockpitTournoi(matchs,[1,2],options);
@@ -58,6 +64,11 @@ assert.equal(JSON.stringify(matchs),initial,'filtering does not change any resul
 const component=fs.readFileSync(path.resolve(__dirname,'../components/ProchaineActionTournoi.tsx'),'utf8');
 assert.ok(component.includes('tourneo:voir-match'),'dashboard opens the matching score card');
 assert.ok(component.includes('surImprevu'),'incident access is integrated');
+const pageSource=fs.readFileSync(path.resolve(__dirname,'../app/tournoi/[id]/page.tsx'),'utf8');
+assert.match(pageSource,/Valider et passer au suivant/,'An explicit single-action validation plus next is available');
+assert.match(pageSource,/Valider sans changer de match/,'Organizers can validate without navigation');
+assert.match(pageSource,/const matchsApresValidation=avancerTournoiSiPossible\(matchs,nouveauxValides\)/,'New rounds are generated before deciding where to navigate');
+assert.match(pageSource,/if\(continuer\)\{/,'Only explicit continue triggers a navigation after successful validation');
 assert.ok(component.includes('Prochain match à jouer'),'Upcoming fixture remains visible when another issue has priority');
 assert.ok(component.includes('<details className="tourneo-cockpit-queue">'),'Detailed queue starts collapsed for beginners');
 assert.ok(component.includes("nombreUrgences=bilan.aValider+bilan.saisiesIncompletes"),'The collapsed count includes all issues');
