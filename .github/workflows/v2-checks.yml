@@ -124,6 +124,8 @@ on:
       - 'app/tournoi/[id]/affiche/page.tsx'
       - 'app/globals.css'
       - 'app/profil/page.tsx'
+      - 'components/OfflineV2.tsx'
+      - 'tests/offline-v2.cjs'
       - 'lib/photo-profil.ts'
       - 'tests/photo-profil.cjs'
       - 'tests/profil.cjs'
@@ -196,6 +198,8 @@ jobs:
         run: node tests/photo-profil.cjs && node tests/profil.cjs
       - name: Vérifier les alertes iPhone installées et les appareils multiples
         run: node tests/alertes-ui.cjs
+      - name: Vérifier le statut hors connexion puis la reprise
+        run: node tests/offline-v2.cjs
       - name: Vérifier l'écran TV
         run: npm run test:tv
       - name: Vérifier les scénarios d'imprévus
