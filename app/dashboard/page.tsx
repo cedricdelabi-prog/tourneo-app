@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
+import Link from "next/link";
+import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard} from "@/lib/dashboard-intuitif";
 import { tournoiEstTermine } from "@/lib/resultats";
 import { normaliserOptionsV2, type OptionsV2 } from "@/lib/options-v2";
 import type { Equipe, Match as MatchTournoi } from "@/types";
@@ -36,6 +38,7 @@ export default function DashboardPage() {
     const [recherche, setRecherche] = useState("");
     const [filtre, setFiltre] = useState<"tous" | "encours" | "termines">("tous");
     const [chargement, setChargement] = useState(true);
+    const [erreurChargement, setErreurChargement] = useState("");
     const [menuOuvert, setMenuOuvert] = useState<string | null>(null);
     const [cacheCompte, setCacheCompte] = useState("");
     useEffect(() => {
@@ -57,6 +60,7 @@ export default function DashboardPage() {
         };
     }, []);
     async function charger() {
+        setErreurChargement("");
         const { data: sessionData } = await supabase.auth.getSession();
         const user = sessionData.session?.user;
         if (!user) {
@@ -81,6 +85,7 @@ export default function DashboardPage() {
             .order("created_at", { ascending: false });
         if (error) {
             console.error("Erreur chargement tournois :", error.message);
+            setErreurChargement("Impossible d’actualiser les tournois. Si une ancienne liste apparaît, elle peut ne pas être à jour.");
             setChargement(false);
             return;
         }
@@ -96,7 +101,7 @@ export default function DashboardPage() {
         const matchs = t.donnees?.matchs ?? [];
         const joues = matchs.filter((m) => m.score1 !== "" && m.score1 !== undefined && m.score2 !== "" && m.score2 !== undefined).length;
         const termine = tournoiEstTermine(t.donnees?.formatTournoi || "complet", t.donnees?.equipes || [], matchs, normaliserOptionsV2(t.donnees?.optionsV2), t.donnees?.matchsValides);
-        return { matchs, joues, termine, progression: matchs.length ? Math.round((joues / matchs.length) * 100) : 0 };
+        return { matchs, joues, termine, statut:statutTournoiDashboard({cree:t.donnees?.cree,matchs:matchs.length,termine}), progression: matchs.length ? Math.round((joues / matchs.length) * 100) : 0 };
     }
     async function supprimerTournoi(id: string) {
         if (!confirm(tr("Supprimer définitivement ce tournoi ?")))
@@ -147,19 +152,20 @@ export default function DashboardPage() {
         window.location.href = "/login";
     }
     const stats = useMemo(() => {
-        const termines = tournois.filter((t) => etat(t).termine).length;
-        const encours = tournois.filter((t) => {
-            const e = etat(t);
-            return e.matchs.length > 0 && !e.termine;
-        }).length;
-        const participants = tournois.reduce((sum, t) => sum + (t.donnees?.equipes?.length ?? 0), 0);
-        return { termines, encours, participants };
+        const statuts=tournois.map(t=>etat(t).statut);
+        return {
+            termines:statuts.filter(s=>s==='termine').length,
+            encours:statuts.filter(s=>s==='en_cours').length,
+            brouillons:statuts.filter(s=>s==='brouillon').length,
+        };
     }, [tournois]);
+    const prochain=useMemo(()=>choisirTournoiAReprendre(tournois,t=>etat(t).statut),[tournois]);
+    const resumeProchain=prochain?etat(prochain):null;
     const resultats = useMemo(() => {
         return tournois.filter((t) => {
             const e = etat(t);
             const rechercheOk = t.nom.toLowerCase().includes(recherche.toLowerCase());
-            const filtreOk = filtre === "tous" || (filtre === "termines" ? e.termine : e.matchs.length > 0 && !e.termine);
+            const filtreOk = filtre === "tous" || (filtre === "termines" ? e.statut==='termine' : e.statut!=='termine');
             return rechercheOk && filtreOk;
         });
     }, [tournois, recherche, filtre]);
@@ -246,6 +252,18 @@ export default function DashboardPage() {
               padding: 10px 6px !important;
             }
 
+            .dashboard-hero-actions {
+              width: 100% !important;
+              display: grid !important;
+              grid-template-columns: 1fr !important;
+              gap: 10px !important;
+            }
+            .dashboard-hero-secondary {
+              text-align: center;
+              min-height: 48px;
+              display: grid !important;
+              place-items: center;
+            }
             .dashboard-grid {
               grid-template-columns: 1fr !important;
             }
@@ -259,27 +277,37 @@ export default function DashboardPage() {
 
         <TourneoNav active="dashboard" onLogout={logout} primaryLabel={tr("Créer un tournoi")} primaryHref="/tournoi/nouveau"/>
 
-        <section style={s.createHero} className="dashboard-create-hero">
+        <section style={s.createHero} className="dashboard-create-hero" aria-label={tr(prochain?"Continuer votre tournoi":"Créer votre premier tournoi")}>
           <div>
-            <span style={s.eyebrow}>{tr("Cr\u00E9er maintenant")}</span>
-            <h1 style={s.title}>{tr("Lancez votre prochain tournoi.")}</h1>
-            <p style={s.muted}>{tr("Configurez le format, ajoutez les participants et partagez les r\u00E9sultats depuis un seul endroit.")}</p>
+            <span style={s.eyebrow}>{tr(prochain?"Votre prochaine étape":"Démarrer simplement")}</span>
+            <h1 style={s.title}>{tr(prochain?"Reprenez là où vous en êtes.":"Organisez votre premier tournoi.")}</h1>
+            <p style={s.muted}>{prochain
+              ? <>{tr(prochain.nom)} · {tr(resumeProchain?.statut==='brouillon'?"En préparation : ajoutez les participants, puis lancez votre tournoi.":"En cours : suivez les matchs, saisissez les scores et partagez les résultats.")}</>
+              : tr("1. Choisissez votre sport. 2. Ajoutez les participants. 3. Lancez et partagez les matchs.")}</p>
           </div>
-          <button className="dashboard-big-create" style={s.bigCreate} onClick={() => (window.location.href = "/tournoi/nouveau")}>{tr("Cr\u00E9er un tournoi \u2192")}</button>
+          <div style={s.heroActions} className="dashboard-hero-actions">
+            <button className="dashboard-big-create" style={s.bigCreate} onClick={() => (window.location.href = prochain?`/tournoi/${prochain.id}`:"/tournoi/nouveau")}>
+              {tr(prochain?actionTournoiDashboard(resumeProchain!.statut,resumeProchain!.joues,resumeProchain!.matchs.length):"Créer mon premier tournoi")} →
+            </button>
+            {prochain&&<Link className="dashboard-hero-secondary" href="/tournoi/nouveau" style={s.heroSecondary}>{tr("Créer un autre tournoi")}</Link>}
+            <Link className="dashboard-hero-secondary" href="/aide" style={s.heroHelp}>{tr("Comment ça marche ?")}</Link>
+          </div>
         </section>
+
+        {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 
         <section style={s.metrics} className="dashboard-metrics">
           <div><span>{tr("Tournois")}</span><strong>{tournois.length}</strong></div>
+          <div><span>{tr("À préparer")}</span><strong>{stats.brouillons}</strong></div>
           <div><span>{tr("En cours")}</span><strong>{stats.encours}</strong></div>
-          <div><span>{tr("Termin\u00E9s")}</span><strong>{stats.termines}</strong></div>
-          <div><span>{tr("Participants")}</span><strong>{stats.participants}</strong></div>
+          <div><span>{tr("Terminés")}</span><strong>{stats.termines}</strong></div>
         </section>
 
         <section style={s.toolbar} className="dashboard-toolbar">
-          <input style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
+          <input type="search" aria-label={tr("Rechercher un tournoi")} style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
           <div style={s.filters}>
-            {(["tous", "encours", "termines"] as const).map((f) => (<button key={f} onClick={() => setFiltre(f)} style={{ ...s.filter, ...(filtre === f ? s.filterActive : {}) }}>
-                {f === "tous" ? tr("Tous") : f === "encours" ? tr("En cours") : tr("Terminés")}
+            {(["tous", "encours", "termines"] as const).map((f) => (<button key={f} type="button" aria-pressed={filtre===f} onClick={() => setFiltre(f)} style={{ ...s.filter, ...(filtre === f ? s.filterActive : {}) }}>
+                {f === "tous" ? tr("Tous") : f === "encours" ? tr("À suivre") : tr("Terminés")}
               </button>))}
           </div>
         </section>
@@ -291,12 +319,12 @@ export default function DashboardPage() {
             return (<article key={t.id} style={{ ...s.card, ...(e.termine ? s.cardFinished : {}) }}>
                 <div style={s.cardTop}>
                   <div style={s.badges}>
-                    <span style={s.badge}>{tr(FORMAT[format])}</span>
-                    <span style={s.badgeSoft}>{SPORT[t.sport ?? "multisport"] ?? t.sport}</span>
-                    {e.termine && <span style={s.finishedBadge}>{tr("CL\u00D4TUR\u00C9")}</span>}
+                    <span style={e.statut==='termine'?s.finishedBadge:e.statut==='brouillon'?s.draftBadge:s.activeBadge}>{tr(e.statut==='termine'?"Terminé":e.statut==='brouillon'?"À préparer":"En cours")}</span>
+                    <span style={s.badge}>{tr(FORMAT[format]||format)}</span>
+                    <span style={s.badgeSoft}>{tr(SPORT[t.sport ?? "multisport"] ?? t.sport ?? "Autre")}</span>
                   </div>
                   <div style={{ position: "relative" }} onClick={(event) => event.stopPropagation()}>
-                    <button style={s.menu} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
+                    <button type="button" style={s.menu} aria-label={tr("Options du tournoi")+" : "+t.nom} aria-expanded={menuOuvert===t.id} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
                     {menuOuvert === t.id && (<div style={s.menuPanel}>
                         <button onClick={() => renommerTournoi(t)}>{tr("Renommer")}</button>
                         <button onClick={() => supprimerTournoi(t.id)}>{tr("Supprimer")}</button>
@@ -312,17 +340,21 @@ export default function DashboardPage() {
                   <span><b>{e.joues}/{e.matchs.length}</b>{tr(" matchs")}</span>
                 </div>
 
-                <div style={s.progressLabel}><span>{tr("Progression")}</span><strong>{e.progression}%</strong></div>
+                <div style={s.progressLabel}><span>{tr("Scores saisis")}</span><strong>{e.joues}/{e.matchs.length}</strong></div>
                 <div style={s.progress}><div style={{ ...s.progressFill, width: `${e.progression}%`, ...(e.termine ? s.progressFinished : {}) }}/></div>
 
                 <button style={{ ...s.open, ...(e.termine ? s.openFinished : {}) }} onClick={() => (window.location.href = `/tournoi/${t.id}`)}>
-                  {e.termine ? tr("Voir les résultats") : tr("Ouvrir le tournoi")} →
+                  {tr(actionTournoiDashboard(e.statut,e.joues,e.matchs.length))} →
                 </button>
               </article>);
         })}
         </section>
 
-        {resultats.length === 0 && <div style={s.empty}>{tr("Aucun tournoi ne correspond \u00E0 ce filtre.")}</div>}
+        {resultats.length===0&&<div style={s.empty}>
+          {tournois.length===0
+            ? <><p>{tr("Vous n’avez pas encore de tournoi. Commencez par choisir un sport, puis ajoutez les participants.")}</p><Link href="/tournoi/nouveau" style={s.emptyLink}>{tr("Créer mon premier tournoi")}</Link></>
+            : <><p>{tr("Aucun tournoi dans cette sélection.")}</p><button type="button" onClick={()=>{setRecherche("");setFiltre("tous");}} style={s.emptyReset}>{tr("Voir tous mes tournois")}</button></>}
+        </div>}
       </div>
     </main>);
 }
@@ -334,7 +366,11 @@ const s: Record<string, CSSProperties> = {
     eyebrow: { color: "#72E7FF", fontSize: 10, fontWeight: 900, letterSpacing: 1.5, textTransform: "uppercase" },
     title: { margin: "7px 0", fontSize: "clamp(34px,6vw,62px)", lineHeight: 1.02 },
     muted: { color: "#8799AF", lineHeight: 1.55 },
-    bigCreate: { padding: "15px 19px", borderRadius: 16, border: 0, background: "linear-gradient(135deg,#7C5CFF,#3B82F6,#22D3EE)", color: "white", fontWeight: 1000, fontSize: 16, cursor: "pointer", whiteSpace: "nowrap" },
+    bigCreate: { padding: "15px 19px", borderRadius: 16, border: 0, background: "linear-gradient(135deg,#7C5CFF,#3B82F6,#22D3EE)", color: "white", fontWeight: 900, fontSize: 16, cursor: "pointer", whiteSpace: "normal", minHeight: 48 },
+    heroActions: { display:"flex", flexDirection:"column", alignItems:"stretch", gap:8, minWidth:220, maxWidth:320 },
+    heroSecondary: {color:"#DDE8FF",border:"1px solid rgba(148,163,184,.28)",borderRadius:12,padding:"11px 14px",fontWeight:750,textAlign:"center",textDecoration:"none"},
+    heroHelp: {color:"#9BDFFF",borderRadius:12,padding:"9px 12px",fontWeight:700,textAlign:"center",textDecoration:"underline"},
+    loadWarning: {display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap",padding:15,background:"rgba(245,158,11,.09)",border:"1px solid rgba(245,158,11,.4)",borderRadius:14,color:"#FDE68A",marginBottom:14},
     metrics: { display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 14 },
     cardStats: { display: "flex", justifyContent: "space-between", gap: 10, color: "#9CB0C7", fontSize: 13, flexWrap: "wrap" },
     toolbar: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, margin: "16px 0", flexWrap: "wrap" },
@@ -349,7 +385,9 @@ const s: Record<string, CSSProperties> = {
     badges: { display: "flex", gap: 6, flexWrap: "wrap" },
     badge: { padding: "5px 8px", borderRadius: 999, background: "rgba(34,211,238,.10)", color: "#8DEBFF", fontSize: 10, fontWeight: 900 },
     badgeSoft: { padding: "5px 8px", borderRadius: 999, background: "rgba(255,255,255,.055)", color: "#A6B5C9", fontSize: 10, fontWeight: 800 },
-    finishedBadge: { padding: "5px 8px", borderRadius: 999, background: "linear-gradient(135deg,#C89035,#E7C46D)", color: "#17120A", fontSize: 9, fontWeight: 1000, letterSpacing: .7 },
+    finishedBadge: { padding: "5px 8px", borderRadius: 999, background: "linear-gradient(135deg,#C89035,#E7C46D)", color: "#17120A", fontSize: 10, fontWeight: 900 },
+    draftBadge: { padding: "5px 8px", borderRadius: 999, background: "rgba(191,219,254,.14)", border:"1px solid rgba(191,219,254,.28)", color:"#DBEAFE", fontSize:10, fontWeight:850 },
+    activeBadge: { padding: "5px 8px", borderRadius: 999, background: "rgba(52,211,153,.13)", border:"1px solid rgba(52,211,153,.32)", color:"#A7F3D0",fontSize:10,fontWeight:850 },
     menu: { border: 0, borderRadius: 10, background: "rgba(255,255,255,.06)", color: "#C5D0DD", cursor: "pointer", padding: "6px 9px" },
     menuPanel: { position: "absolute", right: 0, top: 34, zIndex: 30, width: 130, display: "grid", gap: 4, padding: 6, borderRadius: 13, background: "#0B1424", border: "1px solid rgba(148,163,184,.16)" },
     cardTitle: { fontSize: 25, margin: "18px 0 3px", overflowWrap: "anywhere" },
@@ -360,6 +398,8 @@ const s: Record<string, CSSProperties> = {
     progressFinished: { background: "linear-gradient(90deg,#B47A25,#F0D48A)" },
     open: { width: "100%", marginTop: 16, padding: 13, border: 0, borderRadius: 14, background: "linear-gradient(135deg,#3B82F6,#22D3EE)", color: "white", fontWeight: 1000, cursor: "pointer" },
     openFinished: { background: "linear-gradient(135deg,#B47A25,#E8C56C)", color: "#18120A" },
-    empty: { marginTop: 20, padding: 30, textAlign: "center", color: "#8192A8", border: "1px dashed rgba(148,163,184,.14)", borderRadius: 20 },
+    empty: { marginTop: 20, padding: 30, textAlign: "center", color: "#C3D3E5", border: "1px dashed rgba(148,163,184,.3)", borderRadius: 20 },
+    emptyLink: {display:"inline-block",marginTop:8,padding:"12px 18px",borderRadius:12,background:"#3B82F6",color:"#fff",textDecoration:"none",fontWeight:800},
+    emptyReset: {padding:"12px 18px",borderRadius:12,background:"#172D4A",border:"1px solid #6887B5",color:"#fff",fontWeight:800,cursor:"pointer"},
 };
 Object.assign(s.metrics, {});

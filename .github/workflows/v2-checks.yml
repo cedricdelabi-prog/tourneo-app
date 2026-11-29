@@ -10,6 +10,9 @@ on:
       - 'app/manifest.ts'
       - 'app/sitemap.ts'
       - 'components/DemandeAvisTourneo.tsx'
+      - 'app/dashboard/page.tsx'
+      - 'lib/dashboard-intuitif.ts'
+      - 'tests/dashboard-intuitif.cjs'
       - 'components/AppelTournoi.tsx'
       - 'tests/appels-ui.cjs'
       - 'lib/avis-tourneo.ts'
@@ -207,6 +210,8 @@ jobs:
         run: node tests/affiche-donnees.cjs && node tests/affiche-phases.cjs
       - name: Vérifier les outils roulette, chrono et pile ou face
         run: node tests/outils.cjs
+      - name: Vérifier le tableau de bord intuitif et les brouillons
+        run: node tests/dashboard-intuitif.cjs
       - name: Vérifier la demande d'avis limitée par compte et sans lien V1
         run: node tests/avis-tourneo.cjs
       - name: Vérifier l'appel dans Tourneo et les noms à prévenir sur place
