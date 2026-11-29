@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,type KeyboardEvent} from "react";
 import {useLangue,type Langue} from "@/lib/langue";
 import {usePathname} from "next/navigation";
 
@@ -61,13 +61,13 @@ export default function AccessibiliteUniverselle(){
   if(nom==="gestes")setChoix({taille:"normal",contraste:false,lecture:false,cibles:true,mouvement:true});
  }
  function ouvrir(){
-  if(!dialogue.current)return;
+  if(!dialogue.current||dialogue.current.open)return;
   dialogue.current.showModal();
   setOuvert(true);
  }
  function fermer(){dialogue.current?.close();}
  function fermerEtat(){setOuvert(false);declencheur.current?.focus();}
- function appuiClavier(event:React.KeyboardEvent<HTMLDialogElement>){
+ function appuiClavier(event:KeyboardEvent<HTMLDialogElement>){
   if(event.key==="Escape"&&parle)stopper();
  }
  function stopper(){

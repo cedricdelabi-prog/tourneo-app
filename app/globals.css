@@ -978,3 +978,6 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-access-panel fieldset{min-width:0}
 .tourneo-access-panel button{overflow-wrap:anywhere}
 @media(max-width:360px){.tourneo-access-size{grid-template-columns:1fr}.tourneo-access-actions{display:grid;grid-template-columns:1fr}}
+
+/* TV signage stays distraction-free and never shows the floating accessibility widget. */
+body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .tourneo-access-trigger{display:none!important}
