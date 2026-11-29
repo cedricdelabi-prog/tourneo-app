@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const source=fs.readFileSync('app/tournoi/[id]/page.tsx','utf8');
+const begin=source.indexOf('aria-label={tr("Étapes de création")}');
+const end=source.indexOf('{creationEtape === "configuration" ?',begin);
+assert.ok(begin>=0&&end>begin,'Creation steps are rendered');
+const stages=source.slice(begin,end);
+for(const label of ['1 · Sport','2 · Participants','3 · Partager','Étape 1 sur 3','Étape 2 sur 3','Étape 3 sur 3'])assert.ok(stages.includes(label),label);
+assert.ok(stages.includes('aria-current={creationEtape==="configuration"?"step":undefined}'),'Current stage accessible');
+const posNom=source.indexOf('htmlFor="tournoi-nom"'),posFormat=source.indexOf('id="tournoi-format"'),posHelp=source.indexOf('Besoin d’aide pour choisir le format ?');
+assert.ok(posNom>=0&&posFormat>posNom&&posHelp>posFormat,'Name and sport before format advice');
+const p=source.indexOf('Personnaliser la date, le lieu, le planning et les règles');
+const options=source.indexOf('<OptionsTournoiV2',p),last=source.indexOf('</details>',p);
+assert.ok(p>=0&&options>p&&last>options,'Advanced rules are optional and collapsible');
+assert.match(source,/Vous n’avez pas besoin de remplir tous les réglages/);
+assert.match(stages,/disabled=\{!configurationComplete\}/,'Cannot skip mandatory setup');
+console.log('Création V2 : étapes Sport / Participants / Partager, conseils à la demande et réglages facultatifs : OK');
