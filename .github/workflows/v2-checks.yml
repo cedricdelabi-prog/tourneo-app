@@ -9,6 +9,9 @@ on:
       - 'app/robots.ts'
       - 'app/manifest.ts'
       - 'app/sitemap.ts'
+      - 'components/DemandeAvisTourneo.tsx'
+      - 'lib/avis-tourneo.ts'
+      - 'tests/avis-tourneo.cjs'
       - 'components/EcranTV.tsx'
       - 'components/ImprevusTournoi.tsx'
       - 'components/ProchaineActionTournoi.tsx'
@@ -198,6 +201,8 @@ jobs:
         run: node tests/affiche-donnees.cjs && node tests/affiche-phases.cjs
       - name: Vérifier les outils roulette, chrono et pile ou face
         run: node tests/outils.cjs
+      - name: Vérifier la demande d'avis limitée par compte et sans lien V1
+        run: node tests/avis-tourneo.cjs
       - name: Vérifier la photo de profil sur iPhone et les sauvegardes du profil
         run: node tests/photo-profil.cjs && node tests/profil.cjs
       - name: Vérifier les alertes iPhone installées et les appareils multiples
