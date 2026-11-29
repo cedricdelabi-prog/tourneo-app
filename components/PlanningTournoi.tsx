@@ -109,6 +109,19 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
       }
     }
     const visibles=useMemo(()=>filtrerMatchsCockpit(lignes,statutChoisi,rechercheMatch,terrainChoisi,equipes),[lignes,statutChoisi,rechercheMatch,terrainChoisi,equipes]);
+    function allerAuPremierMatchATraiter(){
+      const premier=lignes.find(ligne=>ligne.statut!=='valide');
+      if(!premier)return;
+      setRechercheMatch('');
+      setTerrainChoisi(null);
+      setStatutChoisi('aTraiter');
+      setMatchCible(premier.match.id);
+      window.setTimeout(()=>{
+        const fiche=document.getElementById(`organisateur-match-${premier.match.id}`);
+        fiche?.scrollIntoView({behavior:'smooth',block:'center'});
+        fiche?.focus({preventScroll:true});
+      },120);
+    }
     const idsVisibles=new Set(visibles.map(ligne=>ligne.match.id));
     function reinitialiserFiltres(){setRechercheMatch('');setStatutChoisi('tous');setTerrainChoisi(null);}
     const etiquettes={tous:tr('Tous les matchs'),aTraiter:tr('Matchs à traiter'),aValider:tr('Scores à valider'),saisieIncomplet:tr('Scores incomplets'),aJouer:tr('À jouer'),valide:tr('Validés')};
@@ -145,9 +158,12 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
     {matchs.length>0&&<>
       <div className="tourneo-match-quickbar" aria-label={tr('Affichage rapide des matchs')}>
         <span role="status" aria-live="polite">{tr('Matchs à traiter')} : <strong>{aTraiter} / {matchs.length}</strong></span>
-        <button type="button" aria-pressed={statutChoisi==='aTraiter'} onClick={basculerMatchsATraiter}>
-          {tr(statutChoisi==='aTraiter'?'Afficher tous les matchs':'Voir les matchs à traiter')}
-        </button>
+        <div className="tourneo-match-quick-actions">
+          {aTraiter>0&&<button type="button" onClick={allerAuPremierMatchATraiter}>{tr('Aller au premier match à traiter')}</button>}
+          <button type="button" aria-pressed={statutChoisi==='aTraiter'} onClick={basculerMatchsATraiter}>
+            {tr(statutChoisi==='aTraiter'?'Afficher tous les matchs':'Voir les matchs à traiter')}
+          </button>
+        </div>
       </div>
       <details className="tourneo-match-filter-panel">
         <summary>{tr('Rechercher ou filtrer les matchs')}{filtresActifs&&statutChoisi!=='aTraiter'&&<span> · {tr('Filtres actifs')}</span>}</summary>
