@@ -10,6 +10,8 @@ on:
       - 'app/manifest.ts'
       - 'app/sitemap.ts'
       - 'components/DemandeAvisTourneo.tsx'
+      - 'components/AppelTournoi.tsx'
+      - 'tests/appels-ui.cjs'
       - 'lib/avis-tourneo.ts'
       - 'tests/avis-tourneo.cjs'
       - 'components/EcranTV.tsx'
@@ -203,6 +205,8 @@ jobs:
         run: node tests/outils.cjs
       - name: Vérifier la demande d'avis limitée par compte et sans lien V1
         run: node tests/avis-tourneo.cjs
+      - name: Vérifier l'appel dans Tourneo et les noms à prévenir sur place
+        run: node tests/appels-ui.cjs
       - name: Vérifier la photo de profil sur iPhone et les sauvegardes du profil
         run: node tests/photo-profil.cjs && node tests/profil.cjs
       - name: Vérifier les alertes iPhone installées et les appareils multiples

@@ -2,7 +2,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
-let hooks=[],cursor=0,effects=[],calls=[],dropResponse=false;
+let hooks=[],cursor=0,effects=[],calls=[],dropResponse=false,copie='';
+Object.defineProperty(global,'navigator',{configurable:true,value:{clipboard:{async writeText(v){copie=v;}}}});
 let participants=[{participant_id:'a',nom:'Alice',statut:'disponible'},{participant_id:'b',nom:'Bob',statut:'sans_profil'}];
 const react={useSyncExternalStore: (_subscribe,read)=>read(),
  useState(v){const i=cursor++;if(!(i in hooks))hooks[i]=v;return[hooks[i],next=>{hooks[i]=typeof next==='function'?next(hooks[i]):next;}];},
@@ -30,6 +31,10 @@ async function run(){
  render();await tick();let tree=render();
  assert.ok(calls.every(c=>c.args.p_envoyer===false),'opening a match must never send calls');
  assert.match(text(tree),/BobÀ prévenir sur place/);assert.match(text(tree),/AliceEnvoi possible/);
+ assert.match(text(tree),/À prévenir sur place : 2/,'Two players without phone alert are highlighted');
+ await button(tree,'Copier les noms à appeler sur place').props.onClick();
+ tree=render();assert.match(copie,/Alice/);assert.match(copie,/Bob/);
+ assert.match(text(tree),/Liste des personnes à prévenir sur place copiée/);
  const send=button(tree,'Envoyer dans Tourneo').props.onClick;send();send();await tick();tree=render();
  assert.equal(calls.filter(c=>c.args.p_envoyer).length,1,'rapid clicks send only one request');
  assert.match(text(tree),/Déposé dans Tourneo · non marqué comme lu/);

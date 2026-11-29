@@ -27,6 +27,7 @@ export default function AppelTournoi({ tournoiId, matchId }: {
     const [participants, setParticipants] = useState<Appel[]>([]);
     const [erreur, setErreur] = useState(''), [message, setMessage] = useState('');
     const [occupe, setOccupe] = useState(false), [envoi, setEnvoi] = useState(false), [pret, setPret] = useState(false);
+    const [listeASelectionner,setListeASelectionner] = useState('');
     const requete = useRef<symbol | null>(null), generation = useRef(0);
     const charger = useCallback(async (envoyer: boolean) => {
         if (requete.current)
@@ -69,11 +70,31 @@ export default function AppelTournoi({ tournoiId, matchId }: {
         return () => { generation.current++; requete.current = null; clearInterval(timer); };
     }, [charger]);
     const disponible = participants.some(p => p.statut === 'disponible');
+    // A participant without mobile/e-mail alerts may still receive an in-app
+    // call, but the organizer should also plan an in-person announcement.
+    const surPlace = participants.filter(p =>
+      p.statut === 'sans_profil' || p.statut === 'desactive' || p.statut === 'temporise'
+      || ((p.statut === 'disponible' || p.statut === 'depose')
+        && !p.canal_android && !p.canal_push && !p.canal_email));
+    async function copierAppelsSurPlace(){
+      if(!surPlace.length)return;
+      const noms=surPlace.map(p=>p.nom).join('\n');
+      setListeASelectionner('');
+      try{
+        await navigator.clipboard.writeText(noms);
+        setMessage('Liste des personnes à prévenir sur place copiée.');
+      }catch{
+        setListeASelectionner(noms);
+        setMessage('Copie indisponible. Sélectionnez les noms ci-dessous pour les copier.');
+      }
+    }
     return <section className="tourneo-digital-call"><h3>{tr("Appel dans Tourneo")}</h3>
     <p>{tr('Les appels apparaissent dans Activité. Les alertes externes dépendent des choix et de l’appareil du destinataire. Une transmission ne confirme pas la réception.')}</p>
     {!pret && !erreur && <p role="status">{tr("V\u00E9rification des destinataires\u2026")}</p>}
+    {pret && <p className="tourneo-call-summary" role="status">{tr('Appels lus : ')}<strong>{participants.filter(p=>p.statut==='lu').length}</strong>{tr(' · Déposés et en attente : ')}<strong>{participants.filter(p=>p.statut==='depose').length}</strong>{tr(' · À prévenir sur place : ')}<strong>{surPlace.length}</strong></p>}
     <ul>{participants.map(p => <li key={p.participant_id}><strong>{p.nom}</strong><span className={`tourneo-call-state is-${p.statut}`}>{tr(LIBELLES[p.statut]) || tr('État non vérifié')}</span>{p.statut !== 'sans_profil' && <small>{tr((p.canal_push || p.canal_android) ? 'Appareil enregistré pour les alertes' : 'Aucune alerte téléphone enregistrée')}{(p.envoi_android || p.envoi_push) && <span> · {tr(({attente:'Transmission en attente',traitement:'Transmission en cours',transmis:'Transmis au service d’alerte',annule:'Transmission annulée',echec:'Échec de transmission'} as Record<string,string>)[p.envoi_android || p.envoi_push || ''] || 'État non vérifié')}</span>}{p.canal_email && <span> · {tr('E-mail sportif activé')}</span>}</small>}</li>)}</ul>
     {tr(erreur) && <p role="alert">{tr(erreur)}</p>}{tr(message) && <p role="status">{tr(message)}</p>}
+    {pret && surPlace.length>0 && <div className="tourneo-call-on-site"><p>{tr('Pour ces participants, une notification téléphone n’est pas confirmée : prévoyez aussi un appel sur place.')}</p><button type="button" disabled={occupe} onClick={() => void copierAppelsSurPlace()}>{tr('Copier les noms à appeler sur place')}</button>{listeASelectionner && <textarea readOnly aria-label={tr('Noms à copier manuellement')} value={listeASelectionner} rows={Math.min(7,surPlace.length+1)}/>}</div>}
     <div><button type="button" disabled={occupe || !pret || !disponible || Boolean(erreur)} onClick={() => void charger(true)}>{envoi ? tr('Envoi…') : tr('Envoyer dans Tourneo')}</button><button type="button" disabled={occupe} onClick={() => void charger(false)}>{occupe && !envoi ? tr('Vérification…') : tr('Actualiser l’état')}</button></div>
     <small>{tr("Un seul appel par compte et par match. Les joueurs absents de Tourneo restent \u00E0 pr\u00E9venir sur place.")}</small>
   </section>;
