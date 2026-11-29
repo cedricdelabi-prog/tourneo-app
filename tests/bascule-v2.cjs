@@ -246,12 +246,14 @@ console.log('Tourneo V2 : lancement bloqué sans sauvegarde/restauration/accord,
   for (const domaine of ['http://www.tourneo.org', 'https://tourneo.org', 'https://www.tourneo.org/', 'https://example.org']) {
     assert.equal(liens(true, domaine).ORIGINE_PUBLIQUE_V2, 'https://tourneo-app.vercel.app');
   }
-  assert.match(lire('lib/affiche-pronostics.ts'), /HOTE_PUBLIC_V2/);
-  assert.match(lire('lib/flyers-a6.ts'), /HOTE_PUBLIC_V2/);
-  assert.doesNotMatch(lire('lib/flyers-a6.ts'), /tourneo-app\.vercel\.app/);
-  assert.match(lire('app/tournoi/[id]/affiches/resultats/page.tsx'), /HOTE_PUBLIC_V2/);
-  assert.doesNotMatch(lire('app/tournoi/[id]/affiches/resultats/page.tsx'), /tourneo-app\.vercel\.app/);
-  assert.doesNotMatch(lire('lib/affiche-pronostics.ts'), /tourneo-app\.vercel\.app/);
+  // Only the QR/link generator uses the deployment host; print footers show the Tourneo identity.
+  assert.doesNotMatch(lire('lib/affiche-pronostics.ts'), /HOTE_PUBLIC_V2/);
+  assert.doesNotMatch(lire('lib/flyers-a6.ts'), /HOTE_PUBLIC_V2/);
+  assert.doesNotMatch(lire('app/tournoi/[id]/affiches/resultats/page.tsx'), /HOTE_PUBLIC_V2/);
+  for(const nom of ['lib/affiche-pronostics.ts','lib/flyers-a6.ts','app/tournoi/[id]/affiches/resultats/page.tsx']){
+    assert.doesNotMatch(lire(nom), /tourneo-app\.vercel\.app/);
+    assert.match(lire(nom), /Créez\. Jouez\. Gagnez\./,'Tourneo identity in '+nom);
+  }
   assert.match(lire('capacitor.config.ts'), /https:\/\/tourneo-v2-test\.vercel\.app/);
   assert.match(lire('app/login/page.tsx'), /window\.location\.origin/);
   console.log('Tourneo V2 : origine de domaine, QR codes, affiches et isolement test/production : OK');
