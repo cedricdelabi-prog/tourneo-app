@@ -21,7 +21,7 @@ const{genererMatchs}=load('lib/tournoi.ts'),{OPTIONS_V2}=load('lib/options-v2.ts
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'communication fits the viewport');
  assert.equal(new URL(page.url()).searchParams.get('etape'),'communication','communication route remains active');
 
- await page.getByRole('button',{name:'1 · Configuration',exact:true}).click();
+ await page.getByRole('button',{name:'1 · Sport',exact:true}).click();
  await page.getByLabel('Nom du tournoi',{exact:true}).waitFor();
 await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage:true});await page.getByRole('heading',{name:'Créer votre tournoi',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:`tests/screenshots/creation-mobile-${width}.png`});
  const tournoiAvantReprise=structuredClone(db);db.donnees.cree=false;
