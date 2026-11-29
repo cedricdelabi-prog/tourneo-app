@@ -201,5 +201,10 @@ export const traductionsSimplicite:Record<string,{en:string;nl:string;de:string}
   "Tournoi": {"en":"Tournament","nl":"Toernooi","de":"Turnier"},
   "Créer un tournoi": {"en":"Create a tournament","nl":"Toernooi aanmaken","de":"Turnier erstellen"},
   "Aide": {"en":"Help","nl":"Hulp","de":"Hilfe"},
-  "Outils": {"en":"Tools","nl":"Hulpmiddelen","de":"Werkzeuge"}
+  "Outils": {"en":"Tools","nl":"Hulpmiddelen","de":"Werkzeuge"},
+  "Aucune rencontre en attente. Consultez le classement ou le bilan.": {"en":"No matches are waiting. Check the standings or summary.","nl":"Er wachten geen wedstrijden meer. Bekijk de rangschikking of het overzicht.","de":"Keine Spiele warten mehr. Sehen Sie sich die Tabelle oder die Zusammenfassung an."},
+  "Voir les matchs": {"en":"View matches","nl":"Wedstrijden bekijken","de":"Spiele ansehen"},
+  "Prochain match à jouer": {"en":"Next match to play","nl":"Volgende te spelen wedstrijd","de":"Nächstes Spiel"},
+  "Voir ce match": {"en":"View this match","nl":"Deze wedstrijd bekijken","de":"Dieses Spiel ansehen"},
+  "Voir les {0} résultats à traiter": {"en":"Show {0} results to review","nl":"Toon {0} te verwerken resultaten","de":"{0} zu prüfende Ergebnisse anzeigen"}
 };

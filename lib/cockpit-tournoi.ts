@@ -37,6 +37,13 @@ export function bilanCockpitTournoi(matchs:readonly Match[],valides:readonly num
  };
 }
 
+/** Show the next unplayed fixture separately from scores awaiting review.
+ * The list was already sorted by the schedule; do not reorder data here.
+ */
+export function prochainMatchAJouer(liste:readonly MatchCockpit[]):MatchCockpit|null{
+ return liste.find(ligne=>ligne.statut==='aJouer')||null;
+}
+
 export type FiltreMatchsCockpit=StatutCockpit|'tous';
 const rechercheNormalisee=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
 

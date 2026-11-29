@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {tr,trModele,useLangue} from '@/lib/langue';
-import {bilanCockpitTournoi} from '@/lib/cockpit-tournoi';
+import {bilanCockpitTournoi,prochainMatchAJouer} from '@/lib/cockpit-tournoi';
 import {heureCreneau} from '@/lib/planning';
 import {nomParticipant} from '@/lib/rotation';
 import {supabase} from '@/lib/supabase';
@@ -33,7 +33,9 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
  const bilan=useMemo(()=>bilanCockpitTournoi(matchs,valides,options),[matchs,valides,options]);
  if(!bilan.total&&!termine)return null;
  const prioritaire=bilan.prioritaire;
+ const prochain=prochainMatchAJouer(bilan.liste);
  const urgences=bilan.liste.filter(ligne=>ligne.statut==='aValider'||ligne.statut==='saisieIncomplet').slice(0,5);
+ const nombreUrgences=bilan.aValider+bilan.saisiesIncompletes;
  function ouvrirMatch(id:number){
   surOnglet('matchs');
   window.dispatchEvent(new CustomEvent('tourneo:voir-match',{detail:{id}}));
@@ -45,9 +47,10 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
   statut==='saisie'?trModele('{0} score(s) à compléter',bilan.saisiesIncompletes):
   statut==='bilan'?tr('Le tournoi est terminé. Préparez votre affiche de résultats.'):
   statut==='prochain'?tr('Les prochaines rencontres sont prêtes à être suivies.'):
-  tr('Le tournoi est prêt à démarrer.');
+  tr('Aucune rencontre en attente. Consultez le classement ou le bilan.');
  const action=arbitres?tr('Vérifier les propositions'):statut==='validation'?tr('Vérifier ce résultat'):
-  statut==='saisie'?tr('Compléter ce score'):statut==='bilan'?tr('Partager le bilan'):tr('Voir le prochain match');
+  statut==='saisie'?tr('Compléter ce score'):statut==='bilan'?tr('Partager le bilan'):
+  statut==='prochain'?tr('Voir le prochain match'):tr('Voir les matchs');
  function ouvrirPriorite(){
   if(arbitres){surOnglet('arbitrage');return;}
   if(statut==='bilan'){surPartage();return;}
@@ -83,8 +86,16 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
    </div>
    <button type="button" onClick={ouvrirPriorite}>{action}</button>
   </div>
-  {urgences.length>0&&<div className="tourneo-cockpit-queue">
-    <h3>{tr('Résultats à traiter en priorité')}</h3>
+  {prochain && (arbitres || prioritaire?.match.id!==prochain.match.id) && !termine && <div className="tourneo-cockpit-upcoming">
+   <div>
+    <h3>{tr('Prochain match à jouer')}</h3>
+    <p>{nomParticipant(prochain.match.equipe1Id,equipes)} / {nomParticipant(prochain.match.equipe2Id,equipes)}</p>
+    {prochain.creneau&&<small>{trModele('Terrain {0}',prochain.creneau.terrain)} · {heureCreneau(prochain.creneau.debut,options.depart)}</small>}
+   </div>
+   <button type="button" onClick={()=>ouvrirMatch(prochain.match.id)}>{tr('Voir ce match')}</button>
+  </div>}
+  {urgences.length>0&&<details className="tourneo-cockpit-queue">
+    <summary>{trModele('Voir les {0} résultats à traiter',nombreUrgences)}</summary>
     <ol>{urgences.map(item=><li key={item.match.id}>
       <div><strong>{nomParticipant(item.match.equipe1Id,equipes)} / {nomParticipant(item.match.equipe2Id,equipes)}</strong>
        <small>{item.statut==='aValider'?tr('Résultat à valider'):tr('Score incomplet')}
@@ -92,8 +103,8 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
        </small></div>
       <button type="button" aria-label={trModele('Ouvrir le match {0}',item.match.id)} onClick={()=>ouvrirMatch(item.match.id)}>{tr('Voir le match')}</button>
     </li>)}</ol>
-    {(bilan.aValider+bilan.saisiesIncompletes)>urgences.length&&<p>{trModele('{0} autres résultats à traiter dans le planning',bilan.aValider+bilan.saisiesIncompletes-urgences.length)}</p>}
-  </div>}
+    {nombreUrgences>urgences.length&&<p>{trModele('{0} autres résultats à traiter dans le planning',nombreUrgences-urgences.length)}</p>}
+  </details>}
   <div className="tourneo-cockpit-tools">
    <button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>
    <Link href={`/tournoi/${encodeURIComponent(id)}/tv`}>{tr('Piloter l’écran TV')}</Link>

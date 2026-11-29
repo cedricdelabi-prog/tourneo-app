@@ -9,7 +9,7 @@ function load(nom){
  new Function('require','module','exports',js)((id)=>id.startsWith('@/')?load(id):require(id),module,module.exports);
  return module.exports;
 }
-const {bilanCockpitTournoi,statutMatchCockpit,filtrerMatchsCockpit}=load('lib/cockpit-tournoi');
+const {bilanCockpitTournoi,statutMatchCockpit,filtrerMatchsCockpit,prochainMatchAJouer}=load('lib/cockpit-tournoi');
 const {OPTIONS_V2}=load('lib/options-v2');
 const options={...OPTIONS_V2,terrains:2,duree:10,repos:0,depart:''};
 const m=(id,score1='',score2='',ordre=id)=>({id,equipe1Id:'e'+id*2,equipe2Id:'e'+(id*2+1),score1,score2,journee:1,ordre});
@@ -24,6 +24,9 @@ assert.equal(bilan.aJouer,1);
 assert.equal(bilan.progression,20);
 assert.equal(bilan.prioritaire?.match.id,2,'complete unconfirmed result first');
 assert.equal(bilan.prioritaire?.statut,'aValider');
+assert.equal(prochainMatchAJouer(bilan.liste)?.match.id,4,'Next unplayed match is independent of review priority');
+assert.equal(prochainMatchAJouer(bilan.liste)?.statut,'aJouer','Never mistake an unconfirmed score for the next unplayed game');
+assert.equal(prochainMatchAJouer(bilan.liste.filter(x=>x.statut==='valide')),null,'No false upcoming game if everything is confirmed');
 assert.equal(JSON.stringify(matchs),initial,'dashboard does not change scores');
 const partiel=bilanCockpitTournoi(matchs,[1,2],options);
 assert.equal(partiel.prioritaire?.match.id,3,'unfinished score before new match');
@@ -55,6 +58,9 @@ assert.equal(JSON.stringify(matchs),initial,'filtering does not change any resul
 const component=fs.readFileSync(path.resolve(__dirname,'../components/ProchaineActionTournoi.tsx'),'utf8');
 assert.ok(component.includes('tourneo:voir-match'),'dashboard opens the matching score card');
 assert.ok(component.includes('surImprevu'),'incident access is integrated');
+assert.ok(component.includes('Prochain match à jouer'),'Upcoming fixture remains visible when another issue has priority');
+assert.ok(component.includes('<details className="tourneo-cockpit-queue">'),'Detailed queue starts collapsed for beginners');
+assert.ok(component.includes("nombreUrgences=bilan.aValider+bilan.saisiesIncompletes"),'The collapsed count includes all issues');
 const planningSource=fs.readFileSync(path.resolve(__dirname,'../components/PlanningTournoi.tsx'),'utf8');
 assert.ok(planningSource.includes("tourneo:voir-match"),'planner receives direct navigation to a match');
 assert.ok(planningSource.includes("filtrerMatchsCockpit("),'planner uses non-mutating pure filters');
