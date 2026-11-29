@@ -1,5 +1,5 @@
 {
-  "date": "13 novembre 2026",
+  "date": "29 novembre 2026 (suivi actualisé, grille reconstituée)",
   "methode": "Grille reconstituée. Numérotation 1–74 proposée à partir des thèmes utilisateur et du périmètre déjà travaillé ; 75 retrouvé ; 76–87 fournis/retrouvés. Pas une reproduction de la liste initiale.",
   "definitions": {
     "Développée": "Fonction intégrée dans la V2, contrôlée dans le code ou par des tests locaux. Ce statut ne remplace pas tous les essais réels.",
@@ -618,7 +618,7 @@
       "evolution": "Utilisation sur iPhone",
       "statut": "À tester",
       "preuve": "app/manifest.ts ; app/login/page.tsx",
-      "reste": "Parcours Safari/iPhone et installation écran d’accueil à vérifier sur appareil réel.",
+      "reste": "PWA V2 installée sur un iPhone de test et abonnement Web Push présent dans Supabase V2. Vérifier encore le parcours Safari complet, la réception quand l’application est fermée et l’ouverture depuis la notification sur l’appareil réel.",
       "origine": "Reconstituée à partir des thèmes validés"
     },
     {
@@ -672,7 +672,7 @@
       "evolution": "E-mails sportifs et notifications téléphone application fermée",
       "statut": "Partiellement développée",
       "preuve": "components/AlertesExternes.tsx ; supabase/functions/notifications-tourneo ; supabase/tests/alertes_externes_v2.sql ; tests/notifications-externes.cjs",
-      "reste": "Web Push actif. Code Android compilé et serveur déployé ; configuration Firebase du binaire V2 et compte de service à fournir, expéditeur e-mail vérifié à configurer. Essais de réception sur vrai téléphone non réalisés.",
+      "reste": "Configuration e-mail Resend active et logo officiel dans les messages ; envois de test e-mail et Web Push transmis côté serveur le 29/11/2026. Réception/application fermée à confirmer sur iPhone ; notification Android native et binaire Firebase à valider sur appareil.",
       "origine": "Reconstituée à partir des thèmes validés"
     },
     {
@@ -744,7 +744,7 @@
       "evolution": "Appel des joueurs pour leur prochain match",
       "statut": "À tester",
       "preuve": "components/AppelTournoi.tsx ; tests/appels-ui.cjs ; supabase/tests/appels_v2.sql",
-      "reste": "Dépôt privé, consentement et état marqué comme lu développés. Parcours réel entre comptes à confirmer ; pas de push application fermée.",
+      "reste": "Dépôt privé, consentement et état marqué comme lu développés. Serveur d’alertes V2 opérationnel ; parcours réel d’appel entre deux comptes, puis réception application fermée, à confirmer.",
       "origine": "Numéro fourni par le récapitulatif utilisateur"
     },
     {

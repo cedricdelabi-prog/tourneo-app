@@ -1,6 +1,6 @@
 # Tourneo V2 — cahier de suivi reconstitué
 
-État au 12 novembre 2026. Branche `tourneo-v2-dev`, environnement `tourneo-v2-test`.
+Grille initialement reconstituée le 12 novembre 2026, suivi révisé le 29 novembre 2026. Branche `tourneo-v2-dev`, environnement `tourneo-v2-test`.
 
 Grille reconstituée. Numérotation 1–74 proposée à partir des thèmes utilisateur et du périmètre déjà travaillé ; 75 retrouvé ; 76–87 fournis/retrouvés. Pas une reproduction de la liste initiale.
 
@@ -11,11 +11,20 @@ Les points 86 et 87 sont des priorités ajoutées qui recoupent plusieurs foncti
 | Statut | Nombre |
 |---|---:|
 | Développée | 81 |
-| Partiellement développée | 0 |
 | Partiellement développée | 1 |
 | À tester | 3 |
 
 **Ces nombres mesurent la présente grille reconstituée. Ils ne certifient pas un nombre terminé dans une liste historique 1–75 que nous ne possédons pas intégralement.**
+
+## Mise à jour opérationnelle du 29 novembre 2026
+
+- Alertes sportives : clés Resend et adresse d’envoi configurées dans **Supabase V2 uniquement**. Essais d’envoi e-mail et Web Push transmis côté serveur ; réception réelle sur tous les modèles de téléphones non certifiée.
+- Présentation des e-mails : logo officiel Tourneo, couleurs de l’application, message contextualisé et lien de consultation.
+- Affiches : pieds de page harmonisés sur la signature Tourneo, et résultats peu nombreux agrandis pour l’impression.
+- Outils : message d’erreur des sons corrigé pour la roulette et le pile ou face.
+- Photos : tâche de purge planifiée active dans Supabase V2, derniers appels planifiés indiqués comme réussis.
+- Toujours à confirmer sur appareils ou entre plusieurs comptes : appareil photo du profil (46), iPhone complet (67), alertes Android natives et application fermée (73), appels de joueurs (81), reprise des situations contradictoires hors connexion (86).
+- **Interdit pour l’instant :** publier sur la V1/branche `main` ou basculer les données de production sans sauvegarde, restauration vérifiée et décision explicite.
 
 ## Lecture des statuts
 
@@ -96,13 +105,13 @@ Source du périmètre : récapitulatif transmis par l’utilisateur dans cette c
 | 64 | Résultats et partage | Feuilles vierges et pointage papier | Développée | [app/tournoi/[id]/imprimer/page.tsx](../app/tournoi/[id]/imprimer/page.tsx) ; [tests/impression.cjs](../tests/impression.cjs) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
 | 65 | Résultats et partage | Historique des inscriptions, arbitrages et participations | Développée | [app/activite/page.tsx](../app/activite/page.tsx) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
 | 66 | Expérience et accès | Affichage responsive smartphone, tablette et ordinateur | Développée | [tests/espaces-browser.cjs](../tests/espaces-browser.cjs) | Chromium 320/390/768/1366 px : outils, statistiques, arbitrage, joueur et profil sans débordement. Essais physiques suivis aux points 46 et 67. |
-| 67 | Expérience et accès | Utilisation sur iPhone | À tester | [app/manifest.ts](../app/manifest.ts) ; [app/login/page.tsx](../app/login/page.tsx) | Parcours Safari/iPhone et installation écran d’accueil à vérifier sur appareil réel. |
+| 67 | Expérience et accès | Utilisation sur iPhone | À tester | [app/manifest.ts](../app/manifest.ts) ; [app/login/page.tsx](../app/login/page.tsx) | PWA V2 installée sur un iPhone de test et abonnement Web Push présent dans Supabase V2. Vérifier encore le parcours Safari complet, la réception quand l’application est fermée et l’ouverture depuis la notification sur l’appareil réel. |
 | 68 | Expérience et accès | Utilisation sur Android et distribution de la V2 | Développée | [capacitor.config.ts](../capacitor.config.ts) ; [android/app/build.gradle](../android/app/build.gradle) ; [android/app/src/main/AndroidManifest.xml](../android/app/src/main/AndroidManifest.xml) | APK de test V2 compilé, identifiant distinct de la V1, caméra avec accord Android. Installation réelle à confirmer ; aucune publication Google Play annoncée. |
 | 69 | Expérience et accès | Navigation commune et retours cohérents | Développée | [components/TourneoNav.tsx](../components/TourneoNav.tsx) ; [components/TourneoRetour.tsx](../components/TourneoRetour.tsx) | Inclut la fusion planning/scores/appels en une fiche de match, demandée pendant les essais. |
 | 70 | Expérience et accès | Application gratuite et suppression des publicités | Développée | [app](../app) ; [components](../components) | Aucun paiement ou espace publicitaire dans la V2. Tous les modes restent gratuits selon la demande actuelle. |
 | 71 | Expérience et accès | Notifications internes liées à Tourneo | Développée | [app/activite/page.tsx](../app/activite/page.tsx) ; [supabase/tests/integration_v2.sql](../supabase/tests/integration_v2.sql) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
 | 72 | Expérience et accès | Préférences sportives et consentement promotionnel distincts | Développée | [components/PreferencesCompte.tsx](../components/PreferencesCompte.tsx) ; [supabase/tests/integration_v2.sql](../supabase/tests/integration_v2.sql) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
-| 73 | Expérience et accès | E-mails sportifs et notifications téléphone application fermée | Partiellement développée | [docs/V2-ALERTES-EXTERNES.md](V2-ALERTES-EXTERNES.md) | Code intégré et testé localement. Serveur Web Push activé, expéditeur e-mail à configurer ; push natif et essais appareils réels non réalisés. |
+| 73 | Expérience et accès | E-mails sportifs et notifications téléphone application fermée | Partiellement développée | [docs/V2-ALERTES-EXTERNES.md](V2-ALERTES-EXTERNES.md) | Configuration e-mail Resend active et logo officiel dans les messages ; envois de test e-mail et Web Push transmis côté serveur le 29/11/2026. Réception/application fermée à confirmer sur iPhone ; notification Android native et binaire Firebase à valider sur appareil. |
 | 74 | Expérience et accès | Traduction complète selon la langue du compte | Développée | [lib/langue.ts](../lib/langue.ts) ; [lib/traductions.ts](../lib/traductions.ts) ; [components/LangueCompte.tsx](../components/LangueCompte.tsx) ; [tests/i18n.cjs](../tests/i18n.cjs) ; [tests/mobile-browser.cjs](../tests/mobile-browser.cjs) | Choix FR/EN/NL enregistré dans le compte, interface et guides localisés, noms saisis conservés. Terminologie centrale relue ; relecture linguistique des longs textes à poursuivre. |
 | 75 | Impression | Impression personnalisable du tournoi | Développée | [app/tournoi/[id]/imprimer/page.tsx](../app/tournoi/[id]/imprimer/page.tsx) ; [tests/impression.cjs](../tests/impression.cjs) | A4/A3, orientation, sections, grandes cases, couleurs, poules, tableaux et QR par match. Vérification d’une impression physique à poursuivre. |
 | 76 | Évolutions 76–85 | Écran géant | Développée | [app/partage/[id]/page.tsx](../app/partage/[id]/page.tsx) | Affichage et plein écran présents ; vérifier sur télévision ou vidéoprojecteur. |
@@ -110,7 +119,7 @@ Source du périmètre : récapitulatif transmis par l’utilisateur dans cette c
 | 78 | Évolutions 76–85 | Import Excel et CSV | Développée | [lib/import-participants.ts](../lib/import-participants.ts) ; [tests/import-excel.cjs](../tests/import-excel.cjs) | XLSX première feuille, aperçu, dédoublonnage et limite cumulée de 256 participants. |
 | 79 | Évolutions 76–85 | Planning glisser-déposer des matchs et terrains | Développée | [components/PlanningTournoi.tsx](../components/PlanningTournoi.tsx) ; [lib/planning.ts](../lib/planning.ts) ; [tests/annonces.cjs](../tests/annonces.cjs) ; [tests/suivi.cjs](../tests/suivi.cjs) | Ordre dans un tour, affectation de terrain par liste ou dépôt, repos et absence de chevauchement conservés. Matchs validés protégés ; terrain supprimé recalculé automatiquement. |
 | 80 | Évolutions 76–85 | Classement général multi-tournois | Développée | [app/evenements/page.tsx](../app/evenements/page.tsx) ; [tests/evenements.cjs](../tests/evenements.cjs) | Classement des profils identifiés sur les tournois terminés sélectionnés. |
-| 81 | Évolutions 76–85 | Appel des joueurs pour leur prochain match | À tester | [components/AppelTournoi.tsx](../components/AppelTournoi.tsx) ; [tests/appels-ui.cjs](../tests/appels-ui.cjs) ; [supabase/tests/appels_v2.sql](../supabase/tests/appels_v2.sql) | Dépôt privé, consentement et état marqué comme lu développés. Parcours réel entre comptes à confirmer ; pas de push application fermée. |
+| 81 | Évolutions 76–85 | Appel des joueurs pour leur prochain match | À tester | [components/AppelTournoi.tsx](../components/AppelTournoi.tsx) ; [tests/appels-ui.cjs](../tests/appels-ui.cjs) ; [supabase/tests/appels_v2.sql](../supabase/tests/appels_v2.sql) | Dépôt privé, consentement et état marqué comme lu développés. Serveur d’alertes V2 opérationnel ; parcours réel d’appel entre deux comptes, puis réception application fermée, à confirmer. |
 | 82 | Évolutions 76–85 | Suivi des participants qui attendent de jouer | Développée | [components/AttenteParticipants.tsx](../components/AttenteParticipants.tsx) ; [lib/suivi-matchs.ts](../lib/suivi-matchs.ts) ; [tests/annonces.cjs](../tests/annonces.cjs) ; [tests/suivi.cjs](../tests/suivi.cjs) | Vue globale repliable, filtre par situation et recherche par nom, lien vers la prochaine rencontre. Repères estimés issus du planning : aucune présence ni début réel de match affirmés. |
 | 83 | Évolutions 76–85 | Évaluation des tournois par les participants | Développée | [app/avis/[id]/page.tsx](../app/avis/[id]/page.tsx) ; [supabase/tests/integration_v2.sql](../supabase/tests/integration_v2.sql) | Avis privés, participant identifié, note/commentaire, modification/retrait et refus d’autoévaluation organisateur. |
 | 84 | Évolutions 76–85 | Statistiques avancées organisateur | Développée | [app/statistiques/page.tsx](../app/statistiques/page.tsx) ; [lib/statistiques.ts](../lib/statistiques.ts) ; [tests/moteur.cjs](../tests/moteur.cjs) | Période, disciplines, participations, matchs validés, avis, CSV et impression ; présentation refaite après essai utilisateur. |
