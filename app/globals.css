@@ -813,3 +813,27 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-sync-conflict th:first-child{min-width:175px;max-width:260px;overflow-wrap:anywhere;}
 .tourneo-sync-conflict th small{display:block;margin-top:3px;font-size:12px;color:#ffd49a;font-weight:400;}
 .tourneo-sync-conflict-note{font-size:13px;}
+
+/* V2 mobile: give each participant a full-width score field below their name. */
+@media(max-width:600px){
+ .tourneo-unified-score-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-areas:"equipe1 equipe2" "score1 score2";
+  gap:9px 12px!important;align-items:stretch!important;
+ }
+ .tourneo-unified-score-grid>div:first-child{grid-area:equipe1;min-width:0;min-height:72px;}
+ .tourneo-unified-score-grid>div:last-child{grid-area:equipe2;min-width:0;min-height:72px;}
+ .tourneo-unified-score-grid>input:first-of-type{grid-area:score1;}
+ .tourneo-unified-score-grid>input:last-of-type{grid-area:score2;}
+ .tourneo-unified-score-grid>span{display:none;}
+ .tourneo-unified-score-grid>input{
+  width:100%!important;min-width:0!important;min-height:56px;
+  font-size:23px!important;line-height:1.2!important;
+  border:1px solid #6587c8!important;
+ }
+ .tourneo-unified-score-grid>input:focus-visible{outline:3px solid #6ad8ff;outline-offset:2px;}
+ .tourneo-unified-score-grid>div .tourneo-score-team-label{font-size:14px;line-height:1.35;overflow-wrap:anywhere;}
+ .tourneo-mobile-bottom-nav small{font-size:12px!important;}
+ .tourneo-mobile-more-heading{margin:10px 5px 3px;padding:6px 10px;font-size:12px;font-weight:850;color:#8fe8ff;text-transform:uppercase;letter-spacing:.06em;}
+ .tourneo-mobile-more-heading:first-child{margin-top:1px;}
+}
