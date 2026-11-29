@@ -95,7 +95,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
    <button type="button" onClick={()=>ouvrirMatch(prochain.match.id)}>{tr('Voir ce match')}</button>
   </div>}
   {urgences.length>0&&<details className="tourneo-cockpit-queue">
-    <summary>{trModele('Voir les {0} résultats à traiter',nombreUrgences)}</summary>
+    <summary>{tr('Résultats à traiter')} · {nombreUrgences}</summary>
     <ol>{urgences.map(item=><li key={item.match.id}>
       <div><strong>{nomParticipant(item.match.equipe1Id,equipes)} / {nomParticipant(item.match.equipe2Id,equipes)}</strong>
        <small>{item.statut==='aValider'?tr('Résultat à valider'):tr('Score incomplet')}
