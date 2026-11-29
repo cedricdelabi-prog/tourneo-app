@@ -10,9 +10,9 @@ Les points 86 et 87 sont des priorités ajoutées qui recoupent plusieurs foncti
 
 | Statut | Nombre |
 |---|---:|
-| Développée | 81 |
+| Développée | 82 |
 | Partiellement développée | 1 |
-| À tester | 3 |
+| À tester | 2 |
 
 **Ces nombres mesurent la présente grille reconstituée. Ils ne certifient pas un nombre terminé dans une liste historique 1–75 que nous ne possédons pas intégralement.**
 
@@ -32,6 +32,10 @@ Les points 86 et 87 sont des priorités ajoutées qui recoupent plusieurs foncti
 - **iPhone et multi-appareils (67/73)** : Safari non installé n’est plus confondu avec l’application iOS ajoutée à l’écran d’accueil. La suppression du dernier appareil met à jour la préférence push, mais n’éteint pas le push des autres appareils.
 - **Hors connexion (86)** : l’écran n’affirme plus qu’un résultat a été sauvegardé sans preuve ; au rétablissement réseau, il demande de vérifier la synchronisation.
 - **Android natif (73)** : contrôle local `scripts/verifier-firebase-v2.cjs` et guide `docs/ANDROID_V2_FIREBASE.md`. Le fichier `google-services.json` destiné à l’APK V2 doit posséder le package `com.cedricdelabi.tourneo.v2`. Aucun fichier Firebase contenant une clé n’est ajouté au dépôt. Test réel APK en attente.
+
+### Retour utilisateur du 29 novembre — photo iPhone
+
+Le parcours **Profil → Prendre une photo → Enregistrer** a été essayé et déclaré fonctionnel sur iPhone. Le point **46** n’est plus en attente d’essai réel ; les autres tests sur appareil restent inchangés.
 
 ## Lecture des statuts
 
@@ -91,7 +95,7 @@ Source du périmètre : récapitulatif transmis par l’utilisateur dans cette c
 | 43 | Profils joueurs | Compte par e-mail et connexion | Développée | [app/login/page.tsx](../app/login/page.tsx) | Essai utilisateur sur ordinateur positif ; confirmation et réinitialisation à compléter sur d’autres appareils. |
 | 44 | Profils joueurs | Retour immédiat au clic et affichage contrôlé du mot de passe | Développée | [components/ChampMotDePasse.tsx](../components/ChampMotDePasse.tsx) ; [app/login/page.tsx](../app/login/page.tsx) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
 | 45 | Profils joueurs | Photo de profil depuis la galerie | Développée | [app/profil/page.tsx](../app/profil/page.tsx) ; [tests/profil.cjs](../tests/profil.cjs) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
-| 46 | Profils joueurs | Prise de photo avec la caméra du téléphone | À tester | [app/profil/page.tsx](../app/profil/page.tsx) | Le parcours photo iPhone accepte la prise de vue, compresse automatiquement les grandes images et convertit HEIC en JPEG si le navigateur peut les décoder (test automatisé). Ouverture caméra et téléversement réel à valider sur un iPhone. |
+| 46 | Profils joueurs | Prise de photo avec la caméra du téléphone | Développée | [app/profil/page.tsx](../app/profil/page.tsx) ; [tests/photo-profil.cjs](../tests/photo-profil.cjs) | Validée sur iPhone par retour utilisateur le 29/11/2026 : prise de photo et enregistrement réussis sur Tourneo V2. La conversion HEIC et la compression restent couvertes par tests automatisés. |
 | 47 | Profils joueurs | Choix d’un emoji comme avatar | Développée | [app/profil/page.tsx](../app/profil/page.tsx) ; [tests/profil.cjs](../tests/profil.cjs) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
 | 48 | Profils joueurs | Couleur, code et QR du joueur | Développée | [app/profil/page.tsx](../app/profil/page.tsx) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |
 | 49 | Profils joueurs | Ajout d’un profil par son code | Développée | [app/tournoi/[id]/page.tsx](../app/tournoi/[id]/page.tsx) | Code intégré ; contrôles locaux. Tests utilisateur complémentaires possibles. |

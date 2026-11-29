@@ -8,13 +8,13 @@
     "À tester": "Code présent ; validation utilisateur ou appareil indispensable avant de considérer le point terminé."
   },
   "compteur_85": {
-    "Développée": 81,
-    "À tester": 3,
+    "Développée": 82,
+    "À tester": 2,
     "Partiellement développée": 1
   },
   "compteur_87": {
-    "Développée": 82,
-    "À tester": 3,
+    "Développée": 83,
+    "À tester": 2,
     "Partiellement développée": 2
   },
   "points": [
@@ -427,9 +427,9 @@
       "numero": 46,
       "theme": "Profils joueurs",
       "evolution": "Prise de photo avec la caméra du téléphone",
-      "statut": "À tester",
+      "statut": "Développée",
       "preuve": "app/profil/page.tsx",
-      "reste": "Le parcours photo iPhone accepte la prise de vue, compresse automatiquement les grandes images et convertit HEIC en JPEG si le navigateur peut les décoder (test automatisé). Ouverture caméra et téléversement réel à valider sur un iPhone.",
+      "reste": "Validée sur iPhone par retour utilisateur le 29/11/2026 : prise de photo et enregistrement réussis sur Tourneo V2. La conversion HEIC et la compression restent couvertes par tests automatisés.",
       "origine": "Reconstituée à partir des thèmes validés"
     },
     {
