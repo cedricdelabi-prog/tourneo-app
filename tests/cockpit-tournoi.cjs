@@ -67,6 +67,8 @@ assert.ok(component.includes('surImprevu'),'incident access is integrated');
 const pageSource=fs.readFileSync(path.resolve(__dirname,'../app/tournoi/[id]/page.tsx'),'utf8');
 assert.match(pageSource,/Valider et passer au suivant/,'An explicit single-action validation plus next is available');
 assert.match(pageSource,/Valider sans changer de match/,'Organizers can validate without navigation');
+assert.match(pageSource,/prochainMatchApres\(navigationMatchs,match.id\)[\s\S]*?Valider et passer au suivant/,'One-tap next appears only when another fixture exists');
+assert.match(pageSource,/Valider ce résultat/,'The last match can be validated without a false next-step promise');
 assert.match(pageSource,/const matchsApresValidation=avancerTournoiSiPossible\(matchs,nouveauxValides\)/,'New rounds are generated before deciding where to navigate');
 assert.match(pageSource,/if\(continuer\)\{/,'Only explicit continue triggers a navigation after successful validation');
 assert.ok(component.includes('Prochain match à jouer'),'Upcoming fixture remains visible when another issue has priority');

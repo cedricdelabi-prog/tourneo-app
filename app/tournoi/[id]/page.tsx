@@ -2614,8 +2614,10 @@ ${lienPartage}`,
                       {optionsV2.score === "sets" && <SaisieManches match={match} gagnantes={optionsV2.setsGagnants} disabled={!editable} onChange={manches => changerManches(match, manches)}/>}
                       {nulInterdit && <div style={styles.inlineWarning}>{tr("Un vainqueur est requis pour poursuivre la phase finale.")}</div>}
                       {!matchsValides.includes(match.id) && <div className="tourneo-score-actions tourneo-score-validation-actions">
-                          <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match,true)}>{tr("Valider et passer au suivant")}</button>
-                          <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.ghostButton} onClick={() => validerScore(match)}>{tr("Valider sans changer de match")}</button>
+                          {prochainMatchApres(navigationMatchs,match.id)
+                            ? <><button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match,true)}>{tr("Valider et passer au suivant")}</button>
+                                <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.ghostButton} onClick={() => validerScore(match)}>{tr("Valider sans changer de match")}</button></>
+                            : <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match)}>{tr("Valider ce résultat")}</button>}
                         </div>}
                       {matchsValides.includes(match.id) && (<div className="tourneo-score-actions tourneo-score-validation-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                           <span style={{ ...styles.pill, color: "#9EF4C5" }}>{tr("Résultat validé")}</span>

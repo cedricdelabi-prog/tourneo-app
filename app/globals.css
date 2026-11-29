@@ -856,3 +856,12 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
  .tourneo-cockpit-upcoming>button{width:100%}
  .tourneo-cockpit-queue{padding:12px}
 }
+
+/* Organisateur V2 : une action de score évidente, confortable au doigt. */
+.tourneo-score-validation-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tourneo-score-validation-actions>button{min-height:44px;font-weight:800;white-space:normal;text-align:center}
+@media(max-width:600px){
+ .tourneo-score-validation-actions{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+ .tourneo-score-validation-actions>button{width:100%!important;min-height:50px;padding:12px!important}
+ .tourneo-score-validation-actions>span{justify-self:start}
+}
