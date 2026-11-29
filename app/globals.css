@@ -968,3 +968,7 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
  html[data-tourneo-access-motion="true"] *,html[data-tourneo-access-motion="true"] *::before,html[data-tourneo-access-motion="true"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 @media print{.tourneo-access-trigger,.tourneo-access-dialog{display:none!important}}
+
+.tourneo-access-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tourneo-access-presets button{min-width:0;overflow-wrap:anywhere;background:#1d496c}
+@media(max-width:600px){.tourneo-access-presets{grid-template-columns:1fr}.tourneo-access-presets button{min-height:48px}}

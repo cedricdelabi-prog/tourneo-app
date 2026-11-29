@@ -19,3 +19,5 @@ assert.match(styles,/data-tourneo-access-targets="true"/);
 assert.match(styles,/data-tourneo-access-motion="true"/);
 assert.match(styles,/prefers-reduced-motion: reduce/,"System motion preference remains respected");
 console.log("Tourneo accessibility UI controls and safe preferences: structural checks OK");
+assert.match(code,/function preset\(nom:/,"One-click profiles must exist");
+assert.match(code,/mots\.rapide/,"Accessibility presets are visible");
