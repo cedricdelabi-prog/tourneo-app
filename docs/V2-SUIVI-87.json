@@ -1,5 +1,5 @@
 {
-  "date": "29 novembre 2026 (suivi actualisé, grille reconstituée)",
+  "date": "29 novembre 2026 — revue iPhone, notifications, reprise réseau et Firebase V2",
   "methode": "Grille reconstituée. Numérotation 1–74 proposée à partir des thèmes utilisateur et du périmètre déjà travaillé ; 75 retrouvé ; 76–87 fournis/retrouvés. Pas une reproduction de la liste initiale.",
   "definitions": {
     "Développée": "Fonction intégrée dans la V2, contrôlée dans le code ou par des tests locaux. Ce statut ne remplace pas tous les essais réels.",
@@ -429,7 +429,7 @@
       "evolution": "Prise de photo avec la caméra du téléphone",
       "statut": "À tester",
       "preuve": "app/profil/page.tsx",
-      "reste": "Commande présente. Vérifier l’ouverture de la caméra et l’envoi sur un vrai téléphone.",
+      "reste": "Le parcours photo iPhone accepte la prise de vue, compresse automatiquement les grandes images et convertit HEIC en JPEG si le navigateur peut les décoder (test automatisé). Ouverture caméra et téléversement réel à valider sur un iPhone.",
       "origine": "Reconstituée à partir des thèmes validés"
     },
     {
@@ -618,7 +618,7 @@
       "evolution": "Utilisation sur iPhone",
       "statut": "À tester",
       "preuve": "app/manifest.ts ; app/login/page.tsx",
-      "reste": "PWA V2 installée sur un iPhone de test et abonnement Web Push présent dans Supabase V2. Vérifier encore le parcours Safari complet, la réception quand l’application est fermée et l’ouverture depuis la notification sur l’appareil réel.",
+      "reste": "Une PWA V2 a été installée sur iPhone et un abonnement Web Push V2 relevé. Détection ajoutée pour distinguer Safari et application installée. Tester encore la connexion, la notification application fermée et l’ouverture de son lien sur un vrai iPhone.",
       "origine": "Reconstituée à partir des thèmes validés"
     },
     {
@@ -672,7 +672,7 @@
       "evolution": "E-mails sportifs et notifications téléphone application fermée",
       "statut": "Partiellement développée",
       "preuve": "components/AlertesExternes.tsx ; supabase/functions/notifications-tourneo ; supabase/tests/alertes_externes_v2.sql ; tests/notifications-externes.cjs",
-      "reste": "Configuration e-mail Resend active et logo officiel dans les messages ; envois de test e-mail et Web Push transmis côté serveur le 29/11/2026. Réception/application fermée à confirmer sur iPhone ; notification Android native et binaire Firebase à valider sur appareil.",
+      "reste": "E-mails Resend V2 et Web Push transmis au prestataire pendant les essais du 29/11. Consentements par appareil mieux protégés. Pour Android natif : créer le second client Firebase com.cedricdelabi.tourneo.v2 et compiler l’APK de test avec son propre google-services.json ; le fichier précédemment reçu ciblait le package V1. Réception réelle app fermée non certifiée.",
       "origine": "Reconstituée à partir des thèmes validés"
     },
     {
@@ -789,7 +789,7 @@
       "evolution": "Priorité hors connexion puis synchronisation",
       "statut": "Partiellement développée",
       "preuve": "lib/synchronisation.ts ; tests/synchronisation.cjs ; supabase/tests/synchronisation_v2.sql ; components/OfflineV2.tsx",
-      "reste": "Copie locale, reprise réseau et refus atomique d’une base obsolète ; résolution explicite des versions. Pas de fusion automatique des résultats contradictoires. Premier chargement et essais de coupure sur appareils réels restent nécessaires.",
+      "reste": "Copie locale, reprise réseau et refus atomique d’une base obsolète présents. Le bandeau offline rappelle désormais que la sauvegarde n’est pas garantie et invite à vérifier la synchronisation à la reconnexion. Fusion automatique de résultats contradictoires non prévue ; essais coupure/reprise sur appareils réels nécessaires.",
       "origine": "Numéro fourni par le récapitulatif utilisateur"
     },
     {
