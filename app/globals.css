@@ -419,6 +419,19 @@ body.tourneo-arena>main,body.tourneo-arena .v2-page{background:transparent!impor
 @media(max-width:600px){.tourneo-phase-sheet{padding:18px;min-height:850px}.tourneo-phase-sheet h2{font-size:20px}.tourneo-phase-sheet header{gap:10px}.tourneo-phase-sheet header>img{width:48px;height:48px}.tourneo-phase-matches{grid-template-columns:1fr}.tourneo-phase-sheet h3{font-size:14px}}
 @media print{body:has(.tourneo-phase-print){background:white!important}.tourneo-phase-print,.tourneo-phase-print>.v2-shell{padding:0!important;margin:0!important;max-width:none!important}.tourneo-phase-controls{display:none!important}.tourneo-phase-pages{display:block;max-width:none;margin:0}.tourneo-phase-sheet{box-shadow:none;border-radius:0;padding:0;min-height:275mm;break-after:page;break-inside:avoid;margin:0}.paper-A3 .tourneo-phase-sheet{min-height:398mm}.tourneo-phase-sheet:last-child{break-after:auto}.tourneo-phase-matches{grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm}.tourneo-phase-match{padding:3mm}.tourneo-phase-match p{font-size:10pt}.tourneo-phase-sheet>header{print-color-adjust:exact}.tourneo-phase-sheet h2{font-size:22pt}.tourneo-phase-sheet>footer{padding-top:5mm}}
 
+
+/* Résultats par journée : une grande rencontre reste lisible même seule sur une page A4/A3. */
+.tourneo-phase-sheet.is-sparse .tourneo-phase-matches{grid-template-columns:minmax(0,1fr);max-width:650px;width:100%;margin:18px auto 0;flex:1;align-content:center;gap:18px}
+.tourneo-phase-sheet.is-sparse .tourneo-phase-match{padding:20px 22px;border-width:2px}
+.tourneo-phase-sheet.is-sparse .tourneo-phase-match p{font-size:clamp(15px,1.6vw,21px)}
+.tourneo-phase-sheet.is-sparse .tourneo-phase-match strong{font-size:clamp(19px,2vw,26px)}
+.tourneo-phase-footer-identity{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.tourneo-phase-footer-identity img{width:32px;height:32px;object-fit:contain;flex-shrink:0}
+.tourneo-phase-footer-identity>span{display:grid;gap:3px}
+.tourneo-phase-footer-identity small{color:#425c73;font-size:10px;letter-spacing:normal}
+.tourneo-phase-footer-qr{display:inline-flex;align-items:center;gap:8px}
+@media print{.tourneo-phase-sheet.is-sparse .tourneo-phase-matches{max-width:155mm;gap:5mm}.tourneo-phase-sheet.is-sparse .tourneo-phase-match{padding:5mm}.tourneo-phase-sheet.is-sparse .tourneo-phase-match p{font-size:14pt}.tourneo-phase-sheet.is-sparse .tourneo-phase-match strong{font-size:18pt}}
+
 /* Revue du 16 novembre : contraste, confort de saisie et trois étapes de création. */
 body.tourneo-arena{background:radial-gradient(ellipse at 8% 14%,#126ab34a,transparent 48%),radial-gradient(ellipse at 93% 38%,#16beb633,transparent 45%),linear-gradient(145deg,#07121f,#10283f 70%,#081423)}
 .tourneo-legal-footer{font-size:15px;line-height:1.6;padding-top:26px}.tourneo-legal-footer nav{gap:10px 18px}.tourneo-legal-footer a{min-height:44px;padding:6px 2px}.tourneo-legal-footer a:focus-visible{outline:2px solid #64e3e3;outline-offset:4px;border-radius:4px}

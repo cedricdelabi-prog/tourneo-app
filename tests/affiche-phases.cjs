@@ -9,4 +9,12 @@ assert.deepEqual(pagesPhases(coupe,'poulesFinale').map(p=>p.titre),['Quarts de f
 assert.equal(nomPhase([match(1)],'suisse',2),'Ronde 2');
 const mixte=pagesPhases([match(1),match(100001)],'poulesFinale');assert.deepEqual(mixte.map(p=>p.titre),['Poules · journée 1','Finale']);assert.notEqual(mixte[0].cle,mixte[1].cle);
 assert.deepEqual(pagesPhases([match(1,2,'principale'),match(2,2,'repechage'),match(3,3,'finale')],'doubleElimination').map(p=>p.titre),['Tour 2 · Tableau principal','Tour 2 · Repêchage','Finale']);assert.deepEqual(pagesPhases([],'complet'),[]);
+const pageSource=fs.readFileSync('app/tournoi/[id]/affiches/resultats/page.tsx','utf8');
+const styles=fs.readFileSync('app/globals.css','utf8');
+assert.ok(!pageSource.includes('HOTE_PUBLIC_V2'),'No technical deployment hostname printed');
+assert.ok(pageSource.includes("tr('Créez. Jouez. Gagnez.')"),'Tourneo slogan replaces technical domain');
+assert.ok(pageSource.includes('value={lien}'),'QR points to verified public tournament link');
+assert.ok(pageSource.includes("p.matchs.length<=4?' is-sparse'"),'Small phases use legible sparse print layout');
+assert.ok(styles.includes('.tourneo-phase-sheet.is-sparse .tourneo-phase-matches'),'Sparse layout provided');
+assert.ok(pageSource.includes('src="/tourneo-officiel.png"'),'Official Tourneo logo is present');
 console.log('Affiches par phase : pagination sans perte, journée, poules/finales séparées, quarts/demies/finale, suisse et branches : OK');
