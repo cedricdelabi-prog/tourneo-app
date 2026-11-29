@@ -33,6 +33,7 @@ export default function AccessibiliteUniverselle(){
  const chemin=usePathname();
  const mots=dictionnaire[langue as Langue]||dictionnaire.fr;
  const [choix,setChoix]=useState<Choix>(defaut);
+ const [charge,setCharge]=useState(false);
  const [ouvert,setOuvert]=useState(false);
  const [parle,setParle]=useState(false);
  const [message,setMessage]=useState("");
@@ -44,11 +45,13 @@ export default function AccessibiliteUniverselle(){
    const ancien=localStorage.getItem(cle);
    if(ancien){const sauvegarde=valider(JSON.parse(ancien));setChoix(sauvegarde);appliquer(sauvegarde);}
   }catch{/* Storage may be blocked in private mode. */}
+  setCharge(true);
  },[]);
  useEffect(()=>{
+  if(!charge)return; // Do not overwrite stored preferences with defaults during hydration.
   appliquer(choix);
   try{localStorage.setItem(cle,JSON.stringify(choix));}catch{/* Settings still work for this session. */}
- },[choix]);
+ },[choix,charge]);
  useEffect(()=>()=>{sequenceVocale.current++;if(typeof window!=="undefined"&&"speechSynthesis" in window)window.speechSynthesis.cancel();},[]);
  useEffect(()=>{sequenceVocale.current++;if("speechSynthesis" in window)window.speechSynthesis.cancel();setParle(false);setMessage("");},[chemin]);
  function changer<K extends keyof Choix>(nom:K,valeur:Choix[K]){setChoix(p=>({...p,[nom]:valeur}));}
@@ -64,6 +67,9 @@ export default function AccessibiliteUniverselle(){
  }
  function fermer(){dialogue.current?.close();}
  function fermerEtat(){setOuvert(false);declencheur.current?.focus();}
+ function appuiClavier(event:React.KeyboardEvent<HTMLDialogElement>){
+  if(event.key==="Escape"&&parle)stopper();
+ }
  function stopper(){
   sequenceVocale.current++;
   if("speechSynthesis" in window)window.speechSynthesis.cancel();
@@ -74,6 +80,7 @@ export default function AccessibiliteUniverselle(){
   if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){setMessage(mots.indisponible);return;}
   const selection=window.getSelection()?.toString().trim();
   const zone=document.querySelector("main, [role='main']")||document.querySelector("h1")?.parentElement;
+  // Never read the settings dialog itself, hidden text, or private form values.
   const contenu=(selection||((zone as HTMLElement|null)?.innerText||"")).trim().slice(0,3500);
   if(!contenu){setMessage(mots.contenu);return;}
   sequenceVocale.current++;
@@ -91,7 +98,7 @@ export default function AccessibiliteUniverselle(){
   <button ref={declencheur} type="button" className="tourneo-access-trigger" onClick={ouvrir} aria-haspopup="dialog" aria-expanded={ouvert} aria-controls="tourneo-access-dialog" title={mots.ouvrir}>
    <span aria-hidden="true">♿</span><span>{mots.ouvrir}</span>
   </button>
-  <dialog id="tourneo-access-dialog" className="tourneo-access-dialog" ref={dialogue} onClose={fermerEtat} onClick={event=>{if(event.target===dialogue.current)fermer();}} aria-labelledby="tourneo-access-title" aria-describedby="tourneo-access-intro">
+  <dialog id="tourneo-access-dialog" className="tourneo-access-dialog" ref={dialogue} onClose={fermerEtat} onKeyDown={appuiClavier} onClick={event=>{if(event.target===dialogue.current)fermer();}} aria-labelledby="tourneo-access-title" aria-describedby="tourneo-access-intro">
    <div className="tourneo-access-panel">
     <header><h2 id="tourneo-access-title">{mots.titre}</h2><button type="button" className="tourneo-access-close" onClick={fermer} aria-label={mots.fermer}>×</button></header>
     <p id="tourneo-access-intro">{mots.intro}</p>

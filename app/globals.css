@@ -972,3 +972,9 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-access-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tourneo-access-presets button{min-width:0;overflow-wrap:anywhere;background:#1d496c}
 @media(max-width:600px){.tourneo-access-presets{grid-template-columns:1fr}.tourneo-access-presets button{min-height:48px}}
+
+/* When accessibility zoom is active the panel is independently scrollable. */
+.tourneo-access-dialog{overscroll-behavior:contain}
+.tourneo-access-panel fieldset{min-width:0}
+.tourneo-access-panel button{overflow-wrap:anywhere}
+@media(max-width:360px){.tourneo-access-size{grid-template-columns:1fr}.tourneo-access-actions{display:grid;grid-template-columns:1fr}}
