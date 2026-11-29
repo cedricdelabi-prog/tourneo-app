@@ -32,6 +32,13 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
  db=tournoiAvantReprise;
  await page.evaluate(({tid})=>{for(const key of Object.keys(localStorage))if(key.includes(tid))localStorage.removeItem(key);},{tid});
  await page.goto(root+'/tournoi/'+tid);await page.getByText('Matchs et planning',{exact:true}).waitFor({timeout:45000});
+ if(width<=600){
+   const scores=page.locator('.tourneo-unified-score-grid').first().locator('input[inputmode="numeric"]');
+   assert.equal(await scores.count(),2,'each match has two numeric score fields');
+   const bounds=await scores.evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}}));
+   assert.ok(bounds.every(b=>b.width>=80&&b.height>=54), 'mobile score fields must be comfortable to tap: '+JSON.stringify(bounds));
+   assert.ok(Math.abs(bounds[0].y-bounds[1].y)<12&&Math.abs(bounds[0].x-bounds[1].x)>40,'score fields remain side by side below the participant names');
+ }
  const cockpit=page.locator('.tourneo-cockpit');
  await cockpit.getByRole('heading',{name:'Suivi du tournoi en direct'}).waitFor({timeout:30000});
  assert.equal(await cockpit.locator('.tourneo-cockpit-metrics>div').count(),4,'organizer match dashboard has four distinct status counters');
