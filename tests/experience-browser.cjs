@@ -50,6 +50,14 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
  assert.equal(await cockpit.locator('.tourneo-cockpit-metrics>div').count(),4,'organizer match dashboard has four distinct status counters');
  assert.equal(await cockpit.getByRole('progressbar').getAttribute('aria-valuenow'),String(Math.round(100/matchs.length)),'validated match progress is calculated accurately');
  assert.equal(await cockpit.getByRole('link',{name:'Piloter l’écran TV'}).getAttribute('href'),'/tournoi/'+tid+'/tv','TV link opens the right tournament');
+ const quick=page.getByRole('button',{name:'Voir les matchs à traiter',exact:true});
+ await quick.click();
+ assert.equal(await page.locator('.tourneo-unified-match').count(),matchs.length-1,'One-tap view hides the already confirmed result');
+ await page.getByRole('button',{name:'Afficher tous les matchs',exact:true}).first().click();
+ assert.equal(await page.locator('.tourneo-unified-match').count(),matchs.length,'All games are available again');
+ const filterPanel=page.locator('details.tourneo-match-filter-panel');
+ assert.equal(await filterPanel.getAttribute('open'),null,'Advanced filters start folded away');
+ await filterPanel.locator('summary').click();
  const filtres=page.locator('.tourneo-match-filters');
  await filtres.getByLabel('Statut des matchs').selectOption('valide');
  assert.equal(await page.locator('.tourneo-unified-match').count(),1,'validated filter shows only confirmed match');

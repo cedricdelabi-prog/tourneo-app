@@ -211,5 +211,11 @@ export const traductionsSimplicite:Record<string,{en:string;nl:string;de:string}
   "Valider sans changer de match": {"en":"Confirm and stay here","nl":"Bevestigen en hier blijven","de":"Bestätigen und hier bleiben"},
   "Match suivant": {"en":"Next match","nl":"Volgende wedstrijd","de":"Nächstes Spiel"},
   "Modifier le résultat": {"en":"Edit result","nl":"Resultaat aanpassen","de":"Ergebnis korrigieren"},
-  "Options du match": {"en":"Match options","nl":"Wedstrijdopties","de":"Spieloptionen"}
+  "Options du match": {"en":"Match options","nl":"Wedstrijdopties","de":"Spieloptionen"},
+  "Affichage rapide des matchs": {"en":"Quick match view","nl":"Snel overzicht van wedstrijden","de":"Schnellansicht der Spiele"},
+  "Matchs à traiter": {"en":"Matches to handle","nl":"Te verwerken wedstrijden","de":"Zu bearbeitende Spiele"},
+  "Voir les matchs à traiter": {"en":"Show matches to handle","nl":"Te verwerken wedstrijden tonen","de":"Offene Spiele anzeigen"},
+  "Rechercher ou filtrer les matchs": {"en":"Search or filter matches","nl":"Wedstrijden zoeken of filteren","de":"Spiele suchen oder filtern"},
+  "Filtres actifs": {"en":"Filters active","nl":"Filters actief","de":"Filter aktiv"},
+  "Tous les matchs sont validés.": {"en":"All matches are confirmed.","nl":"Alle wedstrijden zijn bevestigd.","de":"Alle Spiele sind bestätigt."}
 };

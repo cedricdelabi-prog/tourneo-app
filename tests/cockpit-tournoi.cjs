@@ -51,6 +51,8 @@ assert.equal(planInvalide.total,5,'invalid planning cannot hide organizer priori
 assert.equal(planInvalide.prioritaire?.match.id,2);
 const equipes=[{id:'e2',nom:'Équipe Étoile'},{id:'e3',nom:'Les Bleus'},{id:'e4',nom:'Partenaires'},{id:'e5',nom:'Club Nord'}];
 assert.deepEqual(filtrerMatchsCockpit(bilan.liste,'aValider','',null,equipes).map(x=>x.match.id),[2],'only entered scores awaiting validation');
+assert.deepEqual(filtrerMatchsCockpit(bilan.liste,'aTraiter','',null,equipes).map(x=>x.match.id),[2,3,4,5],'One-tap mode hides confirmed games without changing the data');
+assert.deepEqual(filtrerMatchsCockpit(bilan.liste,'aTraiter','éTOILE',null,equipes).map(x=>x.match.id),[],'The quick filter and search still combine safely');
 assert.deepEqual(filtrerMatchsCockpit(bilan.liste,'saisieIncomplet','',null,equipes).map(x=>x.match.id),[3,5],'incomplete score queue follows the planning');
 assert.deepEqual(filtrerMatchsCockpit(bilan.liste,'aJouer','',null,equipes).map(x=>x.match.id),[4],'upcoming fixtures only');
 assert.deepEqual(filtrerMatchsCockpit(bilan.liste,'valide','',null,equipes).map(x=>x.match.id),[1],'only validated fixtures');
@@ -79,6 +81,9 @@ const planningSource=fs.readFileSync(path.resolve(__dirname,'../components/Plann
 assert.ok(planningSource.includes("tourneo:voir-match"),'planner receives direct navigation to a match');
 assert.ok(planningSource.includes("filtrerMatchsCockpit("),'planner uses non-mutating pure filters');
 assert.ok(planningSource.includes("Effacer les filtres"),'filters have an explicit reset button');
+assert.match(planningSource,/<details className="tourneo-match-filter-panel">/,'Advanced match search starts hidden');
+assert.match(planningSource,/aria-pressed=\{statutChoisi==='aTraiter'\}/,'Quick match mode exposes its selected state');
+assert.match(planningSource,/basculerMatchsATraiter/,'Quick filter has a working toggle');
 assert.match(planningSource,/<details className="tourneo-match-advanced">/,'Match-specific tools are not shown unless requested');
 assert.match(planningSource,/<summary>\{tr\("Options du match"\)\}<\/summary>/,'Disclosure of tools is clearly labeled');
 assert.match(planningSource,/Annonce sur place/,'In-person call is still available');

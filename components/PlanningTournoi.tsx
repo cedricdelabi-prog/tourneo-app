@@ -98,10 +98,20 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
         return match?[{match,creneau,statut:statutMatchCockpit(match,validesSet)}]:[];
     }),[planning,matchs,validesSet]);
     const filtresActifs=Boolean(rechercheMatch.trim())||statutChoisi!=='tous'||terrainChoisi!==null;
+    const aTraiter=lignes.filter(ligne=>ligne.statut!=='valide').length;
+    function basculerMatchsATraiter(){
+      if(statutChoisi==='aTraiter'){
+        reinitialiserFiltres();
+      }else{
+        setRechercheMatch('');
+        setTerrainChoisi(null);
+        setStatutChoisi('aTraiter');
+      }
+    }
     const visibles=useMemo(()=>filtrerMatchsCockpit(lignes,statutChoisi,rechercheMatch,terrainChoisi,equipes),[lignes,statutChoisi,rechercheMatch,terrainChoisi,equipes]);
     const idsVisibles=new Set(visibles.map(ligne=>ligne.match.id));
     function reinitialiserFiltres(){setRechercheMatch('');setStatutChoisi('tous');setTerrainChoisi(null);}
-    const etiquettes={tous:tr('Tous les matchs'),aValider:tr('Scores à valider'),saisieIncomplet:tr('Scores incomplets'),aJouer:tr('À jouer'),valide:tr('Validés')};
+    const etiquettes={tous:tr('Tous les matchs'),aTraiter:tr('Matchs à traiter'),aValider:tr('Scores à valider'),saisieIncomplet:tr('Scores incomplets'),aJouer:tr('À jouer'),valide:tr('Validés')};
     const etiquetteStatut=(statut:FiltreMatchsCockpit)=>etiquettes[statut];
     const nom = (id: string) => nomParticipant(id, equipes);
     function deplacer(id: number, cible: number) {
@@ -132,22 +142,37 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
     <header className="tourneo-match-summary"><div><span className="v2-eyebrow">{tr("Vue compl\u00E8te")}</span><h2>{tr("Matchs et planning")}</h2><p>{tr("Scores, terrains et appels r\u00E9unis au m\u00EAme endroit.")}</p></div><div className="tourneo-workspace-totals"><span>{matchs.length}{tr(" rencontres")}</span><span>{options.terrains}{tr(" terrain(s)")}</span><span>{planning.reduce((fin, c) => Math.max(fin, c.fin), 0)}{tr(" min estim\u00E9es")}</span></div></header>
     <details className="tourneo-workspace-help"><summary>{tr("Rep\u00E8res joueurs et fonctionnement des appels")}</summary><p>{tr("Un profil li\u00E9 ne garantit pas l\u2019installation de l\u2019application ni la r\u00E9ception d\u2019une alerte. \u00AB Annonce sur place \u00BB pr\u00E9pare un texte et permet un envoi distinct dans l\u2019activit\u00E9 Tourneo des profils \u00E9ligibles.")}</p><p>{tr("D\u00E9placez les rencontres dans un m\u00EAme tour avec les fl\u00E8ches ou la poign\u00E9e. Les temps de repos sont conserv\u00E9s. Le terrain se choisit dans la fiche ou en d\u00E9posant la poign\u00E9e sur une zone de terrain. Les matchs valid\u00E9s sont prot\u00E9g\u00E9s.")}</p><button type="button" disabled={verificationEnCours} onClick={() => setRevisionProfils(v => v + 1)}>{verificationEnCours ? tr('Vérification…') : tr('Vérifier les profils liés')}</button></details>
     <AttenteParticipants equipes={equipes} matchs={matchs} options={options} valides={valides}/>
-    {matchs.length>0&&<div className="tourneo-match-filters" role="search" aria-label={tr('Filtres des rencontres')}>
-      <label>{tr('Rechercher un match')}<input type="search" value={rechercheMatch} placeholder={tr('Nom du joueur, équipe ou numéro')} onChange={e=>setRechercheMatch(e.target.value)}/></label>
-      <label>{tr('Statut des matchs')}<select value={statutChoisi} onChange={e=>setStatutChoisi(e.target.value as FiltreMatchsCockpit)}>
-        <option value="tous">{tr('Tous les matchs')}</option><option value="aValider">{tr('Scores à valider')}</option>
-        <option value="saisieIncomplet">{tr('Scores incomplets')}</option><option value="aJouer">{tr('À jouer')}</option>
-        <option value="valide">{tr('Validés')}</option>
-      </select></label>
-      <label>{tr('Filtrer par terrain')}<select value={terrainChoisi??'tous'} onChange={e=>setTerrainChoisi(e.target.value==='tous'?null:Number(e.target.value))}>
-        <option value="tous">{tr('Tous les terrains')}</option>
-        {Array.from({length:options.terrains},(_,i)=>i+1).map(n=><option value={n} key={n}>{trModele('Terrain {0}',n)}</option>)}
-      </select></label>
-      <div className="tourneo-match-filter-result"><span role="status" aria-live="polite">{trModele('{0} sur {1} rencontres affichées',visibles.length,matchs.length)}</span>
-      {filtresActifs&&<button type="button" onClick={reinitialiserFiltres}>{tr('Effacer les filtres')}</button>}</div>
-    </div>}
+    {matchs.length>0&&<>
+      <div className="tourneo-match-quickbar" aria-label={tr('Affichage rapide des matchs')}>
+        <span role="status" aria-live="polite">{tr('Matchs à traiter')} : <strong>{aTraiter} / {matchs.length}</strong></span>
+        <button type="button" aria-pressed={statutChoisi==='aTraiter'} onClick={basculerMatchsATraiter}>
+          {tr(statutChoisi==='aTraiter'?'Afficher tous les matchs':'Voir les matchs à traiter')}
+        </button>
+      </div>
+      <details className="tourneo-match-filter-panel">
+        <summary>{tr('Rechercher ou filtrer les matchs')}{filtresActifs&&statutChoisi!=='aTraiter'&&<span> · {tr('Filtres actifs')}</span>}</summary>
+        <div className="tourneo-match-filters" role="search" aria-label={tr('Filtres des rencontres')}>
+          <label>{tr('Rechercher un match')}<input type="search" value={rechercheMatch} placeholder={tr('Nom du joueur, équipe ou numéro')} onChange={e=>setRechercheMatch(e.target.value)}/></label>
+          <label>{tr('Statut des matchs')}<select value={statutChoisi} onChange={e=>setStatutChoisi(e.target.value as FiltreMatchsCockpit)}>
+            <option value="tous">{tr('Tous les matchs')}</option>
+            <option value="aTraiter">{tr('Matchs à traiter')}</option>
+            <option value="aValider">{tr('Scores à valider')}</option>
+            <option value="saisieIncomplet">{tr('Scores incomplets')}</option>
+            <option value="aJouer">{tr('À jouer')}</option>
+            <option value="valide">{tr('Validés')}</option>
+          </select></label>
+          <label>{tr('Filtrer par terrain')}<select value={terrainChoisi??'tous'} onChange={e=>setTerrainChoisi(e.target.value==='tous'?null:Number(e.target.value))}>
+            <option value="tous">{tr('Tous les terrains')}</option>
+            {Array.from({length:options.terrains},(_,i)=>i+1).map(n=><option value={n} key={n}>{trModele('Terrain {0}',n)}</option>)}
+          </select></label>
+          <div className="tourneo-match-filter-result"><span role="status" aria-live="polite">{trModele('{0} sur {1} rencontres affichées',visibles.length,matchs.length)}</span>
+            {filtresActifs&&<button type="button" onClick={reinitialiserFiltres}>{tr('Effacer les filtres')}</button>}
+          </div>
+        </div>
+      </details>
+    </>}
     {filtresActifs&&<p className="tourneo-filter-reorder-hint">{tr('Réinitialisez les filtres pour modifier l’ordre des rencontres.')}</p>}
-    {matchs.length>0&&!visibles.length&&<div className="tourneo-match-empty" role="status"><p>{tr('Aucun match ne correspond aux filtres sélectionnés.')}</p><button type="button" onClick={reinitialiserFiltres}>{tr('Afficher tous les matchs')}</button></div>}
+    {matchs.length>0&&!visibles.length&&<div className="tourneo-match-empty" role="status"><p>{statutChoisi==='aTraiter'&&aTraiter===0?tr('Tous les matchs sont validés.'):tr('Aucun match ne correspond aux filtres sélectionnés.')}</p><button type="button" onClick={reinitialiserFiltres}>{tr('Afficher tous les matchs')}</button></div>}
     {!matchs.length && <p>{tr("Aucune rencontre g\u00E9n\u00E9r\u00E9e pour le moment.")}</p>}
     {tours.map(tour => <section className="tourneo-unified-round" key={tour}><header className="tourneo-unified-round-heading"><div><span className="v2-eyebrow">{tr("Calendrier")}</span><h2>{titreTour?.(tour) || trModele("Tour {0}", tour)}</h2>{detailsTour?.(tour)}</div><span>{parTour.get(tour)!.filter(c=>idsVisibles.has(c.matchId)).length}{tr(" match(s)")}</span></header>
       {options.terrains > 1 && <div className={`tourneo-court-lanes${glisse !== null ? ' is-active' : ''}`} role="group" aria-label={tr("Affecter un terrain par glisser-déposer")}>{Array.from({ length: options.terrains }, (_, i) => i + 1).map(terrain => <div key={terrain} onDragOver={e => { if (glisse !== null) {

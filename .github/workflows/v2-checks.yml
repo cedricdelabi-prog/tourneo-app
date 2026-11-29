@@ -30,6 +30,7 @@ on:
       - 'components/EcranTV.tsx'
       - 'components/ImprevusTournoi.tsx'
       - 'components/ProchaineActionTournoi.tsx'
+      - 'components/PlanningTournoi.tsx'
       - 'lib/cockpit-tournoi.ts'
       - 'tests/cockpit-tournoi.cjs'
       - 'tests/bascule-v2.cjs'

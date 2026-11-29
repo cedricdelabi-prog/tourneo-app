@@ -60,7 +60,7 @@ export function prochainMatchApres(liste:readonly MatchCockpit[],matchId:number)
  return restant?{id:restant.match.id,retourDebut:true}:null;
 }
 
-export type FiltreMatchsCockpit=StatutCockpit|'tous';
+export type FiltreMatchsCockpit=StatutCockpit|'tous'|'aTraiter';
 const rechercheNormalisee=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim();
 
 /** Filter display only, never scores, validation or saved match order. */
@@ -68,7 +68,8 @@ export function filtrerMatchsCockpit(liste:readonly MatchCockpit[],filtre:Filtre
  const texte=rechercheNormalisee(recherche);
  const noms=new Map(equipes.map(e=>[e.id,rechercheNormalisee(e.nom)]));
  return liste.filter(({match,statut,creneau})=>{
-  if(filtre!=='tous'&&statut!==filtre)return false;
+  if(filtre==='aTraiter'&&statut==='valide')return false;
+  if(filtre!=='tous'&&filtre!=='aTraiter'&&statut!==filtre)return false;
   if(terrain!==null&&(creneau?.terrain??match.terrain)!==terrain)return false;
   if(!texte)return true;
   const cible=[String(match.id),noms.get(match.equipe1Id)||rechercheNormalisee(match.equipe1Id),noms.get(match.equipe2Id)||rechercheNormalisee(match.equipe2Id)].join(' ');

@@ -881,3 +881,17 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
  .tourneo-match-advanced-content .tourneo-unified-match-controls button{min-height:44px}
 }
 @media print{.tourneo-match-advanced{display:none!important}}
+
+/* Filtrage V2 : une action rapide, détails de recherche seulement si nécessaires. */
+.tourneo-match-quickbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:16px 0 10px;padding:12px 16px;border:1px solid #345f72;border-radius:14px;background:#122a3b;color:#d9eefb}
+.tourneo-match-quickbar span{font-size:14px}
+.tourneo-match-quickbar strong{font-variant-numeric:tabular-nums}
+.tourneo-match-quickbar button{min-height:46px;padding:10px 18px;border:1px solid #65aad3;border-radius:12px;background:#17486d;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.tourneo-match-quickbar button[aria-pressed="true"]{background:#156b56;border-color:#56c4aa}
+.tourneo-match-quickbar button:focus-visible,.tourneo-match-filter-panel>summary:focus-visible{outline:3px solid #8cebf7;outline-offset:3px}
+.tourneo-match-filter-panel{border:1px solid #344c68;border-radius:12px;margin-bottom:14px;background:#101f34}
+.tourneo-match-filter-panel>summary{list-style:revert;cursor:pointer;padding:13px 16px;font-size:14px;font-weight:750;color:#e0edff}
+.tourneo-match-filter-panel>summary span{color:#e9c671}
+.tourneo-match-filter-panel>.tourneo-match-filters{margin:0!important;border:0!important;border-top:1px solid #344c68!important;border-radius:0 0 12px 12px}
+@media(max-width:600px){.tourneo-match-quickbar{display:grid;grid-template-columns:1fr;gap:10px}.tourneo-match-quickbar button{width:100%;min-height:50px}.tourneo-match-filter-panel>summary{min-height:48px}}
+@media print{.tourneo-match-quickbar,.tourneo-match-filter-panel{display:none!important}}
