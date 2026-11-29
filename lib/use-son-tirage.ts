@@ -24,7 +24,7 @@ export function useSonTirage(source:string,cle:string){
  function jouer(apercu=false){
   if(!actif&&!apercu)return;
   const version=++generation.current;setErreur('');setLecture(false);
-  const echouer=()=>{if(present.current&&version===generation.current){setLecture(false);setErreur('Le son n’a pas pu démarrer. Vérifiez le volume de votre appareil puis appuyez sur Écouter le son.');}};
+  const echouer=()=>{if(present.current&&version===generation.current){setLecture(false);setErreur('Le son n’a pas pu démarrer. Vérifiez le volume de votre appareil et relancez le tirage.');}};
   try{
    const a=preparer();a.pause();a.muted=false;a.volume=1;
    // Seeking before metadata is available throws on some mobile browsers.

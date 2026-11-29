@@ -129,6 +129,9 @@ on:
       - 'lib/affiche-pronostics.ts'
       - 'tests/affiche-donnees.cjs'
       - 'tests/affiche-phases.cjs'
+      - 'lib/use-son-tirage.ts'
+      - 'components/PileOuFace.tsx'
+      - 'tests/outils.cjs'
       - 'components/IdentiteVisuelleTournoi.tsx'
       - 'app/tournoi/[id]/page.tsx'
       - 'tests/ecran-tv.cjs'
@@ -181,6 +184,8 @@ jobs:
         run: node tests/versions-conflit.cjs
       - name: Vérifier les formats, QR et pieds d'affiches V2
         run: node tests/affiche-donnees.cjs && node tests/affiche-phases.cjs
+      - name: Vérifier les outils roulette, chrono et pile ou face
+        run: node tests/outils.cjs
       - name: Vérifier l'écran TV
         run: npm run test:tv
       - name: Vérifier les scénarios d'imprévus
