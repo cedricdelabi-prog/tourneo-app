@@ -1,5 +1,5 @@
 {
-  "date": "29 novembre 2026 — revue iPhone, notifications, reprise réseau et Firebase V2",
+  "date": "29 novembre 2026 — avis personnels et appel des joueurs sur place",
   "methode": "Grille reconstituée. Numérotation 1–74 proposée à partir des thèmes utilisateur et du périmètre déjà travaillé ; 75 retrouvé ; 76–87 fournis/retrouvés. Pas une reproduction de la liste initiale.",
   "definitions": {
     "Développée": "Fonction intégrée dans la V2, contrôlée dans le code ou par des tests locaux. Ce statut ne remplace pas tous les essais réels.",
@@ -744,7 +744,7 @@
       "evolution": "Appel des joueurs pour leur prochain match",
       "statut": "À tester",
       "preuve": "components/AppelTournoi.tsx ; tests/appels-ui.cjs ; supabase/tests/appels_v2.sql",
-      "reste": "Dépôt privé, consentement et état marqué comme lu développés. Serveur d’alertes V2 opérationnel ; parcours réel d’appel entre deux comptes, puis réception application fermée, à confirmer.",
+      "reste": "UI enrichie : compteurs appels lus/déposés, signalement des joueurs sans canal externe fiable et copie manuelle des noms pour appel sur place. Tests simulés ajoutés, sans nouvel envoi externe. Parcours réel entre deux comptes et confirmation de réception sur appareil toujours à tester.",
       "origine": "Numéro fourni par le récapitulatif utilisateur"
     },
     {
