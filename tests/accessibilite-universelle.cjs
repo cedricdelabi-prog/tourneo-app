@@ -26,3 +26,6 @@ assert.match(code,/sequenceVocale\.current/,"Canceled speech callbacks cannot ov
 assert.match(code,/if\(!charge\)return/,"Persisted accessibility choices are not overwritten during hydration");
 assert.match(code,/onKeyDown=\{appuiClavier\}/,"Dialog keyboard handling is present");
 assert.match(styles,/body:has\(\.tourneo-tv\)/,"Accessibility launcher must not overlap live TV signage");
+
+assert.match(styles,/tourneo-access-trigger\{[\s\S]*?bottom:calc\(126px \+ env\(safe-area-inset-bottom\)\)/,"Mobile accessibility entry stays above bottom navigation");
+assert.match(styles,/tourneo-access-trigger span:last-child/,"Accessibility control uses a compact icon while retaining its spoken label");

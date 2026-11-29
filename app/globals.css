@@ -1113,3 +1113,61 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
  body.tourneo-arena .dashboard-create-hero{padding:14px!important}
  body.tourneo-arena .dashboard-create-hero h1{font-size:27px!important}
 }
+
+/* iPhone: account sheet stays usable instead of a very tall dropdown.
+   Keep navigation visible; scroll only the menu's own contents. */
+@media screen and (max-width:760px){
+  body.tourneo-arena .tourneo-top-nav .tourneo-account-menu{position:relative}
+  body.tourneo-arena .tourneo-top-nav .tourneo-account-panel{
+    position:absolute!important;
+    top:calc(100% + 8px)!important;
+    right:0!important;
+    left:auto!important;
+    width:min(320px,calc(100vw - 30px))!important;
+    max-width:calc(100vw - 30px)!important;
+    max-height:min(65dvh,480px)!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    padding:8px!important;
+    gap:0!important;
+    z-index:9500!important;
+  }
+  body.tourneo-arena .tourneo-account-panel>a,
+  body.tourneo-arena .tourneo-account-panel button{
+    min-height:42px!important;
+    padding:10px 12px!important;
+    font-size:14px!important;
+  }
+  body.tourneo-arena .tourneo-account-language{margin:3px 0!important;padding:8px 12px!important;gap:8px!important}
+  body.tourneo-arena .tourneo-account-exit{margin-top:3px!important;padding-top:3px!important}
+  body.tourneo-arena .tourneo-mobile-bottom-nav{z-index:500}
+  /* Visible accessible shortcut above the bottom tabs and iOS toolbar. */
+  body.tourneo-arena .tourneo-access-trigger{
+    position:fixed!important;
+    right:12px!important;
+    bottom:calc(126px + env(safe-area-inset-bottom))!important;
+    z-index:9000!important;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:48px!important;
+    width:48px!important;
+    height:48px!important;
+    padding:7px!important;
+    border-radius:50%!important;
+    box-shadow:0 5px 22px #000a;
+  }
+  body.tourneo-arena .tourneo-access-trigger span:first-child{font-size:26px!important}
+  body.tourneo-arena .tourneo-access-trigger span:last-child{
+    position:absolute!important;
+    width:1px!important;height:1px!important;
+    padding:0!important;margin:-1px!important;
+    overflow:hidden!important;
+    clip-path:inset(50%)!important;
+    white-space:nowrap!important;
+  }
+}
+@media screen and (max-width:370px){
+ body.tourneo-arena .tourneo-top-nav .tourneo-account-panel{right:-5px!important}
+}

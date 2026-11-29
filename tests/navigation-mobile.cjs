@@ -24,3 +24,7 @@ assert.match(dashboard,/font-size: clamp\(27px, 7\.4vw, 34px\)/,"The create head
 assert.match(dashboard,/padding: 16px !important/,"The mobile hero uses compact padding");
 assert.match(css,/dashboard-create-hero \.[^\n]*dashboard-big-create/,"The main create button retains priority");
 assert.match(css,/safe-area-inset-bottom/,"iPhone safe areas remain supported");
+
+assert.match(css,/max-height:min\(65dvh,480px\)/,"Account menu must stay scrollable on an iPhone");
+assert.match(css,/tourneo-top-nav \.tourneo-account-panel/,"The mobile account panel is explicitly constrained");
+assert.match(css,/overflow-y:auto!important/,"Long account menus do not cover an entire mobile screen");
