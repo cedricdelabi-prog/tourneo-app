@@ -78,10 +78,14 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
         <Link href="/tournoi/nouveau" onClick={()=>setMoreOpen(false)} aria-current={selected("/tournoi/nouveau")?"page":undefined}>{tr("Créer un tournoi")}</Link>
         <Link href="/evenements" onClick={()=>setMoreOpen(false)} aria-current={selected("/evenements")?"page":undefined}>{tr("Événements")}</Link>
         <Link href="/groupes" onClick={()=>setMoreOpen(false)} aria-current={selected("/groupes")?"page":undefined}>{tr("Groupes")}</Link>
+        <Link href="/activite" onClick={()=>setMoreOpen(false)} aria-current={selected("/activite")?"page":undefined}>{tr("Activité")}</Link>
         <div className="tourneo-mobile-more-heading">{tr("Outils")}</div>
         {sections.filter(([href])=>["/outils","/regles","/olympiades","/arbitrage","/statistiques"].includes(href)).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
       </>}
-      {espace!=="organisateur"&&principaux.filter(([href])=>href!=="/profil").map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
+      {espace!=="organisateur"&&<>
+        {principaux.filter(([href])=>href!=="/profil").map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
+        <Link href="/regles" onClick={()=>setMoreOpen(false)} aria-current={selected("/regles")?"page":undefined}>{tr("Règles des jeux")}</Link>
+      </>}
       <div className="tourneo-mobile-more-heading">{tr("Aide")}</div>
       <Link href="/aide" onClick={() => setMoreOpen(false)}>{tr("Comment ça marche ?")}</Link>
       <Link href="/contact" onClick={() => setMoreOpen(false)}>{tr("Contact")}</Link>
