@@ -24,6 +24,12 @@ const mailModule={exports:{}};
 new Function('module','exports',ts.transpileModule(fs.readFileSync('supabase/functions/notifications-tourneo/message.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(mailModule,mailModule.exports);
 const exemple=mailModule.exports.formaterAlerte({langue:'fr',nom_tournoi:'Tournoi Été',message:'Votre match commence dans 10 minutes.'},'https://v2.example.test/activite','https://v2.example.test');
 assert.match(exemple.subject,/Tournoi Été/);assert.match(exemple.pushBody,/10 minutes/);assert.match(exemple.html,/Voir dans Tourneo/);assert.match(exemple.html,/Gérer mes alertes/);
+assert.match(exemple.html,/tourneo-officiel\.png/,'Official logo visible in email HTML');
+assert.match(exemple.html,/#080f20/,'Tourneo dark brand background');
+assert.match(exemple.html,/#086cdf/,'Tourneo electric blue action');
+assert.match(exemple.html,/Créez\. Jouez\. Gagnez/,'Official brand slogan');
+assert.match(exemple.html,/width="100"/,'Email logo sized for mobile');
+assert.match(exemple.html,/role="presentation"/,'Email table layout for mail clients');
 const injection=mailModule.exports.formaterAlerte({message:'<img src=x onerror=alert(1)>'},'https://v2.example.test/activite','https://v2.example.test');
 assert.ok(!injection.html.includes('<img src=x'));assert.ok(injection.html.includes('&lt;img'));
 const m={exports:{}};
@@ -34,8 +40,10 @@ new Function('require','module','exports',ts.transpileModule(fs.readFileSync('su
  await m.exports.traiterEnvois([{...base,lien:'https://outside.test/activite'}],site,async()=>{throw new Error('Must not send')},async()=>false,ack);assert.equal(acks.pop().ok,false);
  await m.exports.traiterEnvois([base],site,async()=>500,async()=>false,ack);assert.equal(acks.pop().ok,false);
  const webpush=require('web-push'),crypto=require('node:crypto'),ecdh=crypto.createECDH('prime256v1');ecdh.generateKeys();const keys=webpush.generateVAPIDKeys();webpush.setVapidDetails(site,keys.publicKey,keys.privateKey);const d=webpush.generateRequestDetails({endpoint:'https://fcm.googleapis.com/never-sent',keys:{p256dh:ecdh.getPublicKey().toString('base64url'),auth:crypto.randomBytes(16).toString('base64url')}},'test');assert.ok(d.body.length>0);
- const handlers={},shown=[];vm.runInNewContext(fs.readFileSync('public/sw-v2.js','utf8'),{URL,self:{location:{origin:site},addEventListener:(n,f)=>handlers[n]=f,registration:{showNotification:async(t,p)=>shown.push(p)}}});
+ const handlers={},shown=[];vm.runInNewContext(fs.readFileSync('public/sw-v2.js','utf8'),{URL,self:{location:{origin:site},addEventListener:(n,f)=>handlers[n]=f,registration:{showNotification:async(t,p)=>shown.push({title:t,options:p})}}});
  async function push(p){let pending;handlers.push({data:{json:()=>p},waitUntil:v=>pending=v});await pending;}
- await push({url:'https://outside.test/activite',body:'private'});assert.equal(shown.length,0);await push({url:'/activite',body:'Tourneo'});assert.equal(shown.length,1);assert.equal(shown[0].data.url,'/activite');
+ await push({url:'https://outside.test/activite',body:'private'});assert.equal(shown.length,0);await push({url:'/activite',body:'Tourneo'});assert.equal(shown.length,1);assert.equal(shown[0].options.data.url,'/activite');
+ await push({url:'/activite',title:'Tourneo · Tournoi Test',body:'Votre match débute bientôt'});
+ assert.equal(shown[1].title,'Tourneo · Tournoi Test');assert.equal(shown[1].options.icon,'/tourneo-officiel.png');
  console.log('Alertes : chiffrement sans envoi, transport simulé, appareils expirés, erreurs, liens sûrs et service worker : OK');
 })().catch(e=>{console.error(e);process.exitCode=1;});

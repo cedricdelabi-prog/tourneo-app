@@ -34,4 +34,4 @@ self.addEventListener('message',event=>{
 });
 
 function lienAlerte(u){return u.origin===self.location.origin&&!u.search&&((u.pathname==='/activite'&&!u.hash)||(/^\/partage\/[^/]+$/.test(u.pathname)&&/^#match-\d+$/.test(u.hash)));}
-self.addEventListener('push',event=>{let p;try{p=event.data.json();}catch{return;}let u;try{u=new URL(p.url,self.location.origin);}catch{return;}if(!lienAlerte(u))return;event.waitUntil(self.registration.showNotification('Tourneo',{body:typeof p.body==='string'?p.body.slice(0,240):'Tourneo',icon:'/tourneo-icon.png',tag:typeof p.tag==='string'?p.tag.slice(0,64):'tourneo',data:{url:u.pathname+u.hash}}));});
+self.addEventListener('push',event=>{let p;try{p=event.data.json();}catch{return;}let u;try{u=new URL(p.url,self.location.origin);}catch{return;}if(!lienAlerte(u))return;event.waitUntil(self.registration.showNotification(typeof p.title==='string'&&p.title.trim()?p.title.slice(0,100):'Tourneo',{body:typeof p.body==='string'?p.body.slice(0,240):'Tourneo',icon:'/tourneo-officiel.png',tag:typeof p.tag==='string'?p.tag.slice(0,64):'tourneo',data:{url:u.pathname+u.hash}}));});
