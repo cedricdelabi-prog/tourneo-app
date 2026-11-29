@@ -51,7 +51,13 @@ export default function AlertesExternes() {
         if (cfg.error) throw new Error('Configuration des alertes inaccessible (code ' + (cfg.error.code || 'réseau') + ').');
         if (prefs.error) throw new Error('Préférences des alertes inaccessibles (code ' + (prefs.error.code || 'réseau') + ').');
         setAndroid(Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android');
-        let support = !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+        const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        const installe = (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
+          || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+        // Safari can expose PushManager without allowing push in an ordinary tab.
+        // On iOS, Web Push must be used from the installed home-screen web app.
+        let support = !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+          && (!iphone || installe);
         let inscrit = false;
         let raison = '';
         if (support) {
@@ -70,9 +76,6 @@ export default function AlertesExternes() {
           }
         }
         if (!support && !raison) {
-          const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-          const installe = (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
-            || (navigator as Navigator & { standalone?: boolean }).standalone === true;
           raison = iphone
             ? installe
               ? 'Notifications web indisponibles sur cet appareil. Vérifiez que votre iPhone utilise iOS 16.4 ou une version plus récente.'
@@ -119,6 +122,14 @@ export default function AlertesExternes() {
           const r = await supabase.from('tourneo_push_abonnements').delete().eq('user_id', user).eq('endpoint', subscription.endpoint);
           if (r.error) throw r.error;
           await subscription.unsubscribe();
+        }
+        // This switch targets one device. Other subscribed devices must keep
+        // their global opt-in, otherwise they silently stop receiving alerts.
+        const reste = await supabase.from('tourneo_push_abonnements').select('id').eq('user_id', user).limit(1);
+        if (reste.error) throw reste.error;
+        if (!reste.data?.length) {
+          const r = await supabase.from('tourneo_preferences').upsert({ user_id: user, notifications_push: false }, { onConflict: 'user_id' });
+          if (r.error) throw r.error;
         }
         setActif(false);
         setMessage('Alertes désactivées sur cet appareil.');

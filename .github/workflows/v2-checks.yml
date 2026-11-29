@@ -127,6 +127,8 @@ on:
       - 'lib/photo-profil.ts'
       - 'tests/photo-profil.cjs'
       - 'tests/profil.cjs'
+      - 'components/AlertesExternes.tsx'
+      - 'tests/alertes-ui.cjs'
       - 'lib/affiche.ts'
       - 'lib/affiche-phases.ts'
       - 'lib/flyers-a6.ts'
@@ -192,6 +194,8 @@ jobs:
         run: node tests/outils.cjs
       - name: Vérifier la photo de profil sur iPhone et les sauvegardes du profil
         run: node tests/photo-profil.cjs && node tests/profil.cjs
+      - name: Vérifier les alertes iPhone installées et les appareils multiples
+        run: node tests/alertes-ui.cjs
       - name: Vérifier l'écran TV
         run: npm run test:tv
       - name: Vérifier les scénarios d'imprévus
