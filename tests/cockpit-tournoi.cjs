@@ -129,3 +129,6 @@ assert.match(component,/const prochain=prochainMatchAJouer/,'The upcoming-match 
 assert.match(component,/premierAValider&&<button/,'The validate shortcut is hidden when no score awaits review');
 assert.match(component,/premierIncomplet&&<button/,'The incomplete-score shortcut is hidden when nothing needs completion');
 assert.match(component,/typeUrgence==='aValider'&&bilan\.aValider===0/,'The filter resets when another device clears the category');
+
+const guidageCockpit=fs.readFileSync('lib/traductions-guidage.ts','utf8');
+for(const mot of ['Valider un score','Compléter un score','Prochain match','Filtrer les résultats à traiter'])assert.ok(guidageCockpit.includes(mot),'Cockpit translation: '+mot);

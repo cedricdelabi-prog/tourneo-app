@@ -1,0 +1,21 @@
+/** Tournament setup and organizer controls, English / Dutch / German. */
+export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "✨ Trouver automatiquement ma formule": {en:"✨ Find my tournament format",nl:"✨ Mijn toernooivorm vinden",de:"✨ Mein Turnierformat finden"},
+  "Indiquez le nombre de participants, de terrains et le temps disponible : Tourneo compare les formules.": {en:"Enter your participants, available courts and time: Tourneo compares formats.",nl:"Vul deelnemers, beschikbare velden en tijd in: Tourneo vergelijkt formats.",de:"Teilnehmer, Spielfelder und verfügbare Zeit eingeben: Tourneo vergleicht Formate."},
+  "Durées rapides": {en:"Quick durations",nl:"Snelle tijdkeuzes",de:"Schnelle Zeitwahl"},
+  "Comparer les formules →": {en:"Compare formats →",nl:"Formats vergelijken →",de:"Formate vergleichen →"},
+  "1 h": {en:"1 hr",nl:"1 u",de:"1 Std."},
+  "2 h": {en:"2 hrs",nl:"2 u",de:"2 Std."},
+  "4 h": {en:"4 hrs",nl:"4 u",de:"4 Std."},
+  "Accès rapides aux matchs": {en:"Quick match actions",nl:"Snelle wedstrijdacties",de:"Schnellzugriff auf Spiele"},
+  "Valider un score": {en:"Confirm a score",nl:"Score bevestigen",de:"Ergebnis bestätigen"},
+  "Compléter un score": {en:"Complete a score",nl:"Score aanvullen",de:"Ergebnis vervollständigen"},
+  "Prochain match": {en:"Next match",nl:"Volgende wedstrijd",de:"Nächstes Spiel"},
+  "À compléter": {en:"To complete",nl:"Aanvullen",de:"Zu vervollständigen"},
+  "Résultats à traiter": {en:"Scores to review",nl:"Te verwerken uitslagen",de:"Zu bearbeitende Ergebnisse"},
+  "Filtrer les résultats à traiter": {en:"Filter results to review",nl:"Te verwerken uitslagen filteren",de:"Ergebnisse zur Prüfung filtern"},
+  "{0} résultat(s) affiché(s)": {en:"{0} result(s) shown",nl:"{0} uitslag(en) weergegeven",de:"{0} Ergebnis(se) angezeigt"},
+  "Afficher tous les {0} résultats à traiter": {en:"Show all {0} results to review",nl:"Alle {0} te verwerken uitslagen tonen",de:"Alle {0} zu prüfenden Ergebnisse anzeigen"},
+  "Afficher moins de résultats": {en:"Show fewer results",nl:"Minder uitslagen tonen",de:"Weniger Ergebnisse anzeigen"},
+  "Durée estimée d’un match (minutes)": {en:"Estimated match duration (minutes)",nl:"Geschatte wedstrijdduur (minuten)",de:"Geschätzte Spieldauer (Minuten)"},
+};

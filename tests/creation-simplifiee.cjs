@@ -27,3 +27,6 @@ assert.match(assistant,/tourneo-assistant-time/,'Time input and preset controls 
 assert.match(assistant,/role="group" aria-label=\{tr\('Durées rapides'\)\}/,'Time presets are explicitly named for assistive technology');
 assert.doesNotMatch(assistant,/tourneo-assistant-presets[^]*?<\/span><\/label>/,'Preset buttons are not nested in the numeric input label');
 assert.match(assistant,/effectifCalcule=etapeParticipants\?effectif:b\.participants/,'The advisor checks the real participant count when available');
+
+const guidage=fs.readFileSync('lib/traductions-guidage.ts','utf8');
+for(const mot of ['Comparer les formules →','Durées rapides','✨ Trouver automatiquement ma formule'])assert.ok(guidage.includes(mot),'Translations for the creation assistant: '+mot);
