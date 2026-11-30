@@ -13,6 +13,14 @@ function texte(v,lang){return lang==='fr'?v:traductions[v]?.[lang]||v;}
    const page=await ctx.newPage();const erreurs=[];page.on('pageerror',e=>erreurs.push(e.message));
    await page.goto(base+'/outils');await page.getByRole('heading',{name:texte('Boîte à outils',lang),exact:true}).waitFor({timeout:45000});
    await page.waitForTimeout(250);const largeurs=await page.evaluate(()=>({page:document.documentElement.scrollWidth,ecran:innerWidth}));assert.ok(largeurs.page<=largeurs.ecran+2,`${lang}/${width}: overflow ${JSON.stringify(largeurs)}`);
+   if(width<500){
+    const menu=page.locator('.tourneo-account-menu');await menu.locator(':scope > summary').click();
+    const panel=menu.locator('.tourneo-account-panel');await panel.waitFor();
+    const geometry=await panel.evaluate(el=>({panel:el.getBoundingClientRect().toJSON(),viewport:innerWidth,flags:[...el.querySelectorAll('.tourneo-language-flags>button')].map(b=>({button:b.getBoundingClientRect().toJSON(),svg:b.querySelector('svg').getBoundingClientRect().toJSON()}))}));
+    assert.equal(geometry.flags.length,4);assert.ok(geometry.panel.left>=0&&geometry.panel.right<=geometry.viewport+1,'Account panel fits viewport');
+    for(const {button:b,svg:s} of geometry.flags){assert.ok(s.left>=b.left-1&&s.right<=b.right+1&&s.top>=b.top-1&&s.bottom<=b.bottom+1,'Flag stays within its own button');assert.ok(b.height>=44,'Touch target');}
+    await panel.locator('.tourneo-account-close').click();assert.equal(await menu.getAttribute('open'),null,'Close account menu');
+   }
    await page.getByRole('group',{name:texte('Choisir un outil',lang),exact:true}).getByRole('button',{name:texte('Tirage des équipes',lang),exact:true}).click();await page.locator('textarea').fill(Array.from({length:21},(_,i)=>`Personne ${i+1}`).join('\n'));await page.locator('input[min="2"]').fill('3');await page.getByRole('button',{name:texte('Lancer la roulette',lang),exact:true}).click();await page.locator('.tourneo-drawn-teams article').first().waitFor();
    assert.equal(await page.locator('.tourneo-drawn-teams article').count(),3);for(const a of await page.locator('.tourneo-drawn-teams article').all())assert.equal(await a.locator('li').count(),7);
    assert.equal(new Set(await page.locator('.tourneo-drawn-teams li').allTextContents()).size,21);

@@ -46,3 +46,8 @@ assert.match(css,/\.tourneo-explicit-action:disabled/,'Unavailable actions are v
 assert.match(nav,/className="tourneo-qr-mobile"/,'The QR stays accessible in mobile bottom navigation');
 assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,'Five responsive mobile shortcuts');
 assert.match(profil,/Télécharger mon QR code/,'QR image export is available');
+
+assert.match(css,/tourneo-language-flags>button svg\{flex:none!important/,'Flags cannot shrink or extend past their control');
+assert.match(css,/grid-template-columns:repeat\(4,minmax\(44px,1fr\)\)/,'Four equally sized language buttons');
+assert.match(compte,/className="tourneo-account-close"/,'Account menu has an explicit close action');
+assert.match(css,/max-height:min\(58dvh,410px\)/,'Account menu stays compact on small screens');
