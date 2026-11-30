@@ -69,3 +69,6 @@ const csv=exporterPointageCSV([{id:'x',nom:'=CMD()'},{id:'y',nom:'Jean "Dupont"'
 assert.ok(csv.includes("'=CMD()"),'CSV formula injection is escaped');
 assert.ok(csv.includes('Jean ""Dupont""'),'CSV quotations are escaped');
 assert.ok(csv.includes('Non pointé'),'Unchecked attendance is not mislabeled as a confirmed absence');
+
+assert.match(ui,/identifiantsEquipes=equipes\.map/,'Attendance reload is keyed by roster identifiers, not on every React array change');
+assert.match(ui,/\[cle,identifiantsEquipes\]/,'Score-only rerenders do not reinitialize check-in');

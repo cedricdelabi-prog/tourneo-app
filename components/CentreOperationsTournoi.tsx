@@ -27,6 +27,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  const [connexion,setConnexion]=useState(true),[copie,setCopie]=useState('');
  useEffect(()=>{setConnexion(navigator.onLine);const a=()=>setConnexion(true),b=()=>setConnexion(false);window.addEventListener('online',a);window.addEventListener('offline',b);return()=>{window.removeEventListener('online',a);window.removeEventListener('offline',b);};},[]);
  const cle='tourneo-pointage-local-v2:'+id;
+ const identifiantsEquipes=equipes.map(e=>e.id).join('|');
  useEffect(()=>{
   setRetard(0);setJoueur('');setConfirmation('');setCopie('');setRecherchePresence('');
   try{
@@ -38,7 +39,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
     setPresences(map);
    }else setPresences({});
   }catch{setPresences({});}
- },[cle,equipes]);
+ },[cle,identifiantsEquipes]);
  const compte=useMemo(()=>bilanPresences(equipes,presences),[equipes,presences]);
  const presentsVisibles=useMemo(()=>equipes.filter(e=>e.nom.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').includes(recherchePresence.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').trim())),[equipes,recherchePresence]);
  const projection=useMemo(()=>{try{return projectionRetard(matchs,valides,options,retard);}catch{return null;}},[matchs,valides,options,retard]);
