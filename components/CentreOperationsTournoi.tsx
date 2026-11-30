@@ -6,7 +6,7 @@ import {urlPubliqueTournoi} from '@/lib/url-publique';
 import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {tr,trModele,useLangue} from '@/lib/langue';
-import {bilanPresences,prochainPassageJoueur,projectionRetard,simulationTerrainSupplementaire,type PresenceLocale} from '@/lib/operations-tournoi';
+import {bilanPresences,prochainPassageJoueur,projectionRetard,simulationTerrainSupplementaire,exporterPointageCSV,type PresenceLocale} from '@/lib/operations-tournoi';
 import {heureCreneau} from '@/lib/planning';
 import {nomParticipant} from '@/lib/rotation';
 type Props={id:string;equipes:Equipe[];matchs:Match[];valides:number[];options:OptionsV2;termine:boolean;surPartager:()=>void};
@@ -23,11 +23,12 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  useLangue();
  const [retard,setRetard]=useState<number>(0),[presences,setPresences]=useState<PresenceLocale>({});
  const [joueur,setJoueur]=useState(''),[confirmation,setConfirmation]=useState('');
+ const [recherchePresence,setRecherchePresence]=useState('');
  const [connexion,setConnexion]=useState(true),[copie,setCopie]=useState('');
  useEffect(()=>{setConnexion(navigator.onLine);const a=()=>setConnexion(true),b=()=>setConnexion(false);window.addEventListener('online',a);window.addEventListener('offline',b);return()=>{window.removeEventListener('online',a);window.removeEventListener('offline',b);};},[]);
  const cle='tourneo-pointage-local-v2:'+id;
  useEffect(()=>{
-  setRetard(0);setJoueur('');setConfirmation('');setCopie('');
+  setRetard(0);setJoueur('');setConfirmation('');setCopie('');setRecherchePresence('');
   try{
    const value=JSON.parse(localStorage.getItem(cle)||'{}') as unknown;
    if(value&&typeof value==='object'&&!Array.isArray(value)){
@@ -39,6 +40,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
   }catch{setPresences({});}
  },[cle,equipes]);
  const compte=useMemo(()=>bilanPresences(equipes,presences),[equipes,presences]);
+ const presentsVisibles=useMemo(()=>equipes.filter(e=>e.nom.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').includes(recherchePresence.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').trim())),[equipes,recherchePresence]);
  const projection=useMemo(()=>{try{return projectionRetard(matchs,valides,options,retard);}catch{return null;}},[matchs,valides,options,retard]);
  const terrainPossible=useMemo(()=>{try{return simulationTerrainSupplementaire(matchs,options);}catch{return null;}},[matchs,options]);
  const prochain=useMemo(()=>{try{return joueur?prochainPassageJoueur(joueur,matchs,valides,options):null;}catch{return null;}},[joueur,matchs,valides,options]);
@@ -49,6 +51,12 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
   const texte=termine?trModele('Tournoi terminé : {0} rencontres, {1} résultats validés.',rapport.matches,rapport.valides):trModele('Tournoi en cours : {0} résultats validés sur {1} rencontres.',rapport.valides,rapport.matches);
   try{await navigator.clipboard.writeText(texte+' '+urlPubliqueTournoi(id));setCopie('Résumé copié. Vous pouvez le partager.');}
   catch{setCopie('Copie impossible sur ce navigateur.');}
+ }
+ function exporterPresences(){
+  const csv=exporterPointageCSV(equipes,presences);
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='tourneo-presences-'+id+'.csv';a.click();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1200);
  }
  function pointer(equipeId:string){
   const copie={...presences};
@@ -77,7 +85,10 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
    <section className="tourneo-operations-presences"><h3>{tr('3 · Pointer les participants')}</h3>
     <p>{trModele('{0} présent(s) sur {1} participant(s)',compte.presents,compte.total)}</p>
     <p><strong>{tr('Sur cet appareil uniquement.')}</strong> {tr('Ce pointage manuel ne vaut pas inscription, ne scanne pas de QR code et ne se synchronise pas entre appareils.')}</p>
-    <div className="tourneo-operations-roster">{equipes.map(e=><label key={e.id}><input type="checkbox" checked={!!presences[e.id]} onChange={()=>pointer(e.id)}/><span>{e.nom}</span></label>)}</div>
+    <label className="tourneo-operations-presence-search">{tr('Rechercher un participant')}<input type="search" value={recherchePresence} onChange={e=>setRecherchePresence(e.target.value)} placeholder={tr('Nom du joueur ou de l’équipe')}/></label>
+    <div className="tourneo-operations-roster">{presentsVisibles.map(e=><label key={e.id}><input type="checkbox" checked={!!presences[e.id]} onChange={()=>pointer(e.id)}/><span>{e.nom}</span></label>)}</div>
+    {presentsVisibles.length===0&&<p role="status">{tr('Aucun participant ne correspond à la recherche.')}</p>}
+    <button type="button" disabled={!equipes.length} onClick={exporterPresences}>{tr('Exporter le pointage CSV')}</button>
     {confirmation&&<p role="status">{tr(confirmation)}</p>}
     <div className="tourneo-operations-registration-qr"><QRCodeSVG value={inscriptionPublique} size={116} bgColor="#ffffff" fgColor="#102438"/><div><strong>{tr('QR code d’inscription')}</strong><p>{tr('Ce QR ouvre les inscriptions ; il ne valide pas une présence.')}</p><a href={inscriptionPublique} target="_blank" rel="noopener noreferrer">{tr('Ouvrir les inscriptions publiques')}</a></div></div>
     <Link href={`/tournoi/${encodeURIComponent(id)}/inscriptions`}>{tr('Gérer les inscriptions et les QR codes')}</Link>

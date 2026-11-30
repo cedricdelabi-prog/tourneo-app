@@ -1310,3 +1310,6 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 .tourneo-referee-settings{margin-top:16px;border:1px solid #41677a;border-radius:12px;padding:12px}
 .tourneo-referee-settings>summary{cursor:pointer;min-height:44px;padding:10px 4px;font-weight:800}
 .tourneo-referee-settings>summary:focus-visible{outline:3px solid #a2f6e8;outline-offset:3px}
+
+.tourneo-operations-presence-search{margin:12px 0}
+.tourneo-operations-presence-search input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #688b9b;border-radius:9px;background:#0a2335;color:#fff;font-size:16px}

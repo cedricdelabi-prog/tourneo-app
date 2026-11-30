@@ -58,3 +58,14 @@ assert.equal(JSON.stringify(matchs),initial,'Court simulation does not alter mat
 assert.equal(simulationTerrainSupplementaire(matchs,{...options,terrains:32}),null,'Cannot exceed 32 courts');
 
 assert.match(cockpit,/if\(!bilan\.total&&!termine\)return <CentreOperationsTournoi/,'Operational check-in also works before the first match is generated');
+
+// Search and explicit CSV export keep the attendance list manageable with 128 players.
+assert.match(ui,/tourneo-operations-presence-search/,'Attendance offers a searchable participant list');
+assert.match(ui,/presentsVisibles\.map/,'Search affects only displayed participants');
+assert.match(ui,/disabled=\{!equipes\.length\} onClick=\{exporterPresences\}/,'Explicit attendance export is disabled without participants');
+assert.match(ui,/URL\.createObjectURL\(new Blob/,'CSV export occurs in the browser');
+const {exporterPointageCSV}=charger('lib/operations-tournoi');
+const csv=exporterPointageCSV([{id:'x',nom:'=CMD()'},{id:'y',nom:'Jean "Dupont"'}],{x:true});
+assert.ok(csv.includes("'=CMD()"),'CSV formula injection is escaped');
+assert.ok(csv.includes('Jean ""Dupont""'),'CSV quotations are escaped');
+assert.ok(csv.includes('Non pointé'),'Unchecked attendance is not mislabeled as a confirmed absence');

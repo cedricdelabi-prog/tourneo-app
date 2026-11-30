@@ -37,3 +37,10 @@ export function simulationTerrainSupplementaire(matchs:readonly Match[],options:
  const gain=Math.max(0,fin(depart)-fin(nouveau));
  return {terrainsActuels:options.terrains,terrainsAvecAjout:options.terrains+1,gainMinutes:gain,finActuelle:fin(depart),finAvecAjout:fin(nouveau)};
 }
+
+// Operator-only CSV export: no remote storage, network request or implicit download.
+export function exporterPointageCSV(equipes:readonly Equipe[],presences:PresenceLocale):string{
+ const cellule=(v:string)=>'"'+v.replace(/^[=+@\-\t\r]/,"'$&").replaceAll('"','""')+'"';
+ const lignes=[['Participant','Statut'],...equipes.map(e=>[e.nom,presences[e.id]===true?'Présent':'Non pointé'])];
+ return '\uFEFF'+lignes.map(l=>l.map(cellule).join(';')).join('\r\n');
+}
