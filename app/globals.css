@@ -1284,3 +1284,11 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 .tourneo-operations-note{color:#92bfce;font-size:12px}
 .tourneo-operations :is(summary,button,a,input,select):focus-visible{outline:3px solid #9deee7;outline-offset:2px}
 @media(max-width:600px){.tourneo-operations{padding:10px}.tourneo-operations-grid{grid-template-columns:1fr}}
+
+.tourneo-operations-registration-qr{display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px;border:1px solid #33586a;border-radius:10px}
+.tourneo-operations-registration-qr svg{background:white;border-radius:6px;padding:5px;flex-shrink:0;max-width:116px;height:auto}
+.tourneo-operations-registration-qr>div{min-width:0;overflow-wrap:anywhere}
+.tourneo-operations-registration-qr strong{font-size:13px}
+.tourneo-operations-registration-qr a{font-size:12px;overflow-wrap:anywhere}
+.tourneo-operations-network{font-weight:750;color:#c6faf3!important}
+@media(max-width:385px){.tourneo-operations-registration-qr{flex-wrap:wrap;justify-content:center;text-align:center}}

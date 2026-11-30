@@ -15,3 +15,10 @@ for(let n=1;n<=8;n++)assert.match(ui,new RegExp(n+' · '),'All eight operation a
 assert.match(cockpit,/<CentreOperationsTournoi /,'Operations panel is connected to tournament cockpit');
 assert.match(ui,/surPartager/,'Use existing final report path');
 console.log('Tourneo operations: eight functional entry points and local safety guards OK');
+
+assert.match(ui,/QRCodeSVG value=\{inscriptionPublique\}/,'Registration QR is backed by the existing public registration URL');
+assert.match(ui,/ne valide pas une présence/,'Registration QR is not misrepresented as a check-in');
+assert.match(ui,/window\.addEventListener\('offline'/,'Connectivity indicator listens to loss of network');
+assert.match(ui,/Connexion disponible ne signifie pas que les données sont synchronisées/,'Network status is not conflated with cloud synchronization');
+assert.match(ui,/navigator\.clipboard\.writeText/,'Sharing summary copies only on user action');
+assert.match(ui,/rapport\.valides/,'Tournament statistics are displayed in the operations panel');

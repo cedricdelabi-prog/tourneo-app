@@ -1,6 +1,8 @@
 "use client";
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
+import {QRCodeSVG} from 'qrcode.react';
+import {urlPubliqueTournoi} from '@/lib/url-publique';
 import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {tr,trModele,useLangue} from '@/lib/langue';
@@ -9,13 +11,23 @@ import {heureCreneau} from '@/lib/planning';
 import {nomParticipant} from '@/lib/rotation';
 type Props={id:string;equipes:Equipe[];matchs:Match[];valides:number[];options:OptionsV2;termine:boolean;surPartager:()=>void};
 const retardValeurs=[0,10,20,30] as const;
+function matchssansValidation(matchs:Match[],valides:readonly number[],options:OptionsV2){
+ const liste=new Set(valides);
+ const prevision=matchs.filter(m=>!liste.has(m.id));
+ if(!prevision.length)return null;
+ const creneaux=projectionRetard(matchs,valides,options,0);
+ return {restants:prevision.length,fin:creneaux.finPrevue};
+}
+
 export default function CentreOperationsTournoi({id,equipes,matchs,valides,options,termine,surPartager}:Props){
  useLangue();
  const [retard,setRetard]=useState<number>(0),[presences,setPresences]=useState<PresenceLocale>({});
  const [joueur,setJoueur]=useState(''),[confirmation,setConfirmation]=useState('');
+ const [connexion,setConnexion]=useState(true),[copie,setCopie]=useState('');
+ useEffect(()=>{setConnexion(navigator.onLine);const a=()=>setConnexion(true),b=()=>setConnexion(false);window.addEventListener('online',a);window.addEventListener('offline',b);return()=>{window.removeEventListener('online',a);window.removeEventListener('offline',b);};},[]);
  const cle='tourneo-pointage-local-v2:'+id;
  useEffect(()=>{
-  setRetard(0);setJoueur('');setConfirmation('');
+  setRetard(0);setJoueur('');setConfirmation('');setCopie('');
   try{
    const value=JSON.parse(localStorage.getItem(cle)||'{}') as unknown;
    if(value&&typeof value==='object'&&!Array.isArray(value)){
@@ -28,6 +40,14 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  const compte=useMemo(()=>bilanPresences(equipes,presences),[equipes,presences]);
  const projection=useMemo(()=>{try{return projectionRetard(matchs,valides,options,retard);}catch{return null;}},[matchs,valides,options,retard]);
  const prochain=useMemo(()=>{try{return joueur?prochainPassageJoueur(joueur,matchs,valides,options):null;}catch{return null;}},[joueur,matchs,valides,options]);
+ const rapport=useMemo(()=>({matches:matchs.length,valides:valides.filter(id=>matchs.some(m=>m.id===id)).length}),[matchs,valides]);
+ const inscriptionPublique=urlPubliqueTournoi(id,'inscriptions');
+ const prochainAnnonce=useMemo(()=>{try{return matchssansValidation(matchs,valides,options);}catch{return null;}},[matchs,valides,options]);
+ async function copierResume(){
+  const texte=termine?trModele('Tournoi terminé : {0} rencontres, {1} résultats validés.',rapport.matches,rapport.valides):trModele('Tournoi en cours : {0} résultats validés sur {1} rencontres.',rapport.valides,rapport.matches);
+  try{await navigator.clipboard.writeText(texte+' '+urlPubliqueTournoi(id));setCopie('Résumé copié. Vous pouvez le partager.');}
+  catch{setCopie('Copie impossible sur ce navigateur.');}
+ }
  function pointer(equipeId:string){
   const copie={...presences};
   if(copie[equipeId])delete copie[equipeId];else copie[equipeId]=true;
@@ -46,6 +66,8 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
     {projection&&<p role="status">{trModele('{0} match(s) restant(s). Fin estimée : {1} (contre {2} initialement).',projection.reste,heureCreneau(projection.finEstimee,options.depart),heureCreneau(projection.finPrevue,options.depart))}</p>}
    </section>
    <section><h3>{tr('2 · Préparer les notifications')}</h3><p>{tr('Les rappels dépendent des préférences des joueurs, de leur abonnement et de la disponibilité du service.')}</p>
+    {prochainAnnonce&&<p>{trModele('{0} match(s) encore à organiser. Fin prévisionnelle : {1}.',prochainAnnonce.restants,heureCreneau(prochainAnnonce.fin,options.depart))}</p>}
+    <p>{tr('Les rappels ne sont pas envoyés par cette simulation. Vérifiez le planning et les abonnements des joueurs.')}</p>
     <Link href="/profil">{tr('Vérifier mes préférences de notification')}</Link>
    </section>
    <section className="tourneo-operations-presences"><h3>{tr('3 · Pointer les participants')}</h3>
@@ -53,6 +75,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
     <p><strong>{tr('Sur cet appareil uniquement.')}</strong> {tr('Ce pointage manuel ne vaut pas inscription, ne scanne pas de QR code et ne se synchronise pas entre appareils.')}</p>
     <div className="tourneo-operations-roster">{equipes.map(e=><label key={e.id}><input type="checkbox" checked={!!presences[e.id]} onChange={()=>pointer(e.id)}/><span>{e.nom}</span></label>)}</div>
     {confirmation&&<p role="status">{tr(confirmation)}</p>}
+    <div className="tourneo-operations-registration-qr"><QRCodeSVG value={inscriptionPublique} size={116} bgColor="#ffffff" fgColor="#102438"/><div><strong>{tr('QR code d’inscription')}</strong><p>{tr('Ce QR ouvre les inscriptions ; il ne valide pas une présence.')}</p><a href={inscriptionPublique} target="_blank" rel="noopener noreferrer">{tr('Ouvrir les inscriptions publiques')}</a></div></div>
     <Link href={`/tournoi/${encodeURIComponent(id)}/inscriptions`}>{tr('Gérer les inscriptions et les QR codes')}</Link>
    </section>
    <section><h3>{tr('4 · Prochain match d’un joueur')}</h3><label>{tr('Joueur ou équipe')}
@@ -60,9 +83,9 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
     {joueur&&(prochain?<p>{trModele('Match {0} · Terrain {1} · {2}',prochain.match.id,prochain.creneau?.terrain??'—',prochain.creneau?heureCreneau(prochain.creneau.debut,options.depart):'—')}<span className="tourneo-operations-opponent">{nomParticipant(prochain.match.equipe1Id,equipes)} / {nomParticipant(prochain.match.equipe2Id,equipes)}</span></p>:<p>{tr('Aucun autre match programmé pour ce participant.')}</p>)}
    </section>
    <section><h3>{tr('5 · Coordonner les arbitres')}</h3><p>{tr('Attribuez les droits dans l’espace arbitres. Les propositions de scores restent soumises à validation.')}</p><Link href={`/tournoi/${encodeURIComponent(id)}/arbitres`}>{tr('Ouvrir les arbitres')}</Link></section>
-   <section><h3>{tr('6 · Sécuriser la synchronisation')}</h3><p>{tr('En cas de coupure, conservez la page ouverte et vérifiez les données après reconnexion avant de changer d’appareil.')}</p><span className="tourneo-operations-note">{tr('Aucune synchronisation forcée depuis ce panneau.')}</span></section>
-   <section><h3>{tr('7 · Terminer et partager')}</h3><p>{tr(termine?'Votre tournoi est terminé. Préparez le bilan et l’affiche des résultats.':'L’affiche finale sera disponible lorsque les résultats auront été validés.')}</p><button type="button" disabled={!termine} onClick={surPartager}>{tr('Préparer le bilan et les résultats')}</button></section>
-   <section><h3>{tr('8 · Suivre les statistiques')}</h3><p>{tr('Retrouvez les tournois, les participations et les matchs validés.')}</p><Link href="/statistiques">{tr('Voir mes statistiques')}</Link></section>
+   <section><h3>{tr('6 · Sécuriser la synchronisation')}</h3><p role="status" className="tourneo-operations-network">{connexion?tr('Connexion réseau disponible'):tr('Connexion perdue : ne quittez pas la page.')}</p><p>{tr('En cas de coupure, conservez la page ouverte et vérifiez les données après reconnexion avant de changer d’appareil.')}</p><span className="tourneo-operations-note">{tr('Aucune synchronisation forcée depuis ce panneau. Connexion disponible ne signifie pas que les données sont synchronisées.')}</span></section>
+   <section><h3>{tr('7 · Terminer et partager')}</h3><p>{tr(termine?'Votre tournoi est terminé. Préparez le bilan et l’affiche des résultats.':'L’affiche finale sera disponible lorsque les résultats auront été validés.')}</p><button type="button" disabled={!termine} onClick={surPartager}>{tr('Préparer le bilan et les résultats')}</button> <button type="button" onClick={()=>void copierResume()}>{tr('Copier un résumé à partager')}</button>{copie&&<p role="status">{tr(copie)}</p>}</section>
+   <section><h3>{tr('8 · Suivre les statistiques')}</h3><p>{trModele('{0} résultats validés sur {1} rencontres.',rapport.valides,rapport.matches)} {trModele('{0} participant(s) inscrits.',equipes.length)}</p><p>{tr('Retrouvez les statistiques de toutes vos éditions dans votre tableau de bord.')}</p><Link href="/statistiques">{tr('Voir mes statistiques')}</Link></section>
   </div>
  </details>;
 }
