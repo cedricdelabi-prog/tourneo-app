@@ -1209,3 +1209,8 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
  .tourneo-creation-assistant .tourneo-assistant>summary::after{grid-row:auto;justify-self:start}
  .tourneo-assistant .tourneo-assistant-calculate{width:100%;margin-right:0}
 }
+
+/* Large tournaments: all pending score checks remain accessible in the cockpit. */
+.tourneo-cockpit-queue[open] ol{max-height:min(65vh,640px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.tourneo-cockpit-queue .tourneo-cockpit-queue-toggle{width:100%;margin-top:9px;min-height:44px;background:#11384e;border-color:#639cbb}
+@media(max-width:600px){.tourneo-cockpit-queue[open] ol{max-height:52vh}.tourneo-cockpit-queue{padding:12px}.tourneo-cockpit-queue li{padding:10px 0}}

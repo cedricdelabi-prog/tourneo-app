@@ -16,6 +16,8 @@ type Props={
 export default function ProchaineActionTournoi({id,matchs,equipes,valides,options,termine,surOnglet,surPartage,surImprevu}:Props){
  useLangue();
  const [propositions,setPropositions]=useState<number|null>(null),[propositionsErreur,setPropositionsErreur]=useState(false);
+ const [fileComplete,setFileComplete]=useState(false);
+ useEffect(()=>setFileComplete(false),[id]);
  useEffect(()=>{
   let present=true;
   setPropositions(null);setPropositionsErreur(false);
@@ -34,8 +36,9 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
  if(!bilan.total&&!termine)return null;
  const prioritaire=bilan.prioritaire;
  const prochain=prochainMatchAJouer(bilan.liste);
- const urgences=bilan.liste.filter(ligne=>ligne.statut==='aValider'||ligne.statut==='saisieIncomplet').slice(0,5);
- const nombreUrgences=bilan.aValider+bilan.saisiesIncompletes;
+ const toutesUrgences=bilan.liste.filter(ligne=>ligne.statut==='aValider'||ligne.statut==='saisieIncomplet');
+ const urgences=fileComplete?toutesUrgences:toutesUrgences.slice(0,5);
+ const nombreUrgences=toutesUrgences.length;
  function ouvrirMatch(id:number){
   surOnglet('matchs');
   window.dispatchEvent(new CustomEvent('tourneo:voir-match',{detail:{id}}));
@@ -103,7 +106,8 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
        </small></div>
       <button type="button" aria-label={trModele('Ouvrir le match {0}',item.match.id)} onClick={()=>ouvrirMatch(item.match.id)}>{tr('Voir le match')}</button>
     </li>)}</ol>
-    {nombreUrgences>urgences.length&&<p>{trModele('{0} autres résultats à traiter dans le planning',nombreUrgences-urgences.length)}</p>}
+    {nombreUrgences>5&&<button type="button" className="tourneo-cockpit-queue-toggle" aria-expanded={fileComplete}
+       onClick={()=>setFileComplete(v=>!v)}>{fileComplete?tr('Afficher moins de résultats'):trModele('Afficher tous les {0} résultats à traiter',nombreUrgences)}</button>}
   </details>}
   <div className="tourneo-cockpit-tools">
    <button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>

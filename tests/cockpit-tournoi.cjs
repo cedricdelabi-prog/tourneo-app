@@ -108,3 +108,9 @@ assert.match(planningSource,/<summary>\{tr\("Options du match"\)\}<\/summary>/,'
 assert.match(planningSource,/Annonce sur place/,'In-person call is still available');
 assert.match(planningSource,/aria-label=\{tr\("Avancer le match"\)\}/,'Reordering has not disappeared');
 console.log('Tourneo V2 cockpit : validated scores, pending validation, incomplete entries, planning order, actions and safe fallback : OK');
+
+// Large tournaments: an expandable queue is still non-mutating and resets for another event.
+assert.match(component,/fileComplete\?toutesUrgences:toutesUrgences\.slice\(0,5\)/,'Start with five scores for a compact cockpit');
+assert.match(component,/Afficher tous les \{0\} résultats à traiter/,'Every pending result is accessible in the cockpit');
+assert.match(component,/setFileComplete\(false\),\[id\]/,'Expansion resets on tournament change');
+assert.match(component,/aria-expanded=\{fileComplete\}/,'Expand/collapse state is accessible');
