@@ -21,3 +21,9 @@ const assistant=fs.readFileSync('components/ConseillerTournoi.tsx','utf8');
 assert.match(assistant,/tourneo-assistant-presets/,'Quick time choices are available');
 assert.match(assistant,/Comparer les formules/,'One explicit simulation action');
 assert.match(assistant,/disabled=\{!propositionValide\|\|calculEnCours\}/,'Invalid values cannot trigger formula comparison');
+
+// Fast time presets cannot sit inside the input's label: taps should never refocus/edit the input.
+assert.match(assistant,/tourneo-assistant-time/,'Time input and preset controls share a structured group');
+assert.match(assistant,/role="group" aria-label=\{tr\('Durées rapides'\)\}/,'Time presets are explicitly named for assistive technology');
+assert.doesNotMatch(assistant,/tourneo-assistant-presets[^]*?<\/span><\/label>/,'Preset buttons are not nested in the numeric input label');
+assert.match(assistant,/effectifCalcule=etapeParticipants\?effectif:b\.participants/,'The advisor checks the real participant count when available');
