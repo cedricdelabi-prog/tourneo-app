@@ -96,4 +96,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Filtrer mes tournois": {"en":"Filter my tournaments","nl":"Mijn toernooien filteren","de":"Meine Turniere filtern"},
   "Dernière actualisation : {0}": {"en":"Last refreshed: {0}","nl":"Laatst vernieuwd: {0}","de":"Zuletzt aktualisiert: {0}"},
   "Les rencontres ne sont pas encore disponibles.": {"en":"Matches are not available yet.","nl":"De wedstrijden zijn nog niet beschikbaar.","de":"Die Begegnungen sind noch nicht verfügbar."},
+  "Lien joueur copié ✓": {"en":"Player link copied ✓","nl":"Spelerslink gekopieerd ✓","de":"Spielerlink kopiert ✓"},
+  "Partage indisponible. Vous pouvez télécharger le QR code ou copier votre code.": {"en":"Sharing unavailable. You can download the QR code or copy your code.","nl":"Delen niet beschikbaar. Download de QR-code of kopieer je code.","de":"Teilen nicht möglich. Laden Sie den QR-Code herunter oder kopieren Sie Ihren Code."},
+  "Impossible de télécharger le QR code. Réessayez.": {"en":"Unable to download the QR code. Try again.","nl":"QR-code downloaden mislukt. Probeer opnieuw.","de":"QR-Code konnte nicht heruntergeladen werden. Versuchen Sie es erneut."},
 };

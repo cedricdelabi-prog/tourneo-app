@@ -1389,3 +1389,9 @@ body .tourneo-player-filters button:focus-visible{outline:2px solid #a9efff;outl
 .tourneo-player-load-error{padding:10px;border:1px solid #f6aa9d;border-radius:10px;background:#40232b;color:#ffe1dc;overflow-wrap:anywhere}
 body .tourneo-player-results>summary{border:1px solid #536e89;border-radius:10px;background:#17334b;padding:10px 12px;box-sizing:border-box}
 @media(max-width:350px){.tourneo-player-quick-links{grid-template-columns:1fr}}
+
+/* High-resolution QR export; keep the visible card compact and readable. */
+.tourneo-player-quick-card canvas{display:block;width:190px;height:auto;max-width:100%;aspect-ratio:1}
+.tourneo-player-quick-content>div:first-child{box-sizing:border-box;max-width:100%;min-width:0}
+.tourneo-player-quick-actions>strong{user-select:all;overflow-wrap:anywhere}
+.tourneo-player-quick-actions [role=status]{font-size:13px;overflow-wrap:anywhere}

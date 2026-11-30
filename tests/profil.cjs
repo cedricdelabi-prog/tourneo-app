@@ -77,6 +77,24 @@ async function run() {
   rejectSave = false;
   await button(tree, 'Enregistrer mon profil').props.onClick();
   assert.equal(updates.length, 2, 'retry after network failure succeeds');
-  console.log('Profil : clics concurrents, préparation emoji, échec réseau, nouvelle tentative et avatar récent : OK');
+  reset();tree=render();
+  const carte=all(tree).find(n=>n.type==='div'&&n.props.ref&&all(n.props.children).some(c=>c.props?.size===512));
+  assert.ok(carte,'High resolution QR canvas is available');
+  carte.props.ref.current={querySelector:()=>({toDataURL:()=> 'data:image/png;base64,aGVsbG8='})};
+  const partages=[],copies=[];
+  Object.defineProperty(global,'navigator',{configurable:true,value:{canShare:()=>true,share:async v=>{partages.push(v)},clipboard:{writeText:async v=>copies.push(v)}}});
+  const partager=button(tree,'Partager mon code').props.onClick;
+  partager();partager();await tick();
+  assert.equal(partages.length,1,'Concurrent shares are prevented');
+  assert.equal(partages[0].files[0].type,'image/png');
+  assert.equal(partages[0].files[0].name,'tourneo-qr-joueur.png');
+  assert.equal(partages[0].text,'Tourneo · TRN-TEST','Only the player code is included');
+  navigator.canShare=()=>false;
+  button(render(),'Partager mon code').props.onClick();await tick();
+  assert.equal(partages[1].url,'https://example.test/joueur/TRN-TEST','Unsupported file sharing falls back to the player link');
+  navigator.share=undefined;
+  button(render(),'Partager mon code').props.onClick();await tick();
+  assert.deepEqual(copies,['https://example.test/joueur/TRN-TEST']);
+  console.log('Profil : clics concurrents, préparation emoji, échec réseau, nouvelle tentative, avatar et partage QR PNG/lien : OK');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });

@@ -51,3 +51,8 @@ assert.match(css,/tourneo-language-flags>button svg\{flex:none!important/,'Flags
 assert.match(css,/grid-template-columns:repeat\(4,minmax\(44px,1fr\)\)/,'Four equally sized language buttons');
 assert.match(compte,/className="tourneo-account-close"/,'Account menu has an explicit close action');
 assert.match(css,/max-height:min\(58dvh,410px\)/,'Account menu stays compact on small screens');
+
+assert.match(profil,/QRCodeCanvas.*size=\{512\}/,'High resolution QR canvas');
+assert.match(profil,/navigator\.canShare\(\{files:\[image\]\}\)/,'Native file sharing is checked');
+assert.match(profil,/tourneo-qr-joueur\.png/,'QR export is a mobile-friendly PNG');
+assert.match(profil,/navigator\.share\(\{title:"Tourneo",text:texte,url\}\)/,'Fallback shares the actual player URL');
