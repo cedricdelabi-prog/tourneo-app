@@ -79,4 +79,5 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Présence non pointée sur cet appareil (ne signifie pas absent).": {en:"Not checked on this device (does not mean absent).",nl:"Niet op dit apparaat afgevinkt (betekent niet afwezig).",de:"Auf diesem Gerät nicht abgehakt (bedeutet nicht abwesend)."},
   "Aucun match sans score restant à jouer dans cette liste.": {en:"No unscored matches remain in this list.",nl:"Geen wedstrijden zonder score meer in deze lijst.",de:"Keine Spiele ohne Ergebnis mehr in dieser Liste."},
   "{0} résultat(s) saisi(s) en attente de validation de l’organisateur.": {en:"{0} entered result(s) awaiting organizer confirmation.",nl:"{0} ingevoerde uitslag(en) wachten op bevestiging door de organisator.",de:"{0} erfasste(s) Ergebnis(se) warten auf Bestätigung durch den Veranstalter."},
+  "{0} score(s) encore en cours de saisie.": {en:"{0} score(s) still being entered.",nl:"{0} score(s) worden nog ingevoerd.",de:"{0} Ergebnis(se) werden noch erfasst."},
 };

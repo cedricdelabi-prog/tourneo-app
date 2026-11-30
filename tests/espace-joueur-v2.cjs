@@ -8,6 +8,9 @@ assert.match(p,/a\.journee-b\.journee\|\|a\.id-b\.id/,'Upcoming match order is s
 assert.match(p,/tourneo_mes_participations/,'Player data is still loaded through the existing authenticated RPC');
 console.log('Player hub: next match, progress, history and existing secure RPC OK');
 
-assert.match(p,/const enAttente=matchs\.filter\(m=>!m\.valide&&!sansScore\(m\)\)/,'Pending confirmations get their own count');
+assert.match(p,/const enAttente=matchs\.filter\(m=>!m\.valide&&scoreComplet\(m\)\)/,'Only fully entered results wait for confirmation');
 assert.match(p,/setPret\(false\);setMessage\(''\)/,'Refresh exposes a loading state instead of stale results');
 assert.match(p,/\{pret&&tournois\.map/,'Stale results are hidden while refreshing');
+
+assert.match(p,/const saisiesPartielles=matchs\.filter/,'A half-entered score is not treated as a finished match');
+assert.match(p,/resume\.saisiesPartielles>0/,'Partial score state is visible');

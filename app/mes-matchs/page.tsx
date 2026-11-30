@@ -8,10 +8,12 @@ type Participation={id:string;nom:string;matchs:Rencontre[]};
 function ordreRencontres(a:Rencontre,b:Rencontre){return a.journee-b.journee||a.id-b.id;}
 function resumeeParticipation(t:Participation){
  const matchs=[...t.matchs].sort(ordreRencontres);
- const sansScore=(m:Rencontre)=>m.score1==null||m.score1===''||m.score2==null||m.score2==='';
+ const sansScore=(m:Rencontre)=>(m.score1==null||m.score1==='')&&(m.score2==null||m.score2==='');
+ const scoreComplet=(m:Rencontre)=>m.score1!=null&&m.score1!==''&&m.score2!=null&&m.score2!=='';
  const prochain=matchs.find(m=>!m.valide&&sansScore(m))||null;
- const enAttente=matchs.filter(m=>!m.valide&&!sansScore(m)).length;
- return {matchs,prochain,enAttente,valides:matchs.filter(m=>m.valide).length};
+ const enAttente=matchs.filter(m=>!m.valide&&scoreComplet(m)).length;
+ const saisiesPartielles=matchs.filter(m=>!m.valide&&!sansScore(m)&&!scoreComplet(m)).length;
+ return {matchs,prochain,enAttente,saisiesPartielles,valides:matchs.filter(m=>m.valide).length};
 }
 export default function MesMatchs(){
  useLangue();const [tournois,setTournois]=useState<Participation[]>([]),[message,setMessage]=useState(''),[pret,setPret]=useState(false),[revision,setRevision]=useState(0);
@@ -21,6 +23,7 @@ export default function MesMatchs(){
   {resume.prochain?<div className="tourneo-player-next" aria-label={tr('Mon prochain match')}><strong>{tr('Mon prochain match')}</strong><p>{resume.prochain.participant1} — {resume.prochain.participant2}</p><small>{tr('Tour')} {resume.prochain.journee}{resume.prochain.terrain?` · ${tr('Terrain')} ${resume.prochain.terrain}`:''}</small></div>
   :<p className="tourneo-player-next-done">{tr('Aucun match sans score restant à jouer dans cette liste.')}</p>}
   {resume.enAttente>0&&<p role="status" className="tourneo-player-awaiting">{trModele('{0} résultat(s) saisi(s) en attente de validation de l’organisateur.',resume.enAttente)}</p>}
+  {resume.saisiesPartielles>0&&<p className="tourneo-player-awaiting">{trModele('{0} score(s) encore en cours de saisie.',resume.saisiesPartielles)}</p>}
   <details className="tourneo-player-results"><summary>{tr('Voir toutes mes rencontres')} · {resume.matchs.length}</summary>
     <div className="tourneo-player-matches">{resume.matchs.map(m=><article className="v2-entry" key={m.id}><small>{tr('Tour')} {m.journee}{m.terrain?` · ${tr('Terrain')} ${m.terrain}`:''}</small><h3>{m.participant1} — {m.participant2}</h3><p>{m.valide?`${m.score1} – ${m.score2} · ${tr('Validé par l’organisateur')}`:tr('À jouer · résultat non validé')}</p></article>)}</div>
   </details>
