@@ -6,9 +6,9 @@ assert.match(page,/tourneo-player-results/,'Match history remains collapsible');
 assert.match(page,/\{pret&&tournois\.map/,'Stale results are hidden while refreshing');
 const file=fs.readFileSync('lib/suivi-joueur-v2.ts','utf8');
 const js=ts.transpileModule(file,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
-const module={exports:{}};
-new Function('module','exports',js)(module,module.exports);
-const {resumeMatchsJoueur}=module.exports;
+const moduleJoueur={exports:{}};
+new Function('module','exports',js)(moduleJoueur,moduleJoueur.exports);
+const {resumeMatchsJoueur}=moduleJoueur.exports;
 const match=(id,score1,score2,valide=false,journee=1)=>({id,journee,participant1:'A',participant2:'B',score1,score2,valide});
 const source=[match(2,'0','2'),match(1,'','',false),match(4,'1','',false,2),match(3,'1','1',true,2)];
 const original=JSON.stringify(source);
@@ -22,7 +22,7 @@ assert.equal(JSON.stringify(source),original,'Summary must not mutate scores or 
 assert.equal(resumeMatchsJoueur({id:'empty',nom:'Empty',matchs:[]}).prochain,null);
 console.log('Player V2: scored/unscored/partial/confirmed and zero score scenarios OK');
 
-const {normaliserParticipationsJoueur}=module.exports;
+const {normaliserParticipationsJoueur}=moduleJoueur.exports;
 assert.deepEqual(normaliserParticipationsJoueur(null),[],'Unexpected API response is not rendered as tournaments');
 const normalized=normaliserParticipationsJoueur([
  {id:'t',nom:'Tournoi test',matchs:[{id:1,journee:1,participant1:'A',participant2:'B',score1:0,score2:2,valide:false},null,{id:'invalid',journee:2}]},
