@@ -79,7 +79,7 @@ assert.match(pageSource,/const matchsApresValidation=avancerTournoiSiPossible\(m
 assert.match(pageSource,/if\(continuer\)\{/,'Only explicit continue triggers a navigation after successful validation');
 assert.ok(component.includes('Prochain match à jouer'),'Upcoming fixture remains visible when another issue has priority');
 assert.ok(component.includes('<details className="tourneo-cockpit-queue">'),'Detailed queue starts collapsed for beginners');
-assert.ok(component.includes("nombreUrgences=bilan.aValider+bilan.saisiesIncompletes"),'The collapsed count includes all issues');
+assert.ok(component.includes("nombreUrgences=toutesUrgences.length"),'The collapsed count includes all issues');
 assert.ok(component.includes("tr('Résultats à traiter')} · {nombreUrgences}"),'Count label is grammatically correct for one or more results');
 const planningSource=fs.readFileSync(path.resolve(__dirname,'../components/PlanningTournoi.tsx'),'utf8');
 assert.ok(planningSource.includes("tourneo:voir-match"),'planner receives direct navigation to a match');
