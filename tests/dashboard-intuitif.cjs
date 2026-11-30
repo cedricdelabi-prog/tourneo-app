@@ -37,3 +37,8 @@ assert.match(dash,/modePoules:t.donnees\?\.modePoules/,'Pool configuration is pr
 assert.match(dash,/if\(verrouAction.current\)return/,'Rename/delete actions have a synchronous lock');
 assert.match(dash,/finally\{verrouAction.current=false;setActionEnCours\(false\);\}/,'Network failure releases dashboard actions');
 assert.match(dash,/dashboard-card-menu-trigger/,'Card actions are identifiable');
+
+assert.match(dash,/mots\.every\(mot=>index\.includes\(mot\)\)/,'Multiword search is independent of word order');
+assert.match(dash,/hidden=\{copieOuverte!==t.id\}/,'Closing a copy panel preserves its pending operation');
+assert.match(dash,/idsVisibles\.has\(t.id\)\|\|copiesPreparees.includes\(t.id\)/,'Filtering cannot discard an in-flight copy');
+assert.match(dash,/\|\| messageAction\) return/,'Unconfirmed mutations require a refresh before retry');

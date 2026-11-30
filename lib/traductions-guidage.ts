@@ -90,4 +90,6 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Réutiliser ce tournoi": {"en":"Reuse this tournament","nl":"Dit toernooi hergebruiken","de":"Dieses Turnier wiederverwenden"},
   "Suppression non confirmée. Actualisez la liste avant de réessayer.": {"en":"Deletion not confirmed. Refresh the list before trying again.","nl":"Verwijdering niet bevestigd. Vernieuw de lijst voordat je opnieuw probeert.","de":"Löschung nicht bestätigt. Aktualisieren Sie die Liste vor einem erneuten Versuch."},
   "Renommage non confirmé. Actualisez la liste avant de réessayer.": {"en":"Rename not confirmed. Refresh the list before trying again.","nl":"Naamwijziging niet bevestigd. Vernieuw de lijst voordat je opnieuw probeert.","de":"Umbenennung nicht bestätigt. Aktualisieren Sie die Liste vor einem erneuten Versuch."},
+  "Les réglages sont conservés pour éviter une seconde copie.": {"en":"Settings are kept to avoid creating a second copy.","nl":"De instellingen blijven behouden om een tweede kopie te voorkomen.","de":"Die Einstellungen bleiben erhalten, um eine zweite Kopie zu vermeiden."},
+  "{0} tournoi(s) affiché(s)": {"en":"{0} tournament(s) shown","nl":"{0} toernooi(en) weergegeven","de":"{0} Turnier(e) angezeigt"},
 };

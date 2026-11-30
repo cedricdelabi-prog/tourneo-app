@@ -52,6 +52,7 @@ export default function DashboardPage() {
     const [actionEnCours,setActionEnCours]=useState(false);
     const [messageAction,setMessageAction]=useState("");
     const [copieOuverte,setCopieOuverte]=useState<string|null>(null);
+    const [copiesPreparees,setCopiesPreparees]=useState<string[]>([]);
     useEffect(()=>{const fermer=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenuOuvert(null);};window.addEventListener("keydown",fermer);return()=>window.removeEventListener("keydown",fermer);},[]);
     useEffect(() => {
         const CACHE_KEY = "tourneo_dashboard_cache";
@@ -123,7 +124,7 @@ export default function DashboardPage() {
         return { matchs, joues, termine, statut:statutTournoiDashboard({cree:t.donnees?.cree,matchs:matchs.length,termine}), progression: matchs.length ? Math.round((joues / matchs.length) * 100) : 0 };
     }
     async function supprimerTournoi(id: string) {
-        if (verrou.current || actualisation || erreurChargement) return;
+        if (verrou.current || actualisation || erreurChargement || messageAction) return;
         if (!confirm(tr("Supprimer définitivement ce tournoi ?")))
             return;
         if(verrouAction.current)return;
@@ -144,7 +145,7 @@ export default function DashboardPage() {
         finally{verrouAction.current=false;setActionEnCours(false);}
     }
     async function renommerTournoi(t: Tournoi) {
-        if (verrou.current || actualisation || erreurChargement) return;
+        if (verrou.current || actualisation || erreurChargement || messageAction) return;
         const brut = prompt(tr("Nouveau nom :"), t.nom)?.trim();
         if (!brut || brut === t.nom)
             return;
@@ -189,13 +190,16 @@ export default function DashboardPage() {
     const resumeProchain=prochain?etats.get(prochain.id):null;
     const normaliserRecherche=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
     const resultats = useMemo(() => {
+        const mots=normaliserRecherche(recherche).split(/\s+/).filter(Boolean);
         return tournois.filter((t) => {
             const e = etats.get(t.id)!;
-            const rechercheOk = normaliserRecherche(`${t.nom} ${tr(SPORT[t.sport??"multisport"]??t.sport??"")} ${tr(FORMAT[t.donnees?.formatTournoi??"complet"]??"")}`).includes(normaliserRecherche(recherche));
+            const index=normaliserRecherche(`${t.nom} ${tr(SPORT[t.sport??"multisport"]??t.sport??"")} ${tr(FORMAT[t.donnees?.formatTournoi??"complet"]??"")}`);
+            const rechercheOk=mots.every(mot=>index.includes(mot));
             const filtreOk = filtre === "tous" || (filtre === "termines" ? e.statut==='termine' : e.statut!=='termine');
             return rechercheOk && filtreOk;
         });
     }, [tournois, recherche, filtre, etats, langue]);
+    const idsVisibles=useMemo(()=>new Set(resultats.map(t=>t.id)),[resultats]);
     if (chargement)
         return <main style={s.page}><div style={s.loader}>{tr("Chargement de vos tournois\u2026")}</div></main>;
     return (<main style={s.page} onClick={() => menuOuvert && setMenuOuvert(null)}>
@@ -345,11 +349,12 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        <div className="dashboard-results-summary"><p role="status">{trModele("{0} tournoi(s) affiché(s)",resultats.length)}</p>{(recherche||filtre!=="tous")&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");}}>{tr("Effacer les filtres")}</button>}</div>
         <section style={s.grid} className="dashboard-grid">
-          {resultats.map((t) => {
+          {tournois.filter(t=>idsVisibles.has(t.id)||copiesPreparees.includes(t.id)).map((t) => {
             const e = etats.get(t.id)!;
             const format = t.donnees?.formatTournoi ?? "complet";
-            return (<article key={t.id} style={{ ...s.card, ...(e.termine ? s.cardFinished : {}) }}>
+            return (<article key={t.id} hidden={!idsVisibles.has(t.id)} style={{ ...s.card, ...(e.termine ? s.cardFinished : {}) }}>
                 <div style={s.cardTop}>
                   <div style={s.badges}>
                     <span style={e.statut==='termine'?s.finishedBadge:e.statut==='brouillon'?s.draftBadge:s.activeBadge}>{tr(e.statut==='termine'?"Terminé":e.statut==='brouillon'?"À préparer":"En cours")}</span>
@@ -357,10 +362,10 @@ export default function DashboardPage() {
                     <span style={s.badgeSoft}>{tr(SPORT[t.sport ?? "multisport"] ?? t.sport ?? "Autre")}</span>
                   </div>
                   <div style={{ position: "relative" }} onClick={(event) => event.stopPropagation()}>
-                    <button type="button" disabled={actualisation||actionEnCours||!!erreurChargement} className="dashboard-card-menu-trigger" style={s.menu} aria-label={tr("Options du tournoi")+" : "+t.nom} aria-expanded={menuOuvert===t.id} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
+                    <button type="button" disabled={actualisation||actionEnCours||!!erreurChargement||!!messageAction} className="dashboard-card-menu-trigger" style={s.menu} aria-label={tr("Options du tournoi")+" : "+t.nom} aria-expanded={menuOuvert===t.id} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
                     {menuOuvert === t.id && (<div className="dashboard-card-menu" style={s.menuPanel}>
-                        <button disabled={actualisation||actionEnCours||!!erreurChargement} onClick={() => renommerTournoi(t)}>{tr("Renommer")}</button>
-                        <button disabled={actualisation||actionEnCours||!!erreurChargement} onClick={() => supprimerTournoi(t.id)}>{tr("Supprimer")}</button>
+                        <button disabled={actualisation||actionEnCours||!!erreurChargement||!!messageAction} onClick={() => renommerTournoi(t)}>{tr("Renommer")}</button>
+                        <button disabled={actualisation||actionEnCours||!!erreurChargement||!!messageAction} onClick={() => supprimerTournoi(t.id)}>{tr("Supprimer")}</button>
                       </div>)}
                   </div>
                 </div>
@@ -379,8 +384,8 @@ export default function DashboardPage() {
                 <button style={{ ...s.open, ...(e.termine ? s.openFinished : {}) }} onClick={() => (window.location.href = `/tournoi/${t.id}`)}>
                   {tr(actionTournoiDashboard(e.statut,e.joues,e.matchs.length))} →
                 </button>
-                <button type="button" className="dashboard-duplicate tourneo-explicit-action tourneo-action-secondary" aria-expanded={copieOuverte===t.id} disabled={actualisation||actionEnCours||!!erreurChargement} onClick={()=>setCopieOuverte(v=>v===t.id?null:t.id)}>{tr("Réutiliser ce tournoi")} <span aria-hidden="true">{copieOuverte===t.id?"−":"＋"}</span></button>
-                {copieOuverte===t.id&&<ProchaineEdition nom={t.nom} direct source={{sport:t.sport??"multisport",formatTournoi:format,modePoules:t.donnees?.modePoules??"nombrePoules",nombrePoules:t.donnees?.nombrePoules??2,taillePoules:t.donnees?.taillePoules??4,qualifiesParPoule:t.donnees?.qualifiesParPoule??2,optionsV2:normaliserOptionsV2(t.donnees?.optionsV2),equipes:t.donnees?.equipes??[]}} />}
+                <button type="button" className="dashboard-duplicate tourneo-explicit-action tourneo-action-secondary" aria-expanded={copieOuverte===t.id} disabled={actualisation||actionEnCours||!!erreurChargement||!!messageAction} onClick={()=>{setCopiesPreparees(v=>v.includes(t.id)?v:[...v,t.id]);setCopieOuverte(v=>v===t.id?null:t.id);}}>{tr("Réutiliser ce tournoi")} <span aria-hidden="true">{copieOuverte===t.id?"−":"＋"}</span></button>
+                {copiesPreparees.includes(t.id)&&<div hidden={copieOuverte!==t.id} className="dashboard-edition-panel"><ProchaineEdition nom={t.nom} direct source={{sport:t.sport??"multisport",formatTournoi:format,modePoules:t.donnees?.modePoules??"nombrePoules",nombrePoules:t.donnees?.nombrePoules??2,taillePoules:t.donnees?.taillePoules??4,qualifiesParPoule:t.donnees?.qualifiesParPoule??2,optionsV2:normaliserOptionsV2(t.donnees?.optionsV2),equipes:t.donnees?.equipes??[]}} /></div>}
               </article>);
         })}
         </section>
