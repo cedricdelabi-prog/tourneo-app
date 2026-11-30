@@ -57,7 +57,17 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
  await optionsMatch.locator('summary').click();
  const cockpit=page.locator('.tourneo-cockpit');
  await cockpit.getByRole('heading',{name:'Suivi du tournoi en direct'}).waitFor({timeout:30000});
- assert.equal(await cockpit.locator('.tourneo-cockpit-metrics>div').count(),4,'organizer match dashboard has four distinct status counters');
+ const compteurs=cockpit.locator('.tourneo-cockpit-metrics > :is(div,button)');
+ assert.equal(await compteurs.count(),4,'organizer match dashboard has four distinct status counters');
+ assert.deepEqual(await compteurs.locator('strong').allTextContents(),['1','0','0',String(matchs.length-1)],'all four counters reflect the fixture');
+ const raccourcis=cockpit.locator('.tourneo-cockpit-metrics > button');
+ assert.equal(await raccourcis.count(),3);
+ assert.ok(await raccourcis.nth(0).isDisabled(),'no complete result waiting');
+ assert.ok(await raccourcis.nth(1).isDisabled(),'no partial result waiting');
+ assert.ok(await raccourcis.nth(2).isEnabled(),'next match shortcut is available');
+ await raccourcis.nth(2).click();
+ await page.locator('.tourneo-unified-match[data-cible="true"]:not(.is-validated)').waitFor({timeout:12000});
+ assert.equal(db.donnees.matchs[0].score1,'13','shortcut does not change results');
  assert.equal(await cockpit.getByRole('progressbar').getAttribute('aria-valuenow'),String(Math.round(100/matchs.length)),'validated match progress is calculated accurately');
  assert.equal(await cockpit.getByRole('link',{name:'Piloter l’écran TV'}).getAttribute('href'),'/tournoi/'+tid+'/tv','TV link opens the right tournament');
  const quick=page.getByRole('button',{name:'Voir les matchs à traiter',exact:true});

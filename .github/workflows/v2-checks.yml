@@ -295,3 +295,8 @@ jobs:
           TEST_WIDTHS: '320,390'
           TEST_CREATION_ONLY: '1'
         run: node tests/experience-browser.cjs
+      - name: Tester le pilotage des matchs et les imprévus indépendamment
+        env:
+          TEST_WIDTHS: '390'
+          TEST_INCIDENT_ONLY: '1'
+        run: node tests/experience-browser.cjs
