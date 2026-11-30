@@ -49,3 +49,10 @@ assert.equal(projectionRetard(matchs,[1,2],options,30).finEstimee,20,'Completed 
 assert.throws(()=>projectionRetard(matchs,[],options,-1),/Retard invalide/);
 assert.equal(JSON.stringify(matchs),initial,'Preview leaves original matches untouched');
 console.log('Tourneo operations: local pointage, next fixtures and non-mutating delay projections OK');
+
+const {simulationTerrainSupplementaire}=charger('lib/operations-tournoi');
+const court=simulationTerrainSupplementaire(matchs,options);
+assert.equal(court?.terrainsAvecAjout,2,'Court simulation is a one-court proposal');
+assert.ok((court?.gainMinutes??-1)>=0,'Suggestions never report negative time savings');
+assert.equal(JSON.stringify(matchs),initial,'Court simulation does not alter match assignments');
+assert.equal(simulationTerrainSupplementaire(matchs,{...options,terrains:32}),null,'Cannot exceed 32 courts');

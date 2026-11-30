@@ -6,7 +6,7 @@ import {urlPubliqueTournoi} from '@/lib/url-publique';
 import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {tr,trModele,useLangue} from '@/lib/langue';
-import {bilanPresences,prochainPassageJoueur,projectionRetard,type PresenceLocale} from '@/lib/operations-tournoi';
+import {bilanPresences,prochainPassageJoueur,projectionRetard,simulationTerrainSupplementaire,type PresenceLocale} from '@/lib/operations-tournoi';
 import {heureCreneau} from '@/lib/planning';
 import {nomParticipant} from '@/lib/rotation';
 type Props={id:string;equipes:Equipe[];matchs:Match[];valides:number[];options:OptionsV2;termine:boolean;surPartager:()=>void};
@@ -40,6 +40,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  },[cle,equipes]);
  const compte=useMemo(()=>bilanPresences(equipes,presences),[equipes,presences]);
  const projection=useMemo(()=>{try{return projectionRetard(matchs,valides,options,retard);}catch{return null;}},[matchs,valides,options,retard]);
+ const terrainPossible=useMemo(()=>{try{return simulationTerrainSupplementaire(matchs,options);}catch{return null;}},[matchs,options]);
  const prochain=useMemo(()=>{try{return joueur?prochainPassageJoueur(joueur,matchs,valides,options):null;}catch{return null;}},[joueur,matchs,valides,options]);
  const rapport=useMemo(()=>({matches:matchs.length,valides:new Set(valides.filter(id=>matchs.some(m=>m.id===id))).size}),[matchs,valides]);
  const inscriptionPublique=urlPubliqueTournoi(id,'inscriptions');
@@ -65,9 +66,11 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
      {retardValeurs.map(n=><button type="button" key={n} aria-pressed={retard===n} onClick={()=>setRetard(n)}>{n===0?tr('À l’heure'):trModele('+{0} min',n)}</button>)}
     </div>
     {projection&&<p role="status">{trModele('{0} match(s) restant(s). Fin estimée : {1} (contre {2} initialement).',projection.reste,heureCreneau(projection.finEstimee,options.depart),heureCreneau(projection.finPrevue,options.depart))}</p>}
+    {terrainPossible&&terrainPossible.gainMinutes>0&&<p>{trModele('Avec un terrain disponible de plus : jusqu’à {0} minute(s) gagnée(s), selon le planning simulé.',terrainPossible.gainMinutes)} {tr('Vérifiez les ressources avant de modifier le planning.')}</p>}
    </section>
    <section><h3>{tr('2 · Préparer les notifications')}</h3><p>{tr('Les rappels dépendent des préférences des joueurs, de leur abonnement et de la disponibilité du service.')}</p>
     {prochainAnnonce&&<p>{trModele('{0} match(s) encore à organiser. Fin prévisionnelle : {1}.',prochainAnnonce.restants,heureCreneau(prochainAnnonce.fin,options.depart))}</p>}
+    <p>{trModele('Rappel configuré : {0}',options.rappelAvant===30?tr('30 minutes avant'):options.rappelAvant===15?tr('15 minutes avant'):tr('Aucun rappel programmé'))}</p>
     <p>{tr('Les rappels ne sont pas envoyés par cette simulation. Vérifiez le planning et les abonnements des joueurs.')}</p>
     <Link href="/profil">{tr('Vérifier mes préférences de notification')}</Link>
    </section>

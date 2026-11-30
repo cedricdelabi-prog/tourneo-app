@@ -27,3 +27,13 @@ export function projectionRetard(matchs:readonly Match[],valides:readonly number
  const finRestante=Math.max(0,...reste.map(c=>c.fin));
  return {reste:reste.length,finPrevue:fin,finEstimee:reste.length?Math.max(fin,finRestante+retard):fin,retard};
 }
+
+// Read-only comparison: opening another court is a possibility, never an automatic assignment.
+export function simulationTerrainSupplementaire(matchs:readonly Match[],options:OptionsV2){
+ if(options.terrains>=32)return null;
+ const depart=planifierMatchs([...matchs],options);
+ const nouveau=planifierMatchs([...matchs],{...options,terrains:options.terrains+1});
+ const fin=(creneaux:typeof depart)=>Math.max(0,...creneaux.map(c=>c.fin));
+ const gain=Math.max(0,fin(depart)-fin(nouveau));
+ return {terrainsActuels:options.terrains,terrainsAvecAjout:options.terrains+1,gainMinutes:gain,finActuelle:fin(depart),finAvecAjout:fin(nouveau)};
+}
