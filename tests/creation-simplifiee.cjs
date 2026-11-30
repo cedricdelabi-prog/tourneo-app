@@ -6,7 +6,7 @@ assert.ok(begin>=0&&end>begin,'Creation steps are rendered');
 const stages=source.slice(begin,end);
 for(const label of ['1 · Sport','2 · Participants','3 · Partager','Étape 1 sur 3','Étape 2 sur 3','Étape 3 sur 3'])assert.ok(stages.includes(label),label);
 assert.ok(stages.includes('aria-current={creationEtape==="configuration"?"step":undefined}'),'Current stage accessible');
-const posNom=source.indexOf('htmlFor="tournoi-nom"'),posFormat=source.indexOf('id="tournoi-format"'),posHelp=source.indexOf('Besoin d’aide pour choisir le format ?');
+const posNom=source.indexOf('htmlFor="tournoi-nom"'),posFormat=source.indexOf('id="tournoi-format"'),posHelp=source.indexOf('className="tourneo-creation-assistant"');
 assert.ok(posNom>=0&&posFormat>posNom&&posHelp>posFormat,'Name and sport before format advice');
 assert.match(source,/className="tourneo-creation-assistant"/,'Formula advisor is visible without another disclosure');
 assert.doesNotMatch(source,/<details className="tourneo-optional-panel"><summary>\{tr\("Besoin d’aide pour choisir le format \?"\)\}/,'No nested formula-help disclosure');
