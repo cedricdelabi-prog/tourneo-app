@@ -6,7 +6,7 @@ const initial={nom:'Test',sport:'petanque',donnees:{matchs:[{id:1,score1:'13',sc
 let row={...structuredClone(initial),id:'t',user_id:'u',revision:0,photos_expirent_at:null}, writes=0;
 const client={from(){let filters={},patch;return{update(v){patch=v;return this;},select(){return this;},eq(k,v){filters[k]=v;return this;},async maybeSingle(){if(Object.entries(filters).some(([k,v])=>row[k]!==v))return{data:null,error:null};if(patch){writes++;row={...row,...structuredClone(patch),revision:row.revision+1};}return{data:structuredClone(row),error:null};}};}};
 async function run(){
- assert.equal(lireRevision('0'),0);for(const value of ['',null,undefined,-1,Infinity,'abc'])assert.equal(lireRevision(value),null);
+ assert.equal(lireRevision('0'),0);for(const value of ['',null,undefined,-1,Infinity,'abc',true,false,[],{},' ','1e2','0x10','1.5'])assert.equal(lireRevision(value),null);
  const a=await synchroniserTournoi(client,'t','u',0,{...initial,nom:'Appareil A'});assert.equal(a.statut,'sauve');assert.equal(a.version.revision,1);
  const b=await synchroniserTournoi(client,'t','u',0,{...initial,nom:'Ancienne copie B'});assert.equal(b.statut,'conflit');assert.equal(row.nom,'Appareil A');assert.equal(writes,1);
  const unknown=await synchroniserTournoi(client,'t','u',null,initial);assert.equal(unknown.statut,'conflit');assert.equal(writes,1,'unknown baseline cannot write');

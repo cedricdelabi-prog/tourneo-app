@@ -47,7 +47,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
   return()=>window.removeEventListener('storage',changer);
  },[cle,identifiantsEquipes]);
  const compte=useMemo(()=>bilanPresences(equipes,presences),[equipes,presences]);
- const presentsVisibles=useMemo(()=>equipes.filter(e=>e.nom.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').includes(recherchePresence.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').trim())),[equipes,recherchePresence]);
+ const presentsVisibles=useMemo(()=>equipes.filter(e=>e.nom.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').includes(recherchePresence.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').trim())),[equipes,recherchePresence]);
  const projection=useMemo(()=>{try{return projectionRetard(matchs,valides,options,retard);}catch{return null;}},[matchs,valides,options,retard]);
  const terrainPossible=useMemo(()=>{try{return simulationTerrainSupplementaire(matchs,options);}catch{return null;}},[matchs,options]);
  const prochain=useMemo(()=>{try{return joueur?prochainPassageJoueur(joueur,matchs,valides,options):null;}catch{return null;}},[joueur,matchs,valides,options]);

@@ -32,18 +32,19 @@ export default function EcranTV({ecran=false}:{ecran?:boolean}){
  useEffect(()=>{if(!ecran||!reglages.afficherSponsors)return;const timer=setInterval(()=>setSponsorIndex(i=>i+1),8000);return()=>clearInterval(timer);},[ecran,reglages.afficherSponsors]);
  useEffect(()=>{sonReprise.current=false;},[reglages.repriseA]);
  useEffect(()=>{if(!reglages.pause||!reglages.repriseA){sonReprise.current=false;return;}if(!repriseSonoreDansDelai(maintenant,reglages.repriseA)||sonReprise.current)return;if(!ecran)return;try{const contexte=audioRef.current;if(!contexte||contexte.state!=='running')return;const osc=contexte.createOscillator();const gain=contexte.createGain();osc.frequency.value=880;gain.gain.value=.08;osc.connect(gain);gain.connect(contexte.destination);osc.start();osc.stop(contexte.currentTime+.4);sonReprise.current=true;}catch{/* Audio may be unavailable on this device. */}},[maintenant,reglages.pause,reglages.repriseA,ecran]);
- useEffect(()=>{let actif=true,enCours=false;async function charger(){if(enCours)return;enCours=true;try{
-  const a=await supabase.auth.getUser();if(a.error||!a.data.user)throw Error('Connectez-vous avec le compte organisateur pour ouvrir cet écran.');
+ useEffect(()=>{let actif=true,enCours=false,derniereVersion='';async function charger(){if(!actif||enCours)return;enCours=true;try{
+  const a=await supabase.auth.getUser();if(a.error&&a.error.name!=='AuthSessionMissingError'&&a.error.status!==401)throw Error('Actualisation impossible.');if(!a.data.user){if(actif){setTournoi(null);setCle('');cleRef.current='';derniereVersion='';}throw Error('Connectez-vous avec le compte organisateur pour ouvrir cet écran.');}
   const r=await supabase.from('tournois').select('nom,donnees').eq('id',id).eq('user_id',a.data.user.id).single();if(r.error||!r.data)throw Error('Impossible de charger ce tournoi. Vérifiez la connexion et le compte organisateur.');
   const d=typeof r.data.donnees==='string'?JSON.parse(r.data.donnees):r.data.donnees||{};const identite=normaliserIdentiteAffiche(d.optionsV2?.identiteAffiche);
-  if(!actif)return;setTournoi({nom:r.data.nom,equipes:d.equipes||[],matchs:d.matchs||[],valides:d.matchsValides||[],format:d.formatTournoi||'complet',options:normaliserOptionsV2(d.optionsV2),sponsors:identite.sponsors,logo:identite.logo});setErreur('');derniereReceptionRef.current=Date.now();setMaj(new Date().toLocaleTimeString(localeFormat()));const nouvelleCle=`tourneo-tv-v1:${a.data.user.id}:${id}`;cleRef.current=nouvelleCle;setCle(nouvelleCle);
+  if(!actif)return;const version=JSON.stringify([r.data.nom,r.data.donnees]);if(version!==derniereVersion){derniereVersion=version;setTournoi({nom:r.data.nom,equipes:d.equipes||[],matchs:d.matchs||[],valides:d.matchsValides||[],format:d.formatTournoi||'complet',options:normaliserOptionsV2(d.optionsV2),sponsors:identite.sponsors,logo:identite.logo});}setErreur('');derniereReceptionRef.current=Date.now();setMaj(new Date().toLocaleTimeString(localeFormat()));const nouvelleCle=`tourneo-tv-v1:${a.data.user.id}:${id}`;cleRef.current=nouvelleCle;setCle(nouvelleCle);
  }catch(e){if(actif)setErreur(e instanceof Error?e.message:'Actualisation impossible.');}finally{enCours=false;}}
  void charger();const timer=setInterval(()=>void charger(),15000);
  const actualiserMaintenant=()=>void charger();
  const actualiserAutreFenetre=(ev:StorageEvent)=>{if(cleRef.current&&ev.key===`${cleRef.current}:rafraichir`)void charger();};
+ window.addEventListener('online',actualiserMaintenant);
  window.addEventListener('tourneo-tv-rafraichir',actualiserMaintenant);
  window.addEventListener('storage',actualiserAutreFenetre);
- return()=>{actif=false;clearInterval(timer);window.removeEventListener('tourneo-tv-rafraichir',actualiserMaintenant);window.removeEventListener('storage',actualiserAutreFenetre);};},[id]);
+ return()=>{actif=false;clearInterval(timer);window.removeEventListener('online',actualiserMaintenant);window.removeEventListener('tourneo-tv-rafraichir',actualiserMaintenant);window.removeEventListener('storage',actualiserAutreFenetre);};},[id]);
  useEffect(()=>{if(!cle)return;function lire(){try{const v=normaliserTV(JSON.parse(localStorage.getItem(cle)||'null'));if(!v.debutDefilement){v.debutDefilement=Date.now();localStorage.setItem(cle,JSON.stringify(v));}reglagesRef.current=v;setReglages(v);}catch{setErreur('Réglages locaux indisponibles. Gardez les fenêtres dans le même navigateur.');}}lire();function changement(e:StorageEvent){if(e.key===cle)lire();}window.addEventListener('storage',changement);return()=>window.removeEventListener('storage',changement);},[cle]);
  useEffect(()=>{if(!cle||ecran)return;
   // A failed remote command survives a page reload but never includes drafts.

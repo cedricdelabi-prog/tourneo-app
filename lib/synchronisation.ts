@@ -20,7 +20,7 @@ export type ResultatSynchronisation = {
     version: VersionTournoi;
 };
 export function lireRevision(valeur: unknown): number | null {
-    if (valeur === null || valeur === undefined || valeur === '')
+    if (typeof valeur !== 'number' && (typeof valeur !== 'string' || !/^\d+$/.test(valeur)))
         return null;
     const revision = Number(valeur);
     return Number.isSafeInteger(revision) && revision >= 0 ? revision : null;
