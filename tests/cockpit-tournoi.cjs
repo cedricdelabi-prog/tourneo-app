@@ -122,3 +122,10 @@ assert.match(component,/urgencesFiltrees=typeUrgence==='tous'\?toutesUrgences/,'
 assert.match(component,/aria-pressed=\{typeUrgence==='aValider'\}/,'Ready scores can be isolated in a tap');
 assert.match(component,/aria-pressed=\{typeUrgence==='saisieIncomplet'\}/,'Partial scores can be isolated in a tap');
 assert.match(component,/urgencesFiltrees\.length>5/,'Expand action considers the active filter');
+
+assert.match(component,/const premierAValider=bilan\.liste\.find/,'An unconfirmed result can be opened directly');
+assert.match(component,/const premierIncomplet=bilan\.liste\.find/,'Incomplete entries get their own direct shortcut');
+assert.match(component,/const prochain=prochainMatchAJouer/,'The upcoming-match shortcut is independent of score review');
+assert.match(component,/premierAValider&&<button/,'The validate shortcut is hidden when no score awaits review');
+assert.match(component,/premierIncomplet&&<button/,'The incomplete-score shortcut is hidden when nothing needs completion');
+assert.match(component,/typeUrgence==='aValider'&&bilan\.aValider===0/,'The filter resets when another device clears the category');

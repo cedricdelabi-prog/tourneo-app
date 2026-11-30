@@ -34,9 +34,18 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
   return()=>{present=false;clearInterval(timer);};
  },[id]);
  const bilan=useMemo(()=>bilanCockpitTournoi(matchs,valides,options),[matchs,valides,options]);
+ // When another device validates the last score in a selected category, never strand
+ // the organizer in an empty filter. This only changes local display state.
+ useEffect(()=>{
+  if(typeUrgence==='aValider'&&bilan.aValider===0||typeUrgence==='saisieIncomplet'&&bilan.saisiesIncompletes===0){
+   setTypeUrgence('tous');setFileComplete(false);
+  }
+ },[typeUrgence,bilan.aValider,bilan.saisiesIncompletes]);
  if(!bilan.total&&!termine)return null;
  const prioritaire=bilan.prioritaire;
  const prochain=prochainMatchAJouer(bilan.liste);
+ const premierAValider=bilan.liste.find(item=>item.statut==='aValider');
+ const premierIncomplet=bilan.liste.find(item=>item.statut==='saisieIncomplet');
  const toutesUrgences=bilan.liste.filter(ligne=>ligne.statut==='aValider'||ligne.statut==='saisieIncomplet');
  // Filtering this list never edits scores or validation; changing type returns to a compact view.
  const urgencesFiltrees=typeUrgence==='tous'?toutesUrgences:toutesUrgences.filter(ligne=>ligne.statut===typeUrgence);
@@ -82,6 +91,11 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
    <div data-urgent={bilan.saisiesIncompletes>0}><strong>{bilan.saisiesIncompletes}</strong><span>{tr('Scores incomplets')}</span></div>
    <div><strong>{bilan.aJouer}</strong><span>{tr('À jouer')}</span></div>
   </div>
+  {(premierAValider||premierIncomplet||prochain)&&!termine&&<div className="tourneo-cockpit-shortcuts" role="group" aria-label={tr('Accès rapides aux matchs')}>
+    {premierAValider&&<button type="button" onClick={()=>ouvrirMatch(premierAValider.match.id)}>{tr('Valider un score')} <strong>{bilan.aValider}</strong></button>}
+    {premierIncomplet&&<button type="button" onClick={()=>ouvrirMatch(premierIncomplet.match.id)}>{tr('Compléter un score')} <strong>{bilan.saisiesIncompletes}</strong></button>}
+    {prochain&&<button type="button" onClick={()=>ouvrirMatch(prochain.match.id)}>{tr('Prochain match')} <strong>{bilan.aJouer}</strong></button>}
+  </div>}
   <div className="tourneo-cockpit-next" role="status">
    <div>
     <strong>{tr('Prochaine action')}</strong><p>{phrase}</p>
