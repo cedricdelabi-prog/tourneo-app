@@ -33,3 +33,12 @@ assert.match(compte,/tourneo-account-secondary/,'Secondary account links are col
 assert.match(compte,/Informations et contact/,'The secondary menu has a clear label');
 assert.match(compte,/Accessibilité et affichage/,'Accessibility is easy to find inside account settings');
 assert.match(css,/tourneo-account-secondary>div>a/,'Nested account links keep comfortable touch targets');
+
+const profil=fs.readFileSync('app/profil/page.tsx','utf8');
+assert.ok(profil.indexOf('id="carte-joueur"')>=0&&profil.indexOf('id="carte-joueur"')<profil.indexOf('<CompteUsage />'),'Player QR precedes account settings');
+assert.match(nav,/href="\/profil#carte-joueur" className="tourneo-qr-shortcut"/,'Direct QR entry from the header');
+assert.match(profil,/Partager mon code/,'Player code can be shared');
+const alertes=fs.readFileSync('components/AlertesExternes.tsx','utf8');
+assert.match(alertes,/tourneo-alert-settings/);
+assert.match(alertes,/tourneo-explicit-action/);
+assert.match(css,/\.tourneo-explicit-action:disabled/,'Unavailable actions are visibly different');

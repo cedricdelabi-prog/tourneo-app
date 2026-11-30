@@ -189,13 +189,13 @@ export default function AlertesExternes() {
     finally { verrou.current = false; setOccupe(false); }
   }
 
-  return <section className="v2-card">
+  return <section className="v2-card tourneo-alert-settings">
     <h2>{tr('Alertes sur mes appareils')}</h2>
     <p>{tr('Recevez les informations de vos tournois. Ces choix sont distincts des communications promotionnelles.')}</p>
     {android ? <AlertesAndroid /> : <div className="v2-entry">
       <h3>{tr('Notifications du téléphone')}</h3>
       <p>{tr(actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
-      <button type="button" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
+      <button type="button" className="tourneo-explicit-action" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
       {iphone.detecte && <div className="tourneo-ios-push-guide">
         <strong>{tr('Tourneo V2 (test) · notifications iPhone')}</strong>
         <p>{tr(iphone.installe
@@ -205,17 +205,18 @@ export default function AlertesExternes() {
         {iphone.autorisation === 'denied' && <p>{tr('Dans les Réglages de l’iPhone → Notifications → Tourneo V2, autorisez les notifications. Revenez ensuite dans Tourneo V2.')}</p>}
         {iphone.installe && !actif && iphone.autorisation === 'granted' && <p>{tr('Les notifications sont autorisées, mais cet iPhone n’est pas encore enregistré dans Tourneo V2. Touchez « Activer sur cet appareil ».')}</p>}
         {iphone.installe && actif && <p>{tr('Cet iPhone est inscrit. Pour entendre les alertes : Réglages de l’iPhone → Notifications → Tourneo V2 → Sons et Bannières. Vérifiez aussi le mode Concentration.')}</p>}
-        <button type="button" disabled={chargement || occupe} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Revérifier cet iPhone')}</button>
+        <button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={chargement || occupe} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Revérifier cet iPhone')}</button>
       </div>}
       {!sport && <p>{tr('Activez d’abord les informations sportives dans vos préférences.')}</p>}
     </div>}
     <div className="v2-entry">
       <h3>{tr('Alertes sportives par e-mail')}</h3>
-      <button type="button" disabled={!pret || occupe || (!email && (!config.email || !sport))} onClick={() => void changerEmail()}>{tr(email ? 'Désactiver les e-mails sportifs' : 'Activer les e-mails sportifs')}</button>
+      <p>{tr(!pret?'État non vérifié':email?'Activé':'Désactivé')}</p>
+      <button type="button" className="tourneo-explicit-action" disabled={!pret || occupe || (!email && (!config.email || !sport))} onClick={() => void changerEmail()}>{tr(email ? 'Désactiver les e-mails sportifs' : 'Activer les e-mails sportifs')}</button>
       {pret && !config.email && <p>{tr('L’envoi par e-mail n’est pas disponible actuellement.')}</p>}
     </div>
-    {message && <p role="status">{tr(message)}</p>}
-    {!pret && <button type="button" disabled={chargement} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr(chargement ? 'Vérification en cours…' : 'Réessayer le chargement des alertes')}</button>}
+    {message && <p role={!pret&&!chargement?"alert":"status"} className={!pret&&!chargement?"tourneo-alert-error":"tourneo-alert-status"}>{tr(message)}</p>}
+    {!pret && <button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={chargement} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr(chargement ? 'Vérification en cours…' : 'Réessayer le chargement des alertes')}</button>}
     <p>{tr('Une transmission ne confirme pas la réception ni la lecture.')}</p>
   </section>;
 }

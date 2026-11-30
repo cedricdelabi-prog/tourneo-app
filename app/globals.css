@@ -1313,3 +1313,16 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 
 .tourneo-operations-presence-search{margin:12px 0}
 .tourneo-operations-presence-search input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #688b9b;border-radius:9px;background:#0a2335;color:#fff;font-size:16px}
+
+/* Clear action affordances and the player card: never rely on text colour alone. */
+body .tourneo-explicit-action{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px!important;width:100%;padding:11px 14px!important;border-radius:12px!important;border:1px solid #65c9f3!important;background:#075eaa!important;color:#fff!important;font-weight:800!important;text-align:center;cursor:pointer;box-sizing:border-box;white-space:normal!important}
+body .tourneo-explicit-action.tourneo-action-secondary{background:#17334b!important;border-color:#789ab4!important}
+body .tourneo-explicit-action:disabled{background:#152737!important;border-color:#536477!important;color:#aab8ca!important;opacity:.8;cursor:not-allowed;filter:none!important;transform:none!important}
+body .tourneo-explicit-action:focus-visible,body .tourneo-qr-shortcut:focus-visible{outline:2px solid #a9efff!important;outline-offset:3px}
+.tourneo-alert-settings .tourneo-alert-error{padding:12px;border:1px solid #f6aa9d;border-radius:12px;background:#40232b;color:#ffe1dc;overflow-wrap:anywhere}
+.tourneo-alert-settings .tourneo-alert-status{padding:10px;border:1px solid #42657d;border-radius:10px;overflow-wrap:anywhere}
+.tourneo-player-quick-card{scroll-margin-top:16px}
+.tourneo-player-quick-content{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:center;gap:16px}
+.tourneo-player-quick-actions{display:grid;gap:9px;min-width:0}
+body .tourneo-top-nav .tourneo-qr-shortcut{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;border:1px solid #65c9f3!important;border-radius:12px;background:#103653!important;color:#fff!important;padding:7px 10px!important;flex-shrink:0;font-weight:800;text-decoration:none}
+@media(max-width:760px){.tourneo-player-quick-content{grid-template-columns:1fr}.tourneo-player-quick-card{padding:16px!important}.tourneo-player-quick-card svg{display:block;max-width:100%;height:auto}.tourneo-qr-shortcut{flex-direction:column;gap:1px!important;padding:4px 6px!important}.tourneo-qr-shortcut span{font-size:10px!important;line-height:1.1}}

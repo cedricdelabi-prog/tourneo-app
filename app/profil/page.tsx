@@ -36,6 +36,7 @@ export default function ProfilPage() {
     const [couleur, setCouleur] = useState("#3B82F6");
     const [avatar, setAvatar] = useState("");
     const [message, setMessage] = useState("");
+    const [messageCarte,setMessageCarte]=useState("");
     const [chargement, setChargement] = useState(true);
     const [enregistrement, setEnregistrement] = useState(false);
     const [photoEnCours, setPhotoEnCours] = useState(false);
@@ -222,6 +223,21 @@ export default function ProfilPage() {
       <div style={s.shell}>
         <TourneoNav active="profil" showBack backHref="/dashboard" onLogout={logout} primaryLabel={tr("Créer un tournoi")} primaryHref="/tournoi/nouveau"/>
 
+        <section id="carte-joueur" className="tourneo-player-quick-card" style={{...s.card,marginBottom:16}} aria-labelledby="titre-carte-joueur">
+          <span style={s.eyebrow}>{tr("Carte joueur")}</span>
+          <h2 id="titre-carte-joueur" style={s.cardTitle}>{tr("Mon QR code joueur")}</h2>
+          <p style={s.muted}>{tr("Montrez ce QR à l’organisateur. Votre nom, votre avatar et votre couleur pourront être ajoutés sans ressaisie.")}</p>
+          {profil?.player_code ? <div className="tourneo-player-quick-content">
+            <div style={{...s.qr,margin:"0 auto"}}><QRCodeSVG value={`${window.location.origin}/joueur/${encodeURIComponent(profil.player_code)}`} size={190} title={tr("Mon QR code joueur")}/></div>
+            <div className="tourneo-player-quick-actions">
+              <strong style={s.code}>{profil.player_code}</strong>
+              <button type="button" className="tourneo-explicit-action" onClick={async()=>{try{await navigator.clipboard.writeText(profil.player_code);setMessageCarte("Code joueur copié ✓");}catch{setMessageCarte("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Copier mon code")}</button>
+              <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={async()=>{const texte=`Tourneo · ${profil.display_name || ""} · ${profil.player_code}`;try{if(typeof navigator.share==="function"){await navigator.share({text:texte});}else{await navigator.clipboard.writeText(texte);setMessageCarte("Code joueur copié ✓");}}catch(e){if(!(e instanceof Error&&e.name==="AbortError"))setMessageCarte("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Partager mon code")}</button>
+              {messageCarte&&<p role="status">{tr(messageCarte)}</p>}
+            </div>
+          </div>:<p role="status">{tr(chargement?"Chargement du profil…":"Votre profil n’est pas encore prêt. Réessayez dans quelques instants.")}</p>}
+        </section>
+
         <section className="tourneo-profile-hero" style={s.hero}>
           <div className="tourneo-avatar-picker" style={s.avatarWrap}>
             <div style={{ ...s.avatar, background: couleur }}>
@@ -276,26 +292,7 @@ export default function ProfilPage() {
             {tr(message) && <div style={s.feedback}>{tr(message)}</div>}
           </article>
 
-          <article style={s.card}>
-            <span style={s.eyebrow}>{tr("Carte joueur")}</span>
-            <h2 style={s.cardTitle}>{tr("Mon identifiant Tourneo")}</h2>
-            <p style={s.muted}>{tr("Montrez ce QR \u00E0 l\u2019organisateur. Votre nom, votre avatar et votre couleur pourront \u00EAtre ajout\u00E9s sans ressaisie.")}</p>
-            {profil && (<>
-                <div style={s.qr}>
-                  <QRCodeSVG value={`${window.location.origin}/joueur/${profil.player_code}`} size={190}/>
-                </div>
-                <strong style={s.code}>{profil.player_code}</strong>
-                <button type="button" style={s.secondary} onClick={async () => {
-                try {
-                    await navigator.clipboard.writeText(profil.player_code);
-                    setMessage("Code joueur copié ✓");
-                }
-                catch {
-                    setMessage("Copie indisponible. Sélectionnez votre code joueur pour le copier.");
-                }
-            }}>{tr("Copier mon code")}</button>
-              </>)}
-          </article>
+
         </section>
       </div>
     </main>);
