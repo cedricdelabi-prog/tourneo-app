@@ -31,8 +31,15 @@ export default function AlertesExternes() {
     let generation = 0;
     async function charger() {
       const version = ++generation;
-      if (!present) return;
+      if (!present || verrou.current) return;
       setChargement(true);
+      setPret(false);
+      const natifAndroid=Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+      const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (/Macintosh/i.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
+      const installe = (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+      setAndroid(natifAndroid);
+      setIphone({detecte:iphone,installe,autorisation:typeof Notification === 'undefined'?'unknown':(Notification.permission||'unknown')});
+      setDetailCompatibilite(iphone&&!installe?'Sur iPhone, ouvrez Tourneo depuis l’icône ajoutée à l’écran d’accueil avec Safari.':'');
       setMessage('Chargement des alertes en cours…');
       try {
         const a = await supabase.auth.getUser();
@@ -51,10 +58,7 @@ export default function AlertesExternes() {
         if (!present || version !== generation) return;
         if (cfg.error) throw new Error('Configuration des alertes inaccessible (code ' + (cfg.error.code || 'réseau') + ').');
         if (prefs.error) throw new Error('Préférences des alertes inaccessibles (code ' + (prefs.error.code || 'réseau') + ').');
-        setAndroid(Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android');
-        const iphone = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-        const installe = (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches)
-          || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
         // Safari can expose PushManager without allowing push in an ordinary tab.
         // On iOS, Web Push must be used from the installed home-screen web app.
         let support = !Capacitor.isNativePlatform() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
@@ -194,7 +198,7 @@ export default function AlertesExternes() {
     <p>{tr('Recevez les informations de vos tournois. Ces choix sont distincts des communications promotionnelles.')}</p>
     {android ? <AlertesAndroid /> : <div className="v2-entry">
       <h3>{tr('Notifications du téléphone')}</h3>
-      <p>{tr(actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
+      <p>{tr(chargement?'Chargement des alertes en cours…':!pret?(detailCompatibilite||'État non vérifié'):actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
       <button type="button" className="tourneo-explicit-action" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
       {iphone.detecte && <div className="tourneo-ios-push-guide">
         <strong>{tr('Tourneo V2 (test) · notifications iPhone')}</strong>
@@ -203,8 +207,8 @@ export default function AlertesExternes() {
           : 'Tourneo est ouvert comme un site web. Ouvrez tourneo-v2-test.vercel.app dans Safari, ajoutez-le à l’écran d’accueil, puis ouvrez cette nouvelle icône Tourneo V2.')}</p>
         <p>{tr('Autorisation iPhone : ')}<strong>{tr(iphone.autorisation === 'granted' ? 'accordée' : iphone.autorisation === 'denied' ? 'refusée' : iphone.autorisation === 'default' ? 'pas encore demandée' : 'non vérifiée')}</strong>.</p>
         {iphone.autorisation === 'denied' && <p>{tr('Dans les Réglages de l’iPhone → Notifications → Tourneo V2, autorisez les notifications. Revenez ensuite dans Tourneo V2.')}</p>}
-        {iphone.installe && !actif && iphone.autorisation === 'granted' && <p>{tr('Les notifications sont autorisées, mais cet iPhone n’est pas encore enregistré dans Tourneo V2. Touchez « Activer sur cet appareil ».')}</p>}
-        {iphone.installe && actif && <p>{tr('Cet iPhone est inscrit. Pour entendre les alertes : Réglages de l’iPhone → Notifications → Tourneo V2 → Sons et Bannières. Vérifiez aussi le mode Concentration.')}</p>}
+        {pret && iphone.installe && !actif && iphone.autorisation === 'granted' && <p>{tr('Les notifications sont autorisées, mais cet iPhone n’est pas encore enregistré dans Tourneo V2. Touchez « Activer sur cet appareil ».')}</p>}
+        {pret && iphone.installe && actif && <p>{tr('Cet iPhone est inscrit. Pour entendre les alertes : Réglages de l’iPhone → Notifications → Tourneo V2 → Sons et Bannières. Vérifiez aussi le mode Concentration.')}</p>}
         <button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={chargement || occupe} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Revérifier cet iPhone')}</button>
       </div>}
       {!sport && <p>{tr('Activez d’abord les informations sportives dans vos préférences.')}</p>}
@@ -212,7 +216,7 @@ export default function AlertesExternes() {
     <div className="v2-entry">
       <h3>{tr('Alertes sportives par e-mail')}</h3>
       <p>{tr(!pret?'État non vérifié':email?'Activé':'Désactivé')}</p>
-      <button type="button" className="tourneo-explicit-action" disabled={!pret || occupe || (!email && (!config.email || !sport))} onClick={() => void changerEmail()}>{tr(email ? 'Désactiver les e-mails sportifs' : 'Activer les e-mails sportifs')}</button>
+      <button type="button" aria-pressed={pret?email:undefined} className="tourneo-explicit-action" disabled={!pret || occupe || (!email && (!config.email || !sport))} onClick={() => void changerEmail()}>{tr(email ? 'Désactiver les e-mails sportifs' : 'Activer les e-mails sportifs')}</button>
       {pret && !config.email && <p>{tr('L’envoi par e-mail n’est pas disponible actuellement.')}</p>}
     </div>
     {message && <p role={!pret&&!chargement?"alert":"status"} className={!pret&&!chargement?"tourneo-alert-error":"tourneo-alert-status"}>{tr(message)}</p>}
