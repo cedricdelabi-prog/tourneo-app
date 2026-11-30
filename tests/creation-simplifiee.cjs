@@ -8,9 +8,16 @@ for(const label of ['1 · Sport','2 · Participants','3 · Partager','Étape 1 s
 assert.ok(stages.includes('aria-current={creationEtape==="configuration"?"step":undefined}'),'Current stage accessible');
 const posNom=source.indexOf('htmlFor="tournoi-nom"'),posFormat=source.indexOf('id="tournoi-format"'),posHelp=source.indexOf('Besoin d’aide pour choisir le format ?');
 assert.ok(posNom>=0&&posFormat>posNom&&posHelp>posFormat,'Name and sport before format advice');
+assert.match(source,/className="tourneo-creation-assistant"/,'Formula advisor is visible without another disclosure');
+assert.doesNotMatch(source,/<details className="tourneo-optional-panel"><summary>\{tr\("Besoin d’aide pour choisir le format \?"\)\}/,'No nested formula-help disclosure');
 const p=source.indexOf('Personnaliser la date, le lieu, le planning et les règles');
 const options=source.indexOf('<OptionsTournoiV2',p),last=source.indexOf('</details>',p);
 assert.ok(p>=0&&options>p&&last>options,'Advanced rules are optional and collapsible');
 assert.match(source,/Vous n’avez pas besoin de remplir tous les réglages/);
 assert.match(stages,/disabled=\{!configurationComplete\}/,'Cannot skip mandatory setup');
 console.log('Création V2 : étapes Sport / Participants / Partager, conseils à la demande et réglages facultatifs : OK');
+
+const assistant=fs.readFileSync('components/ConseillerTournoi.tsx','utf8');
+assert.match(assistant,/tourneo-assistant-presets/,'Quick time choices are available');
+assert.match(assistant,/Comparer les formules/,'One explicit simulation action');
+assert.match(assistant,/disabled=\{!propositionValide\|\|calculEnCours\}/,'Invalid values cannot trigger formula comparison');

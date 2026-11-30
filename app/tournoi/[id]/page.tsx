@@ -1869,9 +1869,9 @@ ${lienPartage}`,
                   </div>
                 </div>
 
-                <details className="tourneo-optional-panel"><summary>{tr("Besoin d’aide pour choisir le format ?")}</summary>
-                <ConseillerTournoi effectif={equipes.length||optionsV2.participantsPrevus||0} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>
-                </details>
+                <div className="tourneo-creation-assistant" aria-label={tr("Choisir une formule avec Tourneo")}>
+                  <ConseillerTournoi effectif={equipes.length||optionsV2.participantsPrevus||0} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>
+                </div>
                 {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && (<div style={styles.configBox}>
                     <div className="tourneo-field-label"><label htmlFor="tournoi-mode-poules" style={styles.label}>{tr("Organisation des poules")}</label><AideInfo titre="Organisation des poules">{"Répartissez les participants soit par nombre de poules, soit par taille de poule. Exemple : 12 joueurs dans 3 poules donnent 4 joueurs par poule."}</AideInfo></div>
                     <select id="tournoi-mode-poules" style={styles.input} value={modePoules} onChange={(event) => setModePoules(event.target.value as ModePoules)}>
