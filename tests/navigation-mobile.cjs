@@ -28,3 +28,8 @@ assert.match(css,/safe-area-inset-bottom/,"iPhone safe areas remain supported");
 assert.match(css,/max-height:min\(65dvh,480px\)/,"Account menu must stay scrollable on an iPhone");
 assert.match(css,/tourneo-top-nav \.tourneo-account-panel/,"The mobile account panel is explicitly constrained");
 assert.match(css,/overflow-y:auto!important/,"Long account menus do not cover an entire mobile screen");
+
+assert.match(compte,/tourneo-account-secondary/,'Secondary account links are collapsed by default');
+assert.match(compte,/Informations et contact/,'The secondary menu has a clear label');
+assert.match(compte,/Accessibilité et affichage/,'Accessibility is easy to find inside account settings');
+assert.match(css,/tourneo-account-secondary>div>a/,'Nested account links keep comfortable touch targets');

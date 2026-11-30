@@ -1171,3 +1171,20 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 @media screen and (max-width:370px){
  body.tourneo-arena .tourneo-top-nav .tourneo-account-panel{right:-5px!important}
 }
+
+/* Mobile account: show day-to-day actions immediately, keep legal items discoverable. */
+.tourneo-account-access{color:#a5f6ea!important;font-weight:800!important;border:1px solid #278c94!important;background:#11394a!important}
+.tourneo-account-secondary{border-top:1px solid #294359;padding-top:5px}
+.tourneo-account-secondary>summary{list-style:none;cursor:pointer;padding:11px 12px;border-radius:9px;color:#c7dced;font-size:13px;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tourneo-account-secondary>summary::after{content:"⌄";font-size:17px}
+.tourneo-account-secondary[open]>summary::after{content:"⌃"}
+.tourneo-account-secondary>summary::-webkit-details-marker{display:none}
+.tourneo-account-secondary>div{display:grid;gap:2px;padding-left:8px}
+.tourneo-account-secondary>div>a{display:block;min-height:44px;padding:11px 12px;border-radius:9px;color:#c7dced;text-decoration:none;font-size:13px}
+.tourneo-account-secondary>div>a:hover,.tourneo-account-secondary>div>a:focus-visible{background:#173149}
+.tourneo-account-secondary>summary:focus-visible,.tourneo-account-access:focus-visible{outline:3px solid #a0f8eb;outline-offset:2px}
+@media(max-width:760px){
+ body.tourneo-arena .tourneo-account-secondary>summary{font-size:14px!important}
+ body.tourneo-arena .tourneo-account-secondary>div>a{font-size:14px!important}
+ body.tourneo-arena .tourneo-account-panel{scroll-padding-bottom:12px}
+}

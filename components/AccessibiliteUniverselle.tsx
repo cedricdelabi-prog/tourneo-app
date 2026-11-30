@@ -65,6 +65,12 @@ export default function AccessibiliteUniverselle(){
   dialogue.current.showModal();
   setOuvert(true);
  }
+ // The account menu can open the same dialog without duplicating accessibility controls.
+ useEffect(()=>{
+  const depuisMenu=()=>ouvrir();
+  window.addEventListener('tourneo:ouvrir-accessibilite',depuisMenu);
+  return()=>window.removeEventListener('tourneo:ouvrir-accessibilite',depuisMenu);
+ },[]);
  function fermer(){dialogue.current?.close();}
  function fermerEtat(){setOuvert(false);declencheur.current?.focus();}
  function appuiClavier(event:KeyboardEvent<HTMLDialogElement>){

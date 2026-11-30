@@ -29,3 +29,7 @@ assert.match(styles,/body:has\(\.tourneo-tv\)/,"Accessibility launcher must not 
 
 assert.match(styles,/tourneo-access-trigger\{[\s\S]*?bottom:calc\(126px \+ env\(safe-area-inset-bottom\)\)/,"Mobile accessibility entry stays above bottom navigation");
 assert.match(styles,/tourneo-access-trigger span:last-child/,"Accessibility control uses a compact icon while retaining its spoken label");
+
+const menu=fs.readFileSync('components/MenuCompteTourneo.tsx','utf8');
+assert.match(menu,/tourneo:ouvrir-accessibilite/,'The account menu offers an alternate accessibility entry');
+assert.match(code,/addEventListener\('tourneo:ouvrir-accessibilite'/,'The account menu opens the same dialog');
