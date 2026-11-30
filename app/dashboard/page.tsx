@@ -1,7 +1,7 @@
 "use client";
 import {deconnecterTourneo} from "@/lib/push-client";
 import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
@@ -33,7 +33,7 @@ const SPORT: Record<string, string> = {
     echecs: "Échecs", dames: "Jeu de dames", cartes: "Jeux de cartes", jeuxsociete: "Jeux de société", autre: "Autre"
 };
 export default function DashboardPage() {
-    useLangue();
+    const langue=useLangue();
     const [tournois, setTournois] = useState<Tournoi[]>([]);
     const [recherche, setRecherche] = useState("");
     const [filtre, setFiltre] = useState<"tous" | "encours" | "termines">("tous");
@@ -41,6 +41,8 @@ export default function DashboardPage() {
     const [erreurChargement, setErreurChargement] = useState("");
     const [menuOuvert, setMenuOuvert] = useState<string | null>(null);
     const [cacheCompte, setCacheCompte] = useState("");
+    const [actualisation,setActualisation]=useState(true);
+    const verrou=useRef(false);
     useEffect(() => {
         const CACHE_KEY = "tourneo_dashboard_cache";
         // Read cached tournaments only after identifying the current account.
@@ -51,7 +53,7 @@ export default function DashboardPage() {
         void charger();
         const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
             if (event === "SIGNED_OUT" || !session) {
-                localStorage.removeItem(CACHE_KEY);
+                try { localStorage.removeItem(CACHE_KEY); } catch { }
                 window.location.href = "/login";
             }
         });
@@ -60,8 +62,11 @@ export default function DashboardPage() {
         };
     }, []);
     async function charger() {
-        setErreurChargement("");
-        const { data: sessionData } = await supabase.auth.getSession();
+        if(verrou.current)return;
+        verrou.current=true;setActualisation(true);setErreurChargement("");
+        try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if(sessionError)throw sessionError;
         const user = sessionData.session?.user;
         if (!user) {
             setChargement(false);
@@ -95,15 +100,20 @@ export default function DashboardPage() {
             localStorage.setItem(cacheKey, JSON.stringify(nouveauxTournois));
         }
         catch { }
-        setChargement(false);
+        } catch {
+            setErreurChargement("Impossible d’actualiser les tournois. Si une ancienne liste apparaît, elle peut ne pas être à jour.");
+        } finally {
+            setChargement(false);setActualisation(false);verrou.current=false;
+        }
     }
     function etat(t: Tournoi) {
         const matchs = t.donnees?.matchs ?? [];
-        const joues = matchs.filter((m) => m.score1 !== "" && m.score1 !== undefined && m.score2 !== "" && m.score2 !== undefined).length;
+        const joues = matchs.filter((m) => m.score1 != null && m.score1 !== "" && m.score2 != null && m.score2 !== "").length;
         const termine = tournoiEstTermine(t.donnees?.formatTournoi || "complet", t.donnees?.equipes || [], matchs, normaliserOptionsV2(t.donnees?.optionsV2), t.donnees?.matchsValides);
         return { matchs, joues, termine, statut:statutTournoiDashboard({cree:t.donnees?.cree,matchs:matchs.length,termine}), progression: matchs.length ? Math.round((joues / matchs.length) * 100) : 0 };
     }
     async function supprimerTournoi(id: string) {
+        if (verrou.current || actualisation || erreurChargement) return;
         if (!confirm(tr("Supprimer définitivement ce tournoi ?")))
             return;
         const { error } = await supabase.from("tournois").delete().eq("id", id);
@@ -122,8 +132,9 @@ export default function DashboardPage() {
         setMenuOuvert(null);
     }
     async function renommerTournoi(t: Tournoi) {
+        if (verrou.current || actualisation || erreurChargement) return;
         const brut = prompt(tr("Nouveau nom :"), t.nom)?.trim();
-        if (!brut)
+        if (!brut || brut === t.nom)
             return;
         const nom = brut.charAt(0).toUpperCase() + brut.slice(1);
         const { error } = await supabase.from("tournois").update({ nom }).eq("id", t.id);
@@ -151,24 +162,26 @@ export default function DashboardPage() {
         await deconnecterTourneo();
         window.location.href = "/login";
     }
+    const etats = useMemo(()=>new Map(tournois.map(t=>[t.id,etat(t)])),[tournois]);
     const stats = useMemo(() => {
-        const statuts=tournois.map(t=>etat(t).statut);
+        const statuts=Array.from(etats.values(),e=>e.statut);
         return {
             termines:statuts.filter(s=>s==='termine').length,
             encours:statuts.filter(s=>s==='en_cours').length,
             brouillons:statuts.filter(s=>s==='brouillon').length,
         };
-    }, [tournois]);
-    const prochain=useMemo(()=>choisirTournoiAReprendre(tournois,t=>etat(t).statut),[tournois]);
-    const resumeProchain=prochain?etat(prochain):null;
+    }, [etats]);
+    const prochain=useMemo(()=>choisirTournoiAReprendre(tournois,t=>etats.get(t.id)!.statut),[tournois,etats]);
+    const resumeProchain=prochain?etats.get(prochain.id):null;
+    const normaliserRecherche=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
     const resultats = useMemo(() => {
         return tournois.filter((t) => {
-            const e = etat(t);
-            const rechercheOk = t.nom.toLowerCase().includes(recherche.toLowerCase());
+            const e = etats.get(t.id)!;
+            const rechercheOk = normaliserRecherche(`${t.nom} ${tr(SPORT[t.sport??"multisport"]??t.sport??"")} ${tr(FORMAT[t.donnees?.formatTournoi??"complet"]??"")}`).includes(normaliserRecherche(recherche));
             const filtreOk = filtre === "tous" || (filtre === "termines" ? e.statut==='termine' : e.statut!=='termine');
             return rechercheOk && filtreOk;
         });
-    }, [tournois, recherche, filtre]);
+    }, [tournois, recherche, filtre, etats, langue]);
     if (chargement)
         return <main style={s.page}><div style={s.loader}>{tr("Chargement de vos tournois\u2026")}</div></main>;
     return (<main style={s.page} onClick={() => menuOuvert && setMenuOuvert(null)}>
@@ -298,7 +311,8 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
+        {actualisation&&!chargement&&<p role="status" style={s.muted}>{tr("Chargement de vos tournois\u2026")}</p>}
+        {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" disabled={actualisation} onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 
         <section style={s.metrics} className="dashboard-metrics">
           <div><span>{tr("Tournois")}</span><strong>{tournois.length}</strong></div>
@@ -318,7 +332,7 @@ export default function DashboardPage() {
 
         <section style={s.grid} className="dashboard-grid">
           {resultats.map((t) => {
-            const e = etat(t);
+            const e = etats.get(t.id)!;
             const format = t.donnees?.formatTournoi ?? "complet";
             return (<article key={t.id} style={{ ...s.card, ...(e.termine ? s.cardFinished : {}) }}>
                 <div style={s.cardTop}>
@@ -328,10 +342,10 @@ export default function DashboardPage() {
                     <span style={s.badgeSoft}>{tr(SPORT[t.sport ?? "multisport"] ?? t.sport ?? "Autre")}</span>
                   </div>
                   <div style={{ position: "relative" }} onClick={(event) => event.stopPropagation()}>
-                    <button type="button" style={s.menu} aria-label={tr("Options du tournoi")+" : "+t.nom} aria-expanded={menuOuvert===t.id} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
+                    <button type="button" disabled={actualisation||!!erreurChargement} style={s.menu} aria-label={tr("Options du tournoi")+" : "+t.nom} aria-expanded={menuOuvert===t.id} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
                     {menuOuvert === t.id && (<div style={s.menuPanel}>
-                        <button onClick={() => renommerTournoi(t)}>{tr("Renommer")}</button>
-                        <button onClick={() => supprimerTournoi(t.id)}>{tr("Supprimer")}</button>
+                        <button disabled={actualisation||!!erreurChargement} onClick={() => renommerTournoi(t)}>{tr("Renommer")}</button>
+                        <button disabled={actualisation||!!erreurChargement} onClick={() => supprimerTournoi(t.id)}>{tr("Supprimer")}</button>
                       </div>)}
                   </div>
                 </div>
@@ -345,7 +359,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div style={s.progressLabel}><span>{tr("Scores saisis")}</span><strong>{e.joues}/{e.matchs.length}</strong></div>
-                <div style={s.progress}><div style={{ ...s.progressFill, width: `${e.progression}%`, ...(e.termine ? s.progressFinished : {}) }}/></div>
+                <div role="progressbar" aria-label={tr("Scores saisis")} aria-valuenow={e.progression} aria-valuemin={0} aria-valuemax={100} style={s.progress}><div style={{ ...s.progressFill, width: `${e.progression}%`, ...(e.termine ? s.progressFinished : {}) }}/></div>
 
                 <button style={{ ...s.open, ...(e.termine ? s.openFinished : {}) }} onClick={() => (window.location.href = `/tournoi/${t.id}`)}>
                   {tr(actionTournoiDashboard(e.statut,e.joues,e.matchs.length))} →
@@ -354,7 +368,7 @@ export default function DashboardPage() {
         })}
         </section>
 
-        {resultats.length===0&&<div style={s.empty}>
+        {!actualisation&&!erreurChargement&&resultats.length===0&&<div style={s.empty}>
           {tournois.length===0
             ? <><p>{tr("Vous n’avez pas encore de tournoi. Commencez par choisir un sport, puis ajoutez les participants.")}</p><Link href="/tournoi/nouveau" style={s.emptyLink}>{tr("Créer mon premier tournoi")}</Link></>
             : <><p>{tr("Aucun tournoi dans cette sélection.")}</p><button type="button" onClick={()=>{setRecherche("");setFiltre("tous");}} style={s.emptyReset}>{tr("Voir tous mes tournois")}</button></>}
