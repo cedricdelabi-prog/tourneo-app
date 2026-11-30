@@ -17,7 +17,8 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
  useLangue();
  const [propositions,setPropositions]=useState<number|null>(null),[propositionsErreur,setPropositionsErreur]=useState(false);
  const [fileComplete,setFileComplete]=useState(false);
- useEffect(()=>setFileComplete(false),[id]);
+ const [typeUrgence,setTypeUrgence]=useState<'tous'|'aValider'|'saisieIncomplet'>('tous');
+ useEffect(()=>{setFileComplete(false);setTypeUrgence('tous');},[id]);
  useEffect(()=>{
   let present=true;
   setPropositions(null);setPropositionsErreur(false);
@@ -37,8 +38,13 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
  const prioritaire=bilan.prioritaire;
  const prochain=prochainMatchAJouer(bilan.liste);
  const toutesUrgences=bilan.liste.filter(ligne=>ligne.statut==='aValider'||ligne.statut==='saisieIncomplet');
- const urgences=fileComplete?toutesUrgences:toutesUrgences.slice(0,5);
+ // Filtering this list never edits scores or validation; changing type returns to a compact view.
+ const urgencesFiltrees=typeUrgence==='tous'?toutesUrgences:toutesUrgences.filter(ligne=>ligne.statut===typeUrgence);
+ const urgences=fileComplete?urgencesFiltrees:urgencesFiltrees.slice(0,5);
  const nombreUrgences=toutesUrgences.length;
+ function choisirTypeUrgence(type:'tous'|'aValider'|'saisieIncomplet'){
+  setTypeUrgence(type);setFileComplete(false);
+ }
  function ouvrirMatch(id:number){
   surOnglet('matchs');
   window.dispatchEvent(new CustomEvent('tourneo:voir-match',{detail:{id}}));
@@ -97,8 +103,14 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
    </div>
    <button type="button" onClick={()=>ouvrirMatch(prochain.match.id)}>{tr('Voir ce match')}</button>
   </div>}
-  {urgences.length>0&&<details className="tourneo-cockpit-queue">
+  {nombreUrgences>0&&<details className="tourneo-cockpit-queue">
     <summary>{tr('Résultats à traiter')} · {nombreUrgences}</summary>
+    <div className="tourneo-cockpit-queue-filters" role="group" aria-label={tr('Filtrer les résultats à traiter')}>
+      <button type="button" aria-pressed={typeUrgence==='tous'} onClick={()=>choisirTypeUrgence('tous')}>{tr('Tous')} · {nombreUrgences}</button>
+      <button type="button" aria-pressed={typeUrgence==='aValider'} disabled={bilan.aValider===0} onClick={()=>choisirTypeUrgence('aValider')}>{tr('À valider')} · {bilan.aValider}</button>
+      <button type="button" aria-pressed={typeUrgence==='saisieIncomplet'} disabled={bilan.saisiesIncompletes===0} onClick={()=>choisirTypeUrgence('saisieIncomplet')}>{tr('À compléter')} · {bilan.saisiesIncompletes}</button>
+    </div>
+    <p className="tourneo-cockpit-queue-count" role="status">{trModele('{0} résultat(s) affiché(s)',urgencesFiltrees.length)}</p>
     <ol>{urgences.map(item=><li key={item.match.id}>
       <div><strong>{nomParticipant(item.match.equipe1Id,equipes)} / {nomParticipant(item.match.equipe2Id,equipes)}</strong>
        <small>{item.statut==='aValider'?tr('Résultat à valider'):tr('Score incomplet')}
@@ -106,8 +118,8 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
        </small></div>
       <button type="button" aria-label={trModele('Ouvrir le match {0}',item.match.id)} onClick={()=>ouvrirMatch(item.match.id)}>{tr('Voir le match')}</button>
     </li>)}</ol>
-    {nombreUrgences>5&&<button type="button" className="tourneo-cockpit-queue-toggle" aria-expanded={fileComplete}
-       onClick={()=>setFileComplete(v=>!v)}>{fileComplete?tr('Afficher moins de résultats'):trModele('Afficher tous les {0} résultats à traiter',nombreUrgences)}</button>}
+    {urgencesFiltrees.length>5&&<button type="button" className="tourneo-cockpit-queue-toggle" aria-expanded={fileComplete}
+       onClick={()=>setFileComplete(v=>!v)}>{fileComplete?tr('Afficher moins de résultats'):trModele('Afficher tous les {0} résultats à traiter',urgencesFiltrees.length)}</button>}
   </details>}
   <div className="tourneo-cockpit-tools">
    <button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>

@@ -1214,3 +1214,11 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 .tourneo-cockpit-queue[open] ol{max-height:min(65vh,640px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .tourneo-cockpit-queue .tourneo-cockpit-queue-toggle{width:100%;margin-top:9px;min-height:44px;background:#11384e;border-color:#639cbb}
 @media(max-width:600px){.tourneo-cockpit-queue[open] ol{max-height:52vh}.tourneo-cockpit-queue{padding:12px}.tourneo-cockpit-queue li{padding:10px 0}}
+
+/* Cockpit quick triage: separate score confirmations from unfinished entries. */
+.tourneo-cockpit-queue-filters{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 7px}
+.tourneo-cockpit-queue-filters button{flex:1 1 auto;min-height:44px;background:#1a3b50!important;border-color:#587c91!important;padding:9px 11px!important;font-size:13px!important}
+.tourneo-cockpit-queue-filters button[aria-pressed=true]{background:#126b62!important;border-color:#8debdc!important}
+.tourneo-cockpit-queue-filters button:disabled{opacity:.42;cursor:not-allowed}
+.tourneo-cockpit-queue-count{margin:0 0 8px;font-size:12px;color:#c0dbe7}
+@media(max-width:480px){.tourneo-cockpit-queue-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.tourneo-cockpit-queue-filters button{font-size:12px!important;padding:8px 3px!important;white-space:normal}}

@@ -114,3 +114,11 @@ assert.match(component,/fileComplete\?toutesUrgences:toutesUrgences\.slice\(0,5\
 assert.match(component,/Afficher tous les \{0\} résultats à traiter/,'Every pending result is accessible in the cockpit');
 assert.match(component,/setFileComplete\(false\),\[id\]/,'Expansion resets on tournament change');
 assert.match(component,/aria-expanded=\{fileComplete\}/,'Expand/collapse state is accessible');
+
+// One-tap triage in the organizer cockpit, without changing validated results.
+assert.match(component,/const \[typeUrgence,setTypeUrgence\]=useState/,'The queue has a dedicated non-persistent display filter');
+assert.match(component,/setTypeUrgence\('tous'\)/,'Queue filters reset when switching tournaments');
+assert.match(component,/urgencesFiltrees=typeUrgence==='tous'\?toutesUrgences/,'Triage does not alter match score data');
+assert.match(component,/aria-pressed=\{typeUrgence==='aValider'\}/,'Ready scores can be isolated in a tap');
+assert.match(component,/aria-pressed=\{typeUrgence==='saisieIncomplet'\}/,'Partial scores can be isolated in a tap');
+assert.match(component,/urgencesFiltrees\.length>5/,'Expand action considers the active filter');
