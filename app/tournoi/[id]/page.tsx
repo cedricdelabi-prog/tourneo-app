@@ -221,6 +221,9 @@ export default function TournoiPage() {
     const [matchsPhaseFinale, setMatchsPhaseFinale] = useState<Match[]>([]);
     const [aideOuverte, setAideOuverte] = useState(false);
     const [codeJoueur, setCodeJoueur] = useState("");
+    const [rechercheJoueur,setRechercheJoueur]=useState(false);
+    const verrouJoueur=useRef(false);
+    const sessionScan=useRef(0);
     const [messageCodeJoueur, setMessageCodeJoueur] = useState("");
     const [creationEtape, setCreationEtape] = useState<"configuration" | "participants" | "communication">("configuration");
     const repereEtapeCreation=useRef<HTMLParagraphElement>(null);
@@ -465,9 +468,11 @@ export default function TournoiPage() {
     }, [matchs]);
     useEffect(() => {
         return () => {
+            sessionScan.current++;
             scannerStreamRef.current?.getTracks().forEach((track) => track.stop());
+            scannerStreamRef.current=null;
         };
-    }, []);
+    }, [params.id]);
     useEffect(() => {
         if (!pret)
             return;
@@ -1188,121 +1193,79 @@ export default function TournoiPage() {
         setAjoutMoiEnCours(false);
     }
     async function ajouterProfilParCode(codeBrut: string) {
-        const code = codeBrut.trim().toUpperCase();
-        if (!code)
-            return false;
+        const code = extraireCodeTourneoDepuisQr(codeBrut);
+        if (!code){setMessageCodeJoueur("Code Tourneo introuvable.");return false;}
+        if(verrouJoueur.current||!modificationParticipantsAutorisee)return false;
+        verrouJoueur.current=true;setRechercheJoueur(true);
+        const generation=generationSync.current;
         setMessageCodeJoueur("Recherche du joueur…");
-        const { data, error } = await supabase.rpc("tourneo_profils_publics", { p_code: code })
-            .select("id,display_name,favorite_color,avatar_url").maybeSingle();
-        if (error || !data) {
-            setMessageCodeJoueur("Code Tourneo introuvable.");
-            return false;
-        }
-        if (equipes.some((equipe) => equipe.id === data.id)) {
-            setMessageCodeJoueur("Ce joueur participe déjà au tournoi.");
-            return false;
-        }
-        const nouvelleEquipe: Equipe = {
-            id: data.id,
-            profilId: data.id,
-            nom: nomAvecVille(data),
-            emoji: "👤",
-            couleur: data.favorite_color || "#3B82F6",
-            photo: data.avatar_url || undefined,
-        };
-        setEquipes((actuelles) => [...actuelles, nouvelleEquipe]);
-        setCodeJoueur("");
-        setMessageCodeJoueur(`${nouvelleEquipe.nom} ajouté via son profil Tourneo.`);
-        return true;
+        try{
+            const {data,error}=await supabase.rpc("tourneo_profils_publics",{p_code:code}).select("id,display_name,favorite_color,avatar_url").maybeSingle();
+            if(generation!==generationSync.current)return false;
+            if(error){setMessageCodeJoueur("Impossible de rechercher le joueur. Vérifiez la connexion et réessayez.");return false;}
+            if(!data){setMessageCodeJoueur("Code Tourneo introuvable.");return false;}
+            if(equipes.some(e=>e.id===data.id||e.profilId===data.id||e.membresOrigine?.some(m=>m.id===data.id||m.profilId===data.id))){setMessageCodeJoueur("Ce joueur participe déjà au tournoi.");return false;}
+            const nouvelleEquipe:Equipe={id:data.id,profilId:data.id,nom:nomAvecVille(data),emoji:"👤",couleur:data.favorite_color||"#3B82F6",photo:data.avatar_url||undefined};
+            setEquipes(actuelles=>actuelles.some(e=>e.id===data.id||e.profilId===data.id||e.membresOrigine?.some(m=>m.id===data.id||m.profilId===data.id))?actuelles:[...actuelles,nouvelleEquipe]);
+            if(cree){setMatchs([]);setPoules([]);setMessageCloud("Participants modifiés · recalcule le tournoi pour appliquer la nouvelle structure");}
+            setCodeJoueur("");setMessageCodeJoueur(`${nouvelleEquipe.nom} ajouté via son profil Tourneo.`);return true;
+        }catch{if(generation===generationSync.current)setMessageCodeJoueur("Impossible de rechercher le joueur. Vérifiez la connexion et réessayez.");return false;}
+        finally{verrouJoueur.current=false;setRechercheJoueur(false);}
     }
-    async function ajouterViaCodeTourneo() {
-        await ajouterProfilParCode(codeJoueur);
+    async function ajouterViaCodeTourneo(){await ajouterProfilParCode(codeJoueur);}
+    function extraireCodeTourneoDepuisQr(valeur:string){
+        const brut=valeur.trim();
+        return brut.toUpperCase().match(/\bTRN-[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})*\b/)?.[0]||"";
     }
-    function extraireCodeTourneoDepuisQr(valeur: string) {
-        const brut = valeur.trim();
-        if (!brut)
-            return "";
-        try {
-            const objet = JSON.parse(brut);
-            const possible = objet?.player_code ?? objet?.playerCode ?? objet?.code;
-            if (typeof possible === "string")
-                return possible.trim().toUpperCase();
-        }
-        catch {
-            // Le QR peut être un code simple ou une URL.
-        }
-        try {
-            const url = new URL(brut);
-            const possible = url.searchParams.get("player_code") ||
-                url.searchParams.get("playerCode") ||
-                url.searchParams.get("code");
-            if (possible)
-                return possible.trim().toUpperCase();
-        }
-        catch {
-            // Ce n'est pas une URL, on continue.
-        }
-        const correspondance = brut.toUpperCase().match(/TRN-[A-Z0-9-]{4,}/);
-        return correspondance?.[0] ?? brut.toUpperCase();
+    function fermerScanner(){
+        sessionScan.current++;
+        scannerStreamRef.current?.getTracks().forEach(track=>track.stop());
+        scannerStreamRef.current=null;
+        if(videoScannerRef.current)videoScannerRef.current.srcObject=null;
+        setScannerOuvert(false);setScannerMessage("");
     }
-    function fermerScanner() {
-        scannerStreamRef.current?.getTracks().forEach((track) => track.stop());
-        scannerStreamRef.current = null;
-        setScannerOuvert(false);
-        setScannerMessage("");
-    }
-    async function ouvrirScanner() {
-        setScannerMessage("");
+    async function ouvrirScanner(){
+        if(!modificationParticipantsAutorisee||verrouJoueur.current)return;
+        fermerScanner();const session=++sessionScan.current;
         setScannerOuvert(true);
-        await new Promise((resolve) => window.setTimeout(resolve, 120));
-        const video = videoScannerRef.current;
-        if (!video) {
-            setScannerMessage("Impossible d’ouvrir la caméra.");
-            return;
-        }
-        const BarcodeDetectorCtor = (window as any).BarcodeDetector;
-        if (!BarcodeDetectorCtor) {
-            setScannerMessage("Le scan QR n’est pas pris en charge par ce navigateur. Utilisez le code joueur.");
-            return;
-        }
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: "environment" } },
-                audio: false,
-            });
-            scannerStreamRef.current = stream;
-            video.srcObject = stream;
-            await video.play();
-            const detector = new BarcodeDetectorCtor({ formats: ["qr_code"] });
-            let actif = true;
-            const scanner = async () => {
-                if (!actif || !scannerStreamRef.current || !videoScannerRef.current)
-                    return;
-                try {
-                    if (video.readyState >= 2) {
-                        const codes = await detector.detect(video);
-                        const valeur = codes?.[0]?.rawValue;
-                        if (valeur) {
-                            actif = false;
-                            const code = extraireCodeTourneoDepuisQr(String(valeur));
-                            setCodeJoueur(code);
-                            const ajoute = await ajouterProfilParCode(code);
-                            fermerScanner();
-                            if (!ajoute)
-                                setMessageCodeJoueur(`QR lu : ${code}`);
-                            return;
+        await new Promise(resolve=>window.setTimeout(resolve,120));
+        if(session!==sessionScan.current)return;
+        const video=videoScannerRef.current;
+        if(!video){setScannerMessage("Impossible d’ouvrir la caméra.");return;}
+        try{
+            const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+            if(session!==sessionScan.current){stream.getTracks().forEach(track=>track.stop());return;}
+            scannerStreamRef.current=stream;video.srcObject=stream;await video.play();
+            let detector:any=null;
+            try{const C=(window as any).BarcodeDetector;if(C)detector=new C({formats:["qr_code"]});}catch{}
+            const canvas=document.createElement("canvas");
+            const contexte=canvas.getContext("2d",{willReadFrequently:true});
+            const scanner=async()=>{
+                if(session!==sessionScan.current||!scannerStreamRef.current)return;
+                try{
+                    if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
+                        let valeur="";
+                        if(detector){try{valeur=(await detector.detect(video))?.[0]?.rawValue||"";}catch{detector=null;}}
+                        if(!valeur&&!detector&&contexte){
+                            const jsQR=(await import("jsqr")).default;
+                            const ratio=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
+                            canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));
+                            contexte.drawImage(video,0,0,canvas.width,canvas.height);
+                            const image=contexte.getImageData(0,0,canvas.width,canvas.height);
+                            valeur=jsQR(image.data,image.width,image.height)?.data||"";
+                        }
+                        if(session!==sessionScan.current)return;
+                        if(valeur){
+                            const code=extraireCodeTourneoDepuisQr(valeur);
+                            if(code){fermerScanner();setCodeJoueur(code);await ajouterProfilParCode(code);return;}
+                            setScannerMessage("Ce QR code ne correspond pas à un joueur Tourneo.");
                         }
                     }
-                }
-                catch {
-                    // On continue la détection sur l'image suivante.
-                }
-                window.setTimeout(scanner, 250);
-            };
-            scanner();
-        }
-        catch {
-            setScannerMessage("Accès caméra refusé ou indisponible. Autorisez la caméra ou utilisez le code joueur.");
+                }catch{/* Retry on the next frame. */}
+                if(session===sessionScan.current)window.setTimeout(scanner,300);
+            };void scanner();
+        }catch{
+            if(session===sessionScan.current){scannerStreamRef.current?.getTracks().forEach(track=>track.stop());scannerStreamRef.current=null;setScannerMessage("Accès caméra refusé ou indisponible. Autorisez la caméra ou utilisez le code joueur.");}
         }
     }
     async function seDeconnecter() {
@@ -1956,20 +1919,20 @@ ${lienPartage}`,
                   </button>
                 </div>
 
-                <details className="tourneo-optional-panel"><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
+                <details className="tourneo-optional-panel" open><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
                   <div style={{ display: "grid", gap: 5 }}>
                     
                     <span style={styles.muted}>{tr("Saisissez son code joueur ou scannez directement le QR affich\u00E9 sur son profil.")}</span>
                   </div>
 
                   <div style={styles.playerCodeActions}>
-                    <input style={{ ...styles.input, margin: 0 }} value={codeJoueur} onChange={(event) => setCodeJoueur(event.target.value)} placeholder={tr("Ex. TRN-12AB-34CD")}/>
-                    <button style={styles.secondaryButton} onClick={ajouterViaCodeTourneo}>{tr("Ajouter par code")}</button>
+                    <input style={{ ...styles.input, margin: 0 }} aria-label={tr("Code joueur")} autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={codeJoueur} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();void ajouterViaCodeTourneo();}}} onChange={(event) => setCodeJoueur(event.target.value)} placeholder={tr("Ex. TRN-12AB-34CD")}/>
+                    <button className="tourneo-explicit-action" style={styles.secondaryButton} disabled={rechercheJoueur||!codeJoueur.trim()} onClick={ajouterViaCodeTourneo}>{tr("Ajouter par code")}</button>
                   </div>
 
-                  <button className="tourneo-scan-player" style={styles.scanButton} onClick={ouvrirScanner}>{tr("\u2317 Scanner le QR du joueur")}</button>
+                  <button className="tourneo-scan-player" style={styles.scanButton} disabled={rechercheJoueur} onClick={ouvrirScanner}>{tr("\u2317 Scanner le QR du joueur")}</button>
 
-                  {tr(messageCodeJoueur) && <span style={styles.statusLine}>{tr(messageCodeJoueur)}</span>}
+                  {tr(messageCodeJoueur) && <span role="status" style={styles.statusLine}>{tr(messageCodeJoueur)}</span>}
                 </div></details>
 
                 <div style={styles.teamList}>
@@ -2531,15 +2494,15 @@ ${lienPartage}`,
             }}>{tr("Ajouter")}</button>
             </div>
 
-            <details className="tourneo-optional-panel"><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
+            <details className="tourneo-optional-panel" open><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
               
               <span style={styles.muted}>{tr("Par code joueur ou en scannant son QR personnel.")}</span>
               <div style={styles.playerCodeActions}>
-                <input style={{ ...styles.input, margin: 0 }} value={codeJoueur} onChange={(event) => setCodeJoueur(event.target.value)} placeholder={tr("Code joueur")}/>
-                <button style={styles.secondaryButton} onClick={ajouterViaCodeTourneo}>{tr("Ajouter par code")}</button>
+                <input style={{ ...styles.input, margin: 0 }} aria-label={tr("Code joueur")} autoCapitalize="characters" autoCorrect="off" spellCheck={false} value={codeJoueur} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();void ajouterViaCodeTourneo();}}} onChange={(event) => setCodeJoueur(event.target.value)} placeholder={tr("Code joueur")}/>
+                <button className="tourneo-explicit-action" style={styles.secondaryButton} disabled={rechercheJoueur||!codeJoueur.trim()} onClick={ajouterViaCodeTourneo}>{tr("Ajouter par code")}</button>
               </div>
-              <button style={styles.scanButton} onClick={ouvrirScanner}>{tr("\u2317 Scanner le QR du joueur")}</button>
-              {tr(messageCodeJoueur) && <span style={styles.statusLine}>{tr(messageCodeJoueur)}</span>}
+              <button style={styles.scanButton} disabled={rechercheJoueur} onClick={ouvrirScanner}>{tr("\u2317 Scanner le QR du joueur")}</button>
+              {tr(messageCodeJoueur) && <span role="status" style={styles.statusLine}>{tr(messageCodeJoueur)}</span>}
             </div></details>
 
             </fieldset>
