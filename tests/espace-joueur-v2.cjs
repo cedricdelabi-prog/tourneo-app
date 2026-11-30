@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
 const page=fs.readFileSync('app/mes-matchs/page.tsx','utf8');
-assert.match(page,/resumeMatchsJoueur\(t\)/,'Player UI uses the tested shared summary');
+assert.match(page,/classerParticipationsJoueur\(tournois,filtre\)/,'Player UI uses the tested shared classification');
 assert.match(page,/tourneo_mes_participations/,'Player data remains sourced from the authenticated RPC');
 assert.match(page,/tourneo-player-results/,'Match history remains collapsible');
-assert.match(page,/\{pret&&tournois\.map/,'Stale results are hidden while refreshing');
+assert.match(page,/\{pret&&lignes\.map/,'Stale results are hidden while refreshing');
 const file=fs.readFileSync('lib/suivi-joueur-v2.ts','utf8');
 const js=ts.transpileModule(file,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
 const moduleJoueur={exports:{}};
@@ -33,3 +33,15 @@ assert.equal(normalized[0].matchs.length,1,'Malformed fixture records are ignore
 assert.equal(normalized[0].matchs[0].score1,'0','Numeric score zero must survive API normalization');
 assert.equal(resumeMatchsJoueur(normalized[0]).enAttente,1,'Number zero remains a score pending validation');
 assert.match(page,/normaliserParticipationsJoueur\(r\.data\)/,'Player UI normalizes external RPC data');
+
+const {classerParticipationsJoueur}=moduleJoueur.exports;
+const tournois=[{id:'termine',nom:'Terminé',matchs:[match(1,'0','2',true)]},{id:'sans',nom:'À préparer',matchs:[]},{id:'attente',nom:'À valider',matchs:[match(2,'0','2')]},{id:'suivant',nom:'Prochain',matchs:[match(3,'','')]}];
+const avant=JSON.stringify(tournois);
+assert.deepEqual(classerParticipationsJoueur(tournois).map(l=>l.t.id),['suivant','attente','sans','termine']);
+assert.deepEqual(classerParticipationsJoueur(tournois,'enCours').map(l=>l.t.id),['suivant','attente','sans']);
+assert.deepEqual(classerParticipationsJoueur(tournois,'historique').map(l=>l.t.id),['termine']);
+assert.equal(JSON.stringify(tournois),avant,'Classification never mutates results');
+assert.match(page,/href="\/profil#carte-joueur"/,'Player identity is directly accessible');
+assert.match(page,/if\(verrou.current\)return/,'Refresh is protected against rapid repeated taps');
+assert.match(page,/aria-pressed=\{filtre===f\}/,'Filter selection is announced');
+console.log('Player V2: active tournaments first, history, empty state and QR access OK');

@@ -93,4 +93,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Les réglages sont conservés pour éviter une seconde copie.": {"en":"Settings are kept to avoid creating a second copy.","nl":"De instellingen blijven behouden om een tweede kopie te voorkomen.","de":"Die Einstellungen bleiben erhalten, um eine zweite Kopie zu vermeiden."},
   "{0} tournoi(s) affiché(s)": {"en":"{0} tournament(s) shown","nl":"{0} toernooi(en) weergegeven","de":"{0} Turnier(e) angezeigt"},
   "Si une copie est déjà en attente dans cet onglet, Tourneo vérifie son existence avant de créer un brouillon.": {"en":"If a copy is already pending in this tab, Tourneo checks whether it exists before creating a draft.","nl":"Als er in dit tabblad al een kopie in behandeling is, controleert Tourneo eerst of deze bestaat.","de":"Wenn in diesem Tab bereits eine Kopie aussteht, prüft Tourneo vor dem Erstellen eines Entwurfs, ob sie existiert."},
+  "Filtrer mes tournois": {"en":"Filter my tournaments","nl":"Mijn toernooien filteren","de":"Meine Turniere filtern"},
+  "Dernière actualisation : {0}": {"en":"Last refreshed: {0}","nl":"Laatst vernieuwd: {0}","de":"Zuletzt aktualisiert: {0}"},
+  "Les rencontres ne sont pas encore disponibles.": {"en":"Matches are not available yet.","nl":"De wedstrijden zijn nog niet beschikbaar.","de":"Die Begegnungen sind noch nicht verfügbar."},
 };

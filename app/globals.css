@@ -1377,3 +1377,15 @@ body .dashboard-grid article[hidden],body .dashboard-edition-panel[hidden]{displ
 .dashboard-results-summary p{margin:0}
 body .dashboard-reset-filter{border:1px solid #536e89!important;border-radius:10px;padding:8px 12px!important;background:#17334b!important;color:#fff!important;min-height:44px;cursor:pointer}
 body .tourneo-edition-warning{padding:10px;border:1px solid #c9a66a;border-radius:10px;background:#392e22;color:#ffe1b3;overflow-wrap:anywhere}
+
+/* Player space: visible controls, priority next matches, no horizontal overflow. */
+.tourneo-player-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+body .tourneo-player-quick-links a{box-sizing:border-box;min-width:0;text-decoration:none}
+.tourneo-player-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+body .tourneo-player-filters button{min-width:0;min-height:44px;padding:8px 4px!important;white-space:normal!important;overflow-wrap:anywhere;border:1px solid #536e89!important;border-radius:10px;background:#17334b!important;color:#e5f1fc!important}
+body .tourneo-player-filters button[aria-pressed=true]{border:2px solid #65c9f3!important;background:#075eaa!important;color:#fff!important;font-weight:800}
+body .tourneo-player-filters button:focus-visible{outline:2px solid #a9efff;outline-offset:3px}
+.tourneo-player-updated{font-size:12px;color:#b8cbdc;margin:8px 0}
+.tourneo-player-load-error{padding:10px;border:1px solid #f6aa9d;border-radius:10px;background:#40232b;color:#ffe1dc;overflow-wrap:anywhere}
+body .tourneo-player-results>summary{border:1px solid #536e89;border-radius:10px;background:#17334b;padding:10px 12px;box-sizing:border-box}
+@media(max-width:350px){.tourneo-player-quick-links{grid-template-columns:1fr}}

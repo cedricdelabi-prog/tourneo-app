@@ -11,6 +11,9 @@ on:
       - 'app/sitemap.ts'
       - 'components/DemandeAvisTourneo.tsx'
       - 'app/dashboard/page.tsx'
+      - 'app/mes-matchs/page.tsx'
+      - 'lib/suivi-joueur-v2.ts'
+      - 'tests/espace-joueur-v2.cjs'
       - 'components/ProchaineEdition.tsx'
       - 'lib/prochaine-edition.ts'
       - 'tests/prochaine-edition*.cjs'
@@ -226,6 +229,8 @@ jobs:
         run: node tests/outils.cjs
       - name: Vérifier le tableau de bord intuitif et les brouillons
         run: node tests/dashboard-intuitif.cjs
+      - name: Vérifier les prochains matchs et l’historique joueur
+        run: npm run test:espace-joueur
       - name: Vérifier la duplication privée des tournois
         run: npm run test:edition
       - name: Vérifier la saisie des scores mobiles

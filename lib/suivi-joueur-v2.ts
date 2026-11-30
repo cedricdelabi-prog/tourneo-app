@@ -32,3 +32,10 @@ export function normaliserParticipationsJoueur(donnees:unknown):ParticipationJou
    }))
  }));
 }
+
+export type FiltreParticipations='tous'|'enCours'|'historique';
+export function classerParticipationsJoueur(tournois:ParticipationJoueur[],filtre:FiltreParticipations='tous'){
+ const lignes=tournois.map(t=>{const resume=resumeMatchsJoueur(t);return {t,resume,termine:resume.matchs.length>0&&resume.valides===resume.matchs.length};});
+ const priorite=(l:typeof lignes[number])=>l.resume.prochain?0:l.resume.enAttente||l.resume.saisiesPartielles?1:l.termine?3:2;
+ return lignes.filter(l=>filtre==='tous'||(filtre==='historique'?l.termine:!l.termine)).sort((a,b)=>priorite(a)-priorite(b));
+}
