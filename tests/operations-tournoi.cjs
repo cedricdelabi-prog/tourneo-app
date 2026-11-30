@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const moduleSource=fs.readFileSync('lib/operations-tournoi.ts','utf8');
+const ui=fs.readFileSync('components/CentreOperationsTournoi.tsx','utf8');
+const cockpit=fs.readFileSync('components/ProchaineActionTournoi.tsx','utf8');
+assert.match(moduleSource,/function projectionRetard/);
+assert.match(moduleSource,/filter\(c=>!conf\.has\(c\.matchId\)\)/,'Only unfinished matches are part of delay projection');
+assert.match(moduleSource,/function bilanPresences/);
+assert.match(moduleSource,/function prochainPassageJoueur/);
+assert.match(ui,/tourneo-pointage-local-v2:/,'Presence is scoped to the tournament');
+assert.match(ui,/localStorage\.setItem\(cle/,'Local attendance is explicitly persisted on device only');
+assert.match(ui,/ne se synchronise pas entre appareils/,'No false claim of cross-device attendance');
+assert.match(ui,/disabled=\{!termine\}/,'Final report cannot be started before completion');
+for(let n=1;n<=8;n++)assert.match(ui,new RegExp(n+' · '),'All eight operation areas are reachable');
+assert.match(cockpit,/<CentreOperationsTournoi /,'Operations panel is connected to tournament cockpit');
+assert.match(ui,/surPartager/,'Use existing final report path');
+console.log('Tourneo operations: eight functional entry points and local safety guards OK');

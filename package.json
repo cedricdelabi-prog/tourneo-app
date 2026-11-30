@@ -36,7 +36,8 @@
     "test:bascule": "node tests/bascule-v2.cjs && node tests/migration-compatibilite.cjs && node tests/migration-socle-v2.cjs && node tests/migration-applicatif-v2.cjs && node tests/migration-notifications-v2.cjs && node tests/migration-partages-v2.cjs && node tests/migration-groupes-v2.cjs && node tests/migration-profils-v2.cjs && node tests/migration-tennis-v2.cjs && node tests/migration-olympiades-v2.cjs && node tests/migration-appels-affiches-v2.cjs && node tests/migration-joueurs-v2.cjs && node tests/migration-album-prive-v2.cjs && node tests/migration-album-partage-v2.cjs && node tests/migration-planning-public-v2.cjs && node tests/migration-equipes-inscrites-v2.cjs && node tests/migration-discussions-v2.cjs && node tests/migration-moderation-v2.cjs",
     "preflight:v2": "node scripts/controle-bascule-v2.cjs",
     "test:accessibilite": "node tests/accessibilite-universelle.cjs",
-    "verify:release": "node tests/creation-simplifiee.cjs && node tests/configuration-creation.cjs && node tests/cockpit-tournoi.cjs && node tests/navigation-mobile.cjs && node tests/accessibilite-universelle.cjs && npm run build"
+    "verify:release": "node tests/creation-simplifiee.cjs && node tests/configuration-creation.cjs && node tests/cockpit-tournoi.cjs && node tests/navigation-mobile.cjs && node tests/accessibilite-universelle.cjs && npm run test:operations && npm run build",
+    "test:operations": "node tests/operations-tournoi.cjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.2",

@@ -1261,3 +1261,26 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
  .tourneo-cockpit-metrics strong{font-size:clamp(22px,6vw,29px)!important}
  .tourneo-cockpit-metrics span{font-size:12px!important;overflow-wrap:anywhere}
 }
+
+/* Organizer operations remain a single optional section, not eight panels in the main cockpit. */
+.tourneo-operations{margin:18px 0 4px;padding:14px;border:1px solid #3b697e;border-radius:16px;background:#10293e}
+.tourneo-operations>summary{cursor:pointer;min-height:48px;display:grid;align-content:center;gap:4px}
+.tourneo-operations>summary strong{font-size:16px;color:#edffff}
+.tourneo-operations>summary span{font-size:13px;color:#aacbd8}
+.tourneo-operations-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin-top:12px}
+.tourneo-operations-grid>section{min-width:0;background:#0b1c2f;padding:14px;border:1px solid #34516a;border-radius:12px}
+.tourneo-operations-grid h3{margin:0 0 8px;font-size:15px;color:#e1faf9}
+.tourneo-operations-grid p{font-size:13px;line-height:1.55;color:#c5dbe6;margin:8px 0}
+.tourneo-operations-grid a,.tourneo-operations-grid button{font-size:13px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:9px 12px;border-radius:9px;color:white;background:#195978;border:1px solid #427e94}
+.tourneo-operations-grid button:disabled{opacity:.5;cursor:not-allowed}
+.tourneo-operations-choices{display:flex;flex-wrap:wrap;gap:6px}
+.tourneo-operations-choices button[aria-pressed=true]{background:#087867;border-color:#94f3e7}
+.tourneo-operations-grid label{display:grid;gap:7px;line-height:1.4;font-size:14px}
+.tourneo-operations-grid select{width:100%;padding:11px;color:white;background:#0e3046;border:1px solid #668797;border-radius:9px;min-height:48px;font-size:16px}
+.tourneo-operations-roster{display:grid;gap:6px;max-height:240px;overflow-y:auto;overscroll-behavior:contain}
+.tourneo-operations-roster label{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #2e5265;border-radius:8px;cursor:pointer;min-height:44px}
+.tourneo-operations-roster input{width:20px;height:20px;accent-color:#36d7c3}
+.tourneo-operations-opponent{display:block;color:#9be7e2}
+.tourneo-operations-note{color:#92bfce;font-size:12px}
+.tourneo-operations :is(summary,button,a,input,select):focus-visible{outline:3px solid #9deee7;outline-offset:2px}
+@media(max-width:600px){.tourneo-operations{padding:10px}.tourneo-operations-grid{grid-template-columns:1fr}}

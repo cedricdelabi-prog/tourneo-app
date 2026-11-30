@@ -8,6 +8,7 @@ import {bilanCockpitTournoi,prochainMatchAJouer} from '@/lib/cockpit-tournoi';
 import {heureCreneau} from '@/lib/planning';
 import {nomParticipant} from '@/lib/rotation';
 import {supabase} from '@/lib/supabase';
+import CentreOperationsTournoi from '@/components/CentreOperationsTournoi';
 
 type Props={
  id:string;matchs:Match[];equipes:Equipe[];valides:number[];options:OptionsV2;termine:boolean;
@@ -130,6 +131,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
     {urgencesFiltrees.length>5&&<button type="button" className="tourneo-cockpit-queue-toggle" aria-expanded={fileComplete}
        onClick={()=>setFileComplete(v=>!v)}>{fileComplete?tr('Afficher moins de résultats'):trModele('Afficher tous les {0} résultats à traiter',urgencesFiltrees.length)}</button>}
   </details>}
+  <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage}/>
   <div className="tourneo-cockpit-tools">
    <button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>
    <Link href={`/tournoi/${encodeURIComponent(id)}/tv`}>{tr('Piloter l’écran TV')}</Link>
