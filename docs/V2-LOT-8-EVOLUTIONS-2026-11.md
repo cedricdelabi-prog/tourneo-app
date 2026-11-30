@@ -32,3 +32,7 @@ Une seule livraison Vercel après contrôles. Cette note distingue expressément
 - Espace joueur : distinction entre **match sans score**, **résultat complet en attente de validation**, et **saisie partielle** ; état de chargement lors de l'actualisation.
 - Traductions ajoutées FR/EN/NL/DE pour les nouvelles actions de l'organisateur et les états de l'espace joueur.
 - Tests source et unitaires complétés, toujours **à exécuter** avant de mettre à jour la branche suivie par Vercel.
+
+## Contrôles de livraison étendus
+La commande `npm run verify:release` couvre maintenant également les tests existants du mode hors ligne, de la synchronisation, de l'écran TV, des notifications externes et du bilan par e-mail. Les résultats restent à constater sur une copie exécutable de la branche préparée avant un push de production.
+Le nouveau calcul pur `lib/suivi-joueur-v2.ts` est testé sur des scores à zéro, des saisies partielles, des matchs non validés et l'ordre des rencontres.
