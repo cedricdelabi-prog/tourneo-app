@@ -28,17 +28,23 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  useEffect(()=>{setConnexion(navigator.onLine);const a=()=>setConnexion(true),b=()=>setConnexion(false);window.addEventListener('online',a);window.addEventListener('offline',b);return()=>{window.removeEventListener('online',a);window.removeEventListener('offline',b);};},[]);
  const cle='tourneo-pointage-local-v2:'+id;
  const identifiantsEquipes=equipes.map(e=>e.id).join('|');
+ const clefsEquipes=new Set(equipes.map(e=>e.id));
  useEffect(()=>{
   setRetard(0);setJoueur('');setConfirmation('');setCopie('');setCopieMatch('');setRecherchePresence('');
-  try{
-   const value=JSON.parse(localStorage.getItem(cle)||'{}') as unknown;
-   if(value&&typeof value==='object'&&!Array.isArray(value)){
+  const lireLocal=()=>{
+   try{
+    const value=JSON.parse(localStorage.getItem(cle)||'{}') as unknown;
+    if(!value||typeof value!=='object'||Array.isArray(value)){setPresences({});return;}
     const map:PresenceLocale={};
-    const connus=new Set(equipes.map(e=>e.id));
-    for(const [key,flag] of Object.entries(value as Record<string,unknown>))if(flag===true&&connus.has(key))map[key]=true;
+    for(const [key,flag] of Object.entries(value as Record<string,unknown>))if(flag===true&&clefsEquipes.has(key))map[key]=true;
     setPresences(map);
-   }else setPresences({});
-  }catch{setPresences({});}
+   }catch{setPresences({});}
+  };
+  lireLocal();
+  // Same-browser tabs can refresh this local status. No remote sync or identity assertion.
+  const changer=(event:StorageEvent)=>{if(event.storageArea===localStorage&&(event.key===cle||event.key===null))lireLocal();};
+  window.addEventListener('storage',changer);
+  return()=>window.removeEventListener('storage',changer);
  },[cle,identifiantsEquipes]);
  const compte=useMemo(()=>bilanPresences(equipes,presences),[equipes,presences]);
  const presentsVisibles=useMemo(()=>equipes.filter(e=>e.nom.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').includes(recherchePresence.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('fr').trim())),[equipes,recherchePresence]);

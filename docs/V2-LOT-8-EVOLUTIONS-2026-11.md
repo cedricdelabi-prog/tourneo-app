@@ -36,3 +36,5 @@ Une seule livraison Vercel après contrôles. Cette note distingue expressément
 ## Contrôles de livraison étendus
 La commande `npm run verify:release` couvre maintenant également les tests existants du mode hors ligne, de la synchronisation, de l'écran TV, des notifications externes et du bilan par e-mail. Les résultats restent à constater sur une copie exécutable de la branche préparée avant un push de production.
 Le nouveau calcul pur `lib/suivi-joueur-v2.ts` est testé sur des scores à zéro, des saisies partielles, des matchs non validés et l'ordre des rencontres.
+
+- Le suivi manuel des présences écoute maintenant les événements `storage` entre onglets du **même navigateur**. Ce n'est pas une synchronisation entre téléphones ni une preuve de présence.

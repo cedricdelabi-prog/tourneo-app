@@ -82,3 +82,7 @@ assert.ok(exporterPointageCSV([{id:'newline',nom:'\n=1+1'}],{}).includes("'\n=1+
 const duo=[{id:3,journee:1,equipe1Id:'equipe-a',equipe2Id:'equipe-b',joueurs1Ids:['a','b'],joueurs2Ids:['c','d'],score1:'',score2:''}];
 assert.equal(prochainPassageJoueur('equipe-a',duo,[],options)?.match.id,3,'Team lookup works when individual player IDs override team identifiers');
 assert.equal(prochainPassageJoueur('a',duo,[],options)?.match.id,3,'Individual player lookup still works');
+
+assert.match(ui,/window\.addEventListener\('storage',changer\)/,'Attendance updates across tabs of the same browser');
+assert.match(ui,/event\.key===cle\|\|event\.key===null/,'Unrelated tournament storage updates are ignored');
+assert.match(ui,/window\.removeEventListener\('storage',changer\)/,'Attendance listener cleans up on tournament changes');
