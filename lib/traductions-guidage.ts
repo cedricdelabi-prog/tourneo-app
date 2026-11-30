@@ -18,4 +18,10 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Afficher tous les {0} résultats à traiter": {en:"Show all {0} results to review",nl:"Alle {0} te verwerken uitslagen tonen",de:"Alle {0} zu prüfenden Ergebnisse anzeigen"},
   "Afficher moins de résultats": {en:"Show fewer results",nl:"Minder uitslagen tonen",de:"Weniger Ergebnisse anzeigen"},
   "Durée estimée d’un match (minutes)": {en:"Estimated match duration (minutes)",nl:"Geschatte wedstrijdduur (minuten)",de:"Geschätzte Spieldauer (Minuten)"},
+  "Indiquez entre 2 et 128 participants.": {en:"Enter 2 to 128 participants.",nl:"Vul 2 tot 128 deelnemers in.",de:"Geben Sie 2 bis 128 Teilnehmer ein."},
+  "Indiquez entre 1 et 32 terrains.": {en:"Enter 1 to 32 courts.",nl:"Vul 1 tot 32 velden in.",de:"Geben Sie 1 bis 32 Spielfelder ein."},
+  "Indiquez une durée totale entre 5 et 1440 minutes.": {en:"Enter a total duration between 5 and 1440 minutes.",nl:"Vul een totale duur van 5 tot 1440 minuten in.",de:"Geben Sie eine Gesamtdauer von 5 bis 1440 Minuten ein."},
+  "Indiquez une durée de match entre 1 et 240 minutes.": {en:"Enter a match duration between 1 and 240 minutes.",nl:"Vul een wedstrijdduur van 1 tot 240 minuten in.",de:"Geben Sie eine Spieldauer von 1 bis 240 Minuten ein."},
+  "Le repos doit être compris entre 0 et 120 minutes.": {en:"Rest time must be between 0 and 120 minutes.",nl:"Rusttijd moet tussen 0 en 120 minuten liggen.",de:"Die Pausenzeit muss zwischen 0 und 120 Minuten liegen."},
+  "Vérifiez les réglages": {en:"Check your settings",nl:"Controleer de instellingen",de:"Einstellungen prüfen"},
 };
