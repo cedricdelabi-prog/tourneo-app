@@ -1305,3 +1305,8 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 .tourneo-player-results>summary{min-height:44px;cursor:pointer;font-weight:700;padding:10px 0}
 .tourneo-player-results>summary:focus-visible{outline:3px solid #a4f4e8;outline-offset:3px}
 .tourneo-player-results .tourneo-player-matches{margin-top:10px}
+
+/* Referees: score proposals remain visible, administrative permissions are secondary. */
+.tourneo-referee-settings{margin-top:16px;border:1px solid #41677a;border-radius:12px;padding:12px}
+.tourneo-referee-settings>summary{cursor:pointer;min-height:44px;padding:10px 4px;font-weight:800}
+.tourneo-referee-settings>summary:focus-visible{outline:3px solid #a2f6e8;outline-offset:3px}
