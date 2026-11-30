@@ -77,4 +77,6 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Copier l’annonce du match": {en:"Copy match announcement",nl:"Wedstrijdaankondiging kopiëren",de:"Spielankündigung kopieren"},
   "Présence pointée sur cet appareil.": {en:"Attendance checked on this device.",nl:"Aanwezigheid op dit apparaat geregistreerd.",de:"Anwesenheit auf diesem Gerät erfasst."},
   "Présence non pointée sur cet appareil (ne signifie pas absent).": {en:"Not checked on this device (does not mean absent).",nl:"Niet op dit apparaat afgevinkt (betekent niet afwezig).",de:"Auf diesem Gerät nicht abgehakt (bedeutet nicht abwesend)."},
+  "Aucun match sans score restant à jouer dans cette liste.": {en:"No unscored matches remain in this list.",nl:"Geen wedstrijden zonder score meer in deze lijst.",de:"Keine Spiele ohne Ergebnis mehr in dieser Liste."},
+  "{0} résultat(s) saisi(s) en attente de validation de l’organisateur.": {en:"{0} entered result(s) awaiting organizer confirmation.",nl:"{0} ingevoerde uitslag(en) wachten op bevestiging door de organisator.",de:"{0} erfasste(s) Ergebnis(se) warten auf Bestätigung durch den Veranstalter."},
 };
