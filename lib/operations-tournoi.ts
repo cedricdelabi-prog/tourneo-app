@@ -13,7 +13,7 @@ export function prochainPassageJoueur(equipeId:string,matchs:readonly Match[],va
  const confirms=new Set(valides);
  const creneaux=planifierMatchs([...matchs],options);
  const calendrier=new Map(creneaux.map(c=>[c.matchId,c]));
- return matchs.filter(m=>!confirms.has(m.id)&&joueursDuMatch(m).includes(equipeId))
+ return matchs.filter(m=>!confirms.has(m.id)&&(m.equipe1Id===equipeId||m.equipe2Id===equipeId||joueursDuMatch(m).includes(equipeId)))
   .map(match=>({match,creneau:calendrier.get(match.id)||null}))
   .sort((a,b)=>(a.creneau?.debut??Infinity)-(b.creneau?.debut??Infinity)||a.match.id-b.match.id)[0]||null;
 }

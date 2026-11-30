@@ -78,3 +78,7 @@ assert.match(ui,/navigator\.clipboard\.writeText\(message\)/,'Announcements are 
 assert.match(ui,/Présence non pointée sur cet appareil \(ne signifie pas absent\)/,'Unmarked participants are not falsely reported absent');
 assert.match(ui,/Copier l’annonce du match/,'Notification panel does not automatically send messages');
 assert.ok(exporterPointageCSV([{id:'newline',nom:'\n=1+1'}],{}).includes("'\n=1+1"),'CSV leading newline is escaped');
+
+const duo=[{id:3,journee:1,equipe1Id:'equipe-a',equipe2Id:'equipe-b',joueurs1Ids:['a','b'],joueurs2Ids:['c','d'],score1:'',score2:''}];
+assert.equal(prochainPassageJoueur('equipe-a',duo,[],options)?.match.id,3,'Team lookup works when individual player IDs override team identifiers');
+assert.equal(prochainPassageJoueur('a',duo,[],options)?.match.id,3,'Individual player lookup still works');
