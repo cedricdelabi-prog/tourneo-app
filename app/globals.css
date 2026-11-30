@@ -1333,3 +1333,12 @@ body .tourneo-profile-settings>details>summary::-webkit-details-marker{display:n
 body .tourneo-profile-settings>details>summary::after{content:"＋";font-size:20px;line-height:1}
 body .tourneo-profile-settings>details[open]>summary::after{content:"−"}
 body .tourneo-profile-settings>details>summary:focus-visible{outline:2px solid #a9efff;outline-offset:3px}
+
+/* Always reachable player QR on mobile, even while scrolling a long profile. */
+@media(max-width:760px){
+ body .tourneo-top-nav .tourneo-qr-shortcut{display:none!important}
+ body .tourneo-mobile-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ body .tourneo-mobile-bottom-nav a,body .tourneo-mobile-bottom-nav button{min-width:0;padding:4px 2px}
+ body .tourneo-mobile-bottom-nav small{font-size:clamp(10px,2.7vw,12px)!important;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+ body .tourneo-mobile-bottom-nav .tourneo-qr-mobile{color:#d7f6ff;background:#103653;border:1px solid #65c9f3;min-height:44px}
+}

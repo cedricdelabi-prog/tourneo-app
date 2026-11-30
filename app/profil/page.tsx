@@ -40,6 +40,7 @@ export default function ProfilPage() {
     const [chargement, setChargement] = useState(true);
     const [enregistrement, setEnregistrement] = useState(false);
     const [photoEnCours, setPhotoEnCours] = useState(false);
+    const qrCarte=useRef<HTMLDivElement>(null);
     const inputPhoto = useRef<HTMLInputElement>(null);
     const inputCamera = useRef<HTMLInputElement>(null);
     // State updates render later: reserve the operation synchronously, before any await.
@@ -228,11 +229,12 @@ export default function ProfilPage() {
           <h2 id="titre-carte-joueur" style={s.cardTitle}>{tr("Mon QR code joueur")}</h2>
           <p style={s.muted}>{tr("Montrez ce QR à l’organisateur. Votre nom, votre avatar et votre couleur pourront être ajoutés sans ressaisie.")}</p>
           {profil?.player_code ? <div className="tourneo-player-quick-content">
-            <div style={{...s.qr,margin:"0 auto"}}><QRCodeSVG value={`${window.location.origin}/joueur/${encodeURIComponent(profil.player_code)}`} size={190} title={tr("Mon QR code joueur")}/></div>
+            <div ref={qrCarte} style={{...s.qr,margin:"0 auto"}}><QRCodeSVG value={`${window.location.origin}/joueur/${encodeURIComponent(profil.player_code)}`} size={190} marginSize={4} title={tr("Mon QR code joueur")}/></div>
             <div className="tourneo-player-quick-actions">
               <strong style={s.code}>{profil.player_code}</strong>
               <button type="button" className="tourneo-explicit-action" onClick={async()=>{try{await navigator.clipboard.writeText(profil.player_code);setMessageCarte("Code joueur copié ✓");}catch{setMessageCarte("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Copier mon code")}</button>
               <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={async()=>{const texte=`Tourneo · ${profil.display_name || ""} · ${profil.player_code}`;try{if(typeof navigator.share==="function"){await navigator.share({text:texte});}else{await navigator.clipboard.writeText(texte);setMessageCarte("Code joueur copié ✓");}}catch(e){if(!(e instanceof Error&&e.name==="AbortError"))setMessageCarte("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Partager mon code")}</button>
+              <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>{try{const svg=qrCarte.current?.querySelector("svg");if(!svg)throw Error();const copie=svg.cloneNode(true) as SVGElement;copie.setAttribute("xmlns","http://www.w3.org/2000/svg");const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copie)],{type:"image/svg+xml;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="tourneo-qr-joueur.svg";document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),2000);}catch{setMessageCarte("Impossible de télécharger le QR code. Réessayez.");}}}>{tr("Télécharger mon QR code")}</button>
               {messageCarte&&<p role="status">{tr(messageCarte)}</p>}
             </div>
           </div>:<p role="status">{tr(chargement?"Chargement du profil…":"Votre profil n’est pas encore prêt. Réessayez dans quelques instants.")}</p>}

@@ -42,3 +42,7 @@ const alertes=fs.readFileSync('components/AlertesExternes.tsx','utf8');
 assert.match(alertes,/tourneo-alert-settings/);
 assert.match(alertes,/tourneo-explicit-action/);
 assert.match(css,/\.tourneo-explicit-action:disabled/,'Unavailable actions are visibly different');
+
+assert.match(nav,/className="tourneo-qr-mobile"/,'The QR stays accessible in mobile bottom navigation');
+assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,'Five responsive mobile shortcuts');
+assert.match(profil,/Télécharger mon QR code/,'QR image export is available');
