@@ -27,7 +27,7 @@ const p=fs.readFileSync('app/tournoi/[id]/page.tsx','utf8');
 assert.match(p,/setMatchsValides\(lireValidationsHistoriques\(data\)\)/);
 assert.match(p,/setMatchsValides\(lireValidationsHistoriques\(donnees\)\)/);
 const partage=fs.readFileSync('app/partage/[id]/page.tsx','utf8');
-assert.match(partage,/const validationsHistoriques = lireValidationsHistoriques\(donnees\);/);
+assert.match(partage,/const validationsHistoriques\s*=\s*useMemo\(\(\)\s*=>\s*lireValidationsHistoriques\(donnees\),\s*\[donnees\]\);/, "Historical validations are recalculated when the public data changes");
 assert.doesNotMatch(partage,/donnees\.matchsValides/,'Public results should consume the same compatibility calculation');
 const original={matchs:structuredClone(matchs)};lireValidationsHistoriques(original);
 assert.deepEqual(original,{matchs},'Legacy tournament is never mutated');

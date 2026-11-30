@@ -277,3 +277,21 @@ jobs:
           TEST_WIDTHS: '390'
           TEST_INCIDENT_ONLY: '1'
         run: node tests/experience-browser.cjs
+
+  ergonomie_mobile:
+    name: Création et menu mobile (320 et 390 px)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install chromium
+      - name: Tester les transitions, les raccourcis et les drapeaux
+        env:
+          TEST_WIDTHS: '320,390'
+          TEST_CREATION_ONLY: '1'
+        run: node tests/experience-browser.cjs

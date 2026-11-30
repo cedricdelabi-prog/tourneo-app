@@ -868,11 +868,11 @@ export default function TournoiPage() {
         const cle=`${params.id}:${creationEtape}`;
         if(derniereEtapeAffichee.current===cle)return;
         const initiale=derniereEtapeAffichee.current==="";
-        derniereEtapeAffichee.current=cle;
-        if(initiale&&creationEtape==="configuration")return;
+        if(initiale&&creationEtape==="configuration"){derniereEtapeAffichee.current=cle;return;}
         const frame=requestAnimationFrame(()=>{
             repereEtapeCreation.current?.focus({preventScroll:true});
             window.scrollTo({top:0,left:0,behavior:"instant"});
+            derniereEtapeAffichee.current=cle;
         });
         return()=>cancelAnimationFrame(frame);
     },[pret,cree,params.id,creationEtape]);

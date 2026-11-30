@@ -80,4 +80,11 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Aucun match sans score restant à jouer dans cette liste.": {en:"No unscored matches remain in this list.",nl:"Geen wedstrijden zonder score meer in deze lijst.",de:"Keine Spiele ohne Ergebnis mehr in dieser Liste."},
   "{0} résultat(s) saisi(s) en attente de validation de l’organisateur.": {en:"{0} entered result(s) awaiting organizer confirmation.",nl:"{0} ingevoerde uitslag(en) wachten op bevestiging door de organisator.",de:"{0} erfasste(s) Ergebnis(se) warten auf Bestätigung durch den Veranstalter."},
   "{0} score(s) encore en cours de saisie.": {en:"{0} score(s) still being entered.",nl:"{0} score(s) worden nog ingevoerd.",de:"{0} Ergebnis(se) werden noch erfasst."},
+  "Mon QR": {"en":"My QR","nl":"Mijn QR","de":"Mein QR"},
+  "Mon QR code joueur": {"en":"My player QR code","nl":"Mijn speler-QR-code","de":"Mein Spieler-QR-Code"},
+  "Partager mon code": {"en":"Share my code","nl":"Mijn code delen","de":"Meinen Code teilen"},
+  "Télécharger mon QR code": {"en":"Download my QR code","nl":"Mijn QR-code downloaden","de":"Meinen QR-Code herunterladen"},
+  "Impossible de rechercher le joueur. Vérifiez la connexion et réessayez.": {"en":"Unable to find the player. Check your connection and try again.","nl":"Speler zoeken mislukt. Controleer je verbinding en probeer opnieuw.","de":"Spielersuche fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut."},
+  "Ce QR code ne correspond pas à un joueur Tourneo.": {"en":"This QR code does not match a Tourneo player.","nl":"Deze QR-code hoort niet bij een Tourneo-speler.","de":"Dieser QR-Code gehört zu keinem Tourneo-Spieler."},
+  "État non vérifié": {"en":"Status not verified","nl":"Status niet gecontroleerd","de":"Status nicht überprüft"},
 };
