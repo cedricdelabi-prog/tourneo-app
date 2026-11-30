@@ -385,7 +385,7 @@ export default function DashboardPage() {
                   {tr(actionTournoiDashboard(e.statut,e.joues,e.matchs.length))} →
                 </button>
                 <button type="button" className="dashboard-duplicate tourneo-explicit-action tourneo-action-secondary" aria-expanded={copieOuverte===t.id} disabled={actualisation||actionEnCours||!!erreurChargement||!!messageAction} onClick={()=>{setCopiesPreparees(v=>v.includes(t.id)?v:[...v,t.id]);setCopieOuverte(v=>v===t.id?null:t.id);}}>{tr("Réutiliser ce tournoi")} <span aria-hidden="true">{copieOuverte===t.id?"−":"＋"}</span></button>
-                {copiesPreparees.includes(t.id)&&<div hidden={copieOuverte!==t.id} className="dashboard-edition-panel"><ProchaineEdition nom={t.nom} direct source={{sport:t.sport??"multisport",formatTournoi:format,modePoules:t.donnees?.modePoules??"nombrePoules",nombrePoules:t.donnees?.nombrePoules??2,taillePoules:t.donnees?.taillePoules??4,qualifiesParPoule:t.donnees?.qualifiesParPoule??2,optionsV2:normaliserOptionsV2(t.donnees?.optionsV2),equipes:t.donnees?.equipes??[]}} /></div>}
+                {copiesPreparees.includes(t.id)&&<div hidden={copieOuverte!==t.id} className="dashboard-edition-panel"><ProchaineEdition nom={t.nom} direct sourceId={t.id} source={{sport:t.sport??"multisport",formatTournoi:format,modePoules:t.donnees?.modePoules??"nombrePoules",nombrePoules:t.donnees?.nombrePoules??2,taillePoules:t.donnees?.taillePoules??4,qualifiesParPoule:t.donnees?.qualifiesParPoule??2,optionsV2:normaliserOptionsV2(t.donnees?.optionsV2),equipes:t.donnees?.equipes??[]}} /></div>}
               </article>);
         })}
         </section>

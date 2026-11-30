@@ -2400,7 +2400,7 @@ ${lienPartage}`,
             <label style={styles.secondaryButton}>{tr("Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" onChange={restaurerFichier} style={{ maxWidth: 180, display: "block", fontSize: 14, marginTop: 6 }}/></label>
             <button style={styles.secondaryButton} onClick={() => setOnglet("participants")}>{tr("Modifier les \u00E9quipes")}</button>
             <button style={styles.primarySmall} onClick={() => (window.location.href = "/tournoi/nouveau")}>{tr("Nouveau tournoi")}</button>
-            <ProchaineEdition nom={nomTournoi} source={{sport,formatTournoi,modePoules,nombrePoules,taillePoules,qualifiesParPoule,optionsV2,equipes}} />
+            <ProchaineEdition nom={nomTournoi} sourceId={tournoiId} source={{sport,formatTournoi,modePoules,nombrePoules,taillePoules,qualifiesParPoule,optionsV2,equipes}} />
             <a href="/guides/outils-et-olympiades">{tr("Guide des outils et des Olympiades")}</a>
             </div></details>
           </div>
