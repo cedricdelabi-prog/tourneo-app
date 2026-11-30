@@ -24,12 +24,12 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  const [retard,setRetard]=useState<number>(0),[presences,setPresences]=useState<PresenceLocale>({});
  const [joueur,setJoueur]=useState(''),[confirmation,setConfirmation]=useState('');
  const [recherchePresence,setRecherchePresence]=useState('');
- const [connexion,setConnexion]=useState(true),[copie,setCopie]=useState('');
+ const [connexion,setConnexion]=useState(true),[copie,setCopie]=useState(''),[copieMatch,setCopieMatch]=useState('');
  useEffect(()=>{setConnexion(navigator.onLine);const a=()=>setConnexion(true),b=()=>setConnexion(false);window.addEventListener('online',a);window.addEventListener('offline',b);return()=>{window.removeEventListener('online',a);window.removeEventListener('offline',b);};},[]);
  const cle='tourneo-pointage-local-v2:'+id;
  const identifiantsEquipes=equipes.map(e=>e.id).join('|');
  useEffect(()=>{
-  setRetard(0);setJoueur('');setConfirmation('');setCopie('');setRecherchePresence('');
+  setRetard(0);setJoueur('');setConfirmation('');setCopie('');setCopieMatch('');setRecherchePresence('');
   try{
    const value=JSON.parse(localStorage.getItem(cle)||'{}') as unknown;
    if(value&&typeof value==='object'&&!Array.isArray(value)){
@@ -48,6 +48,13 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  const rapport=useMemo(()=>({matches:matchs.length,valides:new Set(valides.filter(id=>matchs.some(m=>m.id===id))).size}),[matchs,valides]);
  const inscriptionPublique=urlPubliqueTournoi(id,'inscriptions');
  const prochainAnnonce=useMemo(()=>{try{return matchssansValidation(matchs,valides,options);}catch{return null;}},[matchs,valides,options]);
+ async function copierProchainMatch(){
+  if(!prochain)return;
+  const match=prochain.match,creneau=prochain.creneau;
+  const message=trModele('Prochain match {0} : {1} contre {2}. Terrain {3}. Horaire indicatif : {4}.',match.id,nomParticipant(match.equipe1Id,equipes),nomParticipant(match.equipe2Id,equipes),creneau?.terrain??'—',creneau?heureCreneau(creneau.debut,options.depart):'—');
+  try{await navigator.clipboard.writeText(message);setCopieMatch('Annonce copiée. Vérifiez le planning avant de la diffuser.');}
+  catch{setCopieMatch('Copie impossible sur ce navigateur.');}
+ }
  async function copierResume(){
   const texte=termine?trModele('Tournoi terminé : {0} rencontres, {1} résultats validés.',rapport.matches,rapport.valides):trModele('Tournoi en cours : {0} résultats validés sur {1} rencontres.',rapport.valides,rapport.matches);
   try{await navigator.clipboard.writeText(texte+' '+urlPubliqueTournoi(id));setCopie('Résumé copié. Vous pouvez le partager.');}
@@ -96,7 +103,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
    </section>
    <section><h3>{tr('4 · Prochain match d’un joueur')}</h3><label>{tr('Joueur ou équipe')}
     <select value={joueur} onChange={event=>setJoueur(event.target.value)}><option value="">{tr('Choisir un participant')}</option>{equipes.map(e=><option key={e.id} value={e.id}>{e.nom}</option>)}</select></label>
-    {joueur&&(prochain?<p>{trModele('Match {0} · Terrain {1} · {2}',prochain.match.id,prochain.creneau?.terrain??'—',prochain.creneau?heureCreneau(prochain.creneau.debut,options.depart):'—')}<span className="tourneo-operations-opponent">{nomParticipant(prochain.match.equipe1Id,equipes)} / {nomParticipant(prochain.match.equipe2Id,equipes)}</span></p>:<p>{tr('Aucun autre match programmé pour ce participant.')}</p>)}
+    {joueur&&(prochain?<div><p>{trModele('Match {0} · Terrain {1} · {2}',prochain.match.id,prochain.creneau?.terrain??'—',prochain.creneau?heureCreneau(prochain.creneau.debut,options.depart):'—')}<span className="tourneo-operations-opponent">{nomParticipant(prochain.match.equipe1Id,equipes)} / {nomParticipant(prochain.match.equipe2Id,equipes)}</span></p><p>{presences[joueur]?tr('Présence pointée sur cet appareil.'):tr('Présence non pointée sur cet appareil (ne signifie pas absent).')}</p><button type="button" onClick={()=>void copierProchainMatch()}>{tr('Copier l’annonce du match')}</button>{copieMatch&&<p role="status">{tr(copieMatch)}</p>}</div>:<p>{tr('Aucun autre match programmé pour ce participant.')}</p>)}
    </section>
    <section><h3>{tr('5 · Coordonner les arbitres')}</h3><p>{tr('Attribuez les droits dans l’espace arbitres. Les propositions de scores restent soumises à validation.')}</p><Link href={`/tournoi/${encodeURIComponent(id)}/arbitres`}>{tr('Ouvrir les arbitres')}</Link></section>
    <section><h3>{tr('6 · Sécuriser la synchronisation')}</h3><p role="status" className="tourneo-operations-network">{connexion?tr('Connexion réseau disponible'):tr('Connexion perdue : ne quittez pas la page.')}</p><p>{tr('En cas de coupure, conservez la page ouverte et vérifiez les données après reconnexion avant de changer d’appareil.')}</p><span className="tourneo-operations-note">{tr('Aucune synchronisation forcée depuis ce panneau. Connexion disponible ne signifie pas que les données sont synchronisées.')}</span></section>

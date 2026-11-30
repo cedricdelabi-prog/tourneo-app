@@ -72,4 +72,9 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Aucun rappel programmé": {en:"No reminder scheduled",nl:"Geen herinnering ingesteld",de:"Keine Erinnerung geplant"},
   "Copie impossible sur ce navigateur.": {en:"Copy unavailable in this browser.",nl:"Kopiëren niet beschikbaar in deze browser.",de:"Kopieren in diesem Browser nicht verfügbar."},
   "Enregistrement local indisponible : vérifiez le stockage du navigateur.": {en:"Local saving unavailable: check browser storage.",nl:"Lokaal opslaan niet mogelijk: controleer browseropslag.",de:"Lokales Speichern nicht möglich: Browserspeicher prüfen."},
+  "Prochain match {0} : {1} contre {2}. Terrain {3}. Horaire indicatif : {4}.": {en:"Next game {0}: {1} versus {2}. Court {3}. Estimated time: {4}.",nl:"Volgende wedstrijd {0}: {1} tegen {2}. Veld {3}. Geschatte tijd: {4}.",de:"Nächstes Spiel {0}: {1} gegen {2}. Feld {3}. Voraussichtliche Zeit: {4}."},
+  "Annonce copiée. Vérifiez le planning avant de la diffuser.": {en:"Announcement copied. Check the schedule before sharing.",nl:"Aankondiging gekopieerd. Controleer het speelschema voordat je deelt.",de:"Ankündigung kopiert. Prüfen Sie vor dem Teilen den Spielplan."},
+  "Copier l’annonce du match": {en:"Copy match announcement",nl:"Wedstrijdaankondiging kopiëren",de:"Spielankündigung kopieren"},
+  "Présence pointée sur cet appareil.": {en:"Attendance checked on this device.",nl:"Aanwezigheid op dit apparaat geregistreerd.",de:"Anwesenheit auf diesem Gerät erfasst."},
+  "Présence non pointée sur cet appareil (ne signifie pas absent).": {en:"Not checked on this device (does not mean absent).",nl:"Niet op dit apparaat afgevinkt (betekent niet afwezig).",de:"Auf diesem Gerät nicht abgehakt (bedeutet nicht abwesend)."},
 };

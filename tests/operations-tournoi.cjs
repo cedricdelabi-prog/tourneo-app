@@ -72,3 +72,8 @@ assert.ok(csv.includes('Non pointé'),'Unchecked attendance is not mislabeled as
 
 assert.match(ui,/identifiantsEquipes=equipes\.map/,'Attendance reload is keyed by roster identifiers, not on every React array change');
 assert.match(ui,/\[cle,identifiantsEquipes\]/,'Score-only rerenders do not reinitialize check-in');
+
+assert.match(ui,/function copierProchainMatch/,'Operator can copy the next game announcement manually');
+assert.match(ui,/navigator\.clipboard\.writeText\(message\)/,'Announcements are copied only on explicit action');
+assert.match(ui,/Présence non pointée sur cet appareil \(ne signifie pas absent\)/,'Unmarked participants are not falsely reported absent');
+assert.match(ui,/Copier l’annonce du match/,'Notification panel does not automatically send messages');
