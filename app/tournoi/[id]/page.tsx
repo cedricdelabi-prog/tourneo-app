@@ -223,6 +223,8 @@ export default function TournoiPage() {
     const [codeJoueur, setCodeJoueur] = useState("");
     const [messageCodeJoueur, setMessageCodeJoueur] = useState("");
     const [creationEtape, setCreationEtape] = useState<"configuration" | "participants" | "communication">("configuration");
+    const repereEtapeCreation=useRef<HTMLParagraphElement>(null);
+    const derniereEtapeAffichee=useRef("");
     const [matchsValides, setMatchsValides] = useState<number[]>([]);
     const [matchApresValidation,setMatchApresValidation] = useState<number|null>(null);
     const navigationMatchs=useMemo(()=>bilanCockpitTournoi(matchs,matchsValides,optionsV2).liste,[matchs,matchsValides,optionsV2]);
@@ -854,6 +856,21 @@ export default function TournoiPage() {
             try { localStorage.setItem(`tourneo-etape-creation:${params.id}`, creationEtape); } catch {}
         }
     }, [pret, cree, params.id, creationEtape]);
+
+    // Scroll only after React renders the new stage, not while the previous form is still visible.
+    useEffect(()=>{
+        if(!pret||cree){derniereEtapeAffichee.current="";return;}
+        const cle=`${params.id}:${creationEtape}`;
+        if(derniereEtapeAffichee.current===cle)return;
+        const initiale=derniereEtapeAffichee.current==="";
+        derniereEtapeAffichee.current=cle;
+        if(initiale&&creationEtape==="configuration")return;
+        const frame=requestAnimationFrame(()=>{
+            repereEtapeCreation.current?.focus({preventScroll:true});
+            window.scrollTo({top:0,left:0,behavior:"instant"});
+        });
+        return()=>cancelAnimationFrame(frame);
+    },[pret,cree,params.id,creationEtape]);
 
     function choisirEtapeCreation(etape: "configuration" | "participants" | "communication") {
         setCreationEtape(etape);
@@ -1838,7 +1855,7 @@ ${lienPartage}`,
               <button type="button" aria-current={creationEtape==="participants"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "participants" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={continuerCreation}>{tr("2 · Participants")}</button>
               <button type="button" aria-current={creationEtape==="communication"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "communication" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={() => choisirEtapeCreation("communication")}>{tr("3 · Partager")}</button>
             </nav>
-            <p role="status" className="tourneo-step-guidance" style={{...styles.muted,margin:"0 0 18px",fontSize:14}}>
+            <p ref={repereEtapeCreation} tabIndex={-1} role="status" className="tourneo-step-guidance" style={{...styles.muted,margin:"0 0 18px",fontSize:14}}>
               {tr(creationEtape==="configuration"
                 ?"Étape 1 sur 3 — Donnez un nom à votre tournoi et choisissez le sport et le format. Les réglages conseillés sont déjà prêts."
                 :creationEtape==="participants"

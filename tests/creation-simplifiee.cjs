@@ -34,3 +34,9 @@ for(const mot of ['Comparer les formules →','Durées rapides','✨ Trouver aut
 assert.match(assistant,/inputMode="numeric"/,'Numeric keyboard is requested on mobile');
 assert.match(assistant,/aria-invalid=/,'Out of range fields are announced accessibly');
 assert.match(assistant,/erreursSaisie\.length>0/,'The advisor explains why the comparison action is disabled');
+
+// Stage transitions must reset the document scroll after the new form is rendered.
+assert.match(source,/ref=\{repereEtapeCreation\} tabIndex=\{-1\}/,'The stage guidance is a focus target without adding a tab stop');
+assert.match(source,/requestAnimationFrame\(\(\)=>\{\s*repereEtapeCreation\.current\?\.focus\(\{preventScroll:true\}\);\s*window\.scrollTo\(\{top:0,left:0,behavior:"instant"\}\);/,'Scroll resets after render and without animation');
+assert.match(source,/\[pret,cree,params\.id,creationEtape\]/,'All three creation stages share the same scroll reset');
+assert.match(source,/if\(derniereEtapeAffichee\.current===cle\)return/,'Ordinary edits do not move the page');
