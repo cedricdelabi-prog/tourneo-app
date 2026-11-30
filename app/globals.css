@@ -1292,3 +1292,16 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 .tourneo-operations-registration-qr a{font-size:12px;overflow-wrap:anywhere}
 .tourneo-operations-network{font-weight:750;color:#c6faf3!important}
 @media(max-width:385px){.tourneo-operations-registration-qr{flex-wrap:wrap;justify-content:center;text-align:center}}
+
+/* Player hub: immediate next game, compact history in an optional disclosure. */
+.tourneo-player-tournament-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tourneo-player-tournament-header h2{margin:0}
+.tourneo-player-tournament-header span{color:#aad6e3;font-size:13px;font-variant-numeric:tabular-nums}
+.tourneo-player-next{padding:16px;margin:12px 0;border-radius:14px;background:linear-gradient(115deg,#14536a,#103346);border:1px solid #45a5b2}
+.tourneo-player-next strong{font-size:14px;color:#90f4df}
+.tourneo-player-next p{margin:8px 0;font-size:clamp(16px,4vw,20px);font-weight:800;overflow-wrap:anywhere}
+.tourneo-player-next small,.tourneo-player-next-done{color:#c3dfeb;line-height:1.45}
+.tourneo-player-results{margin-top:14px}
+.tourneo-player-results>summary{min-height:44px;cursor:pointer;font-weight:700;padding:10px 0}
+.tourneo-player-results>summary:focus-visible{outline:3px solid #a4f4e8;outline-offset:3px}
+.tourneo-player-results .tourneo-player-matches{margin-top:10px}
