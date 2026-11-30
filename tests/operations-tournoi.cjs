@@ -22,3 +22,30 @@ assert.match(ui,/window\.addEventListener\('offline'/,'Connectivity indicator li
 assert.match(ui,/Connexion disponible ne signifie pas que les données sont synchronisées/,'Network status is not conflated with cloud synchronization');
 assert.match(ui,/navigator\.clipboard\.writeText/,'Sharing summary copies only on user action');
 assert.match(ui,/rapport\.valides/,'Tournament statistics are displayed in the operations panel');
+
+const path=require('node:path'),ts=require('typescript');
+const cache=new Map();
+function charger(nom){
+ const file=path.resolve(__dirname,'..',nom.replace(/^@\//,'')+'.ts');
+ if(cache.has(file))return cache.get(file).exports;
+ const module={exports:{}};cache.set(file,module);
+ const js=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;
+ new Function('require','module','exports',js)((id)=>id.startsWith('@/')?charger(id):require(id),module,module.exports);
+ return module.exports;
+}
+const {bilanPresences,prochainPassageJoueur,projectionRetard}=charger('lib/operations-tournoi');
+const {OPTIONS_V2}=charger('lib/options-v2');
+const participants=[{id:'a',nom:'Alice'},{id:'b',nom:'Bob'},{id:'c',nom:'Chloé'}];
+const matchs=[{id:1,journee:1,equipe1Id:'a',equipe2Id:'b',score1:'',score2:''},{id:2,journee:2,equipe1Id:'a',equipe2Id:'c',score1:'3',score2:'1'}];
+const options={...OPTIONS_V2,terrains:1,duree:10,repos:0,depart:''};
+const initial=JSON.stringify(matchs);
+assert.deepEqual(bilanPresences(participants,{a:true,c:true}),{total:3,presents:2,absents:1});
+assert.deepEqual(bilanPresences([],{}),{total:0,presents:0,absents:0});
+assert.equal(prochainPassageJoueur('a',matchs,[1],options)?.match.id,2,'Next match ignores confirmed fixtures');
+assert.equal(prochainPassageJoueur('b',matchs,[1],options),null,'No false fixture for players whose games are complete');
+assert.equal(projectionRetard(matchs,[1],options,0).finPrevue,20,'Original planning is unchanged');
+assert.equal(projectionRetard(matchs,[1],options,20).finEstimee,40,'Projected delay changes only the preview');
+assert.equal(projectionRetard(matchs,[1,2],options,30).finEstimee,20,'Completed tournament never shifts');
+assert.throws(()=>projectionRetard(matchs,[],options,-1),/Retard invalide/);
+assert.equal(JSON.stringify(matchs),initial,'Preview leaves original matches untouched');
+console.log('Tourneo operations: local pointage, next fixtures and non-mutating delay projections OK');

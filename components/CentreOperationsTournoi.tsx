@@ -32,15 +32,16 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
    const value=JSON.parse(localStorage.getItem(cle)||'{}') as unknown;
    if(value&&typeof value==='object'&&!Array.isArray(value)){
     const map:PresenceLocale={};
-    for(const [key,flag] of Object.entries(value as Record<string,unknown>))if(flag===true)map[key]=true;
+    const connus=new Set(equipes.map(e=>e.id));
+    for(const [key,flag] of Object.entries(value as Record<string,unknown>))if(flag===true&&connus.has(key))map[key]=true;
     setPresences(map);
    }else setPresences({});
   }catch{setPresences({});}
- },[cle]);
+ },[cle,equipes]);
  const compte=useMemo(()=>bilanPresences(equipes,presences),[equipes,presences]);
  const projection=useMemo(()=>{try{return projectionRetard(matchs,valides,options,retard);}catch{return null;}},[matchs,valides,options,retard]);
  const prochain=useMemo(()=>{try{return joueur?prochainPassageJoueur(joueur,matchs,valides,options):null;}catch{return null;}},[joueur,matchs,valides,options]);
- const rapport=useMemo(()=>({matches:matchs.length,valides:valides.filter(id=>matchs.some(m=>m.id===id)).length}),[matchs,valides]);
+ const rapport=useMemo(()=>({matches:matchs.length,valides:new Set(valides.filter(id=>matchs.some(m=>m.id===id))).size}),[matchs,valides]);
  const inscriptionPublique=urlPubliqueTournoi(id,'inscriptions');
  const prochainAnnonce=useMemo(()=>{try{return matchssansValidation(matchs,valides,options);}catch{return null;}},[matchs,valides,options]);
  async function copierResume(){

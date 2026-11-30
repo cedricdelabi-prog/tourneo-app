@@ -6,7 +6,8 @@ export type PresenceLocale=Record<string,boolean>;
 /** A local check-in is NOT a server-side registration or a proof of identity. */
 export function bilanPresences(equipes:readonly Equipe[],presences:PresenceLocale){
  const ids=new Set(equipes.map(e=>e.id));
- return {total:ids.size,presents:equipes.filter(e=>presences[e.id]===true).length,absents:equipes.filter(e=>presences[e.id]!==true).length};
+ const presents=[...ids].filter(id=>presences[id]===true).length;
+ return {total:ids.size,presents,absents:ids.size-presents};
 }
 export function prochainPassageJoueur(equipeId:string,matchs:readonly Match[],valides:readonly number[],options:OptionsV2){
  const confirms=new Set(valides);
