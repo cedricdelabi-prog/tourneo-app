@@ -32,12 +32,14 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
     const accueil=principaux[0];
     const [moreOpen, setMoreOpen] = useState(false);
     const panel = useRef<HTMLDivElement>(null);
+    const desktopMore = useRef<HTMLDetailsElement>(null);
     const moreButton = useRef<HTMLButtonElement>(null);
     const selected = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
     const tournoiCourant = espace === 'organisateur' ? /^\/tournoi\/([^/]+)(?:\/|$)/.exec(pathname)?.[1] : undefined;
     const lienTournoi = tournoiCourant && tournoiCourant !== 'nouveau' ? `/tournoi/${encodeURIComponent(tournoiCourant)}` : null;
     const actionMobile = espace === 'organisateur' ? (lienTournoi || '/tournoi/nouveau') : espace === 'arbitre' ? '/outils' : '/activite';
     useEffect(() => { setMoreOpen(false); }, [pathname, espace]);
+    useEffect(() => { if(desktopMore.current)desktopMore.current.open=false; }, [pathname, espace]);
     useEffect(() => {
         if (!moreOpen)
             return;
@@ -49,6 +51,7 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
             setMoreOpen(false);
             moreButton.current?.focus();
         } };
+        panel.current?.querySelector<HTMLAnchorElement>("a")?.focus({preventScroll:true});
         document.addEventListener("pointerdown", close);
         document.addEventListener("keydown", escape);
         return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", escape); };
@@ -56,22 +59,22 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
     return <>
     <header className="tourneo-top-nav">
       <div className="tourneo-nav-heading">
-        <Link href={accueil[0]} className="tourneo-brand-link" aria-label={tr("Tourneo — mes tournois")}><TourneoBrand compact/></Link>
+        <Link href={accueil[0]} className="tourneo-brand-link" aria-label={`Tourneo — ${tr(accueil[1])}`}><TourneoBrand compact/></Link>
         <div className="tourneo-header-actions"><AccesMessagesTourneo/><MenuCompteTourneo onLogout={onLogout}/>{primaryLabel&&primaryHref&&<Link className="tourneo-header-create" href={primaryHref}>{tr(primaryLabel)}</Link>}</div>
       </div>
 
       <div className="tourneo-navigation-row">{showBack && <div className="tourneo-context-bar"><TourneoRetour href={backHref}>{tr(backLabel)}</TourneoRetour>{tr(contextLabel) && <span className="tourneo-context-label">{tr(contextLabel)}</span>}</div>}{active!=='tournoi'&&<><SelecteurEspace onEspace={setEspace}/><nav className="tourneo-desktop-nav" aria-label={tr("Navigation principale")}>
         {principaux.filter(([href])=>!["/activite","/profil"].includes(href)).map(([href, label]) => <Link key={href} href={href} aria-current={selected(href) ? "page" : undefined}>{tr(label)}</Link>)}
-        {espace !== 'admin' && <details className="tourneo-desktop-more"><summary>{tr("Plus d’outils")}</summary><div>{sections.filter(([href]) => !["/dashboard", "/outils", "/activite", "/profil"].includes(href)).map(([href, label]) => <Link key={href} href={href} aria-current={selected(href) ? "page" : undefined}>{tr(label)}</Link>)}</div></details>}
+        {espace !== 'admin' && <details ref={desktopMore} className="tourneo-desktop-more"><summary>{tr("Plus d’outils")}</summary><div>{sections.filter(([href]) => !["/dashboard", "/outils", "/activite", "/profil"].includes(href) && !principaux.some(([principal])=>principal===href)).map(([href, label]) => <Link key={href} href={href} aria-current={selected(href) ? "page" : undefined}>{tr(label)}</Link>)}</div></details>}
       </nav></>}</div>
     </header>
     <nav className="tourneo-mobile-bottom-nav" aria-label={tr("Navigation mobile")}>
       <Link href={accueil[0]} aria-current={selected(accueil[0]) ? "page" : undefined}><span aria-hidden="true">⌂</span><small>{tr(accueil[1])}</small></Link>
-      <Link href={actionMobile} aria-current={selected(actionMobile) ? "page" : undefined} aria-label={tr(lienTournoi ? "Revenir à mon tournoi" : espace === "organisateur" ? "Créer un tournoi" : espace === "arbitre" ? "Outils" : "Activité")}><span aria-hidden="true">{lienTournoi ? "▣" : "＋"}</span><small>{tr(lienTournoi ? "Tournoi" : espace === "organisateur" ? "Créer" : espace === "arbitre" ? "Outils" : "Activité")}</small></Link>
+      <Link href={actionMobile} aria-current={selected(actionMobile) ? "page" : undefined} aria-label={tr(lienTournoi ? "Revenir à mon tournoi" : espace === "organisateur" ? "Créer un tournoi" : espace === "arbitre" ? "Outils" : "Activité")}><span aria-hidden="true">{lienTournoi ? "▣" : espace === "organisateur" ? "＋" : espace === "arbitre" ? "⚒" : "◷"}</span><small>{tr(lienTournoi ? "Tournoi" : espace === "organisateur" ? "Créer" : espace === "arbitre" ? "Outils" : "Activité")}</small></Link>
       <Link href="/profil" aria-current={selected("/profil") ? "page" : undefined}><span aria-hidden="true">◎</span><small>{tr("Profil")}</small></Link>
-      <button type="button" ref={moreButton} aria-expanded={moreOpen} aria-controls="tourneo-mobile-more" onClick={() => setMoreOpen(v => !v)}><span aria-hidden="true">•••</span><small>{tr("Plus")}</small></button>
+      <button type="button" ref={moreButton} aria-expanded={moreOpen} aria-controls={moreOpen?"tourneo-mobile-more":undefined} onClick={() => setMoreOpen(v => !v)}><span aria-hidden="true">•••</span><small>{tr("Plus")}</small></button>
     </nav>
-    {moreOpen && <div id="tourneo-mobile-more" ref={panel} className="tourneo-mobile-more" aria-label={tr("Autres rubriques")}>
+    {moreOpen && <div id="tourneo-mobile-more" ref={panel} className="tourneo-mobile-more" role="navigation" aria-label={tr("Autres rubriques")}>
       {espace==="organisateur"&&<>
         <div className="tourneo-mobile-more-heading">{tr("Organiser")}</div>
         <Link href="/dashboard" onClick={()=>setMoreOpen(false)} aria-current={selected("/dashboard")?"page":undefined}>{tr("Mes tournois")}</Link>
@@ -83,7 +86,7 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
         {sections.filter(([href])=>["/outils","/regles","/olympiades","/arbitrage","/statistiques"].includes(href)).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
       </>}
       {espace!=="organisateur"&&<>
-        {principaux.filter(([href])=>href!=="/profil").map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
+        {principaux.filter(([href])=>href!=="/profil"&&href!==accueil[0]&&href!==actionMobile).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
         <Link href="/regles" onClick={()=>setMoreOpen(false)} aria-current={selected("/regles")?"page":undefined}>{tr("Règles des jeux")}</Link>
       </>}
       <div className="tourneo-mobile-more-heading">{tr("Aide")}</div>
