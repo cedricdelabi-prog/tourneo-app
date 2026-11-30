@@ -123,6 +123,7 @@ export default function PartagePage() {
         let actif = true;
         let minuterie: ReturnType<typeof setTimeout>;
         let enCours = false;
+        let derniereVersion = "";
         async function charger() {
             if (!actif || enCours)
                 return;
@@ -131,16 +132,26 @@ export default function PartagePage() {
                 let ligne: Tournoi | null;
                 if (process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED === "true") {
                     const reponse = await fetch(`/api/partage?id=${encodeURIComponent(tournoiId)}`, { cache: "no-store" });
+                    if(!reponse.ok&&![400,403,404,410].includes(reponse.status))throw new Error("Actualisation indisponible");
                     ligne = reponse.ok ? await reponse.json() : null;
                 } else {
                     const resultat = await supabase.rpc("tourneo_public_v2", { p_id: tournoiId });
-                    ligne = resultat.error ? null : Array.isArray(resultat.data) ? resultat.data[0] : resultat.data;
+                    if(resultat.error)throw resultat.error;
+                    ligne = Array.isArray(resultat.data) ? resultat.data[0] : resultat.data;
                 }
                 if (!actif)
                     return;
-                if (!ligne)
-                    throw new Error("Tournoi introuvable ou partage public indisponible.");
-                setTournoi({ ...ligne, donnees: normaliserDonnees(ligne.donnees) });
+                if (!ligne) {
+                    derniereVersion="";
+                    setTournoi(null);
+                    setErreur("Tournoi introuvable ou partage public indisponible.");
+                    return;
+                }
+                const version=JSON.stringify(ligne);
+                if(version!==derniereVersion){
+                    derniereVersion=version;
+                    setTournoi({ ...ligne, donnees: normaliserDonnees(ligne.donnees) });
+                }
                 setErreur("");
             }
             catch {
@@ -163,10 +174,10 @@ export default function PartagePage() {
         window.addEventListener("online", reconnecter);
         return () => { actif = false; clearTimeout(minuterie); window.removeEventListener("online", reconnecter); };
     }, [tournoiId]);
-    const donnees = normaliserDonnees(tournoi?.donnees);
-    const validationsHistoriques = lireValidationsHistoriques(donnees);
-    const equipes = donnees.equipes ?? [];
-    const matchs = donnees.matchs ?? [];
+    const donnees = useMemo(()=>normaliserDonnees(tournoi?.donnees),[tournoi]);
+    const validationsHistoriques = useMemo(()=>lireValidationsHistoriques(donnees),[donnees]);
+    const equipes = useMemo(()=>donnees.equipes ?? [],[donnees]);
+    const matchs = useMemo(()=>donnees.matchs ?? [],[donnees]);
     function enregistrerSuivi(participant: string, actif: boolean) {
         setMonEquipeId(participant);
         setSuivi(actif);
@@ -203,20 +214,20 @@ export default function PartagePage() {
             setPermissionEnCours(false);
         }
     }
-    const options = normaliserOptionsV2(donnees.optionsV2);
-    const equipesMoteur: EquipeMoteur[] = equipes.filter(e => e.id).map(e => ({ id: e.id!, nom: e.nomEquipe || e.nom || "Participant", emoji: e.emoji || "", couleur: e.couleur || "", photo: e.photo, profilId: e.profilId }));
-    const matchsMoteur: MatchMoteur[] = matchs.map(m => ({ id: Number(m.id), journee: m.journee ?? 1, equipe1Id: m.equipe1Id || "", equipe2Id: m.equipe2Id || "", score1: m.score1 == null ? "" : String(m.score1), score2: m.score2 == null ? "" : String(m.score2), branche: m.branche, ordre: m.ordre, terrain: typeof m.terrain === "number" ? m.terrain : undefined, joueurs1Ids: m.joueurs1Ids, joueurs2Ids: m.joueurs2Ids }));
-    const planningPublic = new Map(planifierMatchs(matchsMoteur, options).map(c => [c.matchId, c]));
+    const options = useMemo(()=>normaliserOptionsV2(donnees.optionsV2),[donnees]);
+    const equipesMoteur: EquipeMoteur[] = useMemo(()=>equipes.filter(e => e.id).map(e => ({ id: e.id!, nom: e.nomEquipe || e.nom || "Participant", emoji: e.emoji || "", couleur: e.couleur || "", photo: e.photo, profilId: e.profilId })),[equipes]);
+    const matchsMoteur: MatchMoteur[] = useMemo(()=>matchs.map(m => ({ id: Number(m.id), journee: m.journee ?? 1, equipe1Id: m.equipe1Id || "", equipe2Id: m.equipe2Id || "", score1: m.score1 == null ? "" : String(m.score1), score2: m.score2 == null ? "" : String(m.score2), branche: m.branche, ordre: m.ordre, terrain: typeof m.terrain === "number" ? m.terrain : undefined, joueurs1Ids: m.joueurs1Ids, joueurs2Ids: m.joueurs2Ids })),[matchs]);
+    const planningPublic = useMemo(()=>new Map(planifierMatchs(matchsMoteur, options).map(c => [c.matchId, c])),[matchsMoteur,options]);
     const formatParcours = donnees.formatTournoi === "doubleElimination" || donnees.formatTournoi === "consolante" ? donnees.formatTournoi : null;
-    const classement = classementTournoi(donnees.formatTournoi || "complet", equipesMoteur, matchsMoteur, options).map(l => ({ ...l, id: l.equipe.id, nom: l.equipe.nom }));
-    const tournoiTermine = tournoiEstTermine(donnees.formatTournoi || "complet", equipesMoteur, matchsMoteur, options, validationsHistoriques);
-    const passages = passagesJoueur(monEquipeId, matchsMoteur, options, validationsHistoriques);
+    const classement = useMemo(()=>classementTournoi(donnees.formatTournoi || "complet", equipesMoteur, matchsMoteur, options).map(l => ({ ...l, id: l.equipe.id, nom: l.equipe.nom })),[donnees, equipesMoteur, matchsMoteur, options]);
+    const tournoiTermine = useMemo(()=>tournoiEstTermine(donnees.formatTournoi || "complet", equipesMoteur, matchsMoteur, options, validationsHistoriques),[donnees,equipesMoteur,matchsMoteur,options,validationsHistoriques]);
+    const passages = useMemo(()=>passagesJoueur(monEquipeId, matchsMoteur, options, validationsHistoriques),[monEquipeId,matchsMoteur,options,validationsHistoriques]);
     const prochain = passages.find(p => p.statut !== "validation");
     const clePassage = prochain?.statut === "prochain" ? `${tournoiId}:${monEquipeId}:${prochain.match.id}` : "";
     const prochainId = prochain?.match.id;
     const textePassage = prochain ? `${nomParticipant(prochain.match.equipe1Id, equipesMoteur)} / ${nomParticipant(prochain.match.equipe2Id, equipesMoteur)} · terrain ${prochain.creneau.terrain}. Vérifiez l’appel de l’organisateur.` : "";
     useEffect(() => {
-        if (!suivi || !clePassage || prochainId === undefined || derniereNotif.current === clePassage)
+        if (erreur || !suivi || !clePassage || prochainId === undefined || derniereNotif.current === clePassage)
             return;
         derniereNotif.current = clePassage;
         try {
@@ -228,7 +239,7 @@ export default function PartagePage() {
         catch { }
         setMessage(`Prochain match : ${textePassage}`);
         void notifierPassage(tournoiId, prochainId, textePassage);
-    }, [suivi, clePassage, prochainId, textePassage, tournoiId, monEquipeId]);
+    }, [erreur, suivi, clePassage, prochainId, textePassage, tournoiId, monEquipeId]);
     useEffect(() => {
         if (!tournoi || ancreOuverte.current === tournoiId)
             return;
