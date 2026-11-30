@@ -125,10 +125,13 @@ assert.match(component,/urgencesFiltrees\.length>5/,'Expand action considers the
 
 assert.match(component,/const premierAValider=bilan\.liste\.find/,'An unconfirmed result can be opened directly');
 assert.match(component,/const premierIncomplet=bilan\.liste\.find/,'Incomplete entries get their own direct shortcut');
-assert.match(component,/const prochain=prochainMatchAJouer/,'The upcoming-match shortcut is independent of score review');
-assert.match(component,/premierAValider&&<button/,'The validate shortcut is hidden when no score awaits review');
-assert.match(component,/premierIncomplet&&<button/,'The incomplete-score shortcut is hidden when nothing needs completion');
 assert.match(component,/typeUrgence==='aValider'&&bilan\.aValider===0/,'The filter resets when another device clears the category');
 
 const guidageCockpit=fs.readFileSync('lib/traductions-guidage.ts','utf8');
 for(const mot of ['Valider un score','Compléter un score','Prochain match','Filtrer les résultats à traiter'])assert.ok(guidageCockpit.includes(mot),'Cockpit translation: '+mot);
+
+assert.match(component,/className="tourneo-cockpit-metric-action"/,'Triage uses compact clickable score counters');
+assert.match(component,/disabled=\{!premierAValider\}/,'The validate tile cannot open a nonexistent match');
+assert.match(component,/disabled=\{!premierIncomplet\}/,'The incomplete-score tile cannot open a nonexistent match');
+assert.match(component,/disabled=\{!prochain\}/,'The upcoming-match tile cannot open a nonexistent match');
+assert.doesNotMatch(component,/className="tourneo-cockpit-shortcuts"/,'The dashboard does not add a redundant row of action buttons');

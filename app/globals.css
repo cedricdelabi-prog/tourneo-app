@@ -1237,3 +1237,16 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
 .tourneo-assistant-validation strong{display:block;font-size:14px}
 .tourneo-assistant-validation ul{margin:6px 0 0;padding-left:22px;font-size:13px;line-height:1.55}
 @media(max-width:600px){.tourneo-assistant input[type=number]{font-size:16px!important;min-height:48px}}
+
+/* No extra action bar: the summary tiles themselves open the right match. */
+.tourneo-cockpit-metrics>.tourneo-cockpit-metric-action{
+ display:grid!important;justify-items:center!important;align-content:center!important;gap:7px!important;
+ min-width:0!important;min-height:76px!important;margin:0!important;
+ text-align:center!important;border:1px solid #47667a!important;border-radius:12px!important;
+ padding:13px 8px!important;background:#16374a!important;box-shadow:none!important;
+}
+.tourneo-cockpit-metrics>.tourneo-cockpit-metric-action[data-urgent=true]{border-color:#bf9856!important;background:#3b3020!important}
+.tourneo-cockpit-metrics>.tourneo-cockpit-metric-action:disabled{opacity:.62;cursor:default!important}
+.tourneo-cockpit-metrics>.tourneo-cockpit-metric-action:not(:disabled):hover{background:#1a566c!important}
+.tourneo-cockpit-metrics>.tourneo-cockpit-metric-action:not(:disabled):focus-visible{outline:3px solid #7fefe9;outline-offset:3px}
+@media(max-width:600px){.tourneo-cockpit-metrics>.tourneo-cockpit-metric-action{min-height:70px!important;padding:10px 6px!important}}
