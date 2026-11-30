@@ -12,3 +12,23 @@ export function resumeMatchsJoueur(t:ParticipationJoueur){
  const saisiesPartielles=matchs.filter(m=>!m.valide&&!sansScore(m)&&!scoreComplet(m)).length;
  return {matchs,prochain,enAttente,saisiesPartielles,valides:matchs.filter(m=>m.valide).length};
 }
+
+/** Accept only safely displayable tournament rows from the authenticated RPC. */
+export function normaliserParticipationsJoueur(donnees:unknown):ParticipationJoueur[]{
+ if(!Array.isArray(donnees))return [];
+ const texte=(valeur:unknown)=>typeof valeur==='string'?valeur.slice(0,240):'';
+ return donnees.filter((tournoi):tournoi is Record<string,unknown>=>Boolean(tournoi)&&typeof tournoi==='object'&&typeof (tournoi as Record<string,unknown>).id==='string')
+ .map(tournoi=>({
+  id:texte(tournoi.id),nom:texte(tournoi.nom)||'Tournoi',
+  matchs:(Array.isArray(tournoi.matchs)?tournoi.matchs:[])
+   .filter((match):match is Record<string,unknown>=>Boolean(match)&&typeof match==='object'&&Number.isSafeInteger((match as Record<string,unknown>).id)&&Number.isSafeInteger((match as Record<string,unknown>).journee))
+   .map(match=>({
+    id:match.id as number,journee:match.journee as number,
+    terrain:typeof match.terrain==='number'&&Number.isInteger(match.terrain)&&match.terrain>=1&&match.terrain<=32?match.terrain:undefined,
+    participant1:texte(match.participant1),participant2:texte(match.participant2),
+    score1:match.score1==null?null:typeof match.score1==='number'&&Number.isFinite(match.score1)?String(match.score1):texte(match.score1),
+    score2:match.score2==null?null:typeof match.score2==='number'&&Number.isFinite(match.score2)?String(match.score2):texte(match.score2),
+    valide:match.valide===true
+   }))
+ }));
+}

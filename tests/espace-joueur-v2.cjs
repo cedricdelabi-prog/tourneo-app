@@ -21,3 +21,15 @@ assert.deepEqual(res.matchs.map(m=>m.id),[1,2,3,4],'Match order is stable');
 assert.equal(JSON.stringify(source),original,'Summary must not mutate scores or input ordering');
 assert.equal(resumeMatchsJoueur({id:'empty',nom:'Empty',matchs:[]}).prochain,null);
 console.log('Player V2: scored/unscored/partial/confirmed and zero score scenarios OK');
+
+const {normaliserParticipationsJoueur}=module.exports;
+assert.deepEqual(normaliserParticipationsJoueur(null),[],'Unexpected API response is not rendered as tournaments');
+const normalized=normaliserParticipationsJoueur([
+ {id:'t',nom:'Tournoi test',matchs:[{id:1,journee:1,participant1:'A',participant2:'B',score1:0,score2:2,valide:false},null,{id:'invalid',journee:2}]},
+ null,{id:5,nom:'Invalid'}
+]);
+assert.equal(normalized.length,1,'Malformed tournament records are ignored');
+assert.equal(normalized[0].matchs.length,1,'Malformed fixture records are ignored');
+assert.equal(normalized[0].matchs[0].score1,'0','Numeric score zero must survive API normalization');
+assert.equal(resumeMatchsJoueur(normalized[0]).enAttente,1,'Number zero remains a score pending validation');
+assert.match(page,/normaliserParticipationsJoueur\(r\.data\)/,'Player UI normalizes external RPC data');

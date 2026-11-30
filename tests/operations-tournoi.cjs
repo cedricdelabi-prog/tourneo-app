@@ -77,3 +77,4 @@ assert.match(ui,/function copierProchainMatch/,'Operator can copy the next game 
 assert.match(ui,/navigator\.clipboard\.writeText\(message\)/,'Announcements are copied only on explicit action');
 assert.match(ui,/Présence non pointée sur cet appareil \(ne signifie pas absent\)/,'Unmarked participants are not falsely reported absent');
 assert.match(ui,/Copier l’annonce du match/,'Notification panel does not automatically send messages');
+assert.ok(exporterPointageCSV([{id:'newline',nom:'\n=1+1'}],{}).includes("'\n=1+1"),'CSV leading newline is escaped');
