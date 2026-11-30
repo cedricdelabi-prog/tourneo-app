@@ -24,3 +24,11 @@ Une seule livraison Vercel après contrôles. Cette note distingue expressément
 - Le code doit être validé avant toute publication : `npm run verify:release`.
 - Tests manuels indispensables : iPhone Safari, Android Chrome, deux appareils concurrents, tournoi sans matchs, tournoi à 128 participants, score 0–0 en attente, tournoi terminé et connexion coupée.
 - Ne pas déclencher de push sur `tourneo-v2-dev` avant la fin des tests ; cette branche active des builds Vercel. Éviter les déploiements multiples.
+
+## Stabilisation du lot (sans déploiement)
+- Pointage manuel local : recherche sans distinction d'accents, export CSV explicite, échappement anti-formule Excel. Le CSV indique **Non pointé**, jamais **Absent** sans constat.
+- Rafraîchissement du pointage : ne recharge les présences locales qu'en cas de changement de tournoi ou de liste des identifiants ; les mises à jour de scores seules n'effacent pas l'affichage.
+- Appels : texte du prochain match copiable avec heure indicative et terrain. Aucune notification n'est envoyée automatiquement.
+- Espace joueur : distinction entre **match sans score**, **résultat complet en attente de validation**, et **saisie partielle** ; état de chargement lors de l'actualisation.
+- Traductions ajoutées FR/EN/NL/DE pour les nouvelles actions de l'organisateur et les états de l'espace joueur.
+- Tests source et unitaires complétés, toujours **à exécuter** avant de mettre à jour la branche suivie par Vercel.
