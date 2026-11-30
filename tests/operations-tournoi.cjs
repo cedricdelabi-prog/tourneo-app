@@ -56,3 +56,5 @@ assert.equal(court?.terrainsAvecAjout,2,'Court simulation is a one-court proposa
 assert.ok((court?.gainMinutes??-1)>=0,'Suggestions never report negative time savings');
 assert.equal(JSON.stringify(matchs),initial,'Court simulation does not alter match assignments');
 assert.equal(simulationTerrainSupplementaire(matchs,{...options,terrains:32}),null,'Cannot exceed 32 courts');
+
+assert.match(cockpit,/if\(!bilan\.total&&!termine\)return <CentreOperationsTournoi/,'Operational check-in also works before the first match is generated');

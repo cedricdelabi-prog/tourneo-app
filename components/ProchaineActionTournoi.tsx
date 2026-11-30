@@ -42,7 +42,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
    setTypeUrgence('tous');setFileComplete(false);
   }
  },[typeUrgence,bilan.aValider,bilan.saisiesIncompletes]);
- if(!bilan.total&&!termine)return null;
+ if(!bilan.total&&!termine)return <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage}/>;
  const prioritaire=bilan.prioritaire;
  const prochain=prochainMatchAJouer(bilan.liste);
  const premierAValider=bilan.liste.find(item=>item.statut==='aValider');
