@@ -135,3 +135,6 @@ assert.match(component,/disabled=\{!premierAValider\}/,'The validate tile cannot
 assert.match(component,/disabled=\{!premierIncomplet\}/,'The incomplete-score tile cannot open a nonexistent match');
 assert.match(component,/disabled=\{!prochain\}/,'The upcoming-match tile cannot open a nonexistent match');
 assert.doesNotMatch(component,/className="tourneo-cockpit-shortcuts"/,'The dashboard does not add a redundant row of action buttons');
+
+const traductionsCockpit=fs.readFileSync('lib/traductions-guidage.ts','utf8');
+for(const phrase of ['{0} résultat(s) à valider. Ouvrir le premier.','{0} score(s) incomplet(s). Ouvrir le premier.','{0} match(s) à jouer. Ouvrir le prochain.'])assert.ok(traductionsCockpit.includes(phrase),'Metric accessible label translated: '+phrase);

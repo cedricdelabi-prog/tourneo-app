@@ -24,4 +24,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Indiquez une durée de match entre 1 et 240 minutes.": {en:"Enter a match duration between 1 and 240 minutes.",nl:"Vul een wedstrijdduur van 1 tot 240 minuten in.",de:"Geben Sie eine Spieldauer von 1 bis 240 Minuten ein."},
   "Le repos doit être compris entre 0 et 120 minutes.": {en:"Rest time must be between 0 and 120 minutes.",nl:"Rusttijd moet tussen 0 en 120 minuten liggen.",de:"Die Pausenzeit muss zwischen 0 und 120 Minuten liegen."},
   "Vérifiez les réglages": {en:"Check your settings",nl:"Controleer de instellingen",de:"Einstellungen prüfen"},
+  "{0} résultat(s) à valider. Ouvrir le premier.": {en:"{0} result(s) to confirm. Open the first.",nl:"{0} uitslag(en) te bevestigen. Open de eerste.",de:"{0} Ergebnis(se) zu bestätigen. Erstes öffnen."},
+  "{0} score(s) incomplet(s). Ouvrir le premier.": {en:"{0} incomplete score(s). Open the first.",nl:"{0} onvolledige score(s). Open de eerste.",de:"{0} unvollständige(s) Ergebnis(se). Erstes öffnen."},
+  "{0} match(s) à jouer. Ouvrir le prochain.": {en:"{0} match(es) to play. Open the next.",nl:"{0} te spelen wedstrijd(en). Open de volgende.",de:"{0} ausstehende(s) Spiel(e). Nächstes öffnen."},
 };
