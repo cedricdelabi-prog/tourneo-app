@@ -110,9 +110,9 @@ assert.match(planningSource,/aria-label=\{tr\("Avancer le match"\)\}/,'Reorderin
 console.log('Tourneo V2 cockpit : validated scores, pending validation, incomplete entries, planning order, actions and safe fallback : OK');
 
 // Large tournaments: an expandable queue is still non-mutating and resets for another event.
-assert.match(component,/fileComplete\?toutesUrgences:toutesUrgences\.slice\(0,5\)/,'Start with five scores for a compact cockpit');
+assert.match(component,/fileComplete\\?urgencesFiltrees:urgencesFiltrees\\.slice\\(0,5\\)/,'Start with five filtered scores for a compact cockpit');
 assert.match(component,/Afficher tous les \{0\} résultats à traiter/,'Every pending result is accessible in the cockpit');
-assert.match(component,/setFileComplete\(false\),\[id\]/,'Expansion resets on tournament change');
+assert.match(component,/setFileComplete\\(false\\);setTypeUrgence\\('tous'\\);\\},\\[id\\]/,'Expansion and filters reset on tournament change');
 assert.match(component,/aria-expanded=\{fileComplete\}/,'Expand/collapse state is accessible');
 
 // One-tap triage in the organizer cockpit, without changing validated results.
