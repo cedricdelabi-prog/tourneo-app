@@ -30,3 +30,10 @@ assert.match(dash,/Scores saisis/,'Progress accurately describes entered scores'
 assert.match(dash,/Voir tous mes tournois/,'An empty filter can be reset');
 assert.match(dash,/Impossible d’actualiser les tournois/,'Offline cached list explained');
 console.log('Tableau de bord Tourneo V2 : statut brouillon/en cours/terminé, priorité reprise, filtres, actions et lisibilité : OK');
+
+assert.match(dash,/Réutiliser ce tournoi/,'Existing tournament can be reused directly from the dashboard');
+assert.match(dash,/<ProchaineEdition nom=\{t.nom\} direct/,'Reuse the tested private draft creation component');
+assert.match(dash,/modePoules:t.donnees\?\.modePoules/,'Pool configuration is preserved');
+assert.match(dash,/if\(verrouAction.current\)return/,'Rename/delete actions have a synchronous lock');
+assert.match(dash,/finally\{verrouAction.current=false;setActionEnCours\(false\);\}/,'Network failure releases dashboard actions');
+assert.match(dash,/dashboard-card-menu-trigger/,'Card actions are identifiable');

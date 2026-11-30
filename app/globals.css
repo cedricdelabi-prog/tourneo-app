@@ -1358,3 +1358,15 @@ body.tourneo-arena .tourneo-top-nav .tourneo-account-panel .tourneo-account-clos
  body.tourneo-arena .tourneo-account-panel>a,body.tourneo-arena .tourneo-account-panel .tourneo-account-secondary>summary{padding:8px 10px!important;min-height:44px!important;box-sizing:border-box}
 }
 @media(max-width:320px){body .tourneo-language.tourneo-language-flags{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px!important}}
+
+/* Dashboard: a reusable tournament is an explicit action, not an ambiguous text link. */
+body .dashboard-grid .dashboard-duplicate{margin-top:10px;justify-content:space-between;padding-inline:14px!important}
+body .dashboard-card-menu-trigger{min-width:44px!important;min-height:44px!important;border:1px solid #536e89!important;flex-shrink:0}
+body .dashboard-card-menu{top:calc(100% + 5px)!important;width:min(180px,calc(100vw - 56px))!important;box-sizing:border-box;box-shadow:0 12px 30px #0008}
+body .dashboard-card-menu>button{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid #486078;border-radius:8px;background:#142b42;color:#fff;text-align:left;cursor:pointer}
+body .dashboard-card-menu>button:last-child{color:#ffc7c7}
+body .dashboard-card-menu>button:disabled{opacity:.55;cursor:not-allowed}
+body .tourneo-edition-direct{margin-top:10px;background:#0b1c2e;box-sizing:border-box}
+.tourneo-next-edition .tourneo-edition-title{font-size:16px;margin:6px 0 8px}
+.tourneo-next-edition:not(.tourneo-edition-direct) .tourneo-edition-title{display:none}
+body .tourneo-next-edition input:not([type=checkbox]){min-height:44px;font-size:16px;box-sizing:border-box}

@@ -223,6 +223,8 @@ jobs:
         run: node tests/outils.cjs
       - name: Vérifier le tableau de bord intuitif et les brouillons
         run: node tests/dashboard-intuitif.cjs
+      - name: Vérifier la duplication privée des tournois
+        run: npm run test:edition
       - name: Vérifier la saisie des scores mobiles
         run: node tests/score-mobile.cjs
       - name: Vérifier les raccourcis de navigation mobile

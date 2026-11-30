@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
+import ProchaineEdition from "@/components/ProchaineEdition";
 import Link from "next/link";
 import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard} from "@/lib/dashboard-intuitif";
 import { tournoiEstTermine } from "@/lib/resultats";
@@ -20,6 +21,10 @@ type Tournoi = {
         matchs?: MatchTournoi[];
         matchsValides?: number[];
         optionsV2?: Partial<OptionsV2>;
+        modePoules?: "nombrePoules" | "taillePoules";
+        nombrePoules?: number;
+        taillePoules?: number;
+        qualifiesParPoule?: number;
         formatTournoi?: "rotation" | "suisse" | "doubleElimination" | "consolante" | "allerRetour" | "complet" | "poules" | "elimination" | "poulesFinale";
         cree?: boolean;
     } | null;
@@ -43,6 +48,11 @@ export default function DashboardPage() {
     const [cacheCompte, setCacheCompte] = useState("");
     const [actualisation,setActualisation]=useState(true);
     const verrou=useRef(false);
+    const verrouAction=useRef(false);
+    const [actionEnCours,setActionEnCours]=useState(false);
+    const [messageAction,setMessageAction]=useState("");
+    const [copieOuverte,setCopieOuverte]=useState<string|null>(null);
+    useEffect(()=>{const fermer=(e:KeyboardEvent)=>{if(e.key==="Escape")setMenuOuvert(null);};window.addEventListener("keydown",fermer);return()=>window.removeEventListener("keydown",fermer);},[]);
     useEffect(() => {
         const CACHE_KEY = "tourneo_dashboard_cache";
         // Read cached tournaments only after identifying the current account.
@@ -62,7 +72,7 @@ export default function DashboardPage() {
         };
     }, []);
     async function charger() {
-        if(verrou.current)return;
+        if(verrou.current||verrouAction.current)return;
         verrou.current=true;setActualisation(true);setErreurChargement("");
         try {
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
@@ -116,11 +126,11 @@ export default function DashboardPage() {
         if (verrou.current || actualisation || erreurChargement) return;
         if (!confirm(tr("Supprimer définitivement ce tournoi ?")))
             return;
+        if(verrouAction.current)return;
+        verrouAction.current=true;setActionEnCours(true);setMessageAction("");
+        try {
         const { error } = await supabase.from("tournois").delete().eq("id", id);
-        if (error) {
-            alert(error.message);
-            return;
-        }
+        if (error) throw error;
         setTournois((list) => {
             const next = list.filter((t) => t.id !== id);
             try {
@@ -130,6 +140,8 @@ export default function DashboardPage() {
             return next;
         });
         setMenuOuvert(null);
+        }catch{setMessageAction("Suppression non confirmée. Actualisez la liste avant de réessayer.");}
+        finally{verrouAction.current=false;setActionEnCours(false);}
     }
     async function renommerTournoi(t: Tournoi) {
         if (verrou.current || actualisation || erreurChargement) return;
@@ -137,11 +149,11 @@ export default function DashboardPage() {
         if (!brut || brut === t.nom)
             return;
         const nom = brut.charAt(0).toUpperCase() + brut.slice(1);
+        if(verrouAction.current)return;
+        verrouAction.current=true;setActionEnCours(true);setMessageAction("");
+        try {
         const { error } = await supabase.from("tournois").update({ nom }).eq("id", t.id);
-        if (error) {
-            alert(error.message);
-            return;
-        }
+        if (error) throw error;
         setTournois((list) => {
             const next = list.map((x) => x.id === t.id ? { ...x, nom } : x);
             try {
@@ -151,6 +163,8 @@ export default function DashboardPage() {
             return next;
         });
         setMenuOuvert(null);
+        }catch{setMessageAction("Renommage non confirmé. Actualisez la liste avant de réessayer.");}
+        finally{verrouAction.current=false;setActionEnCours(false);}
     }
     async function logout() {
         try {
@@ -314,6 +328,7 @@ export default function DashboardPage() {
         {actualisation&&!chargement&&<p role="status" style={s.muted}>{tr("Chargement de vos tournois\u2026")}</p>}
         {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" disabled={actualisation} onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 
+        {messageAction&&<div role="alert" style={s.loadWarning}><span>{tr(messageAction)}</span><button className="tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>{setMessageAction("");void charger();}}>{tr("Actualiser")}</button></div>}
         <section style={s.metrics} className="dashboard-metrics">
           <div><span>{tr("Tournois")}</span><strong>{tournois.length}</strong></div>
           <div><span>{tr("À préparer")}</span><strong>{stats.brouillons}</strong></div>
@@ -342,10 +357,10 @@ export default function DashboardPage() {
                     <span style={s.badgeSoft}>{tr(SPORT[t.sport ?? "multisport"] ?? t.sport ?? "Autre")}</span>
                   </div>
                   <div style={{ position: "relative" }} onClick={(event) => event.stopPropagation()}>
-                    <button type="button" disabled={actualisation||!!erreurChargement} style={s.menu} aria-label={tr("Options du tournoi")+" : "+t.nom} aria-expanded={menuOuvert===t.id} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
-                    {menuOuvert === t.id && (<div style={s.menuPanel}>
-                        <button disabled={actualisation||!!erreurChargement} onClick={() => renommerTournoi(t)}>{tr("Renommer")}</button>
-                        <button disabled={actualisation||!!erreurChargement} onClick={() => supprimerTournoi(t.id)}>{tr("Supprimer")}</button>
+                    <button type="button" disabled={actualisation||actionEnCours||!!erreurChargement} className="dashboard-card-menu-trigger" style={s.menu} aria-label={tr("Options du tournoi")+" : "+t.nom} aria-expanded={menuOuvert===t.id} onClick={() => setMenuOuvert(menuOuvert === t.id ? null : t.id)}>•••</button>
+                    {menuOuvert === t.id && (<div className="dashboard-card-menu" style={s.menuPanel}>
+                        <button disabled={actualisation||actionEnCours||!!erreurChargement} onClick={() => renommerTournoi(t)}>{tr("Renommer")}</button>
+                        <button disabled={actualisation||actionEnCours||!!erreurChargement} onClick={() => supprimerTournoi(t.id)}>{tr("Supprimer")}</button>
                       </div>)}
                   </div>
                 </div>
@@ -364,6 +379,8 @@ export default function DashboardPage() {
                 <button style={{ ...s.open, ...(e.termine ? s.openFinished : {}) }} onClick={() => (window.location.href = `/tournoi/${t.id}`)}>
                   {tr(actionTournoiDashboard(e.statut,e.joues,e.matchs.length))} →
                 </button>
+                <button type="button" className="dashboard-duplicate tourneo-explicit-action tourneo-action-secondary" aria-expanded={copieOuverte===t.id} disabled={actualisation||actionEnCours||!!erreurChargement} onClick={()=>setCopieOuverte(v=>v===t.id?null:t.id)}>{tr("Réutiliser ce tournoi")} <span aria-hidden="true">{copieOuverte===t.id?"−":"＋"}</span></button>
+                {copieOuverte===t.id&&<ProchaineEdition nom={t.nom} direct source={{sport:t.sport??"multisport",formatTournoi:format,modePoules:t.donnees?.modePoules??"nombrePoules",nombrePoules:t.donnees?.nombrePoules??2,taillePoules:t.donnees?.taillePoules??4,qualifiesParPoule:t.donnees?.qualifiesParPoule??2,optionsV2:normaliserOptionsV2(t.donnees?.optionsV2),equipes:t.donnees?.equipes??[]}} />}
               </article>);
         })}
         </section>
@@ -397,7 +414,7 @@ const s: Record<string, CSSProperties> = {
     filter: { padding: "10px 12px", borderRadius: 999, border: "1px solid rgba(148,163,184,.12)", background: "rgba(255,255,255,.025)", color: "#8294AA", cursor: "pointer", fontWeight: 800 },
     filterActive: { color: "white", background: "rgba(124,92,255,.18)", borderColor: "rgba(114,231,255,.22)" },
     grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(285px,1fr))", gap: 14 },
-    card: { minWidth: 0, position: "relative", padding: 18, borderRadius: 24, background: "linear-gradient(160deg,rgba(28,47,78,.84),rgba(12,23,41,.96))", border: "1px solid rgba(91,132,190,.24)", boxShadow: "0 16px 44px rgba(0,0,0,.20)", overflow: "hidden" },
+    card: { minWidth: 0, position: "relative", padding: 18, borderRadius: 24, background: "linear-gradient(160deg,rgba(28,47,78,.84),rgba(12,23,41,.96))", border: "1px solid rgba(91,132,190,.24)", boxShadow: "0 16px 44px rgba(0,0,0,.20)", overflow: "visible" },
     cardFinished: { background: "linear-gradient(160deg,rgba(50,42,73,.92),rgba(15,18,30,.98))", border: "1px solid rgba(217,180,94,.34)", boxShadow: "inset 0 0 0 1px rgba(217,180,94,.05),0 14px 40px rgba(0,0,0,.24)" },
     cardTop: { display: "flex", justifyContent: "space-between", alignItems: "start", gap: 8 },
     badges: { display: "flex", gap: 6, flexWrap: "wrap" },

@@ -87,4 +87,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Impossible de rechercher le joueur. Vérifiez la connexion et réessayez.": {"en":"Unable to find the player. Check your connection and try again.","nl":"Speler zoeken mislukt. Controleer je verbinding en probeer opnieuw.","de":"Spielersuche fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut."},
   "Ce QR code ne correspond pas à un joueur Tourneo.": {"en":"This QR code does not match a Tourneo player.","nl":"Deze QR-code hoort niet bij een Tourneo-speler.","de":"Dieser QR-Code gehört zu keinem Tourneo-Spieler."},
   "État non vérifié": {"en":"Status not verified","nl":"Status niet gecontroleerd","de":"Status nicht überprüft"},
+  "Réutiliser ce tournoi": {"en":"Reuse this tournament","nl":"Dit toernooi hergebruiken","de":"Dieses Turnier wiederverwenden"},
+  "Suppression non confirmée. Actualisez la liste avant de réessayer.": {"en":"Deletion not confirmed. Refresh the list before trying again.","nl":"Verwijdering niet bevestigd. Vernieuw de lijst voordat je opnieuw probeert.","de":"Löschung nicht bestätigt. Aktualisieren Sie die Liste vor einem erneuten Versuch."},
+  "Renommage non confirmé. Actualisez la liste avant de réessayer.": {"en":"Rename not confirmed. Refresh the list before trying again.","nl":"Naamwijziging niet bevestigd. Vernieuw de lijst voordat je opnieuw probeert.","de":"Umbenennung nicht bestätigt. Aktualisieren Sie die Liste vor einem erneuten Versuch."},
 };
