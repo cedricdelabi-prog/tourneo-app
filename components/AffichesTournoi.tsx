@@ -9,6 +9,8 @@ export default function AffichesTournoi({id}:{id:string}){
   [`${base}/affiche?modele=inscriptions&format=A4`,'Annoncer le tournoi','Date, lieu et inscriptions'],
   [`${base}/affiche?modele=inscriptions&format=social`,'Réseaux sociaux (1080 × 1350)','Date, lieu et inscriptions'],
   [`${base}/affiche?modele=inscriptions&format=story`,'Story (1080 × 1920)','Date, lieu et inscriptions'],
+  [`${base}/affiche?modele=inscriptions&format=story&campagne=compte`,'Compte à rebours / jour J','Campagne de communication'],
+  [`${base}/affiche?modele=inscriptions&format=social&campagne=places`,'Dernières places','Campagne de communication'],
   [`${base}/affiche?modele=inscriptions&format=flyersA6`,'4 flyers A6 à découper','Une feuille A4 pour distribuer les inscriptions.'],
   [`${base}/pronostics/affiche`,'Affiche spectateurs','Un QR code pour participer aux pronostics.'],
   [`${base}/affiche?modele=resultats&format=A4`,'Présenter les résultats','Classement et remerciements'],
