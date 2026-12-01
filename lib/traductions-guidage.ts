@@ -165,4 +165,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Exports et sauvegardes": {"en":"Exports and backups","nl":"Exports en back-ups","de":"Exporte und Sicherungen"},
   "Communication et partage": {"en":"Communication and sharing","nl":"Communicatie en delen","de":"Kommunikation und Teilen"},
   "Prochaine édition": {"en":"Next edition","nl":"Volgende editie","de":"Nächste Ausgabe"},
+  "Progression des résultats validés": {"en":"Confirmed results progress","nl":"Voortgang bevestigde resultaten","de":"Fortschritt bestätigter Ergebnisse"},
+  "{0} résultat(s) à confirmer avant mise à jour du classement.": {"en":"{0} result(s) to confirm before updating standings.","nl":"{0} resultaat/resultaten te bevestigen voordat het klassement wordt bijgewerkt.","de":"{0} Ergebnis(se) vor Aktualisierung der Rangliste bestätigen."},
+  "Le classement tient compte uniquement des résultats validés.": {"en":"Standings only include confirmed results.","nl":"Het klassement bevat alleen bevestigde resultaten.","de":"Die Rangliste berücksichtigt nur bestätigte Ergebnisse."},
 };

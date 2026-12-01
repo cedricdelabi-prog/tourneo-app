@@ -213,3 +213,14 @@ console.log('Exports : classement selon le format, scores validés, rencontres d
 
 assert.match(exportUi,/const actuel=contexteRestauration.current/,'A delayed file read archives the latest committed snapshot');
 assert.match(exportUi,/actuel.tournoiId!==tournoiId\|\|actuel.userId!==userId/,'A delayed restoration cannot cross account or route');
+
+const {rencontresValidees,progressionValidation}=charger('lib/resultats');
+assert.equal(rencontresValidees(exportMatchs,[1,1,4,999]).length,1);
+assert.deepEqual(rencontresValidees(exportMatchs,[1,2,3]).map(m=>m.id),[1,2,3]);
+assert.equal(progressionValidation(2,2,false),99,'A round awaiting another phase is not a finished tournament');
+assert.equal(progressionValidation(199,200,false),99,'Rounding does not claim completion');
+assert.equal(progressionValidation(0,0,false),0);
+assert.equal(progressionValidation(1,4,false),25);
+assert.equal(progressionValidation(4,4,true),100);
+assert.match(exportUi,/classementTournoi\(formatTournoi, equipes, matchsConfirmes, optionsV2\)/,'Displayed standings exclude unconfirmed scores');
+assert.match(exportUi,/progressionValidation\(nombreValides,Math.max\(totalMatchsTheorique,matchs.length\),termine\)/,'Header measures validation, not data entry');

@@ -25,3 +25,15 @@ export function tournoiEstTermine(format:string,equipes:Equipe[],matchs:Match[],
   return true;
 }
 export function pointsPalmares(rang:number){return rang===1?100:rang===2?70:rang<=4?50:rang<=8?30:10;}
+
+/** A confirmed result must have two valid scores, including zero. */
+export function rencontresValidees(matchs:readonly Match[],valides:readonly number[]){
+ const ids=new Set(valides);
+ return matchs.filter(m=>ids.has(m.id)&&matchTermine(m));
+}
+/** Dynamic brackets can need another round even when every existing fixture is confirmed. */
+export function progressionValidation(valides:number,totalPrevu:number,termine:boolean){
+ if(termine)return 100;
+ if(!Number.isFinite(totalPrevu)||totalPrevu<=0)return 0;
+ return Math.min(99,Math.max(0,Math.round(100*valides/totalPrevu)));
+}

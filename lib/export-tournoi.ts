@@ -1,12 +1,11 @@
 import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
-import {classementTournoi} from '@/lib/resultats';
+import {classementTournoi,rencontresValidees} from '@/lib/resultats';
 import {matchTermine,scoreValide} from '@/lib/formats-avances';
 import {csvStatistiques} from '@/lib/statistiques';
 import {nomParticipant} from '@/lib/rotation';
 export function classementValideCSV(format:string,equipes:Equipe[],matchs:Match[],valides:readonly number[],options:OptionsV2){
- const ids=new Set(valides);
- const confirmes=matchs.filter(m=>ids.has(m.id)&&matchTermine(m));
+ const confirmes=rencontresValidees(matchs,valides);
  const lignes=classementTournoi(format,equipes,confirmes,options);
  return csvStatistiques([['Rang','Participant','MJ','V','N','D','Pour','Contre','Diff','Points'],...lignes.map((c,i)=>[i+1,c.equipe.nom,c.mj,c.v,c.n,c.d,c.pour,c.contre,c.diff,c.pts])]);
 }

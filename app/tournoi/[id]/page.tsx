@@ -31,9 +31,10 @@ import TeamAvatar from "@/components/TeamAvatar";
 import TeamCard from "@/components/TeamCard";
 import TeamModal from "@/components/TeamModal";
 import { calculerClassement, genererMatchs, genererMatchsAllerRetour, genererMatchsElimination, } from "@/lib/tournoi";
-import { prochainTourParcours, classementParcours, parcoursTermine } from "@/lib/parcours";
+import { prochainTourParcours, classementParcours } from "@/lib/parcours";
 import { lireFichierParticipants, nomsAAjouter } from "@/lib/import-participants";
-import { classementTournoi, tournoiEstTermine } from "@/lib/resultats";
+import { classementTournoi, tournoiEstTermine, rencontresValidees, progressionValidation } from "@/lib/resultats";
+import {matchTermine} from "@/lib/formats-avances";
 import { genererPartenairesTournants, nomParticipant } from "@/lib/rotation";
 import { lireSauvegarde, telechargerSauvegarde } from "@/lib/sauvegarde";
 import { reglesPourSport, erreurScoreSport } from "@/lib/sports";
@@ -551,7 +552,7 @@ export default function TournoiPage() {
                 if(!navigator.onLine)return;
                 envoiSync.current=true;setSyncEnCours(true);
                 setMessageCloud("Synchronisation…");
-                const classementSync = classementTournoi(formatTournoi, equipes, matchs, optionsV2);
+                const classementSync = classementTournoi(formatTournoi, equipes, rencontresValidees(matchs,matchsValides), optionsV2);
                 const termineSync = tournoiEstTermine(formatTournoi, equipes, matchs, optionsV2, matchsValides);
                 const podiumFinalSync = classementSync.slice(0, 3).map((ligne, index) => ({
                     rang: index + 1,
@@ -646,10 +647,14 @@ export default function TournoiPage() {
     ]);
     const matchsPoules = useMemo(() => matchs.filter((match) => match.id < SEUIL_PHASE_FINALE), [matchs]);
     const matchsFinale = useMemo(() => matchs.filter((match) => match.id >= SEUIL_PHASE_FINALE), [matchs]);
-    const classement = useMemo(() => classementTournoi(formatTournoi, equipes, matchs, optionsV2), [equipes, matchs, formatTournoi, optionsV2]);
+    const matchsConfirmes=useMemo(()=>rencontresValidees(matchs,matchsValides),[matchs,matchsValides]);
+    const classement = useMemo(() => classementTournoi(formatTournoi, equipes, matchsConfirmes, optionsV2), [equipes, matchsConfirmes, formatTournoi, optionsV2]);
+    const termine=useMemo(()=>tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides),[formatTournoi,equipes,matchs,optionsV2,matchsValides]);
     const podium = classement.slice(0, 3);
     const journees = useMemo(() => [...new Set(matchs.map((match) => match.journee))].sort((a, b) => a - b), [matchs]);
-    const joues = matchs.filter((match) => match.score1 !== "" && match.score2 !== "").length;
+    const joues = matchs.filter(matchTermine).length;
+    const nombreValides=matchsConfirmes.length;
+    const nombreAConfirmer=Math.max(0,joues-nombreValides);
     const comparaisonConflit = useMemo(() => conflitCloud ? comparerVersionsTournoi({
         nom:nomTournoi,sport,formatTournoi,equipes,matchs,matchsValides,optionsV2
     },conflitCloud) : null, [conflitCloud,nomTournoi,sport,formatTournoi,equipes,matchs,matchsValides,optionsV2]);
@@ -664,9 +669,7 @@ export default function TournoiPage() {
         : formatTournoi === "poulesFinale" && estPuissanceDeDeux(qualifiesTheoriques)
             ? matchsPoules.length + qualifiesTheoriques - 1
             : matchs.length;
-    const progression = totalMatchsTheorique
-        ? Math.min(100, Math.round((joues / totalMatchsTheorique) * 100))
-        : 0;
+    const progression=progressionValidation(nombreValides,Math.max(totalMatchsTheorique,matchs.length),termine);
     function trouverEquipe(id: string): Equipe | undefined {
         return equipes.find((equipe) => equipe.id === id) ?? (id.startsWith("duo:") ? { id, nom: nomParticipant(id, equipes), emoji: "🤝", couleur: "#3B82F6" } : undefined);
     }
@@ -945,7 +948,7 @@ export default function TournoiPage() {
                 id = data.id;
             }
             else {
-                const classementSupport = classementTournoi(formatTournoi, equipes, matchs, optionsV2);
+                const classementSupport = classementTournoi(formatTournoi, equipes, rencontresValidees(matchs,matchsValides), optionsV2);
                 const resultat = await synchroniserTournoi(supabase, id, userId, revisionCloud.current, {
                     nom: nomTournoi.trim(), sport,
                     donnees: {sport,equipes,matchs,cree,optionsV2,formatTournoi,modePoules,nombrePoules,taillePoules,qualifiesParPoule,poules,matchsPhaseFinale,matchsValides,podiumPhotoUrl,
@@ -1646,7 +1649,7 @@ ${lienPartage}`,
     }
     function renduClassementPoule(poule: Poule) {
         const ids = new Set(poule.equipes.map((equipe) => equipe.id));
-        const matchsDeLaPoule = matchsPoules.filter((match) => ids.has(match.equipe1Id) && ids.has(match.equipe2Id));
+        const matchsDeLaPoule = matchsConfirmes.filter((match) => match.id<SEUIL_PHASE_FINALE&&ids.has(match.equipe1Id) && ids.has(match.equipe2Id));
         const lignes = calculerClassement(poule.equipes, matchsDeLaPoule, optionsV2);
         return (<div key={poule.id} style={styles.poolCard}>
         <div style={styles.poolHeader}>
@@ -1693,7 +1696,7 @@ ${lienPartage}`,
       </div>);
     }
     function renduClassementElimination() {
-        const matchsElimination = matchs.filter((match) => match.id >= SEUIL_PHASE_FINALE);
+        const matchsElimination = matchs.filter((match) => formatTournoi==="elimination"||match.id >= SEUIL_PHASE_FINALE);
         if (matchsElimination.length === 0)
             return null;
         const journeesElimination = [...new Set(matchsElimination.map((match) => match.journee))].sort((a, b) => a - b);
@@ -1720,9 +1723,7 @@ ${lienPartage}`,
             .map((journee) => {
             const matchsTour = matchsElimination.filter((match) => match.journee === journee);
             const perdants = matchsTour
-                .filter((match) => match.score1 !== "" &&
-                match.score2 !== "" &&
-                Number(match.score1) !== Number(match.score2))
+                .filter((match) => matchsValides.includes(match.id)&&matchTermine(match)&&Number(match.score1) !== Number(match.score2))
                 .map((match) => Number(match.score1) > Number(match.score2)
                 ? match.equipe2Id
                 : match.equipe1Id)
@@ -2414,7 +2415,7 @@ ${lienPartage}`,
             </div>
             <h1 style={styles.tournamentTitle}>{nomTournoi}</h1>
             <p style={styles.tournamentSubtitle}>
-              {equipes.length}{tr(" participants \u00B7 ")}{joues}/{totalMatchsTheorique || matchs.length}{tr(" matchs termin\u00E9s")}</p>
+              {equipes.length}{tr(" participants \u00B7 ")}{nombreValides}/{Math.max(totalMatchsTheorique,matchs.length)} {tr("matchs validés")}</p>
             {tr(messageCloud) && <div role="status" style={styles.syncBadge}><span style={styles.syncDot}/>{tr(messageCloud)}</div>}
             {syncEnAttente&&!conflitCloud&&<div className="tourneo-sync-pending"><p role="status">{tr(syncLocaleFragile?"Copie locale non garantie. Téléchargez vos résultats avant de quitter.":"Modifications en attente de confirmation en ligne.")}</p><div><button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={syncEnCours||operationTournoi} onClick={relancerSynchronisation}>{tr("Réessayer la synchronisation")}</button><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={sauvegarderFichier}>{tr("Télécharger ma copie locale")}</button></div></div>}
             {conflitCloud && <section className="tourneo-sync-conflict" aria-label={tr("Comparer les versions")} role="status">
@@ -2498,13 +2499,14 @@ ${lienPartage}`,
           <div style={styles.progressTop}>
             <div>
               <span style={styles.eyebrow}>{tr("Progression")}</span>
-              <strong style={styles.progressTitle}>{progression}{tr("% termin\u00E9")}</strong>
+              <strong style={styles.progressTitle}>{progression}%</strong>
             </div>
-            <span style={styles.progressNumbers}>{joues} / {totalMatchsTheorique || matchs.length}</span>
+            <span style={styles.progressNumbers}>{nombreValides} / {Math.max(totalMatchsTheorique,matchs.length)} {tr("matchs validés")}</span>
           </div>
-          <div style={styles.progressTrack}>
+          <div style={styles.progressTrack} role="progressbar" aria-label={tr("Progression des résultats validés")} aria-valuenow={progression} aria-valuemin={0} aria-valuemax={100}>
             <div style={{ ...styles.progressBar, width: `${progression}%` }}/>
           </div>
+          {nombreAConfirmer>0&&<p role="status" style={styles.muted}>{trModele("{0} résultat(s) à confirmer avant mise à jour du classement.",nombreAConfirmer)}</p>}
         </section>
 
         <nav className="tourneo-tabs" aria-label={tr('Vues du tournoi')}>
@@ -2696,9 +2698,10 @@ ${lienPartage}`,
             </>;
             }}/>}
 
-        {formatParcours && <section style={styles.card}><h2 style={styles.sectionTitle}>{parcoursTermine(formatParcours, equipes, matchs) ? trModele("Vainqueur : {0}", classement[0]?.equipe.nom ?? "") : tr("Tournoi en cours")}</h2><p style={styles.muted}>{tr("Les tours suivants sont g\u00E9n\u00E9r\u00E9s apr\u00E8s validation de tous les matchs. Les exemptions avancent automatiquement. Le classement devient d\u00E9finitif \u00E0 la fin du tournoi.")}</p></section>}
+        {formatParcours && <section style={styles.card}><h2 style={styles.sectionTitle}>{termine ? trModele("Vainqueur : {0}", classement[0]?.equipe.nom ?? "") : tr("Tournoi en cours")}</h2><p style={styles.muted}>{tr("Les tours suivants sont g\u00E9n\u00E9r\u00E9s apr\u00E8s validation de tous les matchs. Les exemptions avancent automatiquement. Le classement devient d\u00E9finitif \u00E0 la fin du tournoi.")}</p></section>}
 
         {onglet === "classement" && (<>
+            <p style={styles.muted}>{tr("Le classement tient compte uniquement des résultats validés.")}</p>
             {(formatTournoi === "complet" || formatTournoi === "allerRetour" || formatTournoi === "suisse" || formatTournoi === "rotation" || Boolean(formatParcours)) && (<>
                 {podium.length >= 3 && (<section style={styles.card}>
                     <span style={styles.eyebrow}>{tournoiEstTermine(formatTournoi, equipes, matchs, optionsV2, matchsValides) ? tr("Résultat") : tr("Classement provisoire")}</span>
@@ -2734,7 +2737,7 @@ ${lienPartage}`,
                             }}>
                               <strong style={styles.podiumPlace}>{rang}</strong>
                               <span style={styles.podiumPlaceLabel}>
-                                {rang === 1 ? tr("Champion") : trModele("{0}e place", rang)}
+                                {rang === 1 && termine ? tr("Champion") : trModele("{0}e place", rang)}
                               </span>
                             </div>
                           </div>);
@@ -2799,8 +2802,8 @@ ${lienPartage}`,
                 <span style={styles.metricHint}>{tr(LIBELLES_SPORT[sport]) ?? sport}</span>
               </article>
               <article style={styles.metricCard}>
-                <span style={styles.metricLabel}>{tr("Matchs termin\u00E9s")}</span>
-                <strong style={styles.metricValue}>{joues}</strong>
+                <span style={styles.metricLabel}>{tr("Matchs validés")}</span>
+                <strong style={styles.metricValue}>{nombreValides}</strong>
                 <span style={styles.metricHint}>{tr("sur ")}{totalMatchsTheorique || matchs.length}</span>
               </article>
               <article style={styles.metricCard}>
@@ -2830,7 +2833,9 @@ ${lienPartage}`,
               <div style={styles.activityList}>
                 <div style={styles.activityRow}><span>{tr("Format")}</span><strong>{tr(LIBELLES_FORMAT[formatTournoi])}</strong></div>
                 <div style={styles.activityRow}><span>{tr("Sport")}</span><strong>{tr(LIBELLES_SPORT[sport]) ?? sport}</strong></div>
-                <div style={styles.activityRow}><span>{tr("R\u00E9sultats saisis")}</span><strong>{joues}</strong></div>
+                <div style={styles.activityRow}><span>{tr("Résultats saisis")}</span><strong>{joues}</strong></div>
+                <div style={styles.activityRow}><span>{tr("Matchs validés")}</span><strong>{nombreValides}</strong></div>
+                <div style={styles.activityRow}><span>{tr("Résultats à confirmer")}</span><strong>{nombreAConfirmer}</strong></div>
                 <div style={styles.activityRow}><span>{tr("R\u00E9sultats restant \u00E0 saisir")}</span><strong>{Math.max(0, (totalMatchsTheorique || matchs.length) - joues)}</strong></div>
               </div>
             </section>
