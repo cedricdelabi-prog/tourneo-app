@@ -19,3 +19,15 @@ async function run(){
  await assert.rejects(()=>synchroniserTournoi(broken,'t','u',3,initial),/offline/);
  console.log('Synchronisation : base inconnue, copies concurrentes, troisième appareil, réponse perdue et accès propriétaire : OK');
 }run().catch(e=>{console.error(e);process.exitCode=1;});
+
+const {delaiRelanceSynchronisation:delai}=moduleSync.exports;
+assert.deepEqual([1,2,3,4,5,6].map(delai),[2000,4000,8000,16000,30000,null]);
+assert.equal(delai(0),null);
+assert.equal(delai(-1),null);
+assert.equal(delai(1.5),null);
+const app=fs.readFileSync('app/tournoi/[id]/page.tsx','utf8');
+assert.match(app,/let enAttente = attenteSync.current/,'A failed pending-marker write cannot suppress in-memory retry');
+assert.match(app,/delaiRelanceSynchronisation\(\+\+tentativesSync.current\)/,'Retry follows failed request');
+assert.match(app,/if\(relance!==null\)window.clearTimeout\(relance\)/,'Retry timers cancel on route or data change');
+assert.match(app,/attenteSync.current&&!stockageSyncFiable.current/,'Warn only when a pending copy is not durable');
+assert.match(app,/syncEnAttente&&!conflitCloud/,'Conflict resolution is not bypassed by retry UI');

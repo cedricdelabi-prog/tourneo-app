@@ -1488,3 +1488,9 @@ body .tourneo-player-match-filters button{min-width:0;min-height:44px;padding:8p
 body .tourneo-player-match-filters button[aria-pressed=true]{border:2px solid #65c9f3!important;background:#075eaa!important;color:white!important}
 body .tourneo-player-match-filters button:focus-visible{outline:2px solid #a9efff;outline-offset:3px}
 @media(max-width:480px){.tourneo-player-match-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tourneo-sync-pending{margin-top:10px;padding:10px;border:1px solid #536e89;border-radius:12px;background:#152b40;max-width:100%;box-sizing:border-box}
+.tourneo-sync-pending p{margin:0 0 8px;font-size:13px;color:#d9e8f7}
+.tourneo-sync-pending>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body .tourneo-sync-pending button{min-width:0;font-size:12px;padding:8px 6px!important;white-space:normal!important}
+@media(max-width:350px){.tourneo-sync-pending>div{grid-template-columns:1fr}}

@@ -146,4 +146,8 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Aucune rencontre pour ce filtre.": {"en":"No matches for this filter.","nl":"Geen wedstrijden voor dit filter.","de":"Keine Begegnungen für diesen Filter."},
   "Afficher plus de rencontres": {"en":"Show more matches","nl":"Meer wedstrijden tonen","de":"Weitere Spiele anzeigen"},
   "Validés": {"en":"Confirmed","nl":"Bevestigd","de":"Bestätigt"},
+  "Synchronisation non confirmée · réessayez ou téléchargez votre copie.": {"en":"Sync not confirmed · retry or download your copy.","nl":"Synchronisatie niet bevestigd · probeer opnieuw of download je kopie.","de":"Synchronisierung nicht bestätigt · erneut versuchen oder Kopie herunterladen."},
+  "Copie locale non garantie. Téléchargez vos résultats avant de quitter.": {"en":"Local copy not guaranteed. Download your results before leaving.","nl":"Lokale kopie niet gegarandeerd. Download je resultaten voordat je vertrekt.","de":"Lokale Kopie nicht garantiert. Laden Sie die Ergebnisse vor dem Verlassen herunter."},
+  "Modifications en attente de confirmation en ligne.": {"en":"Changes awaiting online confirmation.","nl":"Wijzigingen wachten op online bevestiging.","de":"Änderungen warten auf Online-Bestätigung."},
+  "Réessayer la synchronisation": {"en":"Retry sync","nl":"Opnieuw synchroniseren","de":"Synchronisierung erneut versuchen"},
 };

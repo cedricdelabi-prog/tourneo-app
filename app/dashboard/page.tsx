@@ -355,7 +355,7 @@ export default function DashboardPage() {
 
         <section style={s.toolbar} className="dashboard-toolbar">
           <input type="search" aria-label={tr("Rechercher un tournoi")} style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
-          {disciplines.length>1&&<label className="dashboard-sort">{tr("Discipline")}<select value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{disciplines.map(s=><option key={s} value={s}>{tr(SPORT[s]??s)}</option>)}</select></label>}
+          {disciplines.length>1&&<label className="dashboard-sort">{tr("Discipline")}<select aria-label={tr("Discipline")} value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{disciplines.map(s=><option key={s} value={s}>{tr(SPORT[s]??s)}</option>)}</select></label>}
           <label className="dashboard-sort">{tr("Trier les tournois")}<select value={tri} onChange={e=>setTri(e.target.value as TriDashboard)}><option value="recent">{tr("Les plus récents")}</option><option value="ancien">{tr("Les plus anciens")}</option><option value="nom">{tr("Nom A–Z")}</option></select></label>
           <button type="button" className="dashboard-refresh tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button>
         </section>

@@ -333,3 +333,8 @@ jobs:
           TEST_WIDTHS: '320,390'
           TEST_PLAYER_ONLY: '1'
         run: node tests/experience-browser.cjs
+      - name: Tester la récupération après une panne de synchronisation
+        env:
+          TEST_WIDTHS: '390'
+          TEST_SYNC_ONLY: '1'
+        run: node tests/experience-browser.cjs

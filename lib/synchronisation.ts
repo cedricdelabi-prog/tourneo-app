@@ -51,3 +51,9 @@ export async function synchroniserTournoi(client: SupabaseClient, id: string, pr
     const identique = r.data.nom === copie.nom && r.data.sport === copie.sport && canonique(r.data.donnees) === canonique(copie.donnees);
     return { statut: identique ? 'sauve' : 'conflit', version: r.data };
 }
+
+/** Bounded exponential retry after a failed request, not while one is in flight. */
+export function delaiRelanceSynchronisation(echecs:number):number|null{
+ if(!Number.isSafeInteger(echecs)||echecs<1||echecs>5)return null;
+ return Math.min(30000,2000*2**(echecs-1));
+}

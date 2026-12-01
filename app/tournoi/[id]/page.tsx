@@ -54,7 +54,7 @@ import type { Equipe, Match } from "@/types";
 import { supabase } from "@/lib/supabase";
 import { modifierEquipeEnCours } from "@/lib/modification-equipe";
 import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
-import { synchroniserTournoi, lireRevision, type VersionTournoi } from "@/lib/synchronisation";
+import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
 import { normaliserSaisieScore } from "@/lib/saisie-score";
@@ -166,16 +166,25 @@ export default function TournoiPage() {
     const premiereSauvegarde = useRef(true);
     const derniereSignature = useRef('');
     const suspendreSync = useRef(false);
+    const attenteSync=useRef(false),stockageSyncFiable=useRef(true),envoiSync=useRef(false);
+    const tentativesSync=useRef(0),signatureRelance=useRef("");
+    const [syncEnAttente,setSyncEnAttente]=useState(false),[syncEnCours,setSyncEnCours]=useState(false);
+    const [syncLocaleFragile,setSyncLocaleFragile]=useState(false);
     const [conflitCloud, setConflitCloud] = useState<VersionTournoi | null>(null);
     const [archiveDisponible,setArchiveDisponible]=useState(false);
     useEffect(() => {
         const reconnecter = () => {
+            tentativesSync.current=0;
             setRevisionConnexion((revision) => revision + 1);
             void supabase.auth.getSession().then(({ data }) => { if (data.session?.user)
-                setUserId(data.session.user.id); });
+                setUserId(data.session.user.id); }).catch(()=>{});
         };
+        const deconnecter=()=>setRevisionConnexion(v=>v+1);
+        const avantQuitter=(event:BeforeUnloadEvent)=>{if(attenteSync.current&&!stockageSyncFiable.current){event.preventDefault();event.returnValue="";}};
         window.addEventListener("online", reconnecter);
-        return () => window.removeEventListener("online", reconnecter);
+        window.addEventListener("offline",deconnecter);
+        window.addEventListener("beforeunload",avantQuitter);
+        return () => {window.removeEventListener("online", reconnecter);window.removeEventListener("offline",deconnecter);window.removeEventListener("beforeunload",avantQuitter);};
     }, []);
     const [nomTournoi, setNomTournoi] = useState("");
     const [sport, setSport] = useState("multisport");
@@ -199,16 +208,10 @@ export default function TournoiPage() {
       try{setArchiveDisponible(Boolean(lireArchiveConflit(localStorage,tournoiId,userId)));}
       catch{setArchiveDisponible(true);} // Preserve a corrupted archive for manual recovery/deletion.
     },[userId,tournoiId]);
-    useEffect(() => {
-        if (!tournoiId || !userId)
-            return;
-        const minuterie = window.setInterval(() => { try {
-            if (navigator.onLine && localStorage.getItem(pendingKey))
-                setRevisionConnexion(v => v + 1);
-        }
-        catch { } }, 15000);
-        return () => window.clearInterval(minuterie);
-    }, [tournoiId, userId, pendingKey]);
+    function relancerSynchronisation(){
+        if(envoiSync.current||suspendreSync.current||!navigator.onLine||conflitCloud)return;
+        tentativesSync.current=0;setRevisionConnexion(v=>v+1);
+    }
     const [messageCloud, setMessageCloud] = useState("");
     const [optionsV2, setOptionsV2] = useState<OptionsV2>(OPTIONS_V2);
     const [formatTournoi, setFormatTournoi] = useState<FormatTournoi>("complet");
@@ -271,14 +274,17 @@ export default function TournoiPage() {
             premiereSauvegarde.current = true;
             derniereSignature.current = '';
             suspendreSync.current = false;
+            attenteSync.current=false;stockageSyncFiable.current=true;envoiSync.current=false;tentativesSync.current=0;signatureRelance.current="";
+            setSyncEnAttente(false);setSyncEnCours(false);setSyncLocaleFragile(false);
             setConflitCloud(null);
             try {
                 revisionCloud.current = lireRevision(localStorage.getItem(revisionKey));
-                premiereSauvegarde.current = !localStorage.getItem(pendingKey);
+                attenteSync.current=Boolean(localStorage.getItem(pendingKey));
+                premiereSauvegarde.current = !attenteSync.current;
             }
             catch { }
             if (params.id === "nouveau") {
-                localStorage.removeItem(CLE);
+                try{localStorage.removeItem(CLE);}catch{}
                 setNomTournoi("");
                 setSport("multisport");
                 setSportChoisi(false);
@@ -304,7 +310,8 @@ export default function TournoiPage() {
                 setPhotosExpirentAt("");
             }
             const chargerLocal = () => {
-                const brut = localStorage.getItem(cacheKey) ?? localStorage.getItem(CLE);
+                let brut:string|null=null;
+                try{brut=localStorage.getItem(cacheKey)??localStorage.getItem(CLE);}catch{return false;}
                 if (!brut)
                     return false;
                 try {
@@ -335,7 +342,7 @@ export default function TournoiPage() {
                     return true;
                 }
                 catch {
-                    localStorage.removeItem(CLE);
+                    try{localStorage.removeItem(CLE);}catch{}
                     return false;
                 }
             };
@@ -519,29 +526,33 @@ export default function TournoiPage() {
         }
         if (!tournoiId || !userId)
             return;
-        let enAttente = true;
-        try {
-            enAttente = Boolean(localStorage.getItem(pendingKey));
-        }
+        let enAttente = attenteSync.current;
+        try { enAttente=enAttente||Boolean(localStorage.getItem(pendingKey)); }
         catch { }
         if (signature === derniereSignature.current && !enAttente)
             return;
-        try {
-            localStorage.setItem(pendingKey, "1");
-        }
-        catch { }
+        if(signatureRelance.current!==signature){signatureRelance.current=signature;tentativesSync.current=0;}
+        attenteSync.current=true;setSyncEnAttente(true);
+        let marqueurLocal=true;
+        try {localStorage.setItem(pendingKey, "1");}
+        catch {marqueurLocal=false;}
+        stockageSyncFiable.current=copieLocale&&marqueurLocal;
+        setSyncLocaleFragile(!stockageSyncFiable.current);
         if (conflitCloud || suspendreSync.current)
             return;
         if (!navigator.onLine) {
-            setMessageCloud(copieLocale ? "Hors connexion · résultats conservés sur cet appareil" : "Hors connexion · sauvegarde impossible : exportez vos résultats avant de quitter.");
+            setMessageCloud(stockageSyncFiable.current ? "Hors connexion · résultats conservés sur cet appareil" : "Hors connexion · sauvegarde impossible : exportez vos résultats avant de quitter.");
             return;
         }
         let annule = false;
+        let relance:number|null=null;
         const generation = generationSync.current;
         const minuterie = window.setTimeout(() => {
             fileSynchronisation.current = fileSynchronisation.current.catch(() => { }).then(async () => {
                 if (annule || suspendreSync.current || generation !== generationSync.current)
                     return;
+                if(!navigator.onLine)return;
+                envoiSync.current=true;setSyncEnCours(true);
                 setMessageCloud("Synchronisation…");
                 const classementSync = classementTournoi(formatTournoi, equipes, matchs, optionsV2);
                 const termineSync = tournoiEstTermine(formatTournoi, equipes, matchs, optionsV2, matchsValides);
@@ -582,7 +593,7 @@ export default function TournoiPage() {
                         localStorage.setItem(revisionKey, String(resultat.version.revision));
                     }
                     catch { }
-                    derniereSignature.current = signature;
+                    derniereSignature.current = signature;tentativesSync.current=0;
                 }
                 if (annule)
                     return;
@@ -598,12 +609,19 @@ export default function TournoiPage() {
                     setPhotosExpirentAt(resultat.version.photos_expirent_at || "");
                     if (resultat.version.photos_expirent_at && Date.parse(resultat.version.photos_expirent_at) <= Date.now())
                         setPodiumPhotoUrl("");
+                    attenteSync.current=false;stockageSyncFiable.current=true;setSyncEnAttente(false);setSyncLocaleFragile(false);
                     setMessageCloud("Synchronisé");
                 }
-            }).catch(() => { if (!annule)
-                setMessageCloud("Synchronisation interrompue · nouvelle tentative automatique."); });
+            }).catch(() => {
+                if(annule||generation!==generationSync.current||suspendreSync.current)return;
+                const delai=delaiRelanceSynchronisation(++tentativesSync.current);
+                if(delai!==null&&navigator.onLine){
+                    setMessageCloud("Synchronisation interrompue · nouvelle tentative automatique.");
+                    relance=window.setTimeout(()=>{if(!annule&&generation===generationSync.current&&!suspendreSync.current&&navigator.onLine)setRevisionConnexion(v=>v+1);},delai);
+                }else{setMessageCloud("Synchronisation non confirmée · réessayez ou téléchargez votre copie.");}
+            }).finally(()=>{if(generation===generationSync.current){envoiSync.current=false;setSyncEnCours(false);}});
         }, 500);
-        return () => { annule = true; window.clearTimeout(minuterie); };
+        return () => { annule = true; window.clearTimeout(minuterie);if(relance!==null)window.clearTimeout(relance); };
     }, [
         revisionConnexion,
         conflitCloud,
@@ -941,6 +959,7 @@ export default function TournoiPage() {
         catch (erreur) {
             alert(erreur instanceof Error ? erreur.message : "Impossible d’enregistrer le tournoi avant de continuer.");
             suspendreSync.current = false;
+            setRevisionConnexion(v=>v+1);
             setOperationTournoi(false);
         }
     }
@@ -1022,6 +1041,7 @@ export default function TournoiPage() {
         }
         catch (erreur) {
             suspendreSync.current = false;
+            setRevisionConnexion(v=>v+1);
             setMessageCloud("Démarrage interrompu");
             alert(erreur && typeof erreur === "object" && "message" in erreur ? String(erreur.message) : "Impossible de démarrer le tournoi.");
         }
@@ -2372,7 +2392,8 @@ ${lienPartage}`,
             <h1 style={styles.tournamentTitle}>{nomTournoi}</h1>
             <p style={styles.tournamentSubtitle}>
               {equipes.length}{tr(" participants \u00B7 ")}{joues}/{totalMatchsTheorique || matchs.length}{tr(" matchs termin\u00E9s")}</p>
-            {tr(messageCloud) && <div style={styles.syncBadge}><span style={styles.syncDot}/>{tr(messageCloud)}</div>}
+            {tr(messageCloud) && <div role="status" style={styles.syncBadge}><span style={styles.syncDot}/>{tr(messageCloud)}</div>}
+            {syncEnAttente&&!conflitCloud&&<div className="tourneo-sync-pending"><p role="status">{tr(syncLocaleFragile?"Copie locale non garantie. Téléchargez vos résultats avant de quitter.":"Modifications en attente de confirmation en ligne.")}</p><div><button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={syncEnCours||operationTournoi} onClick={relancerSynchronisation}>{tr("Réessayer la synchronisation")}</button><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={sauvegarderFichier}>{tr("Télécharger ma copie locale")}</button></div></div>}
             {conflitCloud && <section className="tourneo-sync-conflict" aria-label={tr("Comparer les versions")} role="status">
               <strong>{tr("Une autre version existe en ligne")}</strong>
               {comparaisonConflit?.disponible ? <>
