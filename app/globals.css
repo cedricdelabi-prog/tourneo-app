@@ -1428,3 +1428,12 @@ body .tourneo-player-scanner .tourneo-explicit-action{margin-top:12px}
 #alertes-appareils,#preferences-compte{scroll-margin-top:16px}
 body .tourneo-profile-settings a.tourneo-explicit-action{text-decoration:none}
 body .tourneo-alert-settings[aria-busy=true]{cursor:progress}
+
+/* Profile shortcuts and identity: keep the QR first, settings reachable in one tap. */
+.tourneo-profile-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px}
+body .tourneo-profile-shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:44px;padding:9px 10px;box-sizing:border-box;border:1px solid #536e89;border-radius:12px;background:#17334b;color:#e5f1fc;font-size:13px;font-weight:750;text-decoration:none;overflow-wrap:anywhere}
+.tourneo-profile-shortcuts a span{flex:none;color:#95def7}
+.tourneo-profile-shortcuts a:focus-visible{outline:2px solid #a9efff;outline-offset:3px}
+#identite-profil,#compte-usage,#modeles-affiche,#securite-compte{scroll-margin-top:16px}
+.tourneo-profile-identity{margin-bottom:16px}
+@media(max-width:600px){.tourneo-profile-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -112,4 +112,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Revérifier cet appareil": {"en":"Check this device again","nl":"Dit apparaat opnieuw controleren","de":"Dieses Gerät erneut prüfen"},
   "Les notifications du téléphone ne sont pas disponibles actuellement.": {"en":"Phone notifications are currently unavailable.","nl":"Telefoonmeldingen zijn momenteel niet beschikbaar.","de":"Telefonbenachrichtigungen sind derzeit nicht verfügbar."},
   "Gérer les alertes sur mes appareils": {"en":"Manage alerts on my devices","nl":"Meldingen op mijn apparaten beheren","de":"Benachrichtigungen auf meinen Geräten verwalten"},
+  "Accès rapides du profil": {"en":"Profile shortcuts","nl":"Profielsnelkoppelingen","de":"Profil-Schnellzugriffe"},
+  "Mon identité": {"en":"My identity","nl":"Mijn identiteit","de":"Meine Identität"},
+  "Impossible de charger votre profil. Réessayez.": {"en":"Unable to load your profile. Try again.","nl":"Je profiel kan niet worden geladen. Probeer opnieuw.","de":"Ihr Profil konnte nicht geladen werden. Versuchen Sie es erneut."},
 };

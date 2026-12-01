@@ -74,3 +74,10 @@ assert.match(tournoiScan,/role="dialog" aria-modal="true" aria-label=\{tr\("Scan
 assert.match(tournoiScan,/Saisir le code sans caméra/,'Manual entry is available inside scanner');
 assert.match(tournoiScan,/contexte\.matchsValides\.length\|\|contexte\.matchs\.some/,'A late lookup cannot clear entered or validated scores');
 assert.match(tournoiScan,/let decodeur:typeof import\("jsqr"\)\.default\|null=null/,'Fallback decoder is loaded once per scan');
+
+assert.ok(profil.indexOf('className="tourneo-profile-identity"')<profil.indexOf('<PreferencesCompte />'),'Identity is available before lengthy settings');
+for(const anchor of ['identite-profil','preferences-compte','alertes-appareils','securite-compte','compte-usage','modeles-affiche'])assert.ok(profil.includes('href="#'+anchor+'"'),'Shortcut '+anchor);
+assert.match(profil,/ignoreDuplicates: true/,'Concurrent profile creation cannot replace the existing identity');
+assert.match(profil,/finally\{verrouChargement.current=false;setChargement\(false\);\}/,'Profile loading cannot remain stuck after a rejected request');
+assert.match(profil,/htmlFor="profil-pseudo"/,'Identity field has a real accessible label');
+assert.match(css,/tourneo-profile-shortcuts\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/,'Profile shortcuts fit mobile screens');

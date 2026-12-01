@@ -47,13 +47,18 @@ export default function ProfilPage() {
     const inputCamera = useRef<HTMLInputElement>(null);
     // State updates render later: reserve the operation synchronously, before any await.
     const actionProfil = useRef(false);
+    const verrouChargement=useRef(false);
     useEffect(() => { charger(); }, []);
     async function charger() {
+        if(verrouChargement.current||actionProfil.current)return;
+        verrouChargement.current=true;
         setChargement(true);
         setMessage("");
+        try{
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         const user = sessionData.session?.user;
-        if (sessionError || !user) {
+        if(sessionError)throw sessionError;
+        if (!user) {
             window.location.href = "/login";
             return;
         }
@@ -64,7 +69,7 @@ export default function ProfilPage() {
             .maybeSingle();
         if (error) {
             console.error("Chargement profil :", error);
-            setMessage(`Impossible de charger votre profil : ${error.message}`);
+            setMessage("Impossible de charger votre profil. Réessayez.");
             setChargement(false);
             return;
         }
@@ -95,20 +100,17 @@ export default function ProfilPage() {
             city: user.user_metadata?.city || null,
             favorite_color: "#3B82F6",
         };
-        const { data: cree, error: creationError } = await supabase
+        const { error: creationError } = await supabase
             .from("profiles")
-            .upsert(nouveauProfil, { onConflict: "id" })
-            .select("*")
-            .single();
-        if (creationError || !cree) {
-            console.error("Création profil :", creationError);
-            setMessage(creationError?.message
-                ? `Impossible de créer votre profil : ${creationError.message}`
-                : "Impossible de créer votre profil. Réessayez dans quelques instants.");
+            .upsert(nouveauProfil, { onConflict: "id", ignoreDuplicates: true });
+        if(creationError)throw creationError;
+        const {data:profilCree,error:lectureCreation}=await supabase.from("profiles").select("*").eq("id",user.id).single();
+        if (lectureCreation || !profilCree) {
+            setMessage("Impossible de charger votre profil. Réessayez.");
             setChargement(false);
             return;
         }
-        const p = cree as Profil;
+        const p = profilCree as Profil;
         setProfil(p);
         setNom(p.display_name || displayName);
         setPrenom(p.first_name || String(user.user_metadata?.first_name || ""));
@@ -117,7 +119,8 @@ export default function ProfilPage() {
         setCouleur(p.favorite_color || "#3B82F6");
         setAvatar(p.avatar_url || "");
         setMessage("Profil Tourneo créé. Vous pouvez maintenant le personnaliser.");
-        setChargement(false);
+        }catch{setMessage("Impossible de charger votre profil. Réessayez.");}
+        finally{verrouChargement.current=false;setChargement(false);}
     }
     async function changerPhoto(source?: File | (() => Promise<File>)) {
         if (!source || !profil || chargement || actionProfil.current)
@@ -278,10 +281,18 @@ export default function ProfilPage() {
               <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={telechargerCarteJoueur}>{tr("Télécharger mon QR code")} (PNG)</button>
               {messageCarte&&<p role="status">{tr(messageCarte)}</p>}
             </div>
-          </div>:<p role="status">{tr(chargement?"Chargement du profil…":"Votre profil n’est pas encore prêt. Réessayez dans quelques instants.")}</p>}
+          </div>:<><p role={chargement?"status":"alert"}>{tr(chargement?"Chargement du profil…":message||"Votre profil n’est pas encore prêt. Réessayez dans quelques instants.")}</p>{!chargement&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>void charger()}>{tr("Réessayer")}</button>}</>}
         </section>
 
-        <section className="tourneo-profile-hero" style={s.hero}>
+        <nav className="tourneo-profile-shortcuts" aria-label={tr("Accès rapides du profil")}>
+          <a href="#identite-profil">{tr("Mon identité")} <span aria-hidden="true">↓</span></a>
+          <a href="#preferences-compte">{tr("Mes préférences")} <span aria-hidden="true">↓</span></a>
+          <a href="#alertes-appareils">{tr("Alertes sur mes appareils")} <span aria-hidden="true">↓</span></a>
+          <a href="#securite-compte">{tr("Connexion et sécurité")} <span aria-hidden="true">↓</span></a>
+          <a href="#compte-usage">{tr("Mon compte Tourneo")} <span aria-hidden="true">↓</span></a>
+          <a href="#modeles-affiche">{tr("Modèles d’affiche")} <span aria-hidden="true">↓</span></a>
+        </nav>
+        <section id="identite-profil" className="tourneo-profile-hero" style={s.hero}>
           <div className="tourneo-avatar-picker" style={s.avatarWrap}>
             <div style={{ ...s.avatar, background: couleur }}>
               {avatar ? <PhotoPrivee src={avatar} alt="" style={s.avatarImg}/> : <span>{(nom || "T").slice(0, 1).toUpperCase()}</span>}
@@ -306,37 +317,37 @@ export default function ProfilPage() {
           </div>
         </section>
 
-        <CompteUsage />
-        <PreferencesCompte />
-        <SecuriteCompte />
-        <ModelesAffiche />
-        <AlertesExternes />
-        <section style={s.grid}>
+        <section className="tourneo-profile-identity" style={s.grid}>
           <article style={s.card}>
-            <span style={s.eyebrow}>{tr("Identit\u00E9")}</span>
-            <label style={s.label}>{tr("Nom affich\u00E9 / pseudo")}</label>
-            <input style={s.input} value={nom} onChange={(e) => setNom(e.target.value)} placeholder={tr("Ex. JeanD")}/>
+            <h2 style={s.cardTitle}>{tr("Identité")}</h2>
+            <label htmlFor="profil-pseudo" style={s.label}>{tr("Nom affich\u00E9 / pseudo")}</label>
+            <input id="profil-pseudo" disabled={!profil||chargement||enregistrement} style={s.input} value={nom} onChange={(e) => setNom(e.target.value)} placeholder={tr("Ex. JeanD")}/>
             <div style={s.two}>
               <div>
-                <label style={s.label}>{tr("Pr\u00E9nom")}</label>
-                <input style={s.input} value={prenom} onChange={(e) => setPrenom(e.target.value)} placeholder={tr("Ex. Jean")}/>
+                <label htmlFor="profil-prenom" style={s.label}>{tr("Pr\u00E9nom")}</label>
+                <input id="profil-prenom" disabled={!profil||chargement||enregistrement} style={s.input} value={prenom} onChange={(e) => setPrenom(e.target.value)} placeholder={tr("Ex. Jean")}/>
               </div>
               <div>
-                <label style={s.label}>{tr("Nom")}</label>
-                <input style={s.input} value={nomFamille} onChange={(e) => setNomFamille(e.target.value)} placeholder={tr("Ex. Dupont")}/>
+                <label htmlFor="profil-nom" style={s.label}>{tr("Nom")}</label>
+                <input id="profil-nom" disabled={!profil||chargement||enregistrement} style={s.input} value={nomFamille} onChange={(e) => setNomFamille(e.target.value)} placeholder={tr("Ex. Dupont")}/>
               </div>
             </div>
-            <label style={s.label}>{tr("Ville")}</label>
-            <input style={s.input} value={ville} onChange={(e) => setVille(e.target.value)} placeholder={tr("Ex. Paris (facultatif)")}/><label style={{...s.label,display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" checked={villePublique} onChange={e=>setVillePublique(e.target.checked)}/>{tr('Afficher ma ville à côté de mon pseudo dans les tournois')}</label><p style={{fontSize:12,color:'#9fb7ce'}}>{tr('Exemple : Alex · Calais. Sans votre accord, votre ville reste privée. Les noms déjà inscrits dans un tournoi ne sont pas modifiés automatiquement.')}</p>
+            <label htmlFor="profil-ville" style={s.label}>{tr("Ville")}</label>
+            <input id="profil-ville" disabled={!profil||chargement||enregistrement} style={s.input} value={ville} onChange={(e) => setVille(e.target.value)} placeholder={tr("Ex. Paris (facultatif)")}/><label style={{...s.label,display:'flex',gap:10,alignItems:'center'}}><input type="checkbox" disabled={!profil||chargement||enregistrement} checked={villePublique} onChange={e=>setVillePublique(e.target.checked)}/>{tr('Afficher ma ville à côté de mon pseudo dans les tournois')}</label><p style={{fontSize:12,color:'#9fb7ce'}}>{tr('Exemple : Alex · Calais. Sans votre accord, votre ville reste privée. Les noms déjà inscrits dans un tournoi ne sont pas modifiés automatiquement.')}</p>
 
-            <label style={s.label}>{tr("Couleur du profil")}</label>
-            <input style={s.colorInput} type="color" value={couleur} onChange={(e) => setCouleur(e.target.value)}/>
-            <button style={{ ...s.primary, opacity: enregistrement || chargement ? .65 : 1 }} onClick={enregistrer} disabled={enregistrement || chargement || photoEnCours}>{enregistrement ? tr("Enregistrement…") : chargement ? tr("Chargement du profil…") : tr("Enregistrer mon profil")}</button>
-            {tr(message) && <div style={s.feedback}>{tr(message)}</div>}
+            <label htmlFor="profil-couleur" style={s.label}>{tr("Couleur du profil")}</label>
+            <input id="profil-couleur" disabled={!profil||chargement||enregistrement} style={s.colorInput} type="color" value={couleur} onChange={(e) => setCouleur(e.target.value)}/>
+            <button type="button" className="tourneo-explicit-action" style={{marginTop:18}} onClick={enregistrer} disabled={!profil||enregistrement || chargement || photoEnCours}>{enregistrement ? tr("Enregistrement…") : chargement ? tr("Chargement du profil…") : tr("Enregistrer mon profil")}</button>
+            {message && <div role="status" style={s.feedback}>{tr(message)}</div>}
           </article>
 
 
         </section>
+        <PreferencesCompte />
+        <AlertesExternes />
+        <SecuriteCompte />
+        <CompteUsage />
+        <ModelesAffiche />
       </div>
     </main>);
 }
