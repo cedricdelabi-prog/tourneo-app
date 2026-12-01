@@ -25,6 +25,8 @@ export default function GestionInscriptions() {
     const [erreur, setErreur] = useState('');
     const [occupe, setOccupe] = useState(false);
     const [lien, setLien] = useState('');
+    const [publication, setPublication] = useState<{ouvert:boolean;echeance:string|null}|null>(null);
+    const [partageMessage,setPartageMessage]=useState('');
     const [filtre, setFiltre] = useState('tous');
     async function charger() {
         const { data: auth } = await supabase.auth.getUser();
@@ -34,6 +36,7 @@ export default function GestionInscriptions() {
         }
         const tournoi = await supabase.from('tournois').select('nom,donnees').eq('id', id).eq('user_id', auth.user.id).single();
         if (tournoi.error) {
+            setLien('');setPublication(null);
             setErreur('Tournoi introuvable ou accès organisateur requis.');
             return;
         }
@@ -41,19 +44,34 @@ export default function GestionInscriptions() {
         setDemarre(Boolean(tournoi.data.donnees?.cree));
         const [config, inscriptions] = await Promise.all([supabase.from('tourneo_inscriptions_config').select('*').eq('tournoi_id', id).maybeSingle(), supabase.from('tourneo_inscriptions').select('id,nom,statut,present,joueurs,type_participant,created_at').eq('tournoi_id', id).order('created_at')]);
         if (config.error || inscriptions.error) {
+            setLien('');setPublication(null);
             setErreur(erreurInscriptions((config.error || inscriptions.error)!.message));
             return;
         }
+        setPublication(config.data?{ouvert:config.data.ouvert,echeance:config.data.echeance}:null);
+        setLien(urlPubliqueTournoi(id,'inscriptions'));
         if (config.data) {
             setOuvert(config.data.ouvert);
             setCapacite(config.data.capacite);
             setValidation(config.data.validation_manuelle);
             setEcheance(config.data.echeance ? new Date(new Date(config.data.echeance).getTime() - new Date(config.data.echeance).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
-        }
+        } else {setOuvert(false);setCapacite(32);setValidation(true);setEcheance('');}
         setLignes(inscriptions.data || []);
         setErreur('');
     }
-    useEffect(() => { setLien(urlPubliqueTournoi(id,'inscriptions')); void charger(); }, [id]);
+    useEffect(() => { setLien('');setPublication(null);setPartageMessage('');void charger(); }, [id]);
+    async function copierInscription(){
+      try{await navigator.clipboard.writeText(lien);setPartageMessage('Lien copié.');}
+      catch{setPartageMessage('Copiez le lien ci-dessus.');}
+    }
+    async function partagerInscription(){
+      if(typeof navigator.share==='function'){
+        try{await navigator.share({title:nom||'Tourneo',url:lien});return;}
+        catch(e){if(e instanceof Error&&e.name==='AbortError')return;}
+      }
+      await copierInscription();
+    }
+    const inscriptionsOuvertes=Boolean(!demarre&&publication?.ouvert&&(!publication.echeance||Date.parse(publication.echeance)>Date.now()));
     async function enregistrer(event: React.FormEvent) {
         event.preventDefault();
         setOccupe(true);
@@ -81,12 +99,25 @@ export default function GestionInscriptions() {
     return <main className="v2-page"><div className="v2-shell"><TourneoNav active="tournoi" showBack backHref={`/tournoi/${id}?etape=participants`} backLabel={tr("Retour au tournoi")} contextLabel={tr("Inscriptions et pointage")}/><section className="v2-card"><h1>{tr("Inscriptions \u00B7 ")}{nom}</h1>
     {tr(erreur) && <p role="alert" className="v2-alert">{tr(erreur)}</p>}{tr(message) && <p role="status">{tr(message)}</p>}
     {demarre && <p>{tr("Tournoi d\u00E9marr\u00E9 : inscriptions closes. Le pointage reste disponible.")}</p>}
+    {lien&&<section aria-labelledby="tourneo-registration-qr-title" className="tourneo-registration-qr" style={{border:'1px solid #405872',borderRadius:16,padding:14,margin:'14px 0',minWidth:0}}>
+      <h2 id="tourneo-registration-qr-title">{tr('QR code d’inscription')}</h2>
+      <p role="status" style={{fontWeight:700}}>{tr(inscriptionsOuvertes?'Inscriptions ouvertes':'Inscriptions fermées')}</p>
+      {!inscriptionsOuvertes&&!demarre&&<p>{tr('Ouvrez les inscriptions dans les réglages ci-dessous et enregistrez avant de partager.')}</p>}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:12,alignItems:'center'}}>
+        <div style={{background:'#fff',padding:8,borderRadius:12,width:'fit-content',maxWidth:'100%',margin:'0 auto'}}><QRCodeSVG value={lien} size={180} style={{display:'block',maxWidth:'100%',height:'auto'}} bgColor="#ffffff" fgColor="#000000" marginSize={4} title={tr('QR code d’inscription')}/></div>
+        <div style={{minWidth:0,overflowWrap:'anywhere',display:'grid',gap:8}}><p>{tr('Ce QR ouvre les inscriptions ; il ne valide pas une présence.')}</p><p><a href={lien}>{lien}</a></p>
+          <button type="button" style={{minHeight:44}} onClick={partagerInscription}>{tr('Partager le lien')}</button>
+          <button type="button" style={{minHeight:44}} onClick={copierInscription}>{tr('Copier le lien')}</button>
+          <button type="button" style={{minHeight:44}} onClick={()=>window.location.assign(`/tournoi/${id}/affiche?modele=inscriptions&format=A4`)}>{tr('Imprimer l’affiche QR')}</button>
+          <p role="status">{tr(partageMessage)}</p>
+        </div>
+      </div>
+    </section>}
     <details className="tourneo-optional-panel"><summary>{tr("Réglages et ouverture des inscriptions")}</summary><form onSubmit={enregistrer} className="v2-form"><label className="v2-check"><input type="checkbox" checked={ouvert} disabled={demarre} onChange={e => setOuvert(e.target.checked)}/>{tr("Ouvrir les inscriptions")}</label>
       <label>{tr("Nombre de places")}<ChampEntier min={2} max={256} required value={capacite} onValue={setCapacite}/></label>
       <label>{tr("Date et heure de clôture (facultatives)")}<ChampDate type="datetime-local" value={echeance} onChange={e => setEcheance(e.target.value)}/></label>
       <label className="v2-check"><input type="checkbox" checked={validation} onChange={e => setValidation(e.target.checked)}/>{tr("Valider manuellement les demandes")}</label><button disabled={occupe}>{tr("Enregistrer")}</button>
     </form></details>
-    {lien && <details className="tourneo-optional-panel"><summary>{tr("Partager le lien ou le QR d’inscription")}</summary><div className="v2-qr"><QRCodeSVG value={lien} size={180} bgColor="#ffffff" fgColor="#000000" marginSize={4}/><p><a href={lien}>{lien}</a></p><button onClick={() => navigator.clipboard.writeText(lien).then(() => setMessage('Lien copié.')).catch(() => setMessage('Copiez le lien ci-dessus.'))}>{tr("Copier le lien")}</button><button onClick={() => window.location.assign(`/tournoi/${id}/affiche?modele=inscriptions&format=A4`)}>{tr("Imprimer l\u2019affiche QR")}</button></div></details>}
   </section><section className="v2-card"><h2>{tr("Demandes et pointage")}</h2><div className="v2-row"><select aria-label={tr("Filtrer les inscriptions")} value={filtre} onChange={e => setFiltre(e.target.value)}><option value="tous">{tr("Toutes (")}{lignes.length})</option>{Object.entries(STATUTS_INSCRIPTION).map(([s, libelle]) => <option key={s} value={s}>{tr(libelle)} ({lignes.filter(l => l.statut === s).length})</option>)}</select><button disabled={occupe} onClick={charger}>{tr("Actualiser")}</button></div>
     <p>{tr("Les participants accept\u00E9s seront ajout\u00E9s au d\u00E9marrage. Les places lib\u00E9r\u00E9es sont attribu\u00E9es par l\u2019organisateur depuis la liste d\u2019attente.")}</p>
     {visibles.length === 0 && <p>{tr("Aucune demande dans cette cat\u00E9gorie.")}</p>}

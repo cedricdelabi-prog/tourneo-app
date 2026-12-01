@@ -2476,11 +2476,13 @@ ${lienPartage}`,
 
           <div className="tourneo-header-actions tourneo-organizer-actions" style={styles.headerActions}>
             <button type="button" className="tourneo-tv-shortcut" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
-            <button style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager")}</button>
+            <button style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager les résultats")}</button>
+            <button type="button" style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR des résultats")}</button>
+            <button type="button" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={() => { window.location.href = `/tournoi/${tournoiId}/inscriptions`; }}>{tr("Inscriptions / pointage")}</button>
             <details className="tourneo-tournament-more" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}><summary>{tr("Gérer le tournoi")}</summary><div className="tourneo-management-panel">
-<section className="tourneo-management-group"><h3>{tr("Organisation")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={e => {e.currentTarget.closest("details")?.removeAttribute("open");setOnglet("participants");}}>{tr("Modifier les \u00E9quipes")}</button><a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a><button style={styles.secondaryButton} onClick={() => { window.location.href = `/tournoi/${tournoiId}/inscriptions`; }}>{tr("Inscriptions / pointage")}</button>
+<section className="tourneo-management-group"><h3>{tr("Organisation")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={e => {e.currentTarget.closest("details")?.removeAttribute("open");setOnglet("participants");}}>{tr("Modifier les \u00E9quipes")}</button><a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a>
             </div></section>
-<section className="tourneo-management-group"><h3>{tr("Communication et partage")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR code")}</button>
+<section className="tourneo-management-group"><h3>{tr("Communication et partage")}</h3><div className="tourneo-management-grid">
             <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('affiche')}>{tr('Créer une affiche')}</button><button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('pronostics')}>{tr('Pronostics du public')}</button>
             <a style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a></div></section>
 <section className="tourneo-management-group"><h3>{tr("Exports et sauvegardes")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>
@@ -2869,15 +2871,15 @@ ${lienPartage}`,
           </div>)}
 
         {qrOuvert && (<div style={styles.modalBackdrop} onClick={() => setQrOuvert(false)}>
-            <section style={styles.qrModal} onClick={(event) => event.stopPropagation()}>
+            <section style={styles.qrModal} role="dialog" aria-modal="true" aria-label={tr("QR des résultats")} onKeyDown={event=>{if(event.key==='Escape')setQrOuvert(false);}} onClick={(event) => event.stopPropagation()}>
               <LogoTourneo compact/>
               <div style={{ marginTop: 20 }}>
                 <span style={styles.eyebrow}>{tr("Partager")}</span>
-                <h2 style={styles.sectionTitle}>{tr("QR code du tournoi")}</h2>
+                <h2 style={styles.sectionTitle}>{tr("QR des résultats")}</h2><p style={styles.muted}>{tr("Le QR du tournoi ouvre une vue publique strictement en lecture seule.")}</p>
               </div>
               <div style={styles.qrBox}><QRCodeSVG value={lienPartage} size={220}/></div>
               <p style={styles.shareLink}>{lienPartage}</p>
-              <button style={styles.primaryButton} onClick={copierLien}>{tr("Copier le lien")}</button>
+              <button autoFocus style={styles.primaryButton} onClick={copierLien}>{tr("Copier le lien")}</button>
               <button style={styles.ghostWide} onClick={() => setQrOuvert(false)}>{tr("Fermer")}</button>
             </section>
           </div>)}

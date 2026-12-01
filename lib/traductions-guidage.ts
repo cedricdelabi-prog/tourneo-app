@@ -1,5 +1,8 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "QR des résultats": {en:"Results QR code",nl:"QR-code voor resultaten",de:"Ergebnis-QR-Code"},
+  "Partager les résultats": {en:"Share results",nl:"Resultaten delen",de:"Ergebnisse teilen"},
+  "Ouvrez les inscriptions dans les réglages ci-dessous et enregistrez avant de partager.": {en:"Open registration in the settings below and save before sharing.",nl:"Open de inschrijvingen in de instellingen hieronder en sla op voordat je deelt.",de:"Öffnen Sie die Anmeldung in den Einstellungen unten und speichern Sie vor dem Teilen."},
   "✨ Trouver automatiquement ma formule": {en:"✨ Find my tournament format",nl:"✨ Mijn toernooivorm vinden",de:"✨ Mein Turnierformat finden"},
   "Indiquez le nombre de participants, de terrains et le temps disponible : Tourneo compare les formules.": {en:"Enter your participants, available courts and time: Tourneo compares formats.",nl:"Vul deelnemers, beschikbare velden en tijd in: Tourneo vergelijkt formats.",de:"Teilnehmer, Spielfelder und verfügbare Zeit eingeben: Tourneo vergleicht Formate."},
   "Durées rapides": {en:"Quick durations",nl:"Snelle tijdkeuzes",de:"Schnelle Zeitwahl"},
