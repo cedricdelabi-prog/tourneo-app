@@ -1,5 +1,18 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Photo enregistrée sur cet appareil.": {en:"Photo saved on this device.",nl:"Foto opgeslagen op dit apparaat.",de:"Foto auf diesem Gerät gespeichert."},
+  "Photos supprimées de cet appareil.": {en:"Photos removed from this device.",nl:"Foto’s verwijderd van dit apparaat.",de:"Fotos von diesem Gerät gelöscht."},
+  "Impossible de modifier les photos enregistrées sur cet appareil.": {en:"Could not change saved photos on this device.",nl:"Opgeslagen foto’s op dit apparaat konden niet worden gewijzigd.",de:"Gespeicherte Fotos auf diesem Gerät konnten nicht geändert werden."},
+  "Recherche de la photo enregistrée…": {en:"Looking for saved photo…",nl:"Opgeslagen foto zoeken…",de:"Gespeichertes Foto wird gesucht…"},
+  "Stockage des photos indisponible sur cet appareil.": {en:"Photo storage unavailable on this device.",nl:"Foto-opslag niet beschikbaar op dit apparaat.",de:"Fotospeicher auf diesem Gerät nicht verfügbar."},
+  "Photo de cette équipe": {en:"Photo of this team",nl:"Foto van dit team",de:"Foto dieses Teams"},
+  "Utilisez une photo avec l’accord des personnes. Elle est conservée sur cet appareil pour ce compte et ce tournoi, sans envoi automatique en ligne.": {en:"Use a photo with consent. It is saved on this device for this account and tournament, without automatic online upload.",nl:"Gebruik een foto met toestemming. Deze wordt op dit apparaat bewaard voor dit account en toernooi, zonder automatische online-upload.",de:"Verwenden Sie ein Foto mit Zustimmung. Es wird auf diesem Gerät für dieses Konto und Turnier gespeichert, ohne automatischen Online-Upload."},
+  "Gestion des photos enregistrées": {en:"Manage saved photos",nl:"Opgeslagen foto’s beheren",de:"Gespeicherte Fotos verwalten"},
+  "Supprimez les photos de ce tournoi sur cet appareil. Les images déjà téléchargées ne sont pas supprimées.": {en:"Remove this tournament’s photos from this device. Already downloaded images are not removed.",nl:"Verwijder foto’s van dit toernooi op dit apparaat. Gedownloade afbeeldingen worden niet verwijderd.",de:"Entfernen Sie die Fotos dieses Turniers von diesem Gerät. Bereits heruntergeladene Bilder werden nicht gelöscht."},
+  "Supprimer toutes les photos de ce tournoi sur cet appareil ?": {en:"Remove all photos of this tournament on this device?",nl:"Alle foto’s van dit toernooi op dit apparaat verwijderen?",de:"Alle Fotos dieses Turniers auf diesem Gerät löschen?"},
+  "Supprimer les photos du tournoi": {en:"Remove tournament photos",nl:"Toernooifoto’s verwijderen",de:"Turnierfotos löschen"},
+  "Inclure les photos d’équipes enregistrées": {en:"Include saved team photos",nl:"Opgeslagen teamfoto’s opnemen",de:"Gespeicherte Teamfotos einschließen"},
+  "Les photos sont reprises uniquement pour les affiches des équipes correspondantes. Vérifiez les autorisations avant de partager le ZIP.": {en:"Photos are included only in the matching team posters. Check consent before sharing the ZIP.",nl:"Foto’s worden alleen gebruikt in de bijbehorende teamposters. Controleer toestemming vóór het delen van het ZIP-bestand.",de:"Fotos werden nur in den passenden Teamplakaten verwendet. Prüfen Sie die Zustimmung vor dem Teilen der ZIP-Datei."},
   "Affiche équipe": {en:"Team poster",nl:"Teamposter",de:"Teamplakat"},
   "Créer l’affiche du score": {en:"Create score poster",nl:"Scoreposter maken",de:"Ergebnisplakat erstellen"},
   "Créer l’affiche de la rencontre": {en:"Create fixture poster",nl:"Wedstrijdposter maken",de:"Begegnungsplakat erstellen"},
