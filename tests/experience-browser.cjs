@@ -18,6 +18,35 @@ const{genererMatchs}=load('lib/tournoi.ts'),{OPTIONS_V2}=load('lib/options-v2.ts
  assert.match(await page.locator('.tourneo-step-guidance').innerText(),/Étape 2 sur 3/);
  assert.equal(await page.locator('.tourneo-qr-mobile').count(),1,'QR shortcut available');
  assert.equal(new URL(page.url()).searchParams.get('etape'),'participants');
+ if(width<=600&&process.env.TEST_CREATION_ONLY==='1'){
+   const scan=page.getByRole('button',{name:/Scanner le QR du joueur/});
+   const dialogue=page.getByRole('dialog',{name:'Scanner le QR joueur'});
+   await page.evaluate(()=>{
+     window.__qrFixture={calls:0,stops:0,mode:'denied',resolve:null};
+     Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>{
+       const f=window.__qrFixture;f.calls++;
+       if(f.mode==='denied')return Promise.reject(new DOMException('Permission denied','NotAllowedError'));
+       return new Promise(resolve=>{f.resolve=()=>resolve({getTracks:()=>[{stop:()=>f.stops++}]});});
+     }});
+   });
+   await scan.click();await dialogue.waitFor();
+   await dialogue.getByText('Accès caméra refusé ou indisponible. Autorisez la caméra ou utilisez le code joueur.',{exact:true}).waitFor();
+   assert.ok(await dialogue.getByRole('button',{name:'Saisir le code sans caméra'}).isVisible());
+   const rect=await dialogue.boundingBox();assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=width+1,'Scanner fits narrow viewport');
+   await dialogue.getByRole('button',{name:'Saisir le code sans caméra'}).click();await dialogue.waitFor({state:'detached'});
+   await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Code joueur');
+   await page.evaluate(()=>window.__qrFixture.mode='pending');
+   await scan.click();await dialogue.waitFor();
+   await page.waitForFunction(()=>typeof window.__qrFixture.resolve==='function');
+   await dialogue.getByRole('button',{name:'Fermer',exact:true}).press('Escape');
+   await dialogue.waitFor({state:'detached'});
+   await page.evaluate(()=>window.__qrFixture.resolve());
+   await page.waitForFunction(()=>window.__qrFixture.stops===1);
+   await page.waitForFunction(()=>document.activeElement?.textContent?.includes('Scanner le QR du joueur'));
+   assert.equal(await page.evaluate(()=>window.__qrFixture.calls),2,'Two permission attempts, no hidden reopening');
+   assert.equal(await page.locator('.tourneo-player-scanner video').count(),0,'Closed scanner removes the video');
+   console.log(`Scanner mobile ${width}px : refus caméra, saisie manuelle, Échap, arrêt après autorisation tardive : OK`);
+ }
  await page.getByRole('button',{name:'Continuer vers la communication →',exact:true}).click();
  await page.getByRole('heading',{name:'Communication du tournoi',exact:true}).waitFor();
  await page.waitForFunction(()=>window.scrollY<=5);

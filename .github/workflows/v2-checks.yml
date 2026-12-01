@@ -301,7 +301,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install chromium
-      - name: Tester les transitions, les raccourcis et les drapeaux
+      - name: Tester les transitions, les raccourcis, les drapeaux et le scanner
         env:
           TEST_WIDTHS: '320,390'
           TEST_CREATION_ONLY: '1'

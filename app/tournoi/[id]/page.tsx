@@ -1208,6 +1208,7 @@ export default function TournoiPage() {
         const code = extraireCodeTourneoDepuisQr(codeBrut);
         if (!code){setMessageCodeJoueur("Code Tourneo introuvable.");return false;}
         if(verrouJoueur.current||!modificationParticipantsAutorisee)return false;
+        if(matchsValides.length||matchs.some(m=>[m.score1,m.score2].some(score=>score!=null&&score!==""))){setMessageCodeJoueur("Un résultat a été saisi. Les rencontres sont conservées.");return false;}
         verrouJoueur.current=true;setRechercheJoueur(true);
         const generation=generationSync.current;
         setMessageCodeJoueur("Recherche du joueur…");
@@ -1257,6 +1258,7 @@ export default function TournoiPage() {
     }
     async function ouvrirScanner(event:React.MouseEvent<HTMLButtonElement>){
         if(!modificationParticipantsAutorisee||verrouJoueur.current)return;
+        if(matchsValides.length||matchs.some(m=>[m.score1,m.score2].some(score=>score!=null&&score!==""))){setMessageCodeJoueur("Un résultat a été saisi. Les rencontres sont conservées.");return;}
         scannerDeclencheur.current=event.currentTarget;
         arreterCamera();const session=++sessionScan.current;
         setScannerOuvert(true);setScannerMessage("Ouverture de la caméra…");
