@@ -20,3 +20,20 @@ export function statistiquesTournois(tournois: TournoiStat[]) {
   }
   return { tournois: tournois.length, termines, brouillons, participations, joueursIdentifies: profils.size, matchs, valides, tauxValidation: matchs ? Math.round(valides * 100 / matchs) : 0, sports: [...sports.values()].sort((a,b) => b.tournois - a.tournois || a.sport.localeCompare(b.sport)) };
 }
+
+export function bornesStatistiques(periode:'mois'|'annee',maintenant=new Date()){
+ const dateLocale=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ return {du:dateLocale(new Date(maintenant.getFullYear(),periode==='annee'?0:maintenant.getMonth(),1)),au:dateLocale(maintenant)};
+}
+export function csvStatistiques(lignes:unknown[][]){
+ const cellule=(v:unknown)=>{
+  const texte=String(v??'');
+  // Neutralize formula-like cells, including leading whitespace, in spreadsheet applications.
+  const protege=typeof v!=='number'&&/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(texte)?"'"+texte:texte;
+  return '"'+protege.replaceAll('"','""')+'"';
+ };
+ return '\uFEFF'+lignes.map(l=>l.map(cellule).join(';')).join('\r\n');
+}
+export function avisStatistiques<T extends {tournoi_id:string;note:number}>(avis:T[],ids:Set<string>){
+ return avis.filter(a=>ids.has(a.tournoi_id)&&Number.isFinite(a.note)&&a.note>=1&&a.note<=5);
+}

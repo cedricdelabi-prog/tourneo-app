@@ -1437,3 +1437,12 @@ body .tourneo-profile-shortcuts a{display:flex;align-items:center;justify-conten
 #identite-profil,#compte-usage,#modeles-affiche,#securite-compte{scroll-margin-top:16px}
 .tourneo-profile-identity{margin-bottom:16px}
 @media(max-width:600px){.tourneo-profile-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Statistics: compact date shortcuts, explicit actions and honest loading states. */
+.stats-period-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+body .stats-period-shortcuts button{min-height:44px;border:1px solid #536e89;border-radius:10px;background:#17334b;color:#e5f1fc;font-weight:700;padding:8px 12px}
+body .stats-actions{flex-wrap:wrap;gap:8px}
+body .stats-actions .tourneo-explicit-action{width:auto;min-width:0}
+.stats-freshness{color:#b8cbdc;font-size:13px;margin:8px 0}
+.stats-reviews+.tourneo-explicit-action{margin-top:12px}
+@media(max-width:600px){body .stats-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}body .stats-actions .tourneo-explicit-action{padding:9px 5px!important;font-size:12px}.stats-metric{gap:7px}.stats-review>div{flex-wrap:wrap}}

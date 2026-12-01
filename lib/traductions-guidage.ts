@@ -115,4 +115,11 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Accès rapides du profil": {"en":"Profile shortcuts","nl":"Profielsnelkoppelingen","de":"Profil-Schnellzugriffe"},
   "Mon identité": {"en":"My identity","nl":"Mijn identiteit","de":"Meine Identität"},
   "Impossible de charger votre profil. Réessayez.": {"en":"Unable to load your profile. Try again.","nl":"Je profiel kan niet worden geladen. Probeer opnieuw.","de":"Ihr Profil konnte nicht geladen werden. Versuchen Sie es erneut."},
+  "Ce mois-ci": {"en":"This month","nl":"Deze maand","de":"Diesen Monat"},
+  "Cette année": {"en":"This year","nl":"Dit jaar","de":"Dieses Jahr"},
+  "Toutes les dates": {"en":"All dates","nl":"Alle datums","de":"Alle Zeiträume"},
+  "Voir plus d’avis": {"en":"Show more reviews","nl":"Meer beoordelingen","de":"Weitere Bewertungen"},
+  "Les avis ne sont pas disponibles actuellement.": {"en":"Reviews are currently unavailable.","nl":"Beoordelingen zijn momenteel niet beschikbaar.","de":"Bewertungen sind derzeit nicht verfügbar."},
+  "Note moyenne": {"en":"Average rating","nl":"Gemiddelde beoordeling","de":"Durchschnittliche Bewertung"},
+  "{0} avis reçu(s)": {"en":"{0} review(s) received","nl":"{0} beoordeling(en) ontvangen","de":"{0} Bewertung(en) erhalten"},
 };
