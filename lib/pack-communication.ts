@@ -6,7 +6,7 @@ import {supportsAnimation,lotEquipesAffiche} from '@/lib/affiche-animation';
 import {classementTournoi,rencontresValidees} from '@/lib/resultats';
 import {normaliserOptionsV2,type OptionsV2} from '@/lib/options-v2';
 import {MODES_PRONOSTICS,type EtatPronostics} from '@/lib/pronostics';
-export type ChoixPack={annonces:boolean;animation:boolean;resultats:boolean;pronostics:boolean;partenaires:boolean;impression:boolean;surPlace:boolean;carre?:boolean;lotEquipe?:number};
+export type ChoixPack={annonces:boolean;animation:boolean;resultats:boolean;pronostics:boolean;partenaires:boolean;impression:boolean;surPlace:boolean;carre?:boolean;lotEquipe?:number;diplomes?:boolean};
 export type DonneesPack={equipes:Equipe[];matchs:Match[];matchsValides:number[];formatTournoi:string;optionsV2?:OptionsV2;poules?:{equipes:Pick<Equipe,'id'>[]}[];qualifiesParPoule?:number;cree?:boolean;termine?:boolean};
 export type SupportPack={nom:string;modele:ModeleAffiche;format:FormatAffiche;texte:TexteAffiche;classement:Classement[];officiel:boolean;lien:string;contexte:Partial<ContexteAffiche>;legende:string};
 type Params={donnees:DonneesPack;texte:TexteAffiche;dateReelle:string;maintenant:Date;inscriptions:EtatCampagne|null;pronostics:EtatPronostics|null;liens:{inscriptions:string;resultats:string;pronostics:string};choix:ChoixPack;sponsors:string[];sport:string;supportId?:string;tr:(s:string)=>string;trNombre:(s:string,n:number)=>string;dateFormatee:string;locale:string};
@@ -54,6 +54,7 @@ export function planifierPack(p:Params):SupportPack[]{
   if(recompenses.termine)ajouter('remerciements','resultats','social',liens.resultats,{celebration:'merci',effectif:d.equipes.length},[],true,texte.message,tr('MERCI À TOUS !'));
  }
  if(choix.animation&&choix.lotEquipe){const lot=lotEquipesAffiche(supports,choix.lotEquipe);if(!lot.length)throw new Error('Empty participant batch');lot.forEach((s,i)=>ajouter('participant-lot-'+choix.lotEquipe+'-'+String(i+1).padStart(2,'0'),'animation',choix.carre?'carre':'social',liens.resultats,{animation:s},[],false,texte.message,s.noms[0]));}
+ if(choix.diplomes){const candidats=supports.filter(s=>s.type==='diplome'),lot=choix.lotEquipe||1;const selection=candidats.slice((lot-1)*12,lot*12);selection.forEach((s,i)=>ajouter('diplome-lot-'+lot+'-'+String(i+1).padStart(2,'0'),'animation','A4',liens.resultats,{animation:s},[],true,'',tr('DIPLÔME DE PARTICIPATION')+' : '+s.noms[0]));}
  if(choix.partenaires&&p.sponsors.length)ajouter('partenaires-publication','partenaires','social',liens.resultats,{},[],false,texte.message,tr('Merci à nos partenaires'));
  return liste;
 }
