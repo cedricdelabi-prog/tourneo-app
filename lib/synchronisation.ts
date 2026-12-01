@@ -84,3 +84,11 @@ export function lireCopieLocaleTournoi(stockage:Pick<Storage,'getItem'>,id:strin
  }
  return null;
 }
+
+/** A deleted tournament is confirmed only for the exact owner and revision. */
+export async function supprimerVersionTournoi(client:SupabaseClient,id:string,proprietaire:string,revision:number|null){
+ if(!id||!proprietaire||lireRevision(revision)===null)return false;
+ const r=await client.from('tournois').delete().eq('id',id).eq('user_id',proprietaire).eq('revision',revision).select('id').maybeSingle();
+ if(r.error)throw r.error;
+ return r.data?.id===id;
+}

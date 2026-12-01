@@ -67,3 +67,21 @@ assert.equal(lireCompte(storage,'t','u').attente,false,'Account snapshot takes p
 assert.equal(mem.get('tourneo-v04:t:pending'),'1','Legacy data is preserved');
 assert.match(app,/cleCacheTournoi\(tournoiId \|\| params.id,userId\)/,'Writes are scoped to owner and tournament');
 assert.match(app,/localStorage.setItem\(revisionKey,String\(revisionCloud.current\)\)/,'Migrated pending snapshot has its comparison baseline');
+
+const {supprimerVersionTournoi:supprimer}=moduleSync.exports;
+async function testSuppression(){
+ const calls=[];
+ let reponse={data:{id:'t'},error:null};
+ const client={from(table){calls.push(table);return{delete(){calls.push('delete');return this;},eq(k,v){calls.push([k,v]);return this;},select(v){calls.push(v);return this;},async maybeSingle(){return reponse;}};}};
+ assert.equal(await supprimer(client,'t','u',null),false);
+ assert.equal(calls.length,0);
+ assert.equal(await supprimer(client,'t','u',4),true);
+ assert.deepEqual(calls,['tournois','delete',['id','t'],['user_id','u'],['revision',4],'id']);
+ reponse={data:null,error:null};assert.equal(await supprimer(client,'t','u',4),false);
+ reponse={data:{id:'different'},error:null};assert.equal(await supprimer(client,'t','u',4),false);
+ reponse={data:null,error:new Error('offline')};await assert.rejects(()=>supprimer(client,'t','u',4),/offline/);
+ assert.match(app,/if\(attenteSync.current\|\|envoiSync.current\|\|conflitCloud/,'Pending results prevent deletion');
+ assert.match(app,/if\(!confirme\)throw new Error\("not confirmed"\)/,'No cache deletion without server acknowledgement');
+ assert.match(app,/if\(suppressionIncertaine&&routeChargee===params.id\)return/,'Unconfirmed deletion closes editor without discarding local copy');
+}
+testSuppression().catch(e=>{console.error(e);process.exitCode=1;});

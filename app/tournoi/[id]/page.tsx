@@ -54,7 +54,7 @@ import type { Equipe, Match } from "@/types";
 import { supabase } from "@/lib/supabase";
 import { modifierEquipeEnCours } from "@/lib/modification-equipe";
 import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
-import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, cleCacheTournoi, lireCopieLocaleTournoi, type VersionTournoi } from "@/lib/synchronisation";
+import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, cleCacheTournoi, lireCopieLocaleTournoi, supprimerVersionTournoi, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
 import { normaliserSaisieScore, structureModifiable } from "@/lib/saisie-score";
@@ -270,7 +270,7 @@ export default function TournoiPage() {
         }
         async function initialiser() {
             const generation = ++generationSync.current;
-            setPret(false);setErreurOuverture("");setRouteChargee("");setUserId("");
+            setPret(false);setErreurOuverture("");setRouteChargee("");setUserId("");setSuppressionIncertaine(false);verrouSuppression.current=false;
             let ouvertureAutorisee=false;
             // Read only the requested route, not a tournament ID from the previous render.
             revisionCloud.current = null;
@@ -914,6 +914,8 @@ export default function TournoiPage() {
 
     function continuerCreation(){if(!configurationComplete){choisirEtapeCreation("configuration");return;}choisirEtapeCreation("participants");}
     const [operationTournoi, setOperationTournoi] = useState(false);
+    const verrouSuppression=useRef(false);
+    const [suppressionIncertaine,setSuppressionIncertaine]=useState(false);
     async function preparerSupport(destination: 'inscriptions' | 'affiche' | 'arbitres' | 'photos' | 'pronostics' | 'pronostics/affiche' | 'affiches' | 'tv' = 'inscriptions') {
         if (operationTournoi)
             return;
@@ -1581,20 +1583,38 @@ ${lienPartage}`,
         window.location.href = `/tournoi/${tournoiId}/imprimer`;
     }
     async function supprimerTournoi() {
-        if (!confirm(tr("Supprimer définitivement ce tournoi ?")))
-            return;
-        if (tournoiId) {
-            const { error } = await supabase.from("tournois").delete().eq("id", tournoiId);
-            if (error) {
-                console.error(error);
-                alert(tr("La suppression dans le cloud a échoué."));
-                return;
+        if(verrouSuppression.current||operationTournoi||suppressionIncertaine||!tournoiId||!userId)return;
+        if(attenteSync.current||envoiSync.current||conflitCloud||revisionCloud.current===null){
+            setMessageCloud("Synchronisez vos résultats avant de supprimer ce tournoi.");return;
+        }
+        if(!confirm(trModele("Supprimer définitivement « {0} » ? Les résultats et les liens de partage de ce tournoi seront perdus.",nomTournoi)))return;
+        verrouSuppression.current=true;setOperationTournoi(true);suspendreSync.current=true;
+        const generation=generationSync.current;
+        let confirme=false;
+        try{
+            await fileSynchronisation.current.catch(()=>{});
+            if(generation!==generationSync.current)return;
+            if(attenteSync.current||revisionCloud.current===null)throw new Error("pending");
+            confirme=await supprimerVersionTournoi(supabase,tournoiId,userId,revisionCloud.current);
+            if(generation!==generationSync.current)return;
+            if(!confirme)throw new Error("not confirmed");
+            // Only confirmed deletion allows the current account snapshot to be removed.
+            try{
+                localStorage.removeItem(cacheKey);
+                localStorage.removeItem(pendingKey);
+                localStorage.removeItem(revisionKey);
+            }catch{}
+            window.location.href="/dashboard";
+        }catch{
+            if(generation!==generationSync.current)return;
+            setSuppressionIncertaine(true);
+            setMessageCloud("Suppression non confirmée. Votre copie locale est conservée.");
+        }finally{
+            if(generation===generationSync.current&&!confirme){
+                setOperationTournoi(false);verrouSuppression.current=false;
+                // Keep autosave suspended until the organizer explicitly reloads.
             }
         }
-        localStorage.removeItem(cacheKey);
-        localStorage.removeItem(pendingKey);
-        localStorage.removeItem(revisionKey);
-        window.location.href = "/dashboard";
     }
     function titreJournee(journee: number) {
         const matchsJournee = matchs.filter((match) => match.journee === journee);
@@ -1843,6 +1863,7 @@ ${lienPartage}`,
         synchroniserPalmares();
     }, [pret,routeChargee,params.id,tournoiId, userId, matchs, equipes, formatTournoi, classement, nomTournoi, sport, optionsV2]);
     if(erreurOuverture&&routeChargee===params.id){return <main className="v2-page"><div className="v2-shell"><TourneoNav active="tournoi" primaryLabel={tr("Mes tournois")} primaryHref="/dashboard"/><section className="v2-card"><h1>{tr("Impossible d’ouvrir ce tournoi")}</h1><p role="alert">{tr(erreurOuverture)}</p><p>{tr("Aucune modification n’a été effectuée. Les copies locales existantes sont conservées.")}</p><div className="tourneo-player-quick-links"><button type="button" className="tourneo-explicit-action" onClick={()=>setRevisionOuverture(v=>v+1)}>{tr("Réessayer")}</button><a className="tourneo-explicit-action tourneo-action-secondary" href="/dashboard">{tr("Mes tournois")}</a></div></section></div></main>}
+    if(suppressionIncertaine&&routeChargee===params.id)return <main className="v2-page"><div className="v2-shell"><section className="v2-card"><h1>{tr("Suppression non confirmée")}</h1><p role="alert">{tr("Suppression non confirmée. Votre copie locale est conservée.")}</p><div className="tourneo-player-quick-links"><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={sauvegarderFichier}>{tr("Télécharger ma copie locale")}</button><a className="tourneo-explicit-action tourneo-action-secondary" href="/dashboard">{tr("Mes tournois")}</a><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>window.location.reload()}>{tr("Actualiser")}</button></div></section></div></main>;
     if (!pret||routeChargee!==params.id) {
         return (<main style={styles.page}>
         <div style={styles.loaderCard}>
@@ -2575,7 +2596,8 @@ ${lienPartage}`,
             </div>
 
             <button disabled={!modificationParticipantsAutorisee} style={styles.primaryButton} onClick={recalculerTournoi}>{tr("Enregistrer et recalculer")}</button>
-            <button style={styles.dangerButton} onClick={supprimerTournoi}>{tr("Supprimer ce tournoi")}</button>
+            <button style={styles.dangerButton} disabled={operationTournoi||syncEnAttente||syncEnCours||!!conflitCloud||suppressionIncertaine} onClick={supprimerTournoi}>{tr("Supprimer ce tournoi")}</button>
+            {syncEnAttente&&<p role="status">{tr("Synchronisez vos résultats avant de supprimer ce tournoi.")}</p>}
           </section>)}
 
         {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && poules.length > 0 && onglet === "matchs" && (<section style={styles.card}>
