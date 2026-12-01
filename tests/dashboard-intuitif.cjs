@@ -56,3 +56,10 @@ assert.deepEqual(trier(archives,'nom').map(t=>t.id),['b','a']);
 assert.deepEqual(archives.map(t=>t.id),['a','b']);
 assert.match(dash,/range\(debut,debut\+499\)/,'Dashboard loads all pages');
 assert.match(dash,/premierTournoi\?"Créer mon premier tournoi":"Créer un tournoi"/,'Returning organizer never sees a false first-tournament prompt');
+
+assert.deepEqual(ts.createSourceFile('dashboard.tsx',dash,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX).parseDiagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')),[],'Dashboard JSX parses');
+assert.match(dash,/<\/small>\}\{\(recherche/,'Freshness condition is correctly closed');
+assert.match(dash,/delete\(\)\.eq\("id", id\)\.eq\("user_id",proprietaire\)\.select\("id"\)\.maybeSingle\(\)/,'Deletion requires owner-scoped returned row');
+assert.match(dash,/data\?\.id!==id/,'A zero-row deletion is never reported as success');
+assert.match(dash,/data\?\.id!==t.id\|\|data.nom!==nom/,'Rename must return expected row and name');
+assert.match(dash,/setActualiseA\(Date.now\(\)\);setMessageAction\(""\)/,'An uncertain action unlocks only after confirmed refresh');

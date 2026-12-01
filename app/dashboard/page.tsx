@@ -52,6 +52,7 @@ export default function DashboardPage() {
     const [actualisation,setActualisation]=useState(true);
     const verrou=useRef(false);
     const verrouAction=useRef(false);
+    const compteActif=useRef("");
     const [actionEnCours,setActionEnCours]=useState(false);
     const [messageAction,setMessageAction]=useState("");
     const [copieOuverte,setCopieOuverte]=useState<string|null>(null);
@@ -67,7 +68,8 @@ export default function DashboardPage() {
         void charger();
         const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
             if (event === "SIGNED_OUT" || !session) {
-                try { localStorage.removeItem(CACHE_KEY); } catch { }
+                const precedent=compteActif.current;compteActif.current="";
+                try { localStorage.removeItem(CACHE_KEY);if(precedent)localStorage.removeItem(`tourneo_dashboard_cache:${precedent}`); } catch { }
                 window.location.href = "/login";
             }
         });
@@ -87,6 +89,7 @@ export default function DashboardPage() {
             window.location.href = "/login";
             return;
         }
+        compteActif.current=user.id;
         const cacheKey = `tourneo_dashboard_cache:${user.id}`;
         setCacheCompte(cacheKey);
         try {
@@ -105,10 +108,11 @@ export default function DashboardPage() {
               .eq("user_id",user.id)
               .order("created_at",{ascending:false}).order("id").range(debut,debut+499);
             if(r.error||!Array.isArray(r.data))throw r.error||new Error("liste");
+            if(compteActif.current!==user.id)return;
             nouveauxTournois.push(...r.data as Tournoi[]);
             if(r.data.length<500)break;
         }
-        setTournois(nouveauxTournois);setListeConnue(true);setActualiseA(Date.now());
+        setTournois(nouveauxTournois);setListeConnue(true);setActualiseA(Date.now());setMessageAction("");
         try {
             localStorage.setItem(cacheKey, JSON.stringify(nouveauxTournois));
         }
@@ -126,14 +130,15 @@ export default function DashboardPage() {
         return { matchs, joues, termine, statut:statutTournoiDashboard({cree:t.donnees?.cree,matchs:matchs.length,termine}), progression: matchs.length ? Math.round((joues / matchs.length) * 100) : 0 };
     }
     async function supprimerTournoi(id: string) {
-        if (verrou.current || actualisation || erreurChargement || messageAction) return;
-        if (!confirm(tr("Supprimer définitivement ce tournoi ?")))
+        if (!compteActif.current || verrou.current || actualisation || erreurChargement || messageAction) return;
+        if (!confirm(trModele("Supprimer définitivement « {0} » ? Les résultats et les liens de partage de ce tournoi seront perdus.",tournois.find(t=>t.id===id)?.nom||"Tourneo")))
             return;
         if(verrouAction.current)return;
         verrouAction.current=true;setActionEnCours(true);setMessageAction("");
         try {
-        const { error } = await supabase.from("tournois").delete().eq("id", id);
-        if (error) throw error;
+        const proprietaire=compteActif.current;
+        const { data,error } = await supabase.from("tournois").delete().eq("id", id).eq("user_id",proprietaire).select("id").maybeSingle();
+        if (error || data?.id!==id || compteActif.current!==proprietaire) throw error||new Error("suppression non confirmée");
         setTournois((list) => {
             const next = list.filter((t) => t.id !== id);
             try {
@@ -147,7 +152,7 @@ export default function DashboardPage() {
         finally{verrouAction.current=false;setActionEnCours(false);}
     }
     async function renommerTournoi(t: Tournoi) {
-        if (verrou.current || actualisation || erreurChargement || messageAction) return;
+        if (!compteActif.current || verrou.current || actualisation || erreurChargement || messageAction) return;
         const brut = prompt(tr("Nouveau nom :"), t.nom)?.trim();
         if (!brut || brut === t.nom)
             return;
@@ -155,8 +160,9 @@ export default function DashboardPage() {
         if(verrouAction.current)return;
         verrouAction.current=true;setActionEnCours(true);setMessageAction("");
         try {
-        const { error } = await supabase.from("tournois").update({ nom }).eq("id", t.id);
-        if (error) throw error;
+        const proprietaire=compteActif.current;
+        const { data,error } = await supabase.from("tournois").update({ nom }).eq("id", t.id).eq("user_id",proprietaire).select("id,nom").maybeSingle();
+        if(error||data?.id!==t.id||data.nom!==nom||compteActif.current!==proprietaire)throw error||new Error("renommage non confirmé");
         setTournois((list) => {
             const next = list.map((x) => x.id === t.id ? { ...x, nom } : x);
             try {
@@ -336,7 +342,7 @@ export default function DashboardPage() {
         {actualisation&&!chargement&&<p role="status" style={s.muted}>{tr("Chargement de vos tournois\u2026")}</p>}
         {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" disabled={actualisation} onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 
-        {messageAction&&<div role="alert" style={s.loadWarning}><span>{tr(messageAction)}</span><button className="tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>{setMessageAction("");void charger();}}>{tr("Actualiser")}</button></div>}
+        {messageAction&&<div role="alert" style={s.loadWarning}><span>{tr(messageAction)}</span><button className="tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button></div>}
         <section style={s.metrics} className="dashboard-metrics" aria-label={tr("Filtrer mes tournois")}>
           {([["tous","Tous les tournois",tournois.length],["brouillons","À préparer",stats.brouillons],["encours","En cours",stats.encours],["termines","Terminés",stats.termines]] as const).map(([f,label,n])=><button type="button" key={f} aria-pressed={filtre===f} onClick={()=>setFiltre(f)}><span>{tr(label)}</span><strong>{listeConnue?n:"—"}</strong></button>)}
         </section>
@@ -347,7 +353,7 @@ export default function DashboardPage() {
           <button type="button" className="dashboard-refresh tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button>
         </section>
 
-        <div className="dashboard-results-summary"><p role="status">{listeConnue?trModele("{0} tournoi(s) affiché(s)",resultats.length):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>{(recherche||filtre!=="tous")&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");}}>{tr("Effacer les filtres")}</button>}</div>
+        <div className="dashboard-results-summary"><p role="status">{listeConnue?trModele("{0} tournoi(s) affiché(s)",resultats.length):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>}{(recherche||filtre!=="tous")&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");}}>{tr("Effacer les filtres")}</button>}</div>
         <section style={s.grid} className="dashboard-grid">
           {tournoisTries.filter(t=>idsVisibles.has(t.id)||copiesPreparees.includes(t.id)).map((t) => {
             const e = etats.get(t.id)!;
