@@ -37,13 +37,13 @@ export function blocArena(c:CanvasRenderingContext2D,x:number,y:number,w:number,
 export const LOGO_AFFICHE_TOURNEO=LOGO_OFFICIEL_TOURNEO;
 export const CHARTE_AFFICHE_TOURNEO={nuit:'#07121f',bleu:'#087cfa',turquoise:'#39d5d6'} as const;
 export function peindreMarqueTourneo(c:CanvasRenderingContext2D,logo:HTMLImageElement,x:number,y:number,largeur:number,hauteur:number,slogan:string){
- c.save();blocArena(c,x,y,largeur,hauteur,CHARTE_AFFICHE_TOURNEO.nuit,CHARTE_AFFICHE_TOURNEO.turquoise,5);
- const marge=12,taille=hauteur-2*marge,r=Math.min(taille/logo.width,taille/logo.height);
+ c.save();
+ const marge=7,taille=hauteur-2*marge,r=Math.min(taille/logo.width,taille/logo.height);
  c.drawImage(logo,x+marge+(taille-logo.width*r)/2,y+marge+(taille-logo.height*r)/2,logo.width*r,logo.height*r);
  const tx=x+taille+2*marge+10;
  const espace=largeur-(tx-x)-18;
- c.font='900 38px Arial';c.fillStyle='#fff';c.fillText(NOM_TOURNEO,tx,y+hauteur*.36,espace);
- c.font='bold 24px Arial';c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillText(SITE_TOURNEO+' · '+ACCES_ANDROID_TOURNEO,tx,y+hauteur*.61,espace);
+ c.font='900 42px Arial';c.fillStyle='#fff';c.fillText(NOM_TOURNEO,tx,y+hauteur*.36,espace);
+ c.font='bold 23px Arial';c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillText(SITE_TOURNEO+' · '+ACCES_ANDROID_TOURNEO,tx,y+hauteur*.61,espace);
  c.font='bold 17px Arial';c.fillStyle='#d3e9f6';c.fillText(slogan,tx,y+hauteur*.83,espace);
  c.restore();
 }

@@ -1,6 +1,7 @@
 import {chiffresBilan,type BilanAffiche} from '@/lib/bilan-affiche';
 import type {CelebrationAffiche} from '@/lib/celebration-affiche';
 import {peindreDiplome} from '@/lib/affiche-diplome';
+import {peindreSocialEditorial} from '@/lib/affiche-social-editorial';
 import {peindreCarre} from '@/lib/affiche-carre';
 import type {SupportAnimationAffiche} from '@/lib/affiche-animation';
 import {fondArena,accentArena,blocArena,normaliserStyleAffiche,LOGO_AFFICHE_TOURNEO,peindreMarqueTourneo,type StyleAffiche} from '@/lib/affiche-arena';
@@ -31,6 +32,7 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
  // Keep the story content outside the top and bottom interface overlays.
  if(format==='story')c.translate(0,(hauteur-H)/2);
  if(modele==='animation'&&contexte?.animation?.type==='diplome'&&format!=='carre'){peindreDiplome(c,H,{...texte,date:dateAffiche(texte.date,contexte.locale)},marque,logo,qri,sponsors,tr,contexte);return;}
+ if((format==='social'||format==='story'||format==='carre')&&contexte?.animation?.type!=='diplome'){peindreSocialEditorial(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},modele,classement,officiel,marque,logo,qri,sponsors,tr,contexte,photo);return;}
  if(format==='carre'){peindreCarre(c,{...texte,date:dateAffiche(texte.date,contexte?.locale)},modele,classement,officiel,marque,logo,qri,sponsors,tr,contexte,photo);return;}
  if(modele==='pronostics'){peindreAffichePronostics(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
  peindreMarqueTourneo(c,marque,75,48,760,120,tr('Créez. Jouez. Gagnez.'));
