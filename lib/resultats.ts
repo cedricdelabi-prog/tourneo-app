@@ -19,8 +19,21 @@ export function tournoiEstTermine(format:string,equipes:Equipe[],matchs:Match[],
   if(format==='suisse')return Math.max(...matchs.map(m=>m.journee))>=normaliserOptionsV2(regles).rondes;
   if(format==='elimination'||format==='poulesFinale'){
     const phase=matchs.filter(m=>format==='elimination'||m.id>=100000);
-    const finale=phase.filter(m=>m.journee===Math.max(...phase.map(m=>m.journee)));
-    return finale.length===1&&Number(finale[0].score1)!==Number(finale[0].score2);
+    if(!phase.length||new Set(phase.map(m=>m.id)).size!==phase.length)return false;
+    const tours=[...new Set(phase.map(m=>m.journee))].sort((a,b)=>a-b);
+    const inscrits=new Set(equipes.map(e=>e.id));
+    let attendus:Set<string>|null=format==='elimination'?inscrits:null;
+    for(let i=0;i<tours.length;i++){
+      const tour=phase.filter(m=>m.journee===tours[i]);
+      const ids=tour.flatMap(m=>[m.equipe1Id,m.equipe2Id]);
+      if(i>0&&tours[i]!==tours[i-1]+1)return false;
+      if(new Set(ids).size!==ids.length||ids.some(id=>!inscrits.has(id)))return false;
+      if(attendus&&(ids.length!==attendus.size||ids.some(id=>!attendus!.has(id))))return false;
+      if(tour.some(m=>Number(m.score1)===Number(m.score2)))return false;
+      if(tour.length===1&&i<tours.length-1)return false;
+      attendus=new Set(tour.map(m=>Number(m.score1)>Number(m.score2)?m.equipe1Id:m.equipe2Id));
+    }
+    return attendus?.size===1;
   }
   return true;
 }

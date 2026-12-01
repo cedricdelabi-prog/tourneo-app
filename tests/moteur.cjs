@@ -224,3 +224,20 @@ assert.equal(progressionValidation(1,4,false),25);
 assert.equal(progressionValidation(4,4,true),100);
 assert.match(exportUi,/classementTournoi\(formatTournoi, equipes, matchsConfirmes, optionsV2\)/,'Displayed standings exclude unconfirmed scores');
 assert.match(exportUi,/progressionValidation\(nombreValides,Math.max\(totalMatchsTheorique,matchs.length\),termine\)/,'Header measures validation, not data entry');
+
+// A confirmed knockout tournament must contain a complete, coherent bracket.
+{
+ const participants=['a','b','c','d'].map(id=>({id,nom:id,emoji:'',couleur:''}));
+ const demi1={id:100001,journee:1,equipe1Id:'a',equipe2Id:'b',score1:'2',score2:'0'};
+ const demi2={id:100002,journee:1,equipe1Id:'c',equipe2Id:'d',score1:'1',score2:'0'};
+ const finale={id:100003,journee:2,equipe1Id:'a',equipe2Id:'c',score1:'0',score2:'1'};
+ const complet=[demi1,demi2,finale],valides=complet.map(m=>m.id);
+ assert.equal(tournoiEstTermine('elimination',participants,[demi1],undefined,[demi1.id]),false,'A partial first round is not a final');
+ assert.equal(tournoiEstTermine('elimination',participants,complet,undefined,valides),true);
+ assert.equal(tournoiEstTermine('elimination',participants,complet,undefined,valides.slice(0,2)),false);
+ assert.equal(tournoiEstTermine('elimination',participants,[demi1,demi2,{...finale,equipe2Id:'d'}],undefined,valides),false,'A loser cannot advance');
+ assert.equal(tournoiEstTermine('elimination',participants,[demi1,{...demi2,score1:'0'},finale],undefined,valides),false,'No draw in a knockout round');
+ assert.equal(tournoiEstTermine('elimination',participants,[demi1,demi2,{...finale,journee:3}],undefined,valides),false,'No missing round');
+ assert.equal(tournoiEstTermine('poulesFinale',participants,[{...demi1,id:1},finale],undefined,[1,finale.id]),true,'Two qualified teams may play a single final');
+ console.log('Validation des tableaux éliminatoires : OK');
+}
