@@ -21,7 +21,7 @@ assert.equal(priorite(liste.filter(t=>t.statut!=='en_cours'),t=>t.statut).id,'br
 assert.equal(priorite(liste.filter(t=>t.statut==='termine'),t=>t.statut),null);
 assert.equal(priorite([],t=>t.statut),null);
 const dash=fs.readFileSync('app/dashboard/page.tsx','utf8');
-assert.match(dash,/e\.statut!=='termine'/,'Drafts appear in the À suivre filter');
+assert.match(dash,/correspondFiltreDashboard\(e.statut,filtre\)/,'Dashboard uses distinct status filters');
 assert.match(dash,/aria-pressed=\{filtre===f\}/,'Filters expose their selected state');
 assert.match(dash,/aria-label=\{tr\("Rechercher un tournoi"\)\}/,'Search input is named');
 assert.match(dash,/prochain\?actionTournoiDashboard/,'Primary action resumes a tournament');
@@ -42,3 +42,17 @@ assert.match(dash,/mots\.every\(mot=>index\.includes\(mot\)\)/,'Multiword search
 assert.match(dash,/hidden=\{copieOuverte!==t.id\}/,'Closing a copy panel preserves its pending operation');
 assert.match(dash,/idsVisibles\.has\(t.id\)\|\|copiesPreparees.includes\(t.id\)/,'Filtering cannot discard an in-flight copy');
 assert.match(dash,/\|\| messageAction\) return/,'Unconfirmed mutations require a refresh before retry');
+
+const {correspondFiltreDashboard:filtrer,trierTournoisDashboard:trier}=mod.exports;
+assert.equal(filtrer('brouillon','brouillons'),true);
+assert.equal(filtrer('brouillon','encours'),false);
+assert.equal(filtrer('en_cours','encours'),true);
+assert.equal(filtrer('termine','termines'),true);
+assert.equal(filtrer('termine','tous'),true);
+const archives=[{id:'a',nom:'Équipe 10',created_at:'2026-01-01'},{id:'b',nom:'Équipe 2',created_at:'2026-02-01'}];
+assert.deepEqual(trier(archives,'recent').map(t=>t.id),['b','a']);
+assert.deepEqual(trier(archives,'ancien').map(t=>t.id),['a','b']);
+assert.deepEqual(trier(archives,'nom').map(t=>t.id),['b','a']);
+assert.deepEqual(archives.map(t=>t.id),['a','b']);
+assert.match(dash,/range\(debut,debut\+499\)/,'Dashboard loads all pages');
+assert.match(dash,/premierTournoi\?"Créer mon premier tournoi":"Créer un tournoi"/,'Returning organizer never sees a false first-tournament prompt');

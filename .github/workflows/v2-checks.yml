@@ -323,3 +323,8 @@ jobs:
           TEST_WIDTHS: '320,390'
           TEST_STATS_ONLY: '1'
         run: node tests/experience-browser.cjs
+      - name: Tester les filtres du tableau de bord sur mobile
+        env:
+          TEST_WIDTHS: '320,390'
+          TEST_DASHBOARD_ONLY: '1'
+        run: node tests/experience-browser.cjs

@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
 import ProchaineEdition from "@/components/ProchaineEdition";
 import Link from "next/link";
-import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard} from "@/lib/dashboard-intuitif";
+import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard,correspondFiltreDashboard,trierTournoisDashboard,type FiltreDashboard,type TriDashboard} from "@/lib/dashboard-intuitif";
 import { tournoiEstTermine } from "@/lib/resultats";
 import { normaliserOptionsV2, type OptionsV2 } from "@/lib/options-v2";
 import type { Equipe, Match as MatchTournoi } from "@/types";
@@ -41,7 +41,10 @@ export default function DashboardPage() {
     const langue=useLangue();
     const [tournois, setTournois] = useState<Tournoi[]>([]);
     const [recherche, setRecherche] = useState("");
-    const [filtre, setFiltre] = useState<"tous" | "encours" | "termines">("tous");
+    const [filtre, setFiltre] = useState<FiltreDashboard>("tous");
+    const [tri,setTri]=useState<TriDashboard>("recent");
+    const [listeConnue,setListeConnue]=useState(false);
+    const [actualiseA,setActualiseA]=useState<number|null>(null);
     const [chargement, setChargement] = useState(true);
     const [erreurChargement, setErreurChargement] = useState("");
     const [menuOuvert, setMenuOuvert] = useState<string | null>(null);
@@ -74,7 +77,7 @@ export default function DashboardPage() {
     }, []);
     async function charger() {
         if(verrou.current||verrouAction.current)return;
-        verrou.current=true;setActualisation(true);setErreurChargement("");
+        verrou.current=true;setActualisation(true);setErreurChargement("");setActualiseA(null);
         try {
         const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if(sessionError)throw sessionError;
@@ -89,24 +92,23 @@ export default function DashboardPage() {
         try {
             const cached = JSON.parse(localStorage.getItem(cacheKey) || "null");
             if (Array.isArray(cached)) {
-                setTournois(cached);
+                setTournois(cached);setListeConnue(true);
                 setChargement(false);
             }
         }
         catch { }
-        const { data, error } = await supabase
-            .from("tournois")
-            .select("id, nom, sport, created_at, donnees")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false });
-        if (error) {
-            console.error("Erreur chargement tournois :", error.message);
-            setErreurChargement("Impossible d’actualiser les tournois. Si une ancienne liste apparaît, elle peut ne pas être à jour.");
-            setChargement(false);
-            return;
+        // A complete, account-scoped list; never present a partial page as the full archive.
+        const nouveauxTournois:Tournoi[]=[];
+        for(let debut=0;;debut+=500){
+            const r=await supabase.from("tournois")
+              .select("id, nom, sport, created_at, donnees")
+              .eq("user_id",user.id)
+              .order("created_at",{ascending:false}).order("id").range(debut,debut+499);
+            if(r.error||!Array.isArray(r.data))throw r.error||new Error("liste");
+            nouveauxTournois.push(...r.data as Tournoi[]);
+            if(r.data.length<500)break;
         }
-        const nouveauxTournois = (data ?? []) as Tournoi[];
-        setTournois(nouveauxTournois);
+        setTournois(nouveauxTournois);setListeConnue(true);setActualiseA(Date.now());
         try {
             localStorage.setItem(cacheKey, JSON.stringify(nouveauxTournois));
         }
@@ -189,17 +191,19 @@ export default function DashboardPage() {
     const prochain=useMemo(()=>choisirTournoiAReprendre(tournois,t=>etats.get(t.id)!.statut),[tournois,etats]);
     const resumeProchain=prochain?etats.get(prochain.id):null;
     const normaliserRecherche=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    const tournoisTries=useMemo(()=>trierTournoisDashboard(tournois,tri,localeFormat()),[tournois,tri,langue]);
     const resultats = useMemo(() => {
         const mots=normaliserRecherche(recherche).split(/\s+/).filter(Boolean);
-        return tournois.filter((t) => {
+        return tournoisTries.filter((t) => {
             const e = etats.get(t.id)!;
             const index=normaliserRecherche(`${t.nom} ${tr(SPORT[t.sport??"multisport"]??t.sport??"")} ${tr(FORMAT[t.donnees?.formatTournoi??"complet"]??"")}`);
             const rechercheOk=mots.every(mot=>index.includes(mot));
-            const filtreOk = filtre === "tous" || (filtre === "termines" ? e.statut==='termine' : e.statut!=='termine');
+            const filtreOk = correspondFiltreDashboard(e.statut,filtre);
             return rechercheOk && filtreOk;
         });
-    }, [tournois, recherche, filtre, etats, langue]);
+    }, [tournoisTries, recherche, filtre, etats, langue]);
     const idsVisibles=useMemo(()=>new Set(resultats.map(t=>t.id)),[resultats]);
+    const premierTournoi=listeConnue&&!actualisation&&!erreurChargement&&tournois.length===0;
     if (chargement)
         return <main style={s.page}><div style={s.loader}>{tr("Chargement de vos tournois\u2026")}</div></main>;
     return (<main style={s.page} onClick={() => menuOuvert && setMenuOuvert(null)}>
@@ -240,7 +244,7 @@ export default function DashboardPage() {
               margin: 10px 0 !important;
             }
 
-            .dashboard-metrics > div {
+            .dashboard-metrics > button {
               padding: 13px 14px !important;
               border-radius: 16px !important;
               background: rgba(255,255,255,.035) !important;
@@ -312,17 +316,17 @@ export default function DashboardPage() {
 
         <TourneoNav active="dashboard" onLogout={logout} primaryLabel={tr("Créer un tournoi")} primaryHref="/tournoi/nouveau"/>
 
-        <section style={s.createHero} className="dashboard-create-hero" aria-label={tr(prochain?"Continuer votre tournoi":"Créer votre premier tournoi")}>
+        <section style={s.createHero} className="dashboard-create-hero" aria-label={tr(prochain?"Continuer votre tournoi":premierTournoi?"Créer votre premier tournoi":"Créer un tournoi")}>
           <div>
             <span style={s.eyebrow}>{tr(prochain?"Votre prochaine étape":"Démarrer simplement")}</span>
-            <h1 style={s.title}>{tr(prochain?"Reprenez là où vous en êtes.":"Organisez votre premier tournoi.")}</h1>
+            <h1 style={s.title}>{tr(prochain?"Reprenez là où vous en êtes.":premierTournoi?"Organisez votre premier tournoi.":"Organisez un nouveau tournoi.")}</h1>
             <p style={s.muted}>{prochain
               ? <>{tr(prochain.nom)} · {tr(resumeProchain?.statut==='brouillon'?"En préparation : ajoutez les participants, puis lancez votre tournoi.":"En cours : suivez les matchs, saisissez les scores et partagez les résultats.")}</>
               : tr("1. Choisissez votre sport. 2. Ajoutez les participants. 3. Lancez et partagez les matchs.")}</p>
           </div>
           <div style={s.heroActions} className="dashboard-hero-actions">
             <button className="dashboard-big-create" style={s.bigCreate} onClick={() => (window.location.href = prochain?`/tournoi/${prochain.id}`:"/tournoi/nouveau")}>
-              {tr(prochain?actionTournoiDashboard(resumeProchain!.statut,resumeProchain!.joues,resumeProchain!.matchs.length):"Créer mon premier tournoi")} →
+              {tr(prochain?actionTournoiDashboard(resumeProchain!.statut,resumeProchain!.joues,resumeProchain!.matchs.length):premierTournoi?"Créer mon premier tournoi":"Créer un tournoi")} →
             </button>
             {prochain&&<Link className="dashboard-hero-secondary" href="/tournoi/nouveau" style={s.heroSecondary}>{tr("Créer un autre tournoi")}</Link>}
             <Link className="dashboard-hero-secondary" href="/aide" style={s.heroHelp}>{tr("Comment ça marche ?")}</Link>
@@ -333,25 +337,19 @@ export default function DashboardPage() {
         {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" disabled={actualisation} onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 
         {messageAction&&<div role="alert" style={s.loadWarning}><span>{tr(messageAction)}</span><button className="tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>{setMessageAction("");void charger();}}>{tr("Actualiser")}</button></div>}
-        <section style={s.metrics} className="dashboard-metrics">
-          <div><span>{tr("Tournois")}</span><strong>{tournois.length}</strong></div>
-          <div><span>{tr("À préparer")}</span><strong>{stats.brouillons}</strong></div>
-          <div><span>{tr("En cours")}</span><strong>{stats.encours}</strong></div>
-          <div><span>{tr("Terminés")}</span><strong>{stats.termines}</strong></div>
+        <section style={s.metrics} className="dashboard-metrics" aria-label={tr("Filtrer mes tournois")}>
+          {([["tous","Tous les tournois",tournois.length],["brouillons","À préparer",stats.brouillons],["encours","En cours",stats.encours],["termines","Terminés",stats.termines]] as const).map(([f,label,n])=><button type="button" key={f} aria-pressed={filtre===f} onClick={()=>setFiltre(f)}><span>{tr(label)}</span><strong>{listeConnue?n:"—"}</strong></button>)}
         </section>
 
         <section style={s.toolbar} className="dashboard-toolbar">
           <input type="search" aria-label={tr("Rechercher un tournoi")} style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
-          <div style={s.filters}>
-            {(["tous", "encours", "termines"] as const).map((f) => (<button key={f} type="button" aria-pressed={filtre===f} onClick={() => setFiltre(f)} style={{ ...s.filter, ...(filtre === f ? s.filterActive : {}) }}>
-                {f === "tous" ? tr("Tous") : f === "encours" ? tr("À suivre") : tr("Terminés")}
-              </button>))}
-          </div>
+          <label className="dashboard-sort">{tr("Trier les tournois")}<select value={tri} onChange={e=>setTri(e.target.value as TriDashboard)}><option value="recent">{tr("Les plus récents")}</option><option value="ancien">{tr("Les plus anciens")}</option><option value="nom">{tr("Nom A–Z")}</option></select></label>
+          <button type="button" className="dashboard-refresh tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button>
         </section>
 
-        <div className="dashboard-results-summary"><p role="status">{trModele("{0} tournoi(s) affiché(s)",resultats.length)}</p>{(recherche||filtre!=="tous")&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");}}>{tr("Effacer les filtres")}</button>}</div>
+        <div className="dashboard-results-summary"><p role="status">{listeConnue?trModele("{0} tournoi(s) affiché(s)",resultats.length):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>{(recherche||filtre!=="tous")&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");}}>{tr("Effacer les filtres")}</button>}</div>
         <section style={s.grid} className="dashboard-grid">
-          {tournois.filter(t=>idsVisibles.has(t.id)||copiesPreparees.includes(t.id)).map((t) => {
+          {tournoisTries.filter(t=>idsVisibles.has(t.id)||copiesPreparees.includes(t.id)).map((t) => {
             const e = etats.get(t.id)!;
             const format = t.donnees?.formatTournoi ?? "complet";
             return (<article key={t.id} hidden={!idsVisibles.has(t.id)} style={{ ...s.card, ...(e.termine ? s.cardFinished : {}) }}>

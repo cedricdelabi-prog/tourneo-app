@@ -129,4 +129,10 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "4–5 étoiles": {"en":"4–5 stars","nl":"4–5 sterren","de":"4–5 Sterne"},
   "1–3 étoiles": {"en":"1–3 stars","nl":"1–3 sterren","de":"1–3 Sterne"},
   "Aucun avis pour ce filtre.": {"en":"No reviews match this filter.","nl":"Geen beoordelingen voor dit filter.","de":"Keine Bewertungen für diesen Filter."},
+  "Tous les tournois": {"en":"All tournaments","nl":"Alle toernooien","de":"Alle Turniere"},
+  "Organisez un nouveau tournoi.": {"en":"Organize a new tournament.","nl":"Organiseer een nieuw toernooi.","de":"Organisieren Sie ein neues Turnier."},
+  "Trier les tournois": {"en":"Sort tournaments","nl":"Toernooien sorteren","de":"Turniere sortieren"},
+  "Les plus récents": {"en":"Newest first","nl":"Nieuwste eerst","de":"Neueste zuerst"},
+  "Les plus anciens": {"en":"Oldest first","nl":"Oudste eerst","de":"Älteste zuerst"},
+  "Nom A–Z": {"en":"Name A–Z","nl":"Naam A–Z","de":"Name A–Z"},
 };

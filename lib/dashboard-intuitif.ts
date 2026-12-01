@@ -1,6 +1,6 @@
 /**
  * Un tableau de bord doit d'abord proposer de reprendre le travail.
- * Les brouillons sont inclus dans "À suivre" et jamais classés comme terminés.
+ * Les brouillons sont distingués des tournois en cours et jamais classés comme terminés.
  */
 export type StatutTournoiDashboard = 'brouillon'|'en_cours'|'termine';
 export function statutTournoiDashboard(data:{cree?:boolean;matchs:number;termine:boolean}):StatutTournoiDashboard{
@@ -22,4 +22,14 @@ export function choisirTournoiAReprendre<T extends {created_at:string}>(
   (Number.isFinite(Date.parse(b.created_at))?Date.parse(b.created_at):0)-
   (Number.isFinite(Date.parse(a.created_at))?Date.parse(a.created_at):0)
  )[0]??null;
+}
+
+export type FiltreDashboard='tous'|'brouillons'|'encours'|'termines';
+export function correspondFiltreDashboard(statut:StatutTournoiDashboard,filtre:FiltreDashboard){
+ return filtre==='tous'||statut===(filtre==='brouillons'?'brouillon':filtre==='encours'?'en_cours':'termine');
+}
+export type TriDashboard='recent'|'ancien'|'nom';
+export function trierTournoisDashboard<T extends {created_at:string;nom:string;id:string}>(liste:readonly T[],tri:TriDashboard,locale='fr'){
+ const date=(v:string)=>Number.isFinite(Date.parse(v))?Date.parse(v):0;
+ return [...liste].sort((a,b)=>(tri==='nom'?a.nom.localeCompare(b.nom,locale,{sensitivity:'base',numeric:true}):tri==='ancien'?date(a.created_at)-date(b.created_at):date(b.created_at)-date(a.created_at))||a.id.localeCompare(b.id));
 }
