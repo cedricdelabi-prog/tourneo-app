@@ -1,5 +1,18 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Affiche de célébration": {en:"Celebration poster",nl:"Feestposter",de:"Siegerplakat"},
+  "Type de célébration": {en:"Celebration type",nl:"Type viering",de:"Art der Ehrung"},
+  "Affiche champion": {en:"Champion poster",nl:"Kampioensposter",de:"Siegerplakat"},
+  "Affiche podium": {en:"Podium poster",nl:"Podiumposter",de:"Podiumsplakat"},
+  "Affiche des finalistes": {en:"Finalists poster",nl:"Finalistenposter",de:"Finalistenplakat"},
+  "Remerciements": {en:"Thank you",nl:"Bedankt",de:"Danksagung"},
+  "CHAMPION": {en:"CHAMPION",nl:"KAMPIOEN",de:"CHAMPION"},
+  "FINALISTES": {en:"FINALISTS",nl:"FINALISTEN",de:"FINALISTEN"},
+  "PODIUM": {en:"PODIUM",nl:"PODIUM",de:"SIEGERTREPPE"},
+  "MERCI À TOUS !": {en:"THANK YOU ALL!",nl:"BEDANKT ALLEMAAL!",de:"DANKE AN ALLE!"},
+  "Célébration indisponible": {en:"Celebration unavailable",nl:"Viering niet beschikbaar",de:"Ehrung nicht verfügbar"},
+  "Célébration indisponible : les récompenses ne sont pas encore confirmées ou ce format ne départage pas ces places.": {en:"Celebration unavailable: awards are not yet confirmed or this format does not determine these places.",nl:"Viering niet beschikbaar: prijzen zijn nog niet bevestigd of dit format bepaalt deze plaatsen niet.",de:"Ehrung nicht verfügbar: Die Platzierungen sind noch nicht bestätigt oder werden in diesem Format nicht ermittelt."},
+  "Seuls les deux finalistes sont affichés : aucune troisième place n’est attribuée sans départage.": {en:"Only the two finalists are shown: no third place is assigned without a tiebreak.",nl:"Alleen de twee finalisten worden getoond: zonder beslissende wedstrijd wordt geen derde plaats toegekend.",de:"Nur die beiden Finalisten werden gezeigt: Ohne Entscheidung wird kein dritter Platz vergeben."},
   "Campagne de communication": {en:"Communication campaign",nl:"Communicatiecampagne",de:"Kommunikationskampagne"},
   "Message de campagne": {en:"Campaign message",nl:"Campagneboodschap",de:"Kampagnenbotschaft"},
   "Annonce classique": {en:"Standard announcement",nl:"Standaardaankondiging",de:"Standardankündigung"},

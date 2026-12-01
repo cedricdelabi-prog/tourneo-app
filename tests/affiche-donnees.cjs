@@ -11,6 +11,17 @@ assert.deepEqual(campagneDisponible('places','',maintenant,etat,true),{cle:'Plus
 assert.deepEqual(campagneDisponible('places','',maintenant,{...etat,occupees:31},true),{cle:'Dernière place disponible'});
 for(const e of [null,{...etat,occupees:32},{...etat,occupees:10},{...etat,ouvert:false},{...etat,demarre:true},{...etat,verifieA:etat.verifieA-61000},{...etat,echeance:'2026-11-30T14:00'}])assert.equal(campagneDisponible('places','',maintenant,e,true),null);
 assert.equal(campagneDisponible('ouverture','',maintenant,etat,false),null);assert.equal(normaliserCampagne('fake'),'standard');
+const {recompensesAffiche,normaliserCelebration}=load('lib/celebration-affiche.ts');
+const joueurs=['a','b','c','d'].map(id=>({id,nom:id,emoji:'',couleur:'#fff'}));
+const m=(id,journee,equipe1Id,equipe2Id,score1='2',score2='0')=>({id,journee,equipe1Id,equipe2Id,score1,score2});
+const coupe=[m(1,1,'a','b'),m(2,1,'c','d'),m(3,2,'c','a')];
+const finale=recompensesAffiche('elimination',joueurs,coupe,[1,2,3]);assert.equal(finale.champion.equipe.id,'c');assert.deepEqual(finale.finalistes.map(l=>l.equipe.id),['c','a']);assert.equal(finale.podium.length,0);
+assert.equal(recompensesAffiche('elimination',joueurs,coupe,[1,2]).termine,false);
+assert.equal(recompensesAffiche('complet',joueurs,[m(1,1,'a','b')],[1]).termine,false);
+const ligue=[m(1,1,'a','b'),m(2,1,'c','d'),m(3,2,'a','c'),m(4,2,'b','d'),m(5,3,'a','d'),m(6,3,'b','c')];
+assert.deepEqual(recompensesAffiche('complet',joueurs,ligue,[1,2,3,4,5,6]).podium.map(l=>l.equipe.id),['a','b','c']);
+const egalites=ligue.map(x=>({...x,score1:'1',score2:'1'}));assert.equal(recompensesAffiche('complet',joueurs,egalites,[1,2,3,4,5,6]).champion,null);
+assert.equal(normaliserCelebration('fake'),'standard');
 const poster=fs.readFileSync('lib/affiche.ts','utf8');
 const {FORMATS_AFFICHE}=load('lib/affiche.ts'),{STYLES_AFFICHE,normaliserStyleAffiche,accentArena}=load('lib/affiche-arena.ts');
 assert.deepEqual(FORMATS_AFFICHE.story,[1080,1920]);assert.equal(Object.keys(STYLES_AFFICHE).length,6);assert.equal(normaliserStyleAffiche('unknown'),'arena');assert.equal(normaliserStyleAffiche('__proto__'),'arena');assert.equal(normaliserStyleAffiche('esport'),'esport');assert.equal(new Set(Object.keys(STYLES_AFFICHE).map(s=>accentArena('inscriptions',s))).size,6);
