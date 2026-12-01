@@ -2,8 +2,8 @@ import type {Equipe,Match,Classement} from '@/types';
 import {classementTournoi,tournoiEstTermine,rencontresValidees} from '@/lib/resultats';
 import {normaliserOptionsV2,type OptionsV2} from '@/lib/options-v2';
 import {defaitesParcours} from '@/lib/parcours';
-export type CelebrationAffiche='standard'|'champion'|'podium'|'merci';
-export function normaliserCelebration(v:unknown):CelebrationAffiche{return v==='champion'||v==='podium'||v==='merci'?v:'standard';}
+export type CelebrationAffiche='standard'|'champion'|'podium'|'merci'|'bilan';
+export function normaliserCelebration(v:unknown):CelebrationAffiche{return v==='champion'||v==='podium'||v==='merci'||v==='bilan'?v:'standard';}
 type Groupe={equipes:Pick<Equipe,'id'>[]};
 function pairesCompletes(ids:string[],matchs:Match[],repetitions:number){
  const counts=new Map<string,number>(),inscrits=new Set(ids);

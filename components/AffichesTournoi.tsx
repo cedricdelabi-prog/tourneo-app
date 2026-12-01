@@ -18,6 +18,7 @@ export default function AffichesTournoi({id}:{id:string}){
  [base+'/tv','Écran TV','Résultats, appels et pauses sur un deuxième écran.']]},
  {titre:'Après le tournoi',description:'Récompenser les participants et partager le bilan.',cartes:[
  [affiche+'?modele=resultats&format=A4','Présenter les résultats','Classement et remerciements'],
+ [affiche+'?modele=resultats&format=carre&celebration=bilan','Bilan en chiffres','Rencontres et scores validés'],
  [affiche+'?modele=resultats&format=story&celebration=champion','Affiche champion','Affiche de célébration'],
  [affiche+'?modele=resultats&format=social&celebration=podium','Affiche podium','Affiche de célébration'],
  [affiche+'?modele=resultats&format=social&celebration=merci','Remerciements','Affiche de célébration'],

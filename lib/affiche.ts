@@ -1,3 +1,4 @@
+import {chiffresBilan,type BilanAffiche} from '@/lib/bilan-affiche';
 import type {CelebrationAffiche} from '@/lib/celebration-affiche';
 import {peindreDiplome} from '@/lib/affiche-diplome';
 import {peindreCarre} from '@/lib/affiche-carre';
@@ -13,7 +14,7 @@ export type ModeleAffiche='inscriptions'|'resultats'|'pronostics'|'animation'|'p
 export type FormatAffiche='A4'|'A3'|'social'|'story'|'carre'|'flyersA6';
 export const FORMATS_AFFICHE={A4:[2480,3508],A3:[3508,4961],social:[1080,1350],story:[1080,1920],carre:[1080,1080],flyersA6:[2480,3508]}as const;
 export type TexteAffiche={titre:string;date:string;lieu:string;message:string;logo:string;organisateur?:string};
-export type ContexteAffiche={sport:string;libelleSport:string;illustration:boolean;imageSport?:string;capacite?:number;terrains?:number;locale?:string;sponsors?:string[];liens?:{principal:string;photos?:string};cloturePronostics?:string;sansCompte?:boolean;style?:StyleAffiche;campagne?:string;celebration?:CelebrationAffiche;finalistes?:boolean;effectif?:number;animation?:SupportAnimationAffiche;animationDetail?:string;imageParticipant?:string};
+export type ContexteAffiche={sport:string;libelleSport:string;illustration:boolean;imageSport?:string;capacite?:number;terrains?:number;locale?:string;sponsors?:string[];liens?:{principal:string;photos?:string};cloturePronostics?:string;sansCompte?:boolean;style?:StyleAffiche;campagne?:string;celebration?:CelebrationAffiche;finalistes?:boolean;effectif?:number;animation?:SupportAnimationAffiche;animationDetail?:string;imageParticipant?:string;accentClub?:string;bilan?:BilanAffiche};
 const borne=(v:unknown,max=180)=>typeof v==='string'?v.slice(0,max):'';
 export function texteDepuisTournoi(nom:string,donnees:Record<string,unknown>,structure=''):TexteAffiche{const o=(donnees.optionsV2||{})as Record<string,unknown>;return{titre:borne(nom,150),date:borne(o.depart||donnees.date,100),lieu:borne(o.lieu||donnees.lieu||donnees.adresse),organisateur:borne(o.organisateur||donnees.organisateur||structure,150),message:normaliserIdentiteAffiche(o.identiteAffiche).message,logo:normaliserIdentiteAffiche(o.identiteAffiche).logo};}
 export function appliquerPersonnalisation(base:TexteAffiche,ancien:unknown):TexteAffiche{if(!ancien||typeof ancien!=='object')return base;const a=ancien as Record<string,unknown>,modifs=(a.version===2?a.modifications:a)as Record<string,unknown>;if(!modifs||typeof modifs!=='object')return base;const copie={...base};for(const k of Object.keys(base)as(keyof TexteAffiche)[]){const v=modifs[k];if(typeof v==='string'&&v.length<=(k==='logo'?3000000:300)&&(a.version===2||v.trim())){if(k==='logo'&&v&&!/^data:image\/(png|jpeg|webp);base64,/.test(v))continue;copie[k]=v;}}return copie;}
@@ -26,7 +27,7 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
  const imageChoisie=modele==='animation'&&contexte?.animation?.type==='equipe'?contexte.imageParticipant:contexte?.imageSport;
  const [marque,logo,qri,sponsors,photo]=await Promise.all([image(LOGO_AFFICHE_TOURNEO),texte.logo?image(texte.logo):null,qr?image(qr):null,Promise.all((contexte?.sponsors||[]).slice(0,6).map(image)),contexte?.illustration!==false&&lireVisuelAffiche(imageChoisie)?image(imageChoisie!):null]);
  if(format==='flyersA6'){peindreFlyersA6(canvas,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
- const style=normaliserStyleAffiche(contexte?.style),accent=accentArena(modele,style);fondArena(c,1240,hauteur,modele,style);
+ const style=normaliserStyleAffiche(contexte?.style),accent=accentArena(modele,style,contexte?.accentClub);fondArena(c,1240,hauteur,modele,style,contexte?.accentClub);
  // Keep the story content outside the top and bottom interface overlays.
  if(format==='story')c.translate(0,(hauteur-H)/2);
  if(modele==='animation'&&contexte?.animation?.type==='diplome'&&format!=='carre'){peindreDiplome(c,H,{...texte,date:dateAffiche(texte.date,contexte.locale)},marque,logo,qri,sponsors,tr,contexte);return;}
@@ -35,9 +36,9 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
  peindreMarqueTourneo(c,marque,75,48,760,120,tr('Créez. Jouez. Gagnez.'));
  if(logo){const r=Math.min(130/logo.width,100/logo.height);c.fillStyle='#fff';c.fillRect(1000,52,165,110);c.drawImage(logo,1082-logo.width*r/2,107-logo.height*r/2,logo.width*r,logo.height*r);}
  function lignes(s:string,x:number,y:number,size:number,largeur:number,max=2,couleur='#fff',gras=true){c.font=`${gras?'bold':'normal'} ${size}px Arial`;c.fillStyle=couleur;let mot='',tab:string[]=[];for(const m of s.trim().split(/\s+/)){if(c.measureText(mot?mot+' '+m:m).width>largeur&&mot){tab.push(mot);mot=m;}else mot=mot?mot+' '+m:m;}if(mot)tab.push(mot);tab.slice(0,max).forEach((l,i)=>{if(i===max-1&&tab.length>max)l+='…';while(l.length>1&&c.measureText(l).width>largeur)l=l.slice(0,-2)+'…';c.fillText(l,x,y+i*(size+12));});return y+Math.min(max,tab.length)*(size+12);}
- const celebration=modele==='resultats'&&officiel?contexte?.celebration||'standard':'standard';
+ const celebration=modele==='resultats'&&(officiel||contexte?.celebration==='bilan')?contexte?.celebration||'standard':'standard';
  const titreAnimation=modele==='partenaires'?tr('NOS PARTENAIRES'):modele==='animation'?tr(contexte?.animation?.type==='score'?'SCORE VALIDÉ':contexte?.animation?.type==='rencontre'?'PROCHAINE RENCONTRE':'PRÉSENTATION PARTICIPANT'):'';
- const titreCelebration=celebration==='champion'?tr('CHAMPION'):celebration==='podium'?tr(contexte?.finalistes?'FINALISTES':'PODIUM'):celebration==='merci'?tr('MERCI À TOUS !'):'';
+ const titreCelebration=celebration==='bilan'?tr(officiel?'BILAN DU TOURNOI':'BILAN PROVISOIRE'):celebration==='champion'?tr('CHAMPION'):celebration==='podium'?tr(contexte?.finalistes?'FINALISTES':'PODIUM'):celebration==='merci'?tr('MERCI À TOUS !'):'';
  blocArena(c,75,190,1090,54,'#ffffff0d',accent,4);lignes(titreAnimation||titreCelebration||(modele==='inscriptions'&&contexte?.campagne?contexte.campagne.toLocaleUpperCase(contexte.locale):tr(modele==='inscriptions'?'TOURNOI · INSCRIPTIONS':'TOURNOI · RÉSULTATS')),98,226,contexte?.campagne?32:25,1030,1,accent);
  // The event name is the headline, the sport is supporting information.
  let y=lignes(texte.titre||contexte?.libelleSport||'',75,326,texte.titre.length>75?54:72,1090,2);
@@ -59,7 +60,10 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
   lignes(texte.message||tr('À vous de jouer !'),75,bas-35,34,1090,2,accent);
  }else if(celebration!=='standard'){
   const haut=y+5,disponible=bas-haut-32;
-  if(celebration==='champion'&&classement[0]){
+  if(celebration==='bilan'&&contexte?.bilan){
+   const chiffres=chiffresBilan(contexte.bilan,tr),pas=Math.max(80,Math.min(155,Math.floor(disponible/2))),largeur=535;
+   chiffres.forEach(([valeur,libelle],i)=>{const x=75+(i%2)*555,cy=haut+Math.floor(i/2)*pas;blocArena(c,x,cy,largeur,pas-8,'#ffffff14',accent,5);lignes(valeur,x+20,cy+Math.min(54,pas*.48),pas<100?32:48,largeur-40,1,accent);lignes(libelle,x+20,cy+Math.min(pas-19,104),pas<100?19:25,largeur-40,1);});
+  }else if(celebration==='champion'&&classement[0]){
    const nom=classement[0].equipe.nom;blocArena(c,75,haut,1090,Math.max(120,disponible),'#F6CB681A','#F6CB68',8);
    lignes(tr('CHAMPION'),105,haut+50,30,1030,1,'#F6CB68');
    lignes(nom,105,haut+116,nom.length>55?42:60,1030,2,'#fff');

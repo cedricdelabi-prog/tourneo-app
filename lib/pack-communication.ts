@@ -1,6 +1,7 @@
 import type {Classement,Equipe,Match} from '@/types';
 import type {ContexteAffiche,FormatAffiche,ModeleAffiche,TexteAffiche} from '@/lib/affiche';
 import {campagneDisponible,type EtatCampagne} from '@/lib/campagne-affiche';
+import {bilanAffiche,legendeBilan} from '@/lib/bilan-affiche';
 import {recompensesAffiche} from '@/lib/celebration-affiche';
 import {supportsAnimation,lotEquipesAffiche} from '@/lib/affiche-animation';
 import {classementTournoi,rencontresValidees} from '@/lib/resultats';
@@ -44,6 +45,7 @@ export function planifierPack(p:Params):SupportPack[]{
  }
  if(choix.resultats&&conf.length){
   ajouter('resultats-publication','resultats','social',liens.resultats,{},classement,recompenses.termine);
+  const bilan=bilanAffiche(d.equipes,d.matchs,d.matchsValides);if(bilan)ajouter('bilan-en-chiffres','resultats','carre',liens.resultats,{celebration:'bilan',bilan},[],recompenses.termine,'',legendeBilan(bilan,tr,recompenses.termine));
   if(choix.carre)ajouter('resultats-carre','resultats','carre',liens.resultats,{},classement,recompenses.termine);
   const score=supports.find(s=>s.type==='score'&&s.id===p.supportId)||supports.filter(s=>s.type==='score').at(-1);
   if(score?.score){const detail=[score.journee?tr('Journée')+' '+score.journee:'',score.terrain?tr('Terrain')+' '+score.terrain:''].filter(Boolean).join(' · ');ajouter('score-valide','animation',choix.carre?'carre':'social',liens.resultats,{animation:score,animationDetail:detail},[],true,texte.message,score.noms[0]+' '+score.score.join(' – ')+' '+score.noms[1]);}

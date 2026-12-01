@@ -4,7 +4,7 @@ import type {TexteAffiche,ContexteAffiche} from '@/lib/affiche';
 import {illustrationSport} from '@/lib/illustration-sport';
 // Fixed print regions keep long event names, six sponsors and the QR apart.
 export function peindreAffichePronostics(c:CanvasRenderingContext2D,H:number,t:TexteAffiche,marque:HTMLImageElement,logo:HTMLImageElement|null,qr:HTMLImageElement|null,sponsors:HTMLImageElement[],tr:(s:string)=>string,contexte?:ContexteAffiche,photo?:HTMLImageElement|null){
- const accent=accentArena('pronostics',normaliserStyleAffiche(contexte?.style));
+ const accent=accentArena('pronostics',normaliserStyleAffiche(contexte?.style),contexte?.accentClub);
  const text=(s:string,x:number,y:number,size:number,width:number,max=2,color='#fff')=>{c.font=`bold ${size}px Arial`;c.fillStyle=color;const lines:string[]=[];let line='';for(const word of s.trim().split(/\s+/)){if(line&&c.measureText(line+' '+word).width>width){lines.push(line);line=word;}else line=line?line+' '+word:word;}if(line)lines.push(line);for(let i=0;i<Math.min(max,lines.length);i++){let l=lines[i];if(i===max-1&&lines.length>max)l+='…';while(l.length>1&&c.measureText(l).width>width)l=l.slice(0,-2)+'…';c.fillText(l,x,y+i*(size+12));}};
  c.save();c.globalAlpha=.08;c.fillStyle='#43e5df';c.beginPath();c.arc(1180,140,400,0,Math.PI*2);c.fill();c.restore();
  peindreMarqueTourneo(c,marque,75,48,760,120,tr('Créez. Jouez. Gagnez.'));

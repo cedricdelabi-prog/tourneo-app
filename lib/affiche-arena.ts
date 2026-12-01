@@ -10,10 +10,13 @@ export const STYLES_AFFICHE={
 } as const;
 export type StyleAffiche=keyof typeof STYLES_AFFICHE;
 export function normaliserStyleAffiche(v:unknown):StyleAffiche{return typeof v==='string'&&Object.prototype.hasOwnProperty.call(STYLES_AFFICHE,v)?v as StyleAffiche:'arena';}
+// Bright secondary accents preserve legibility on the dark Tourneo background.
+export const ACCENTS_CLUB=['#FFCC80','#FF9DAE','#C4F75D','#B9E6F3','#BBA6FF','#F6CB68','#39D5D6'] as const;
+export function normaliserAccentAffiche(v:unknown):string{return typeof v==='string'&&(ACCENTS_CLUB as readonly string[]).includes(v.toUpperCase())?v.toUpperCase():'';}
 /** A single visual vocabulary for the printed and digital Arena collection. */
-export function accentArena(modele:ModeleAffiche,style:StyleAffiche='arena'){return style!=='arena'?STYLES_AFFICHE[style].accent:modele==='resultats'?'#F6CB68':modele==='pronostics'?'#C5B3FF':'#35E0DC';}
-export function fondArena(c:CanvasRenderingContext2D,w:number,h:number,modele:ModeleAffiche,style:StyleAffiche='arena'){
- const a=accentArena(modele,style),palette=STYLES_AFFICHE[style].fond,g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,palette[0]);g.addColorStop(.52,palette[1]);g.addColorStop(1,palette[2]);c.fillStyle=g;c.fillRect(0,0,w,h);
+export function accentArena(modele:ModeleAffiche,style:StyleAffiche='arena',accentClub?:string){return normaliserAccentAffiche(accentClub)||(style!=='arena'?STYLES_AFFICHE[style].accent:modele==='resultats'?'#F6CB68':modele==='pronostics'?'#C5B3FF':'#35E0DC');}
+export function fondArena(c:CanvasRenderingContext2D,w:number,h:number,modele:ModeleAffiche,style:StyleAffiche='arena',accentClub?:string){
+ const a=accentArena(modele,style,accentClub),palette=STYLES_AFFICHE[style].fond,g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,palette[0]);g.addColorStop(.52,palette[1]);g.addColorStop(1,palette[2]);c.fillStyle=g;c.fillRect(0,0,w,h);
  c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
  const glow=c.createRadialGradient(w*.84,h*.24,0,w*.84,h*.24,w*.72);glow.addColorStop(0,a+'28');glow.addColorStop(1,a+'00');c.fillStyle=glow;c.fillRect(0,0,w,h);
  if(style==='minimal'){c.strokeStyle=a+'44';c.lineWidth=2;c.strokeRect(35,35,w-70,h-70);c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillRect(0,0,w,8);c.restore();return;}
