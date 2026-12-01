@@ -4,6 +4,9 @@ import {fusionnerInscrits} from '@/lib/participants-inscrits';
 import ChampEntier from '@/components/ChampEntier';
 import RouletteParticipants from "@/components/RouletteParticipants";
 import AffichesTournoi from "@/components/AffichesTournoi";
+import {supportsAnimation,type SupportAnimationAffiche} from "@/lib/affiche-animation";
+import {recompensesAffiche} from "@/lib/celebration-affiche";
+import {parametresSupportAffiche,parametresResultatsAffiche} from "@/lib/raccourcis-affiche";
 import ProchaineEdition from '@/components/ProchaineEdition';
 import {nomAvecVille} from "@/lib/identite-joueur";
 import {erreursConfigurationCreation} from "@/lib/configuration-creation";
@@ -651,6 +654,8 @@ export default function TournoiPage() {
     const classement = useMemo(() => classementTournoi(formatTournoi, equipes, matchsConfirmes, optionsV2), [equipes, matchsConfirmes, formatTournoi, optionsV2]);
     const termine=useMemo(()=>tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides),[formatTournoi,equipes,matchs,optionsV2,matchsValides]);
     const podium = classement.slice(0, 3);
+    const supportsCommunication=useMemo(()=>new Map(supportsAnimation(equipes,matchs,matchsValides).map(s=>[s.id,s])),[equipes,matchs,matchsValides]);
+    const recompensesCommunication=useMemo(()=>recompensesAffiche(formatTournoi,equipes,matchs,matchsValides,optionsV2,poules,qualifiesParPoule),[formatTournoi,equipes,matchs,matchsValides,optionsV2,poules,qualifiesParPoule]);
     const journees = useMemo(() => [...new Set(matchs.map((match) => match.journee))].sort((a, b) => a - b), [matchs]);
     const joues = matchs.filter(matchTermine).length;
     const nombreValides=matchsConfirmes.length;
@@ -871,6 +876,8 @@ export default function TournoiPage() {
         const etape = url.searchParams.get('etape');
         if (cree) {
             if (etape === 'communication') setOnglet('affiches');
+            else if(etape==='classement')setOnglet('classement');
+            else if(etape==='matchs')setOnglet('matchs');
         } else if (configurationComplete) {
             if (url.searchParams.get('pronostics') === 'enregistres') {
                 setRetourPronostics(true);
@@ -920,7 +927,7 @@ export default function TournoiPage() {
     const [operationTournoi, setOperationTournoi] = useState(false);
     const verrouSuppression=useRef(false);
     const [suppressionIncertaine,setSuppressionIncertaine]=useState(false);
-    async function preparerSupport(destination: 'inscriptions' | 'affiche' | 'arbitres' | 'photos' | 'pronostics' | 'pronostics/affiche' | 'affiches' | 'tv' = 'inscriptions') {
+    async function preparerSupport(destination: 'inscriptions' | 'affiche' | 'arbitres' | 'photos' | 'pronostics' | 'pronostics/affiche' | 'affiches' | 'tv' = 'inscriptions', parametres?:URLSearchParams) {
         if (operationTournoi)
             return;
         if (!cree&&!configurationComplete) {setCreationEtape("configuration");alert(tr(erreursCreation[0]));return;}
@@ -958,7 +965,8 @@ export default function TournoiPage() {
                 revisionCloud.current=resultat.version.revision;
                 try{localStorage.setItem(revisionKey,String(resultat.version.revision));localStorage.removeItem(pendingKey);}catch{}
             }
-            window.location.href = `/tournoi/${id}/${destination}`;
+            const recherche=destination==='affiche'&&parametres?.size?'?'+parametres.toString():'';
+            window.location.href = `/tournoi/${id}/${destination}${recherche}`;
         }
         catch (erreur) {
             alert(erreur instanceof Error ? erreur.message : "Impossible d’enregistrer le tournoi avant de continuer.");
@@ -966,6 +974,15 @@ export default function TournoiPage() {
             setRevisionConnexion(v=>v+1);
             setOperationTournoi(false);
         }
+    }
+    function raccourciEquipeAffiche(id:string){
+        const support=supportsCommunication.get('equipe:'+id);
+        if(!support)return null;
+        return <button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresSupportAffiche(support,'classement'))}>{tr("Affiche équipe")}</button>;
+    }
+    function raccourciMatchAffiche(support:SupportAnimationAffiche|undefined){
+        if(!support||support.type!=='score'&&support.type!=='rencontre')return null;
+        return <button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresSupportAffiche(support,'matchs'))}>{tr(support.type==='score'?'Créer l’affiche du score':'Créer l’affiche de la rencontre')}</button>;
     }
     async function recupererInscrits(){
         if(operationTournoi||!tournoiId||!modificationParticipantsAutorisee)return;
@@ -1680,7 +1697,7 @@ ${lienPartage}`,
                   <td>
                     <div style={styles.teamCell}>
                       <TeamAvatar equipe={ligne.equipe} taille={34}/>
-                      <strong>{ligne.equipe.nom}</strong>
+                      <div><strong>{ligne.equipe.nom}</strong>{raccourciEquipeAffiche(ligne.equipe.id)}</div>
                     </div>
                   </td>
                   <td>{ligne.mj}</td>
@@ -2697,13 +2714,19 @@ ${lienPartage}`,
                           {prochainMatchApres(navigationMatchs,match.id)&&<button type="button" style={styles.secondaryButton} onClick={()=>ouvrirMatchSuivant(match.id)}>{tr("Match suivant")}</button>}
                           <button type="button" style={styles.ghostButton} onClick={() => corrigerScore(match)}>{tr("Modifier le résultat")}</button>
                         </div>)}
+                      {raccourciMatchAffiche(supportsCommunication.get("match:"+match.id))}
             </>;
-            }}/>}
+            }}/> }
 
         {formatParcours && <section style={styles.card}><h2 style={styles.sectionTitle}>{termine ? trModele("Vainqueur : {0}", classement[0]?.equipe.nom ?? "") : tr("Tournoi en cours")}</h2><p style={styles.muted}>{tr("Les tours suivants sont g\u00E9n\u00E9r\u00E9s apr\u00E8s validation de tous les matchs. Les exemptions avancent automatiquement. Le classement devient d\u00E9finitif \u00E0 la fin du tournoi.")}</p></section>}
 
         {onglet === "classement" && (<>
             <p style={styles.muted}>{tr("Le classement tient compte uniquement des résultats validés.")}</p>
+            <div className="tourneo-classement-affiches" aria-label={tr("Affiches du classement")}>
+              <button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud||!matchsConfirmes.length} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche())}>{tr('Créer l’affiche des résultats')}</button>
+              {recompensesCommunication.champion&&<button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche('champion'))}>{tr('Affiche champion')}</button>}
+              {(recompensesCommunication.podium.length>0||recompensesCommunication.finalistes.length>0)&&<button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche('podium'))}>{tr(recompensesCommunication.finalistes.length?'Affiche des finalistes':'Affiche podium')}</button>}
+            </div>
             {(formatTournoi === "complet" || formatTournoi === "allerRetour" || formatTournoi === "suisse" || formatTournoi === "rotation" || Boolean(formatParcours)) && (<>
                 {podium.length >= 3 && (<section style={styles.card}>
                     <span style={styles.eyebrow}>{tournoiEstTermine(formatTournoi, equipes, matchs, optionsV2, matchsValides) ? tr("Résultat") : tr("Classement provisoire")}</span>
@@ -2745,7 +2768,6 @@ ${lienPartage}`,
                           </div>);
                     })}
                     </div>
-                    <button style={{ ...styles.primaryButton, marginTop: 16 }} disabled={operationTournoi} onClick={() => preparerSupport('affiche')}>{tr('Créer l’affiche des résultats')}</button>
                     <button style={{ ...styles.secondaryButton, marginTop: 16 }} onClick={() => setSouvenirOuvert(true)}>{tr("Cr\u00E9er l\u2019affiche souvenir")}</button>
                   </section>)}
 
@@ -2767,7 +2789,7 @@ ${lienPartage}`,
                       <tbody>
                         {classement.map((ligne, index) => (<tr key={ligne.equipe.id}>
                             <td><strong>{index + 1}</strong></td>
-                            <td><div style={styles.teamCell}><TeamAvatar equipe={ligne.equipe} taille={34}/><strong>{ligne.equipe.nom}</strong></div></td>
+                            <td><div style={styles.teamCell}><TeamAvatar equipe={ligne.equipe} taille={34}/><div><strong>{ligne.equipe.nom}</strong>{raccourciEquipeAffiche(ligne.equipe.id)}</div></div></td>
                             <td>{ligne.mj}</td><td>{ligne.v}</td><td>{ligne.n}</td><td>{ligne.d}</td>
                             <td>{ligne.diff > 0 ? trModele("+{0}", ligne.diff) : ligne.diff}</td><td><strong>{ligne.pts}</strong></td>
                           </tr>))}

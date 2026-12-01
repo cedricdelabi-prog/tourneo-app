@@ -1,5 +1,13 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Affiche équipe": {en:"Team poster",nl:"Teamposter",de:"Teamplakat"},
+  "Créer l’affiche du score": {en:"Create score poster",nl:"Scoreposter maken",de:"Ergebnisplakat erstellen"},
+  "Créer l’affiche de la rencontre": {en:"Create fixture poster",nl:"Wedstrijdposter maken",de:"Begegnungsplakat erstellen"},
+  "Affiches du classement": {en:"Ranking posters",nl:"Klassementsposters",de:"Ranglistenplakate"},
+  "Retour au classement": {en:"Back to ranking",nl:"Terug naar klassement",de:"Zurück zur Rangliste"},
+  "Retour à la communication": {en:"Back to communication",nl:"Terug naar communicatie",de:"Zurück zur Kommunikation"},
+  "Choisir un support": {en:"Choose a poster",nl:"Kies een poster",de:"Plakat auswählen"},
+  "Ce support n’est plus disponible. Choisissez un autre participant ou une autre rencontre.": {en:"This poster is no longer available. Choose another participant or fixture.",nl:"Deze poster is niet meer beschikbaar. Kies een andere deelnemer of wedstrijd.",de:"Dieses Plakat ist nicht mehr verfügbar. Wählen Sie einen anderen Teilnehmer oder eine andere Begegnung."},
   "Diplômes de participation": {en:"Participation certificates",nl:"Deelnamecertificaten",de:"Teilnahmeurkunden"},
   "DIPLÔME DE PARTICIPATION": {en:"CERTIFICATE OF PARTICIPATION",nl:"DEELNAMECERTIFICAAT",de:"TEILNAHMEURKUNDE"},
   "Décerné à": {en:"Awarded to",nl:"Uitgereikt aan",de:"Verliehen an"},

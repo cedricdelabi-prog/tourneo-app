@@ -1514,3 +1514,9 @@ body .tourneo-management-grid>label input{width:100%;max-width:100%!important;fo
 body .tourneo-management-grid>.tourneo-next-edition{grid-column:1/-1}
 body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid a:focus-visible,body .tourneo-tournament-more>summary:focus-visible{outline:2px solid #9fdfff;outline-offset:3px}
 @media(min-width:900px){body .tourneo-organizer-actions{max-width:640px;margin-left:auto}}
+
+/* Contextual poster shortcuts must remain secondary to the score workflow. */
+.tourneo-affiche-contextuelle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:7px 12px;border:1px solid #39D5D6;border-radius:10px;background:transparent;color:inherit;font-size:.875rem;font-weight:650;white-space:normal;overflow-wrap:anywhere;cursor:pointer;margin-top:6px}
+.tourneo-affiche-contextuelle:disabled{opacity:.5;cursor:not-allowed}
+.tourneo-classement-affiches{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tourneo-ranking-table .tourneo-affiche-contextuelle{display:flex;width:fit-content;padding:6px 9px;margin-top:4px;font-size:.78rem}
