@@ -54,7 +54,7 @@ import type { Equipe, Match } from "@/types";
 import { supabase } from "@/lib/supabase";
 import { modifierEquipeEnCours } from "@/lib/modification-equipe";
 import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
-import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, copieLocaleAutorisee, type VersionTournoi } from "@/lib/synchronisation";
+import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, cleCacheTournoi, lireCopieLocaleTournoi, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
 import { normaliserSaisieScore, structureModifiable } from "@/lib/saisie-score";
@@ -62,7 +62,6 @@ import { bilanCockpitTournoi,prochainMatchApres } from "@/lib/cockpit-tournoi";
 import { archiverAvantChargementCloud,lireArchiveConflit,supprimerArchiveConflit } from "@/lib/archive-conflit";
 import TourneoBrand from "@/components/TourneoBrand";
 import TourneoNav from "@/components/TourneoNav";
-const CLE = "tourneo-v04";
 const SEUIL_PHASE_FINALE = 100000;
 type FormatTournoi = "rotation" | "suisse" | "doubleElimination" | "consolante" | "allerRetour" | "complet" | "poules" | "elimination" | "poulesFinale";
 type ModePoules = "nombrePoules" | "taillePoules";
@@ -202,7 +201,7 @@ export default function TournoiPage() {
     const [qrOuvert, setQrOuvert] = useState(false);
     const [userId, setUserId] = useState("");
     const [tournoiId, setTournoiId] = useState("");
-    const cacheKey = `${CLE}:${tournoiId || params.id}`;
+    const cacheKey = cleCacheTournoi(tournoiId || params.id,userId);
     const pendingKey = `${cacheKey}:pending`;
     const revisionKey = `${cacheKey}:revision`;
     useEffect(()=>{
@@ -273,7 +272,7 @@ export default function TournoiPage() {
             const generation = ++generationSync.current;
             setPret(false);setErreurOuverture("");setRouteChargee("");setUserId("");
             let ouvertureAutorisee=false;
-            const cleInitiale=`${CLE}:${params.id}`;
+            // Read only the requested route, not a tournament ID from the previous render.
             revisionCloud.current = null;
             premiereSauvegarde.current = true;
             derniereSignature.current = '';
@@ -281,15 +280,8 @@ export default function TournoiPage() {
             attenteSync.current=false;stockageSyncFiable.current=true;envoiSync.current=false;tentativesSync.current=0;signatureRelance.current="";
             setSyncEnAttente(false);setSyncEnCours(false);setSyncLocaleFragile(false);
             setConflitCloud(null);
-            function lireEtatLocal(){
-                try{
-                    revisionCloud.current=lireRevision(localStorage.getItem(cleInitiale+":revision"));
-                    attenteSync.current=Boolean(localStorage.getItem(cleInitiale+":pending"));
-                    premiereSauvegarde.current=!attenteSync.current;
-                }catch{}
-            }
             if (params.id === "nouveau") {
-                try{localStorage.removeItem(CLE);}catch{}
+                // Never delete a legacy snapshot when opening a blank draft.
                 setNomTournoi("");
                 setSport("multisport");
                 setSportChoisi(false);
@@ -315,14 +307,13 @@ export default function TournoiPage() {
                 setPhotosExpirentAt("");
             }
             const chargerLocal = (proprietaire:string,accesCloudConfirme=false) => {
-                let brut:string|null=null;
-                try{brut=localStorage.getItem(cleInitiale)??localStorage.getItem(CLE);}catch{return false;}
-                if (!brut)
-                    return false;
                 try {
-                    const data = JSON.parse(brut);
-                    if(!copieLocaleAutorisee(data,params.id,proprietaire,accesCloudConfirme))return false;
-                    lireEtatLocal();
+                    const lecture=lireCopieLocaleTournoi(localStorage,params.id,proprietaire,accesCloudConfirme);
+                    if(!lecture)return false;
+                    const data=lecture.copie;
+                    revisionCloud.current=lecture.revision;
+                    attenteSync.current=lecture.attente;
+                    premiereSauvegarde.current=!lecture.attente;
                     setNomTournoi(data.nomTournoi ?? "");
                     setSport(data.sport ?? "multisport");
                     setSportChoisi(true);
@@ -434,7 +425,7 @@ export default function TournoiPage() {
                 else if (tournoiCloud) {
                     revisionCloud.current = lireRevision(tournoiCloud.revision);
                     try {
-                        localStorage.setItem(cleInitiale+":revision", String(tournoiCloud.revision));
+                        localStorage.setItem(cleCacheTournoi(params.id,user.id)+":revision", String(tournoiCloud.revision));
                     }
                     catch { }
                     const donnees = tournoiCloud.donnees ?? {};
@@ -539,7 +530,7 @@ export default function TournoiPage() {
         if(signatureRelance.current!==signature){signatureRelance.current=signature;tentativesSync.current=0;}
         attenteSync.current=true;setSyncEnAttente(true);
         let marqueurLocal=true;
-        try {localStorage.setItem(pendingKey, "1");}
+        try {if(revisionCloud.current!==null)localStorage.setItem(revisionKey,String(revisionCloud.current));else localStorage.removeItem(revisionKey);localStorage.setItem(pendingKey, "1");}
         catch {marqueurLocal=false;}
         stockageSyncFiable.current=copieLocale&&marqueurLocal;
         setSyncLocaleFragile(!stockageSyncFiable.current);
@@ -1032,7 +1023,7 @@ export default function TournoiPage() {
                 revisionCloud.current = lireRevision(data.revision);
             }
             try {
-                localStorage.setItem(`${CLE}:${id}:revision`, String(revisionCloud.current));
+                localStorage.setItem(cleCacheTournoi(id,userId)+":revision", String(revisionCloud.current));
             }
             catch { }
             suspendreSync.current = false;
@@ -1602,7 +1593,7 @@ ${lienPartage}`,
         }
         localStorage.removeItem(cacheKey);
         localStorage.removeItem(pendingKey);
-        localStorage.removeItem(CLE);
+        localStorage.removeItem(revisionKey);
         window.location.href = "/dashboard";
     }
     function titreJournee(journee: number) {

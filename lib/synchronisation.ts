@@ -66,3 +66,21 @@ export function copieLocaleAutorisee(copie:unknown,id:string,proprietaire:string
  if(d.tournoiId!==id||!Array.isArray(d.equipes)||!Array.isArray(d.matchs))return false;
  return d.proprietaireCache===proprietaire||(!d.proprietaireCache&&accesCloudConfirme);
 }
+
+/** Keep account snapshots and their pending/revision markers together. */
+export function cleCacheTournoi(id:string,proprietaire:string){
+ return 'tourneo-v04:compte:'+encodeURIComponent(proprietaire)+':'+encodeURIComponent(id);
+}
+export function lireCopieLocaleTournoi(stockage:Pick<Storage,'getItem'>,id:string,proprietaire:string,accesCloudConfirme=false){
+ const cle=cleCacheTournoi(id,proprietaire);
+ for(const source of [cle,'tourneo-v04:'+id,'tourneo-v04']){
+  const brut=stockage.getItem(source);
+  if(!brut)continue;
+  try{
+   const copie=JSON.parse(brut);
+   if(!copieLocaleAutorisee(copie,id,proprietaire,accesCloudConfirme))continue;
+   return {copie,source,revision:lireRevision(stockage.getItem(source+':revision')),attente:stockage.getItem(source+':pending')!==null};
+  }catch{ /* Preserve unparseable snapshots. */ }
+ }
+ return null;
+}

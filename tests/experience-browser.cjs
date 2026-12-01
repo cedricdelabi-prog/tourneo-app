@@ -16,6 +16,8 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  await page.getByText('Matchs et planning',{exact:true}).waitFor({timeout:45000});
  assert.equal(await page.locator('.tourneo-unified-match.is-validated').count(),1);
  assert.equal(ecrituresOuverture,0,'Opening does not rewrite existing scores');
+ await page.waitForFunction(({uid,tid})=>Boolean(localStorage.getItem('tourneo-v04:compte:'+uid+':'+tid)),{uid,tid});
+ assert.ok(await page.evaluate(({tid})=>localStorage.getItem('tourneo-v04:'+tid).includes('autre-compte'),{tid}),'Successful opening also preserves the foreign legacy snapshot');
  assert.deepEqual(errors,[]);await ctx.close();console.log('Ouverture tournoi : absence, panne, copie étrangère ignorée, reprise sans écrasement : OK');continue;
 }
 if(process.env.TEST_SYNC_ONLY==='1'){
