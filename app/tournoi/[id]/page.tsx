@@ -2473,26 +2473,24 @@ ${lienPartage}`,
             </div>
           </section>}
 
-          <div className="tourneo-header-actions" style={styles.headerActions}>
+          <div className="tourneo-header-actions tourneo-organizer-actions" style={styles.headerActions}>
             <button type="button" className="tourneo-tv-shortcut" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
             <button style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager")}</button>
-            <details className="tourneo-tournament-more"><summary>{tr("G\u00E9rer le tournoi")}</summary><div>
-            <a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a>
-
-            <button style={styles.secondaryButton} onClick={() => { window.location.href = `/tournoi/${tournoiId}/inscriptions`; }}>{tr("Inscriptions / pointage")}</button>
-            <button style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR code")}</button>
+            <details className="tourneo-tournament-more" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}><summary>{tr("Gérer le tournoi")}</summary><div className="tourneo-management-panel">
+<section className="tourneo-management-group"><h3>{tr("Organisation")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={e => {e.currentTarget.closest("details")?.removeAttribute("open");setOnglet("participants");}}>{tr("Modifier les \u00E9quipes")}</button><a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a><button style={styles.secondaryButton} onClick={() => { window.location.href = `/tournoi/${tournoiId}/inscriptions`; }}>{tr("Inscriptions / pointage")}</button>
+            </div></section>
+<section className="tourneo-management-group"><h3>{tr("Communication et partage")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR code")}</button>
             <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('affiche')}>{tr('Créer une affiche')}</button><button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('pronostics')}>{tr('Pronostics du public')}</button>
-            <a style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a>
-            <button style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>
+            <a style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a></div></section>
+<section className="tourneo-management-group"><h3>{tr("Exports et sauvegardes")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>
             <button style={styles.secondaryButton} onClick={exporterClassement}>{tr("Classement CSV (résultats validés)")}</button>
             <button style={styles.secondaryButton} onClick={exporterRencontres}>{tr("Toutes les rencontres CSV")}</button>
             <button style={styles.secondaryButton} onClick={sauvegarderFichier}>{tr("Sauvegarder les r\u00E9sultats")}</button>
-            <label style={styles.secondaryButton}>{tr("Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" disabled={operationTournoi||syncEnAttente||syncEnCours||!!conflitCloud} onChange={restaurerFichier} style={{ maxWidth: 180, display: "block", fontSize: 14, marginTop: 6 }}/></label>
-            <button style={styles.secondaryButton} onClick={() => setOnglet("participants")}>{tr("Modifier les \u00E9quipes")}</button>
-            <button style={styles.primarySmall} onClick={() => (window.location.href = "/tournoi/nouveau")}>{tr("Nouveau tournoi")}</button>
-            <ProchaineEdition nom={nomTournoi} sourceId={tournoiId} source={{sport,formatTournoi,modePoules,nombrePoules,taillePoules,qualifiesParPoule,optionsV2,equipes}} />
-            <a href="/guides/outils-et-olympiades">{tr("Guide des outils et des Olympiades")}</a>
-            </div></details>
+            <label style={styles.secondaryButton}>{tr("Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" disabled={operationTournoi||syncEnAttente||syncEnCours||!!conflitCloud} onChange={restaurerFichier} style={{ maxWidth: 180, display: "block", fontSize: 14, marginTop: 6 }}/></label></div></section>
+<section className="tourneo-management-group"><h3>{tr("Prochaine édition")}</h3><div className="tourneo-management-grid"><button style={styles.primarySmall} onClick={() => (window.location.href = "/tournoi/nouveau")}>{tr("Nouveau tournoi")}</button>
+            <ProchaineEdition nom={nomTournoi} sourceId={tournoiId} source={{sport,formatTournoi,modePoules,nombrePoules,taillePoules,qualifiesParPoule,optionsV2,equipes}} /></div></section>
+<a href="/guides/outils-et-olympiades">{tr("Guide des outils et des Olympiades")}</a>
+</div></details>
           </div>
         </section>
 

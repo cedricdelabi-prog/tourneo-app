@@ -162,4 +162,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Toutes les rencontres CSV": {"en":"All matches CSV","nl":"Alle wedstrijden CSV","de":"Alle Begegnungen CSV"},
   "Synchronisez vos résultats avant de restaurer une sauvegarde.": {"en":"Sync your results before restoring a backup.","nl":"Synchroniseer je resultaten voordat je een back-up herstelt.","de":"Synchronisieren Sie Ihre Ergebnisse vor der Wiederherstellung."},
   "Restaurer « {0} » : {1} participant(s), {2} rencontre(s), {3} résultat(s) validé(s) ? La copie actuelle sera archivée avant le remplacement.": {"en":"Restore “{0}”: {1} participant(s), {2} match(es), {3} confirmed result(s)? The current copy will be archived before replacement.","nl":"‘{0}’ herstellen: {1} deelnemer(s), {2} wedstrijd(en), {3} bevestigd(e) resultaat/resultaten? De huidige kopie wordt eerst gearchiveerd.","de":"„{0}“ wiederherstellen: {1} Teilnehmer, {2} Begegnungen, {3} bestätigte Ergebnisse? Die aktuelle Kopie wird zuvor archiviert."},
+  "Exports et sauvegardes": {"en":"Exports and backups","nl":"Exports en back-ups","de":"Exporte und Sicherungen"},
+  "Communication et partage": {"en":"Communication and sharing","nl":"Communicatie en delen","de":"Kommunikation und Teilen"},
+  "Prochaine édition": {"en":"Next edition","nl":"Volgende editie","de":"Nächste Ausgabe"},
 };

@@ -81,3 +81,7 @@ assert.match(profil,/ignoreDuplicates: true/,'Concurrent profile creation cannot
 assert.match(profil,/finally\{verrouChargement.current=false;setChargement\(false\);\}/,'Profile loading cannot remain stuck after a rejected request');
 assert.match(profil,/htmlFor="profil-pseudo"/,'Identity field has a real accessible label');
 assert.match(css,/tourneo-profile-shortcuts\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/,'Profile shortcuts fit mobile screens');
+
+const menuOrganisateur=fs.readFileSync('app/tournoi/[id]/page.tsx','utf8');
+for(const nom of ['Organisation','Communication et partage','Exports et sauvegardes','Prochaine édition'])assert.ok(menuOrganisateur.includes('className="tourneo-management-group"><h3>{tr("'+nom+'")}'),'Organized menu: '+nom);
+assert.match(menuOrganisateur,/tourneo-organizer-actions/,'Organizer header is independently responsive');
