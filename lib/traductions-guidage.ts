@@ -136,4 +136,5 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Les plus anciens": {"en":"Oldest first","nl":"Oudste eerst","de":"Älteste zuerst"},
   "Nom A–Z": {"en":"Name A–Z","nl":"Naam A–Z","de":"Name A–Z"},
   "Supprimer définitivement « {0} » ? Les résultats et les liens de partage de ce tournoi seront perdus.": {"en":"Permanently delete “{0}”? The results and sharing links for this tournament will be lost.","nl":"‘{0}’ definitief verwijderen? De resultaten en deellinks van dit toernooi gaan verloren.","de":"„{0}“ endgültig löschen? Die Ergebnisse und Freigabelinks dieses Turniers gehen verloren."},
+  "Toutes vos rencontres actuellement programmées sont validées. De nouvelles rencontres peuvent encore être ajoutées.": {"en":"All your currently scheduled matches are confirmed. More matches may still be added.","nl":"Al je momenteel geplande wedstrijden zijn bevestigd. Er kunnen nog wedstrijden bijkomen.","de":"Alle derzeit angesetzten Begegnungen sind bestätigt. Weitere Begegnungen können noch hinzukommen."},
 };

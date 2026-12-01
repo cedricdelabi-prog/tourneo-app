@@ -45,3 +45,14 @@ assert.match(page,/href="\/profil#carte-joueur"/,'Player identity is directly ac
 assert.match(page,/if\(verrou.current\)return/,'Refresh is protected against rapid repeated taps');
 assert.match(page,/aria-pressed=\{filtre===f\}/,'Filter selection is announced');
 console.log('Player V2: active tournaments first, history, empty state and QR access OK');
+
+const incoherent={id:'incomplet',nom:'Incomplet',matchs:[match(5,'','',true),match(6,'0','',true)]};
+const resumeIncoherent=resumeMatchsJoueur(incoherent);
+assert.equal(resumeIncoherent.valides,0,'Legacy validation flag without full score cannot count as confirmed');
+assert.equal(resumeIncoherent.prochain.id,5);
+assert.equal(resumeIncoherent.saisiesPartielles,1);
+assert.equal(classerParticipationsJoueur([incoherent],'enCours').length,1);
+assert.equal(normaliserParticipationsJoueur([incoherent])[0].matchs[0].valide,false);
+assert.match(page,/m.valide&&score1&&score2/,'No incomplete score is rendered as validated');
+assert.match(page,/Toutes vos rencontres actuellement programmées sont validées/,'Current fixtures are not confused with tournament completion');
+assert.match(page,/className="tourneo-player-progress"/,'Player progress is accessible');

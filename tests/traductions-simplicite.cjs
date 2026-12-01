@@ -6,7 +6,7 @@ const dict=mod.exports.traductionsSimplicite;
 assert.ok(Object.keys(dict).length>=35);
 const files=['app/dashboard/page.tsx','lib/dashboard-intuitif.ts','app/tournoi/[id]/page.tsx'];
 const pages=files.map(f=>fs.readFileSync(f,'utf8'));
-const essentiels=['Votre prochaine étape','À préparer','À suivre','Scores saisis','Continuer la préparation','Reprendre les matchs','1 · Sport','2 · Participants','3 · Partager','Étape 1 sur 3 — Donnez un nom à votre tournoi et choisissez le sport et le format. Les réglages conseillés sont déjà prêts.','Étape 2 sur 3 — Ajoutez les joueurs ou les équipes. Vous pourrez ensuite préparer les inscriptions et les affiches.','Étape 3 sur 3 — Partage et affiches sont facultatifs. Quand les participants sont prêts, appuyez sur « Démarrer le tournoi ».'];
+const essentiels=['Votre prochaine étape','À préparer','En cours','Terminés','Scores saisis','Continuer la préparation','Reprendre les matchs','1 · Sport','2 · Participants','3 · Partager','Étape 1 sur 3 — Donnez un nom à votre tournoi et choisissez le sport et le format. Les réglages conseillés sont déjà prêts.','Étape 2 sur 3 — Ajoutez les joueurs ou les équipes. Vous pourrez ensuite préparer les inscriptions et les affiches.','Étape 3 sur 3 — Partage et affiches sont facultatifs. Quand les participants sont prêts, appuyez sur « Démarrer le tournoi ».'];
 for(const label of essentiels){
  assert.ok(pages.some(s=>s.includes(label)),'Label appears in the app: '+label);
  assert.ok(dict[label],'Missing label: '+label);

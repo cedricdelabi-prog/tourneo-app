@@ -7,10 +7,11 @@ export function resumeMatchsJoueur(t:ParticipationJoueur){
  const vide=(valeur:string|null|undefined)=>valeur==null||valeur==='';
  const sansScore=(m:RencontreJoueur)=>vide(m.score1)&&vide(m.score2);
  const scoreComplet=(m:RencontreJoueur)=>!vide(m.score1)&&!vide(m.score2);
- const prochain=matchs.find(m=>!m.valide&&sansScore(m))||null;
- const enAttente=matchs.filter(m=>!m.valide&&scoreComplet(m)).length;
- const saisiesPartielles=matchs.filter(m=>!m.valide&&!sansScore(m)&&!scoreComplet(m)).length;
- return {matchs,prochain,enAttente,saisiesPartielles,valides:matchs.filter(m=>m.valide).length};
+ const confirme=(m:RencontreJoueur)=>m.valide===true&&scoreComplet(m);
+ const prochain=matchs.find(m=>!confirme(m)&&sansScore(m))||null;
+ const enAttente=matchs.filter(m=>!confirme(m)&&scoreComplet(m)).length;
+ const saisiesPartielles=matchs.filter(m=>!confirme(m)&&!sansScore(m)&&!scoreComplet(m)).length;
+ return {matchs,prochain,enAttente,saisiesPartielles,valides:matchs.filter(confirme).length};
 }
 
 /** Accept only safely displayable tournament rows from the authenticated RPC. */
@@ -28,7 +29,7 @@ export function normaliserParticipationsJoueur(donnees:unknown):ParticipationJou
     participant1:texte(match.participant1),participant2:texte(match.participant2),
     score1:match.score1==null?null:typeof match.score1==='number'&&Number.isFinite(match.score1)?String(match.score1):texte(match.score1),
     score2:match.score2==null?null:typeof match.score2==='number'&&Number.isFinite(match.score2)?String(match.score2):texte(match.score2),
-    valide:match.valide===true
+    valide:match.valide===true&&[match.score1,match.score2].every(v=>typeof v==='string'?v.trim()!=='':typeof v==='number'&&Number.isFinite(v))
    }))
  }));
 }
