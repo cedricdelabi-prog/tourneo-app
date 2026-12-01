@@ -56,3 +56,13 @@ assert.equal(normaliserParticipationsJoueur([incoherent])[0].matchs[0].valide,fa
 assert.match(page,/m.valide&&score1&&score2/,'No incomplete score is rendered as validated');
 assert.match(page,/Toutes vos rencontres actuellement programmées sont validées/,'Current fixtures are not confused with tournament completion');
 assert.match(page,/className="tourneo-player-progress"/,'Player progress is accessible');
+
+const {rechercherParticipationsJoueur:chercher}=moduleJoueur.exports;
+const recherches=classerParticipationsJoueur([{id:'a',nom:'Pétanque du club',matchs:[{...match(1,'',''),participant1:'Élodie',participant2:'Jules'}]},{id:'b',nom:'Tennis',matchs:[]}]);
+assert.equal(chercher(recherches,'elodie petanque')[0].t.id,'a');
+assert.equal(chercher(recherches,'jules').length,1);
+assert.equal(chercher(recherches,'inconnu').length,0);
+assert.equal(chercher(recherches,'').length,2);
+assert.equal(resumeMatchsJoueur(normaliserParticipationsJoueur([{id:'v',nom:'Test',matchs:[match(1,'   ','0',true)]}])[0]).valides,0,'Whitespace is not a valid score');
+assert.match(page,/rechercherParticipationsJoueur\(classees,recherche\)/,'Search uses normalized matching');
+assert.match(page,/resultats.slice\(0,limite\)/,'Long player tournament list is rendered progressively');

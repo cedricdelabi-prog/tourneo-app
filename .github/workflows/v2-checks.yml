@@ -328,3 +328,8 @@ jobs:
           TEST_WIDTHS: '320,390'
           TEST_DASHBOARD_ONLY: '1'
         run: node tests/experience-browser.cjs
+      - name: Tester la recherche et les rencontres joueur sur mobile
+        env:
+          TEST_WIDTHS: '320,390'
+          TEST_PLAYER_ONLY: '1'
+        run: node tests/experience-browser.cjs

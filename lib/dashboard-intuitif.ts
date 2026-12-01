@@ -33,3 +33,8 @@ export function trierTournoisDashboard<T extends {created_at:string;nom:string;i
  const date=(v:string)=>Number.isFinite(Date.parse(v))?Date.parse(v):0;
  return [...liste].sort((a,b)=>(tri==='nom'?a.nom.localeCompare(b.nom,locale,{sensitivity:'base',numeric:true}):tri==='ancien'?date(a.created_at)-date(b.created_at):date(b.created_at)-date(a.created_at))||a.id.localeCompare(b.id));
 }
+
+export const TAILLE_PAGE_DASHBOARD=24;
+export function limiterTournoisDashboard<T extends {id:string}>(liste:readonly T[],limite:number){
+ return liste.slice(0,Math.max(0,limite));
+}

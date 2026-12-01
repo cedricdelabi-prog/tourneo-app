@@ -4,7 +4,7 @@ function ordreRencontres(a:RencontreJoueur,b:RencontreJoueur){return a.journee-b
 /** Un score 0 est une valeur saisie : ne pas confondre avec un champ vide. */
 export function resumeMatchsJoueur(t:ParticipationJoueur){
  const matchs=[...t.matchs].sort(ordreRencontres);
- const vide=(valeur:string|null|undefined)=>valeur==null||valeur==='';
+ const vide=(valeur:string|null|undefined)=>valeur==null||valeur.trim()==='';
  const sansScore=(m:RencontreJoueur)=>vide(m.score1)&&vide(m.score2);
  const scoreComplet=(m:RencontreJoueur)=>!vide(m.score1)&&!vide(m.score2);
  const confirme=(m:RencontreJoueur)=>m.valide===true&&scoreComplet(m);
@@ -18,6 +18,7 @@ export function resumeMatchsJoueur(t:ParticipationJoueur){
 export function normaliserParticipationsJoueur(donnees:unknown):ParticipationJoueur[]{
  if(!Array.isArray(donnees))return [];
  const texte=(valeur:unknown)=>typeof valeur==='string'?valeur.slice(0,240):'';
+ const score=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?String(v):typeof v==='string'?v.trim().slice(0,240):null;
  return donnees.filter((tournoi):tournoi is Record<string,unknown>=>Boolean(tournoi)&&typeof tournoi==='object'&&typeof (tournoi as Record<string,unknown>).id==='string')
  .map(tournoi=>({
   id:texte(tournoi.id),nom:texte(tournoi.nom)||'Tournoi',
@@ -27,8 +28,8 @@ export function normaliserParticipationsJoueur(donnees:unknown):ParticipationJou
     id:match.id as number,journee:match.journee as number,
     terrain:typeof match.terrain==='number'&&Number.isInteger(match.terrain)&&match.terrain>=1&&match.terrain<=32?match.terrain:undefined,
     participant1:texte(match.participant1),participant2:texte(match.participant2),
-    score1:match.score1==null?null:typeof match.score1==='number'&&Number.isFinite(match.score1)?String(match.score1):texte(match.score1),
-    score2:match.score2==null?null:typeof match.score2==='number'&&Number.isFinite(match.score2)?String(match.score2):texte(match.score2),
+    score1:score(match.score1),
+    score2:score(match.score2),
     valide:match.valide===true&&[match.score1,match.score2].every(v=>typeof v==='string'?v.trim()!=='':typeof v==='number'&&Number.isFinite(v))
    }))
  }));
@@ -39,4 +40,14 @@ export function classerParticipationsJoueur(tournois:ParticipationJoueur[],filtr
  const lignes=tournois.map(t=>{const resume=resumeMatchsJoueur(t);return {t,resume,termine:resume.matchs.length>0&&resume.valides===resume.matchs.length};});
  const priorite=(l:typeof lignes[number])=>l.resume.prochain?0:l.resume.enAttente||l.resume.saisiesPartielles?1:l.termine?3:2;
  return lignes.filter(l=>filtre==='tous'||(filtre==='historique'?l.termine:!l.termine)).sort((a,b)=>priorite(a)-priorite(b));
+}
+
+export function rechercherParticipationsJoueur<T extends {t:ParticipationJoueur}>(lignes:readonly T[],recherche:string):T[]{
+ const normaliser=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const mots=normaliser(recherche).split(/\s+/).filter(Boolean);
+ if(!mots.length)return [...lignes];
+ return lignes.filter(({t})=>{
+  const index=normaliser([t.nom,...t.matchs.flatMap(m=>[m.participant1,m.participant2])].join(' '));
+  return mots.every(mot=>index.includes(mot));
+ });
 }

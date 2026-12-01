@@ -63,3 +63,13 @@ assert.match(dash,/delete\(\)\.eq\("id", id\)\.eq\("user_id",proprietaire\)\.sel
 assert.match(dash,/data\?\.id!==id/,'A zero-row deletion is never reported as success');
 assert.match(dash,/data\?\.id!==t.id\|\|data.nom!==nom/,'Rename must return expected row and name');
 assert.match(dash,/setActualiseA\(Date.now\(\)\);setMessageAction\(""\)/,'An uncertain action unlocks only after confirmed refresh');
+
+const {limiterTournoisDashboard:limiter,TAILLE_PAGE_DASHBOARD:taille}=mod.exports;
+const nombreux=Array.from({length:53},(_,i)=>({id:String(i)}));
+assert.equal(taille,24);
+assert.equal(limiter(nombreux,taille).length,24);
+assert.equal(limiter(nombreux,taille*2).length,48);
+assert.equal(limiter(nombreux,taille*3).length,53);
+assert.equal(nombreux.length,53,'Rendering limit does not truncate source data');
+assert.match(dash,/new Set\(pageResultats.map/,'Only visible cards are mounted, with pending copies retained');
+assert.match(dash,/indexRecherche.get\(t.id\)/,'Search index is memoized across keystrokes');

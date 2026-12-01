@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
 import ProchaineEdition from "@/components/ProchaineEdition";
 import Link from "next/link";
-import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard,correspondFiltreDashboard,trierTournoisDashboard,type FiltreDashboard,type TriDashboard} from "@/lib/dashboard-intuitif";
+import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard,correspondFiltreDashboard,trierTournoisDashboard,type FiltreDashboard,type TriDashboard,TAILLE_PAGE_DASHBOARD,limiterTournoisDashboard} from "@/lib/dashboard-intuitif";
 import { tournoiEstTermine } from "@/lib/resultats";
 import { normaliserOptionsV2, type OptionsV2 } from "@/lib/options-v2";
 import type { Equipe, Match as MatchTournoi } from "@/types";
@@ -43,6 +43,7 @@ export default function DashboardPage() {
     const [recherche, setRecherche] = useState("");
     const [filtre, setFiltre] = useState<FiltreDashboard>("tous");
     const [tri,setTri]=useState<TriDashboard>("recent");
+    const [limite,setLimite]=useState(TAILLE_PAGE_DASHBOARD);
     const [listeConnue,setListeConnue]=useState(false);
     const [actualiseA,setActualiseA]=useState<number|null>(null);
     const [chargement, setChargement] = useState(true);
@@ -198,17 +199,20 @@ export default function DashboardPage() {
     const resumeProchain=prochain?etats.get(prochain.id):null;
     const normaliserRecherche=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
     const tournoisTries=useMemo(()=>trierTournoisDashboard(tournois,tri,localeFormat()),[tournois,tri,langue]);
+    const indexRecherche=useMemo(()=>new Map(tournois.map(t=>[t.id,normaliserRecherche(`${t.nom} ${tr(SPORT[t.sport??"multisport"]??t.sport??"")} ${tr(FORMAT[t.donnees?.formatTournoi??"complet"]??"")}`)])),[tournois,langue]);
     const resultats = useMemo(() => {
         const mots=normaliserRecherche(recherche).split(/\s+/).filter(Boolean);
         return tournoisTries.filter((t) => {
             const e = etats.get(t.id)!;
-            const index=normaliserRecherche(`${t.nom} ${tr(SPORT[t.sport??"multisport"]??t.sport??"")} ${tr(FORMAT[t.donnees?.formatTournoi??"complet"]??"")}`);
+            const index=indexRecherche.get(t.id)??"";
             const rechercheOk=mots.every(mot=>index.includes(mot));
             const filtreOk = correspondFiltreDashboard(e.statut,filtre);
             return rechercheOk && filtreOk;
         });
-    }, [tournoisTries, recherche, filtre, etats, langue]);
-    const idsVisibles=useMemo(()=>new Set(resultats.map(t=>t.id)),[resultats]);
+    }, [tournoisTries, recherche, filtre, etats, indexRecherche]);
+    useEffect(()=>{setLimite(TAILLE_PAGE_DASHBOARD);setMenuOuvert(null);},[recherche,filtre,tri]);
+    const pageResultats=useMemo(()=>limiterTournoisDashboard(resultats,limite),[resultats,limite]);
+    const idsVisibles=useMemo(()=>new Set(pageResultats.map(t=>t.id)),[pageResultats]);
     const premierTournoi=listeConnue&&!actualisation&&!erreurChargement&&tournois.length===0;
     if (chargement)
         return <main style={s.page}><div style={s.loader}>{tr("Chargement de vos tournois\u2026")}</div></main>;
@@ -394,6 +398,7 @@ export default function DashboardPage() {
         })}
         </section>
 
+        {resultats.length>limite&&<div className="dashboard-pagination"><p role="status">{trModele("{0} sur {1} tournois affichés",pageResultats.length,resultats.length)}</p><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>setLimite(v=>v+TAILLE_PAGE_DASHBOARD)}>{tr("Afficher plus de tournois")}</button></div>}
         {!actualisation&&!erreurChargement&&resultats.length===0&&<div style={s.empty}>
           {tournois.length===0
             ? <><p>{tr("Vous n’avez pas encore de tournoi. Commencez par choisir un sport, puis ajoutez les participants.")}</p><Link href="/tournoi/nouveau" style={s.emptyLink}>{tr("Créer mon premier tournoi")}</Link></>
