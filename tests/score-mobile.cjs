@@ -14,3 +14,14 @@ const css=fs.readFileSync('app/globals.css','utf8'),mobile=css.slice(css.lastInd
 for(const term of ['grid-template-areas:"equipe1 equipe2" "score1 score2"','min-height:56px','font-size:23px','grid-area:score1','grid-area:score2'])
  assert.ok(mobile.includes(term),term);
 console.log('Score V2 mobile : champs de 56 px, clavier numérique, zéro distinct du vide, refus des saisies invalides : OK');
+
+const structure=mod.exports.structureModifiable;
+assert.equal(structure([],[]),true);
+assert.equal(structure([{score1:'',score2:''}],[]),true);
+assert.equal(structure([{score1:'0',score2:''}],[]),false,'A partially entered zero is a started result');
+assert.equal(structure([{score1:'',score2:'2'}],[]),false);
+assert.equal(structure([{score1:'',score2:'',manches:[{score1:'0',score2:''}]}],[]),false,'A started set protects the fixture');
+assert.equal(structure([{score1:'',score2:'',manches:[{score1:'',score2:''}]}],[]),true);
+assert.equal(structure([{score1:'',score2:''}],[1]),false,'Legacy validation protects the fixture');
+assert.match(ui,/const modificationParticipantsAutorisee = structureModifiable\(matchs,matchsValides\)/,'Shared guard prevents destructive structure changes');
+assert.match(ui,/const contexte=contexteAjoutJoueur.current;if\(!contexte.modificationParticipantsAutorisee\)/,'Late registration imports are rechecked');

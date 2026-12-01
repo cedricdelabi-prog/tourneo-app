@@ -18,6 +18,7 @@ if(process.env.TEST_SYNC_ONLY==='1'){
  await page.getByText('Synchronisé',{exact:true}).waitFor({timeout:15000});
  assert.ok(db.donnees.matchs.some(m=>m.score1==='9'));assert.equal(db.donnees.matchs[0].score1,'13');
  await page.locator('.tourneo-sync-pending').waitFor({state:'detached'});
+ assert.equal(await page.locator('.tourneo-unified-match.is-validated').count(),1,'Existing confirmed result survived recovery');
  assert.deepEqual(errors,[]);await ctx.close();console.log('Synchronisation mobile : panne temporaire, relance automatique, hors ligne et reprise, résultats préservés : OK');continue;
 }
 if(process.env.TEST_DASHBOARD_ONLY==='1'){

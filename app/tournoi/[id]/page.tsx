@@ -57,7 +57,7 @@ import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
 import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
-import { normaliserSaisieScore } from "@/lib/saisie-score";
+import { normaliserSaisieScore, structureModifiable } from "@/lib/saisie-score";
 import { bilanCockpitTournoi,prochainMatchApres } from "@/lib/cockpit-tournoi";
 import { archiverAvantChargementCloud,lireArchiveConflit,supprimerArchiveConflit } from "@/lib/archive-conflit";
 import TourneoBrand from "@/components/TourneoBrand";
@@ -654,7 +654,7 @@ export default function TournoiPage() {
     const comparaisonConflit = useMemo(() => conflitCloud ? comparerVersionsTournoi({
         nom:nomTournoi,sport,formatTournoi,equipes,matchs,matchsValides,optionsV2
     },conflitCloud) : null, [conflitCloud,nomTournoi,sport,formatTournoi,equipes,matchs,matchsValides,optionsV2]);
-    const modificationParticipantsAutorisee = joues === 0;
+    const modificationParticipantsAutorisee = structureModifiable(matchs,matchsValides);
     const contexteAjoutJoueur=useRef({equipes,cree,modificationParticipantsAutorisee,matchs,matchsValides});
     useLayoutEffect(()=>{contexteAjoutJoueur.current={equipes,cree,modificationParticipantsAutorisee,matchs,matchsValides};},[equipes,cree,modificationParticipantsAutorisee,matchs,matchsValides]);
     useEffect(()=>{if(scannerOuvert&&!modificationParticipantsAutorisee)fermerScanner();},[scannerOuvert,modificationParticipantsAutorisee]);
@@ -964,9 +964,10 @@ export default function TournoiPage() {
         }
     }
     async function recupererInscrits(){
-        if(operationTournoi||!tournoiId)return;
+        if(operationTournoi||!tournoiId||!modificationParticipantsAutorisee)return;
+        const generation=generationSync.current;
         setOperationTournoi(true);
-        try{const r=await supabase.from('tourneo_inscriptions').select('id,nom,joueurs,user_id,type_participant').eq('tournoi_id',tournoiId).eq('statut','accepte');if(r.error)throw r.error;setEquipes(fusionnerInscrits(equipes,r.data??[]));setMessageCloud('Inscriptions acceptées récupérées. Vérifiez la liste avant de constituer les équipes.');}
+        try{const r=await supabase.from('tourneo_inscriptions').select('id,nom,joueurs,user_id,type_participant').eq('tournoi_id',tournoiId).eq('statut','accepte');if(generation!==generationSync.current)return;if(r.error)throw r.error;const contexte=contexteAjoutJoueur.current;if(!contexte.modificationParticipantsAutorisee){setMessageCloud('Un résultat a été saisi. Les rencontres sont conservées.');return;}setEquipes(fusionnerInscrits(contexte.equipes,r.data??[]));setMessageCloud('Inscriptions acceptées récupérées. Vérifiez la liste avant de constituer les équipes.');}
         catch(e){setMessageCloud(e instanceof Error?e.message:'Impossible de récupérer les inscriptions. Réessayez.');}
         finally{setOperationTournoi(false);}
     }
@@ -1141,7 +1142,7 @@ export default function TournoiPage() {
             ...genererTourElimination(vainqueurs, derniereJournee + 1, prochainId),
         ];
     }
-    function changerSport(valeur: string) { setSportChoisi(true);if(valeur===sport)return;setSport(valeur); setOptionsV2(o => ({ ...o, ...reglesPourSport(valeur) })); }
+    function changerSport(valeur: string) { if(!modificationParticipantsAutorisee)return;setSportChoisi(true);if(valeur===sport)return;setSport(valeur); setOptionsV2(o => ({ ...o, ...reglesPourSport(valeur) })); }
     function validerScore(match: Match,continuer=false) {
         if (!/^(0|[1-9]\d*)$/.test(match.score1) || !/^(0|[1-9]\d*)$/.test(match.score2) || !Number.isSafeInteger(Number(match.score1)) || !Number.isSafeInteger(Number(match.score2))) {
             alert(tr("Saisissez les deux scores avant de valider."));
@@ -1194,35 +1195,24 @@ export default function TournoiPage() {
         return !matchsValides.includes(match.id);
     }
     async function ajouterMonProfil() {
-        if (!userId)
-            return;
-        setAjoutMoiEnCours(true);
+        if (!userId||!modificationParticipantsAutorisee||verrouJoueur.current)return;
+        verrouJoueur.current=true;setAjoutMoiEnCours(true);
+        const generation=generationSync.current;
         setMessageCodeJoueur("Chargement de votre profil…");
-        const { data, error } = await supabase
-            .from("profiles")
-            .select("id, display_name, player_code, avatar_url, favorite_color, city, ville_publique")
-            .eq("id", userId)
-            .maybeSingle();
-        if (error || !data) {
-            setMessageCodeJoueur("Créez d’abord votre profil Tourneo.");
-            setAjoutMoiEnCours(false);
-            return;
-        }
-        if (equipes.some((equipe) => equipe.id === userId)) {
-            setMessageCodeJoueur("Votre profil est déjà dans ce tournoi.");
-            setAjoutMoiEnCours(false);
-            return;
-        }
-        enregistrerEquipe({
-            id: userId,
-            profilId: userId,
-            nom: nomAvecVille({...data,city:data.ville_publique?data.city:null}),
-            emoji: "●",
-            couleur: data.favorite_color || "#3B82F6",
-            photo: data.avatar_url || undefined,
-        });
-        setMessageCodeJoueur("Votre profil a été ajouté.");
-        setAjoutMoiEnCours(false);
+        try{
+            const {data,error}=await supabase.from("profiles").select("id, display_name, player_code, avatar_url, favorite_color, city, ville_publique").eq("id",userId).maybeSingle();
+            if(generation!==generationSync.current)return;
+            if(error||!data){setMessageCodeJoueur("Créez d’abord votre profil Tourneo.");return;}
+            const contexte=contexteAjoutJoueur.current;
+            if(!contexte.modificationParticipantsAutorisee){setMessageCodeJoueur("Un résultat a été saisi. Les rencontres sont conservées.");return;}
+            const present=(e:Equipe)=>e.id===userId||e.profilId===userId||Boolean(e.membresOrigine?.some(m=>m.id===userId||m.profilId===userId));
+            if(contexte.equipes.some(present)){setMessageCodeJoueur("Votre profil est déjà dans ce tournoi.");return;}
+            const nouvelle:Equipe={id:userId,profilId:userId,nom:nomAvecVille({...data,city:data.ville_publique?data.city:null}),emoji:"●",couleur:data.favorite_color||"#3B82F6",photo:data.avatar_url||undefined};
+            setEquipes(actuelles=>actuelles.some(present)?actuelles:[...actuelles,nouvelle]);
+            if(contexte.cree){setMatchs([]);setPoules([]);setMessageCloud("Participants modifiés · recalcule le tournoi pour appliquer la nouvelle structure");}
+            setMessageCodeJoueur("Votre profil a été ajouté.");
+        }catch{if(generation===generationSync.current)setMessageCodeJoueur("Impossible de rechercher le joueur. Vérifiez la connexion et réessayez.");}
+        finally{verrouJoueur.current=false;setAjoutMoiEnCours(false);}
     }
     async function ajouterProfilParCode(codeBrut: string) {
         const code = extraireCodeTourneoDepuisQr(codeBrut);
@@ -1978,7 +1968,7 @@ ${lienPartage}`,
 </details>
                 <div style={styles.selfAddLine}>
                   <span style={styles.selfAddHint}>{tr("Votre propre profil ?")}</span>
-                  <button className="tourneo-add-self" style={styles.selfAddButton} disabled={ajoutMoiEnCours} onClick={ajouterMonProfil}>
+                  <button className="tourneo-add-self" style={styles.selfAddButton} disabled={ajoutMoiEnCours||rechercheJoueur||!modificationParticipantsAutorisee} onClick={ajouterMonProfil}>
                     {ajoutMoiEnCours ? tr("Ajout…") : tr("M’ajouter moi-même")}
                   </button>
                 </div>
