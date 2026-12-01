@@ -65,3 +65,12 @@ assert.match(joueur,/erreurResultats/,'Unconfirmed history is not reported as ze
 assert.match(joueur,/range\(debut,debut\+499\)/,'Long histories are paginated');
 assert.match(joueur,/encodeURIComponent\("\/joueur\/"\+identifiant\)/,'Sign-in returns to the scanned code');
 assert.match(css,/tourneo-scanned-result\{display:grid;grid-template-columns:minmax\(0,1fr\)/,'Long tournament names cannot expand the mobile grid');
+
+const tournoiScan=fs.readFileSync('app/tournoi/[id]/page.tsx','utf8');
+assert.match(tournoiScan,/scannerTimerRef\.current!==null/,'Closing scanner cancels pending frame');
+assert.match(tournoiScan,/if\(session!==sessionScan\.current\)\{stream\.getTracks\(\)\.forEach/,'Late permission stream is stopped');
+assert.match(tournoiScan,/document\.addEventListener\("visibilitychange",masquer\)/,'Camera closes when tab becomes hidden');
+assert.match(tournoiScan,/role="dialog" aria-modal="true" aria-label=\{tr\("Scanner le QR joueur"\)\}/,'Scanner is an accessible dialog');
+assert.match(tournoiScan,/Saisir le code sans caméra/,'Manual entry is available inside scanner');
+assert.match(tournoiScan,/contexte\.matchsValides\.length\|\|contexte\.matchs\.some/,'A late lookup cannot clear entered or validated scores');
+assert.match(tournoiScan,/let decodeur:typeof import\("jsqr"\)\.default\|null=null/,'Fallback decoder is loaded once per scan');

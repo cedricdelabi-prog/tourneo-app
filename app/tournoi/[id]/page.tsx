@@ -21,7 +21,7 @@ import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
 import ModelesAffiche from '@/components/ModelesAffiche';
 import IdentiteVisuelleTournoi from '@/components/IdentiteVisuelleTournoi';
 import {copierIdentiteAffiche} from '@/lib/modeles-affiche';
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ChangeEvent } from "react";
 import { useParams } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
@@ -256,6 +256,9 @@ export default function TournoiPage() {
     const [scannerMessage, setScannerMessage] = useState("");
     const videoScannerRef = useRef<HTMLVideoElement | null>(null);
     const scannerStreamRef = useRef<MediaStream | null>(null);
+    const scannerTimerRef=useRef<number|null>(null);
+    const scannerDeclencheur=useRef<HTMLButtonElement|null>(null);
+    const scannerFermerRef=useRef<HTMLButtonElement|null>(null);
     useEffect(() => {
         let actif = true;
         if (typeof window !== "undefined") {
@@ -467,12 +470,18 @@ export default function TournoiPage() {
         setMatchsPhaseFinale(matchs.filter((match) => match.id >= SEUIL_PHASE_FINALE));
     }, [matchs]);
     useEffect(() => {
-        return () => {
-            sessionScan.current++;
-            scannerStreamRef.current?.getTracks().forEach((track) => track.stop());
-            scannerStreamRef.current=null;
-        };
+        setScannerOuvert(false);setScannerMessage("");
+        return () => { arreterCamera(); };
     }, [params.id]);
+    useEffect(()=>{
+        if(!scannerOuvert)return;
+        scannerFermerRef.current?.focus();
+        const masquer=()=>{if(document.visibilityState==="hidden")fermerScanner();};
+        const quitter=()=>fermerScanner();
+        document.addEventListener("visibilitychange",masquer);
+        window.addEventListener("pagehide",quitter);
+        return()=>{document.removeEventListener("visibilitychange",masquer);window.removeEventListener("pagehide",quitter);};
+    },[scannerOuvert]);
     useEffect(() => {
         if (!pret)
             return;
@@ -628,6 +637,9 @@ export default function TournoiPage() {
         nom:nomTournoi,sport,formatTournoi,equipes,matchs,matchsValides,optionsV2
     },conflitCloud) : null, [conflitCloud,nomTournoi,sport,formatTournoi,equipes,matchs,matchsValides,optionsV2]);
     const modificationParticipantsAutorisee = joues === 0;
+    const contexteAjoutJoueur=useRef({equipes,cree,modificationParticipantsAutorisee,matchs,matchsValides});
+    useLayoutEffect(()=>{contexteAjoutJoueur.current={equipes,cree,modificationParticipantsAutorisee,matchs,matchsValides};},[equipes,cree,modificationParticipantsAutorisee,matchs,matchsValides]);
+    useEffect(()=>{if(scannerOuvert&&!modificationParticipantsAutorisee)fermerScanner();},[scannerOuvert,modificationParticipantsAutorisee]);
     const nombrePoulesActuel = poules.length || Math.max(2, nombrePoules);
     const qualifiesTheoriques = nombrePoulesActuel * qualifiesParPoule;
     const totalMatchsTheorique = formatTournoi === "suisse" ? Math.floor(equipes.length / 2) * optionsV2.rondes : formatTournoi === "elimination"
@@ -1204,10 +1216,12 @@ export default function TournoiPage() {
             if(generation!==generationSync.current)return false;
             if(error){setMessageCodeJoueur("Impossible de rechercher le joueur. Vérifiez la connexion et réessayez.");return false;}
             if(!data){setMessageCodeJoueur("Code Tourneo introuvable.");return false;}
-            if(equipes.some(e=>e.id===data.id||e.profilId===data.id||e.membresOrigine?.some(m=>m.id===data.id||m.profilId===data.id))){setMessageCodeJoueur("Ce joueur participe déjà au tournoi.");return false;}
+            const contexte=contexteAjoutJoueur.current;
+            if(!contexte.modificationParticipantsAutorisee||contexte.matchsValides.length||contexte.matchs.some(m=>[m.score1,m.score2].some(score=>score!=null&&score!==""))){setMessageCodeJoueur("Un résultat a été saisi. Les rencontres sont conservées.");return false;}
+            if(contexte.equipes.some(e=>e.id===data.id||e.profilId===data.id||e.membresOrigine?.some(m=>m.id===data.id||m.profilId===data.id))){setMessageCodeJoueur("Ce joueur participe déjà au tournoi.");return false;}
             const nouvelleEquipe:Equipe={id:data.id,profilId:data.id,nom:nomAvecVille(data),emoji:"👤",couleur:data.favorite_color||"#3B82F6",photo:data.avatar_url||undefined};
             setEquipes(actuelles=>actuelles.some(e=>e.id===data.id||e.profilId===data.id||e.membresOrigine?.some(m=>m.id===data.id||m.profilId===data.id))?actuelles:[...actuelles,nouvelleEquipe]);
-            if(cree){setMatchs([]);setPoules([]);setMessageCloud("Participants modifiés · recalcule le tournoi pour appliquer la nouvelle structure");}
+            if(contexte.cree){setMatchs([]);setPoules([]);setMessageCloud("Participants modifiés · recalcule le tournoi pour appliquer la nouvelle structure");}
             setCodeJoueur("");setMessageCodeJoueur(`${nouvelleEquipe.nom} ajouté via son profil Tourneo.`);return true;
         }catch{if(generation===generationSync.current)setMessageCodeJoueur("Impossible de rechercher le joueur. Vérifiez la connexion et réessayez.");return false;}
         finally{verrouJoueur.current=false;setRechercheJoueur(false);}
@@ -1217,42 +1231,72 @@ export default function TournoiPage() {
         const brut=valeur.trim();
         return brut.toUpperCase().match(/\bTRN-[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})*\b/)?.[0]||"";
     }
-    function fermerScanner(){
+    function arreterCamera(){
         sessionScan.current++;
+        if(scannerTimerRef.current!==null){window.clearTimeout(scannerTimerRef.current);scannerTimerRef.current=null;}
         scannerStreamRef.current?.getTracks().forEach(track=>track.stop());
         scannerStreamRef.current=null;
         if(videoScannerRef.current)videoScannerRef.current.srcObject=null;
-        setScannerOuvert(false);setScannerMessage("");
     }
-    async function ouvrirScanner(){
+    function fermerScanner(){
+        arreterCamera();setScannerOuvert(false);setScannerMessage("");
+        const declencheur=scannerDeclencheur.current;
+        window.requestAnimationFrame(()=>{if(declencheur?.isConnected)declencheur.focus();});
+    }
+    function saisirCodeSansCamera(){
+        const champ=scannerDeclencheur.current?.closest(".tourneo-player-profile-box")?.querySelector("input");
+        fermerScanner();window.requestAnimationFrame(()=>champ?.focus());
+    }
+    function clavierScanner(event:React.KeyboardEvent<HTMLElement>){
+        if(event.key==="Escape"){event.preventDefault();fermerScanner();return;}
+        if(event.key!=="Tab")return;
+        const boutons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
+        const premier=boutons[0],dernier=boutons[boutons.length-1];
+        if(event.shiftKey&&document.activeElement===premier){event.preventDefault();dernier?.focus();}
+        else if(!event.shiftKey&&document.activeElement===dernier){event.preventDefault();premier?.focus();}
+    }
+    async function ouvrirScanner(event:React.MouseEvent<HTMLButtonElement>){
         if(!modificationParticipantsAutorisee||verrouJoueur.current)return;
-        fermerScanner();const session=++sessionScan.current;
-        setScannerOuvert(true);
+        scannerDeclencheur.current=event.currentTarget;
+        arreterCamera();const session=++sessionScan.current;
+        setScannerOuvert(true);setScannerMessage("Ouverture de la caméra…");
         await new Promise(resolve=>window.setTimeout(resolve,120));
         if(session!==sessionScan.current)return;
         const video=videoScannerRef.current;
-        if(!video){setScannerMessage("Impossible d’ouvrir la caméra.");return;}
+        const erreurCamera="Accès caméra refusé ou indisponible. Autorisez la caméra ou utilisez le code joueur.";
+        const echouer=(message:string)=>{if(session===sessionScan.current){arreterCamera();setScannerMessage(message);}};
+        if(!video||!navigator.mediaDevices?.getUserMedia){echouer(erreurCamera);return;}
         try{
             const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
             if(session!==sessionScan.current){stream.getTracks().forEach(track=>track.stop());return;}
-            scannerStreamRef.current=stream;video.srcObject=stream;await video.play();
+            scannerStreamRef.current=stream;video.srcObject=stream;
+            stream.getVideoTracks().forEach(track=>track.addEventListener("ended",()=>echouer(erreurCamera),{once:true}));
+            await video.play();
+            if(session!==sessionScan.current)return;
+            setScannerMessage("");
             let detector:any=null;
             try{const C=(window as any).BarcodeDetector;if(C)detector=new C({formats:["qr_code"]});}catch{}
             const canvas=document.createElement("canvas");
             const contexte=canvas.getContext("2d",{willReadFrequently:true});
+            let decodeur:typeof import("jsqr").default|null=null;
             const scanner=async()=>{
                 if(session!==sessionScan.current||!scannerStreamRef.current)return;
                 try{
                     if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
                         let valeur="";
                         if(detector){try{valeur=(await detector.detect(video))?.[0]?.rawValue||"";}catch{detector=null;}}
-                        if(!valeur&&!detector&&contexte){
-                            const jsQR=(await import("jsqr")).default;
+                        if(session!==sessionScan.current)return;
+                        if(!valeur&&!detector){
+                            if(!contexte){echouer("Lecture du QR indisponible. Utilisez le code joueur.");return;}
+                            if(!decodeur){
+                                try{decodeur=(await import("jsqr")).default;}catch{echouer("Lecture du QR indisponible. Utilisez le code joueur.");return;}
+                            }
+                            if(session!==sessionScan.current)return;
                             const ratio=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
                             canvas.width=Math.max(1,Math.round(video.videoWidth*ratio));canvas.height=Math.max(1,Math.round(video.videoHeight*ratio));
                             contexte.drawImage(video,0,0,canvas.width,canvas.height);
                             const image=contexte.getImageData(0,0,canvas.width,canvas.height);
-                            valeur=jsQR(image.data,image.width,image.height)?.data||"";
+                            valeur=decodeur(image.data,image.width,image.height)?.data||"";
                         }
                         if(session!==sessionScan.current)return;
                         if(valeur){
@@ -1262,11 +1306,9 @@ export default function TournoiPage() {
                         }
                     }
                 }catch{/* Retry on the next frame. */}
-                if(session===sessionScan.current)window.setTimeout(scanner,300);
+                if(session===sessionScan.current)scannerTimerRef.current=window.setTimeout(scanner,300);
             };void scanner();
-        }catch{
-            if(session===sessionScan.current){scannerStreamRef.current?.getTracks().forEach(track=>track.stop());scannerStreamRef.current=null;setScannerMessage("Accès caméra refusé ou indisponible. Autorisez la caméra ou utilisez le code joueur.");}
-        }
+        }catch{echouer(erreurCamera);}
     }
     async function seDeconnecter() {
         const { error } = await deconnecterTourneo();
@@ -1972,21 +2014,22 @@ ${lienPartage}`,
         </div>
 
         {scannerOuvert && (<div style={styles.modalBackdrop} onClick={fermerScanner}>
-            <section style={styles.scannerModal} onClick={(event) => event.stopPropagation()}>
+            <section className="tourneo-player-scanner" role="dialog" aria-modal="true" aria-label={tr("Scanner le QR joueur")} style={styles.scannerModal} onKeyDown={clavierScanner} onClick={(event) => event.stopPropagation()}>
               <div style={styles.modalHeader}>
                 <div>
                   <span style={styles.eyebrow}>{tr("Profil Tourneo")}</span>
                   <h2 style={styles.sectionTitle}>{tr("Scanner le QR joueur")}</h2>
                 </div>
-                <button style={styles.modalClose} onClick={fermerScanner}>×</button>
+                <button ref={scannerFermerRef} type="button" aria-label={tr("Fermer")} className="tourneo-scanner-close" style={styles.modalClose} onClick={fermerScanner}>×</button>
               </div>
               <div style={styles.scannerViewport}>
                 <video ref={videoScannerRef} playsInline muted style={styles.scannerVideo}/>
                 <div style={styles.scannerFrame}/>
               </div>
               <p style={styles.scannerHelp}>{tr("Placez le QR personnel du joueur au centre.")}</p>
-              {tr(scannerMessage) && <div style={styles.inlineWarning}>{tr(scannerMessage)}</div>}
-              <button style={styles.ghostWide} onClick={fermerScanner}>{tr("Annuler")}</button>
+              {scannerMessage && <div role="status" style={styles.inlineWarning}>{tr(scannerMessage)}</div>}
+              <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={saisirCodeSansCamera}>{tr("Saisir le code sans caméra")}</button>
+              <button type="button" style={styles.ghostWide} onClick={fermerScanner}>{tr("Annuler")}</button>
             </section>
           </div>)}
 
@@ -2866,13 +2909,13 @@ ${lienPartage}`,
         </div>)}
 
       {scannerOuvert && (<div style={styles.modalBackdrop} onClick={fermerScanner}>
-          <section style={styles.scannerModal} onClick={(event) => event.stopPropagation()}>
+          <section className="tourneo-player-scanner" role="dialog" aria-modal="true" aria-label={tr("Scanner le QR joueur")} style={styles.scannerModal} onKeyDown={clavierScanner} onClick={(event) => event.stopPropagation()}>
             <div style={styles.modalHeader}>
               <div>
                 <span style={styles.eyebrow}>{tr("Profil Tourneo")}</span>
                 <h2 style={styles.sectionTitle}>{tr("Scanner le QR joueur")}</h2>
               </div>
-              <button style={styles.modalClose} onClick={fermerScanner}>×</button>
+              <button ref={scannerFermerRef} type="button" aria-label={tr("Fermer")} className="tourneo-scanner-close" style={styles.modalClose} onClick={fermerScanner}>×</button>
             </div>
 
             <div style={styles.scannerViewport}>
@@ -2881,8 +2924,9 @@ ${lienPartage}`,
             </div>
 
             <p style={styles.scannerHelp}>{tr("Placez le QR personnel du joueur au centre. Son profil sera ajout\u00E9 automatiquement.")}</p>
-            {tr(scannerMessage) && <div style={styles.inlineWarning}>{tr(scannerMessage)}</div>}
-            <button style={styles.ghostWide} onClick={fermerScanner}>{tr("Annuler")}</button>
+            {scannerMessage && <div role="status" style={styles.inlineWarning}>{tr(scannerMessage)}</div>}
+            <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={saisirCodeSansCamera}>{tr("Saisir le code sans caméra")}</button>
+              <button type="button" style={styles.ghostWide} onClick={fermerScanner}>{tr("Annuler")}</button>
           </section>
         </div>)}
 

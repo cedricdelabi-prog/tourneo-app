@@ -104,4 +104,8 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Le profil est disponible, mais les résultats n’ont pas pu être chargés.": {"en":"The profile is available, but results could not be loaded.","nl":"Het profiel is beschikbaar, maar de resultaten konden niet worden geladen.","de":"Das Profil ist verfügbar, aber die Ergebnisse konnten nicht geladen werden."},
   "Copier le code joueur": {"en":"Copy player code","nl":"Spelerscode kopiëren","de":"Spielercode kopieren"},
   "{0} points": {"en":"{0} points","nl":"{0} punten","de":"{0} Punkte"},
+  "Ouverture de la caméra…": {"en":"Opening camera…","nl":"Camera wordt geopend…","de":"Kamera wird geöffnet…"},
+  "Lecture du QR indisponible. Utilisez le code joueur.": {"en":"QR scanning unavailable. Enter the player code.","nl":"QR-scanner niet beschikbaar. Gebruik de spelerscode.","de":"QR-Scan nicht verfügbar. Verwenden Sie den Spielercode."},
+  "Saisir le code sans caméra": {"en":"Enter code without camera","nl":"Code invoeren zonder camera","de":"Code ohne Kamera eingeben"},
+  "Un résultat a été saisi. Les rencontres sont conservées.": {"en":"A score has been entered. Matches are preserved.","nl":"Er is een score ingevoerd. De wedstrijden blijven behouden.","de":"Ein Ergebnis wurde erfasst. Die Begegnungen bleiben erhalten."},
 };

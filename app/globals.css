@@ -1417,3 +1417,10 @@ body .tourneo-scanned-header .tourneo-explicit-action{width:auto;max-width:65%;t
 .tourneo-scanned-filter select{width:100%;min-height:44px;font-size:16px}
 .tourneo-scanned-note{font-size:12px;text-align:center;color:#b8cbdc}
 body .tourneo-scanned-player a.tourneo-explicit-action{text-decoration:none}
+
+/* QR scanner: fit small screens, retain a visible close and manual fallback. */
+body .tourneo-player-scanner{box-sizing:border-box;max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
+body .tourneo-player-scanner .tourneo-scanner-close{min-width:44px;min-height:44px;flex-shrink:0}
+body .tourneo-player-scanner button:focus-visible{outline:2px solid #a9efff;outline-offset:3px}
+body .tourneo-player-scanner .tourneo-explicit-action{margin-top:12px}
+@media(max-height:650px){body .tourneo-player-scanner video{max-height:34dvh;object-fit:contain}body .tourneo-player-scanner{padding:14px!important}}
