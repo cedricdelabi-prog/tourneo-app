@@ -51,3 +51,14 @@ export function rechercherParticipationsJoueur<T extends {t:ParticipationJoueur}
   return mots.every(mot=>index.includes(mot));
  });
 }
+
+export type FiltreRencontresJoueur='tous'|'ajouer'|'attente'|'valides';
+export function statutRencontreJoueur(m:RencontreJoueur):Exclude<FiltreRencontresJoueur,'tous'>{
+ const complet=[m.score1,m.score2].every(v=>v!=null&&v.trim()!=='');
+ if(m.valide&&complet)return 'valides';
+ if([m.score1,m.score2].some(v=>v!=null&&v.trim()!==''))return 'attente';
+ return 'ajouer';
+}
+export function filtrerRencontresJoueur(matchs:readonly RencontreJoueur[],filtre:FiltreRencontresJoueur){
+ return matchs.filter(m=>filtre==='tous'||statutRencontreJoueur(m)===filtre);
+}

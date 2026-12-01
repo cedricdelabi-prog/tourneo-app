@@ -4,8 +4,19 @@ import Link from 'next/link';
 import TourneoNav from '@/components/TourneoNav';
 import { supabase } from '@/lib/supabase';
 import { tr,trModele,useLangue,localeFormat } from '@/lib/langue';
-import {classerParticipationsJoueur,normaliserParticipationsJoueur,rechercherParticipationsJoueur,type FiltreParticipations,type ParticipationJoueur} from '@/lib/suivi-joueur-v2';
+import {classerParticipationsJoueur,normaliserParticipationsJoueur,rechercherParticipationsJoueur,filtrerRencontresJoueur,statutRencontreJoueur,type FiltreRencontresJoueur,type RencontreJoueur,type FiltreParticipations,type ParticipationJoueur} from '@/lib/suivi-joueur-v2';
 type Participation=ParticipationJoueur;
+function RencontresTournoi({matchs}:{matchs:RencontreJoueur[]}){
+ const [ouvert,setOuvert]=useState(false),[filtre,setFiltre]=useState<FiltreRencontresJoueur>("tous"),[limite,setLimite]=useState(20);
+ const liste=useMemo(()=>filtrerRencontresJoueur(matchs,filtre),[matchs,filtre]);
+ const totaux=useMemo(()=>{const n={tous:matchs.length,ajouer:0,attente:0,valides:0};for(const m of matchs)n[statutRencontreJoueur(m)]++;return n;},[matchs]);
+ return <details className="tourneo-player-results" onToggle={e=>setOuvert(e.currentTarget.open)}><summary>{tr("Voir toutes mes rencontres")} · {matchs.length}</summary>
+ {ouvert&&<><div className="tourneo-player-match-filters" role="group" aria-label={tr("Filtrer mes rencontres")}>{([["tous","Tous"],["ajouer","À jouer"],["attente","À confirmer"],["valides","Validés"]] as const).map(([f,label])=><button type="button" key={f} aria-pressed={filtre===f} onClick={()=>{setFiltre(f);setLimite(20);}}>{tr(label)} · {totaux[f]}</button>)}</div>
+ <div className="tourneo-player-matches">{liste.slice(0,limite).map(m=>{const score1=m.score1!=null&&m.score1!=="",score2=m.score2!=null&&m.score2!=="";return <article className="v2-entry" key={m.id}><small>{tr("Tour")} {m.journee}{m.terrain?` · ${tr("Terrain")} ${m.terrain}`:""}</small><h3>{m.participant1} — {m.participant2}</h3><p>{m.valide&&score1&&score2?`${m.score1} – ${m.score2} · ${tr("Validé par l’organisateur")}`:score1&&score2?tr("En attente de l’organisateur"):score1||score2?trModele("{0} score(s) encore en cours de saisie.",1):tr("À jouer · résultat non validé")}</p></article>;})}</div>
+ {!liste.length&&<p role="status">{tr("Aucune rencontre pour ce filtre.")}</p>}
+ {liste.length>limite&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>setLimite(v=>v+20)}>{tr("Afficher plus de rencontres")}</button>}</>}
+ </details>;
+}
 export default function MesMatchs(){
  useLangue();const [tournois,setTournois]=useState<Participation[]>([]),[message,setMessage]=useState(''),[pret,setPret]=useState(false),[revision,setRevision]=useState(0);
  const [filtre,setFiltre]=useState<FiltreParticipations>('tous');
@@ -45,8 +56,6 @@ export default function MesMatchs(){
   :<p className="tourneo-player-next-done">{tr(!resume.matchs.length?'Les rencontres ne sont pas encore disponibles.':resume.valides===resume.matchs.length?'Toutes vos rencontres actuellement programmées sont validées. De nouvelles rencontres peuvent encore être ajoutées.':'Aucun match sans score restant à jouer dans cette liste.')}</p>}
   {resume.enAttente>0&&<p role="status" className="tourneo-player-awaiting">{trModele('{0} résultat(s) saisi(s) en attente de validation de l’organisateur.',resume.enAttente)}</p>}
   {resume.saisiesPartielles>0&&<p className="tourneo-player-awaiting">{trModele('{0} score(s) encore en cours de saisie.',resume.saisiesPartielles)}</p>}
-  {resume.matchs.length>0&&<details className="tourneo-player-results"><summary>{tr('Voir toutes mes rencontres')} · {resume.matchs.length}</summary>
-    <div className="tourneo-player-matches">{resume.matchs.map(m=>{const score1=m.score1!=null&&m.score1!=='',score2=m.score2!=null&&m.score2!=='';return <article className="v2-entry" key={m.id}><small>{tr('Tour')} {m.journee}{m.terrain?` · ${tr('Terrain')} ${m.terrain}`:''}</small><h3>{m.participant1} — {m.participant2}</h3><p>{m.valide&&score1&&score2?`${m.score1} – ${m.score2} · ${tr('Validé par l’organisateur')}`:score1&&score2?tr('En attente de l’organisateur'):score1||score2?trModele('{0} score(s) encore en cours de saisie.',1):tr('À jouer · résultat non validé')}</p></article>;})}</div>
-  </details>}
+  {resume.matchs.length>0&&<RencontresTournoi matchs={resume.matchs}/>}
  </section>})}{pret&&!message&&resultats.length>limite&&<section className="v2-card"><p role="status">{trModele('{0} sur {1} tournois affichés',lignes.length,resultats.length)}</p><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>setLimite(v=>v+12)}>{tr('Afficher plus de tournois')}</button></section>}</div></main>;
 }

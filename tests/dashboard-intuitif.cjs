@@ -73,3 +73,7 @@ assert.equal(limiter(nombreux,taille*3).length,53);
 assert.equal(nombreux.length,53,'Rendering limit does not truncate source data');
 assert.match(dash,/new Set\(pageResultats.map/,'Only visible cards are mounted, with pending copies retained');
 assert.match(dash,/indexRecherche.get\(t.id\)/,'Search index is memoized across keystrokes');
+
+assert.match(dash,/\(!discipline\|\|\(t.sport\?\?"multisport"\)===discipline\)/,'Discipline filter combines with search and status');
+assert.match(dash,/pageResultats.length<resultats.length\?trModele/,'Count distinguishes displayed cards from all matches');
+assert.match(dash,/setRecherche\(""\);setFiltre\("tous"\);setDiscipline\(""\)/,'Reset clears all search filters');

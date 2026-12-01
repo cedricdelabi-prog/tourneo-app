@@ -66,3 +66,17 @@ assert.equal(chercher(recherches,'').length,2);
 assert.equal(resumeMatchsJoueur(normaliserParticipationsJoueur([{id:'v',nom:'Test',matchs:[match(1,'   ','0',true)]}])[0]).valides,0,'Whitespace is not a valid score');
 assert.match(page,/rechercherParticipationsJoueur\(classees,recherche\)/,'Search uses normalized matching');
 assert.match(page,/resultats.slice\(0,limite\)/,'Long player tournament list is rendered progressively');
+
+const {statutRencontreJoueur:statutRencontre,filtrerRencontresJoueur:filtrerRencontres}=moduleJoueur.exports;
+assert.equal(statutRencontre(match(1,'','')),'ajouer');
+assert.equal(statutRencontre(match(1,'0','')),'attente');
+assert.equal(statutRencontre(match(1,'0','2')),'attente');
+assert.equal(statutRencontre(match(1,'0','2',true)),'valides');
+assert.equal(statutRencontre(match(1,'','',true)),'ajouer');
+assert.equal(filtrerRencontres(source,'valides').length,1);
+assert.equal(filtrerRencontres(source,'attente').length,2);
+assert.equal(filtrerRencontres(source,'ajouer').length,1);
+assert.equal(filtrerRencontres(source,'tous').length,4);
+assert.match(page,/ouvert&&<>/,'Collapsed match history avoids rendering full fixtures');
+assert.match(page,/liste.slice\(0,limite\)/,'Individual match lists are paginated');
+assert.match(page,/Filtrer mes rencontres/,'Players can filter fixtures inside a tournament');

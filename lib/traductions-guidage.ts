@@ -141,4 +141,9 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "{0} sur {1} tournois affichés": {"en":"{0} of {1} tournaments shown","nl":"{0} van {1} toernooien weergegeven","de":"{0} von {1} Turnieren angezeigt"},
   "Rechercher un tournoi ou un joueur": {"en":"Search for a tournament or player","nl":"Zoek een toernooi of speler","de":"Turnier oder Spieler suchen"},
   "Effacer la recherche": {"en":"Clear search","nl":"Zoekopdracht wissen","de":"Suche löschen"},
+  "Filtrer mes rencontres": {"en":"Filter my matches","nl":"Mijn wedstrijden filteren","de":"Meine Spiele filtern"},
+  "À confirmer": {"en":"To confirm","nl":"Te bevestigen","de":"Zu bestätigen"},
+  "Aucune rencontre pour ce filtre.": {"en":"No matches for this filter.","nl":"Geen wedstrijden voor dit filter.","de":"Keine Begegnungen für diesen Filter."},
+  "Afficher plus de rencontres": {"en":"Show more matches","nl":"Meer wedstrijden tonen","de":"Weitere Spiele anzeigen"},
+  "Validés": {"en":"Confirmed","nl":"Bevestigd","de":"Bestätigt"},
 };

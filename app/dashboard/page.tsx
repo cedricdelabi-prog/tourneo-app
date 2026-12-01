@@ -43,6 +43,7 @@ export default function DashboardPage() {
     const [recherche, setRecherche] = useState("");
     const [filtre, setFiltre] = useState<FiltreDashboard>("tous");
     const [tri,setTri]=useState<TriDashboard>("recent");
+    const [discipline,setDiscipline]=useState("");
     const [limite,setLimite]=useState(TAILLE_PAGE_DASHBOARD);
     const [listeConnue,setListeConnue]=useState(false);
     const [actualiseA,setActualiseA]=useState<number|null>(null);
@@ -200,6 +201,7 @@ export default function DashboardPage() {
     const normaliserRecherche=(v:string)=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
     const tournoisTries=useMemo(()=>trierTournoisDashboard(tournois,tri,localeFormat()),[tournois,tri,langue]);
     const indexRecherche=useMemo(()=>new Map(tournois.map(t=>[t.id,normaliserRecherche(`${t.nom} ${tr(SPORT[t.sport??"multisport"]??t.sport??"")} ${tr(FORMAT[t.donnees?.formatTournoi??"complet"]??"")}`)])),[tournois,langue]);
+    const disciplines=useMemo(()=>[...new Set(tournois.map(t=>t.sport??"multisport"))].sort((a,b)=>tr(SPORT[a]??a).localeCompare(tr(SPORT[b]??b),localeFormat())),[tournois,langue]);
     const resultats = useMemo(() => {
         const mots=normaliserRecherche(recherche).split(/\s+/).filter(Boolean);
         return tournoisTries.filter((t) => {
@@ -207,10 +209,10 @@ export default function DashboardPage() {
             const index=indexRecherche.get(t.id)??"";
             const rechercheOk=mots.every(mot=>index.includes(mot));
             const filtreOk = correspondFiltreDashboard(e.statut,filtre);
-            return rechercheOk && filtreOk;
+            return rechercheOk && filtreOk && (!discipline||(t.sport??"multisport")===discipline);
         });
-    }, [tournoisTries, recherche, filtre, etats, indexRecherche]);
-    useEffect(()=>{setLimite(TAILLE_PAGE_DASHBOARD);setMenuOuvert(null);},[recherche,filtre,tri]);
+    }, [tournoisTries, recherche, filtre, etats, indexRecherche, discipline]);
+    useEffect(()=>{setLimite(TAILLE_PAGE_DASHBOARD);setMenuOuvert(null);},[recherche,filtre,tri,discipline]);
     const pageResultats=useMemo(()=>limiterTournoisDashboard(resultats,limite),[resultats,limite]);
     const idsVisibles=useMemo(()=>new Set(pageResultats.map(t=>t.id)),[pageResultats]);
     const premierTournoi=listeConnue&&!actualisation&&!erreurChargement&&tournois.length===0;
@@ -353,11 +355,12 @@ export default function DashboardPage() {
 
         <section style={s.toolbar} className="dashboard-toolbar">
           <input type="search" aria-label={tr("Rechercher un tournoi")} style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
+          {disciplines.length>1&&<label className="dashboard-sort">{tr("Discipline")}<select value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{disciplines.map(s=><option key={s} value={s}>{tr(SPORT[s]??s)}</option>)}</select></label>}
           <label className="dashboard-sort">{tr("Trier les tournois")}<select value={tri} onChange={e=>setTri(e.target.value as TriDashboard)}><option value="recent">{tr("Les plus récents")}</option><option value="ancien">{tr("Les plus anciens")}</option><option value="nom">{tr("Nom A–Z")}</option></select></label>
           <button type="button" className="dashboard-refresh tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button>
         </section>
 
-        <div className="dashboard-results-summary"><p role="status">{listeConnue?trModele("{0} tournoi(s) affiché(s)",resultats.length):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>}{(recherche||filtre!=="tous")&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");}}>{tr("Effacer les filtres")}</button>}</div>
+        <div className="dashboard-results-summary"><p role="status">{listeConnue?(pageResultats.length<resultats.length?trModele("{0} sur {1} tournois affichés",pageResultats.length,resultats.length):trModele("{0} tournoi(s) affiché(s)",resultats.length)):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>}{(recherche||filtre!=="tous"||discipline)&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");}}>{tr("Effacer les filtres")}</button>}</div>
         <section style={s.grid} className="dashboard-grid">
           {tournoisTries.filter(t=>idsVisibles.has(t.id)||copiesPreparees.includes(t.id)).map((t) => {
             const e = etats.get(t.id)!;
@@ -402,7 +405,7 @@ export default function DashboardPage() {
         {!actualisation&&!erreurChargement&&resultats.length===0&&<div style={s.empty}>
           {tournois.length===0
             ? <><p>{tr("Vous n’avez pas encore de tournoi. Commencez par choisir un sport, puis ajoutez les participants.")}</p><Link href="/tournoi/nouveau" style={s.emptyLink}>{tr("Créer mon premier tournoi")}</Link></>
-            : <><p>{tr("Aucun tournoi dans cette sélection.")}</p><button type="button" onClick={()=>{setRecherche("");setFiltre("tous");}} style={s.emptyReset}>{tr("Voir tous mes tournois")}</button></>}
+            : <><p>{tr("Aucun tournoi dans cette sélection.")}</p><button type="button" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");}} style={s.emptyReset}>{tr("Voir tous mes tournois")}</button></>}
         </div>}
       </div>
     </main>);

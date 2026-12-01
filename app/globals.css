@@ -1482,3 +1482,9 @@ body .tourneo-player-filters button{white-space:normal;overflow-wrap:anywhere;mi
 .tourneo-player-search{display:grid;gap:8px;margin-top:12px}
 .tourneo-player-search label{display:grid;gap:5px;font-size:13px;color:#d5e5f7}
 .tourneo-player-search input{box-sizing:border-box;width:100%;min-height:44px;font-size:16px}
+
+.tourneo-player-match-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+body .tourneo-player-match-filters button{min-width:0;min-height:44px;padding:8px 5px!important;border:1px solid #536e89!important;border-radius:10px;background:#17334b!important;color:#e5f1fc!important;white-space:normal!important;overflow-wrap:anywhere;font-size:12px}
+body .tourneo-player-match-filters button[aria-pressed=true]{border:2px solid #65c9f3!important;background:#075eaa!important;color:white!important}
+body .tourneo-player-match-filters button:focus-visible{outline:2px solid #a9efff;outline-offset:3px}
+@media(max-width:480px){.tourneo-player-match-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}

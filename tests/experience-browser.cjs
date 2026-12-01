@@ -16,6 +16,11 @@ if(process.env.TEST_DASHBOARD_ONLY==='1'){
  await page.getByText('Aucun tournoi dans cette sélection.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Voir tous mes tournois'}).click();
  assert.equal(await page.locator('.dashboard-grid article:visible').count(),2);
+ await page.getByLabel('Discipline',{exact:true}).selectOption('basket');
+ assert.equal(await page.locator('.dashboard-grid article:visible').count(),1);
+ await page.getByRole('heading',{name:'Brouillon basket',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Effacer les filtres',exact:true}).click();
+ assert.equal(await page.locator('.dashboard-grid article:visible').count(),2);
  await page.getByLabel('Trier les tournois').selectOption('ancien');
  assert.deepEqual(await page.locator('.dashboard-grid article:visible h2').allTextContents(),['Tournoi convivial','Brouillon basket']);
  await page.getByLabel('Rechercher un tournoi').fill('basket brouillon');
@@ -61,6 +66,12 @@ if(process.env.TEST_PLAYER_ONLY==='1'){
  assert.equal(await page.locator('.tourneo-player-tournament').count(),1);
  await page.getByText('Voir toutes mes rencontres',{exact:false}).click();
  await page.getByText('0 – 2 · Validé par l’organisateur',{exact:true}).waitFor();
+ await page.getByRole('group',{name:'Filtrer mes rencontres'}).getByRole('button',{name:'Validés · 1',exact:true}).click();
+ assert.equal(await page.locator('.tourneo-player-matches article').count(),1);
+ await page.getByText('0 – 2 · Validé par l’organisateur',{exact:true}).waitFor();
+ await page.getByRole('group',{name:'Filtrer mes rencontres'}).getByRole('button',{name:'À jouer · 1',exact:true}).click();
+ assert.equal(await page.locator('.tourneo-player-matches article').count(),1);
+ assert.equal(await page.getByText('0 – 2 · Validé par l’organisateur',{exact:true}).count(),0);
  await page.getByLabel('Rechercher un tournoi ou un joueur').fill('introuvable');
  await page.getByText('Aucun tournoi dans cette sélection.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Voir tous mes tournois',exact:true}).click();
