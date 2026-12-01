@@ -1395,3 +1395,25 @@ body .tourneo-player-results>summary{border:1px solid #536e89;border-radius:10px
 .tourneo-player-quick-content>div:first-child{box-sizing:border-box;max-width:100%;min-width:0}
 .tourneo-player-quick-actions>strong{user-select:all;overflow-wrap:anywhere}
 .tourneo-player-quick-actions [role=status]{font-size:13px;overflow-wrap:anywhere}
+
+/* Scanned player profile: compact cards, clear actions, long names and narrow screens. */
+.tourneo-scanned-player .v2-shell{max-width:760px;margin:auto}
+.tourneo-scanned-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.tourneo-scanned-brand{font-size:21px;font-weight:900;color:#fff;text-decoration:none}
+body .tourneo-scanned-header .tourneo-explicit-action{width:auto;max-width:65%;text-decoration:none;padding:8px 10px!important;font-size:13px}
+.tourneo-scanned-hero{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:10px}
+.tourneo-scanned-hero h1{font-size:clamp(20px,5.8vw,32px);line-height:1.2;overflow-wrap:anywhere;margin:4px 0}
+.tourneo-scanned-avatar{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:#173f60;color:white;font-size:32px;font-weight:900;object-fit:cover}
+.tourneo-scanned-hero>button,.tourneo-scanned-hero>[role=status]{grid-column:1/-1}
+.tourneo-scanned-code{overflow-wrap:anywhere;user-select:all;margin:4px 0;font-size:13px}
+.tourneo-scanned-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.tourneo-scanned-stats>div{display:grid;justify-items:center;gap:5px;border:1px solid #536e89;background:#142b42;border-radius:10px;padding:12px 4px;min-width:0;text-align:center;overflow-wrap:anywhere}
+.tourneo-scanned-stats strong{font-size:clamp(17px,5vw,25px);font-variant-numeric:tabular-nums}
+.tourneo-scanned-stats span,.tourneo-scanned-result small{font-size:12px;color:#c5d5e5}
+.tourneo-scanned-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,auto);gap:10px;border-top:1px solid #405974;padding:12px 0;overflow-wrap:anywhere}
+.tourneo-scanned-result>div{display:grid;gap:4px;min-width:0}
+.tourneo-scanned-result>div:last-child{text-align:right}
+.tourneo-scanned-filter{display:grid;gap:6px;margin:10px 0}
+.tourneo-scanned-filter select{width:100%;min-height:44px;font-size:16px}
+.tourneo-scanned-note{font-size:12px;text-align:center;color:#b8cbdc}
+body .tourneo-scanned-player a.tourneo-explicit-action{text-decoration:none}

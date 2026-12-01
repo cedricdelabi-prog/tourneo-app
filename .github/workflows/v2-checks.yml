@@ -152,6 +152,7 @@ on:
       - 'app/tournoi/[id]/affiche/page.tsx'
       - 'app/globals.css'
       - 'app/profil/page.tsx'
+      - 'app/joueur/[code]/page.tsx'
       - 'components/OfflineV2.tsx'
       - 'tests/offline-v2.cjs'
       - 'android/.gitignore'

@@ -1,62 +1,82 @@
 "use client";
-import {tr,trModele,useLangue} from "@/lib/langue";
-import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
-import { useParams } from "next/navigation";
-import { supabase } from "@/lib/supabase";
-type P = {
-    id: string;
-    display_name: string;
-    player_code: string;
-    avatar_url?: string | null;
-    favorite_color?: string | null;
-};
-type R = {
-    id: string;
-    tournament_name: string;
-    sport: string;
-    placement: number;
-    points: number;
-    created_at: string;
-};
-export default function JoueurPublic() {
-    useLangue();
-    const { code } = useParams<{
-        code: string;
-    }>();
-    const [p, setP] = useState<P | null>(null);
-    const [r, setR] = useState<R[]>([]);
-    const [e, setE] = useState("");
-    useEffect(() => {
-        async function charger() {
-            const { data, error } = await supabase.rpc("tourneo_profils_publics", { p_code: code.toUpperCase() }).select("id,display_name,player_code,avatar_url,favorite_color").maybeSingle();
-            if (error || !data) {
-                setE("Connectez-vous à Tourneo pour consulter ce profil.");
-                return;
-            }
-            setP(data);
-            const { data: rr } = await supabase.from("player_results").select("id,tournament_name,sport,placement,points,created_at").eq("profile_id", data.id).order("created_at", { ascending: false });
-            setR((rr ?? []) as R[]);
-        }
-        charger();
-    }, [code]);
-    const pts = useMemo(() => r.reduce((s, x) => s + x.points, 0), [r]);
-    const victoires = r.filter(x => x.placement === 1).length;
-    if (e)
-        return <main style={s.center}>{e}</main>;
-    if (!p)
-        return <main style={s.center}>{tr("Chargement\u2026")}</main>;
-    const couleur = p.favorite_color || "#3B82F6";
-    return <main style={s.page}><div style={s.shell}>
-    <section style={s.hero}>
-      {p.avatar_url ? <img src={p.avatar_url} alt={tr("Avatar joueur")} style={{ ...s.avatar, borderColor: couleur }}/> : <div style={{ ...s.avatarFallback, background: `linear-gradient(135deg,${couleur},#22D3EE)` }}>{p.display_name.slice(0, 1).toUpperCase()}</div>}
-      <div><span style={s.eyebrow}>{tr("Profil Tourneo")}</span><h1 style={s.title}>{p.display_name}</h1><p style={s.code}>{p.player_code}</p></div>
-    </section>
-    <section style={s.stats}><div><span>{tr("Points")}</span><strong>{pts}</strong></div><div><span>{tr("Victoires")}</span><strong>{victoires}</strong></div><div><span>{tr("Tournois")}</span><strong>{r.length}</strong></div></section>
-    <section style={s.card}><h2>{tr("Palmar\u00E8s")}</h2>{r.length ? r.map(x => <div style={s.row} key={x.id}><span>{x.tournament_name}</span><strong>#{x.placement}</strong><strong>+{x.points}</strong></div>) : <p style={s.muted}>{tr("Aucun tournoi identifi\u00E9 pour le moment.")}</p>}</section>
-    <p style={s.note}>{tr("Profil public en lecture seule. Aucune donn\u00E9e de contact n\u2019est affich\u00E9e.")}</p>
-  </div></main>;
+import {useEffect,useMemo,useState} from "react";
+import Link from "next/link";
+import {useParams} from "next/navigation";
+import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
+import {supabase} from "@/lib/supabase";
+import PhotoPrivee from "@/components/PhotoPrivee";
+import {libelleSport} from "@/lib/libelles-sports";
+type P={id:string;display_name:string;player_code:string;avatar_url?:string|null;favorite_color?:string|null};
+type R={id:string;tournament_name:string;sport:string;placement:number;points:number;created_at:string};
+type Etat={code:string;profil:P|null;resultats:R[];statut:"chargement"|"connexion"|"introuvable"|"erreur"|"pret";erreurResultats:boolean};
+const initial=(code:string):Etat=>({code,profil:null,resultats:[],statut:"chargement",erreurResultats:false});
+export default function JoueurPublic(){
+ const langue=useLangue();
+ const {code}=useParams<{code:string}>();
+ const identifiant=code.toUpperCase();
+ const [etat,setEtat]=useState<Etat>(()=>initial(identifiant));
+ const [revision,setRevision]=useState(0);
+ const [discipline,setDiscipline]=useState("");
+ const [message,setMessage]=useState("");
+ const courant=etat.code===identifiant?etat:initial(identifiant);
+ useEffect(()=>{
+  let actif=true;setEtat(initial(identifiant));setDiscipline("");setMessage("");
+  async function charger(){
+   if(!/^TRN-[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(identifiant)||identifiant.length>80){if(actif)setEtat({...initial(identifiant),statut:"introuvable"});return;}
+   try{
+    const {data,error}=await supabase.rpc("tourneo_profils_publics",{p_code:identifiant}).select("id,display_name,player_code,avatar_url,favorite_color").maybeSingle();
+    if(!actif)return;
+    if(error||!data){
+     const session=await supabase.auth.getSession();if(!actif)return;
+     if(session.error)throw session.error;
+     const statut=!session.data.session?"connexion":error?"erreur":"introuvable";
+     setEtat({...initial(identifiant),statut});return;
+    }
+    const profil=data as P;
+    setEtat({...initial(identifiant),profil});
+    try{
+     const resultats:R[]=[];
+     for(let debut=0;;debut+=500){
+      const rr=await supabase.from("player_results").select("id,tournament_name,sport,placement,points,created_at").eq("profile_id",profil.id).order("created_at",{ascending:false}).order("id").range(debut,debut+499);
+      if(!actif)return;
+      if(rr.error||!Array.isArray(rr.data))throw rr.error||new Error("résultats");
+      resultats.push(...rr.data as R[]);if(rr.data.length<500)break;
+     }
+     if(actif)setEtat({code:identifiant,profil,resultats,statut:"pret",erreurResultats:false});
+    }catch{if(actif)setEtat({code:identifiant,profil,resultats:[],statut:"pret",erreurResultats:true});}
+   }catch{if(actif)setEtat({...initial(identifiant),statut:"erreur"});}
+  }
+  void charger();return()=>{actif=false;};
+ },[identifiant,revision]);
+ const sports=useMemo(()=>[...new Set(courant.resultats.map(r=>r.sport))].sort((a,b)=>tr(libelleSport(a)).localeCompare(tr(libelleSport(b)))),[courant.resultats,langue]);
+ const resultats=useMemo(()=>courant.resultats.filter(r=>!discipline||r.sport===discipline),[courant.resultats,discipline]);
+ const points=resultats.reduce((total,r)=>total+(Number.isFinite(r.points)?r.points:0),0);
+ const victoires=resultats.filter(r=>r.placement===1).length;
+ const profil=courant.profil;
+ const retour="/login?retour="+encodeURIComponent("/joueur/"+identifiant);
+ function actualiser(){setEtat(initial(identifiant));setRevision(v=>v+1);}
+ return <main className="v2-page tourneo-scanned-player"><div className="v2-shell">
+  <header className="tourneo-scanned-header"><Link href="/" className="tourneo-scanned-brand">Tourneo</Link><Link href="/profil#carte-joueur" className="tourneo-explicit-action tourneo-action-secondary">{tr("Mon QR code joueur")}</Link></header>
+  {!profil?<section className="v2-card"><h1>{tr("Profil Tourneo")}</h1>
+   {courant.statut==="chargement"?<p role="status">{tr("Chargement…")}</p>:<>
+   <p role="alert">{tr(courant.statut==="connexion"?"Connectez-vous à Tourneo pour consulter ce profil.":courant.statut==="introuvable"?"Ce code joueur est introuvable. Vérifiez le QR code.":"Impossible de charger ce profil. Réessayez.")}</p>
+   {courant.statut==="connexion"?<Link className="tourneo-explicit-action" href={retour}>{tr("Se connecter")}</Link>:courant.statut==="erreur"?<button type="button" className="tourneo-explicit-action" onClick={actualiser}>{tr("Réessayer")}</button>:<Link className="tourneo-explicit-action" href="/">{tr("Accueil")}</Link>}
+   </>}
+  </section>:<>
+   <section className="v2-card tourneo-scanned-hero">
+    {profil.avatar_url?<PhotoPrivee src={profil.avatar_url} alt={tr("Avatar joueur")} className="tourneo-scanned-avatar" style={{width:80,height:80,borderRadius:"50%",objectFit:"cover"}}/>:<span className="tourneo-scanned-avatar" aria-hidden="true">{(profil.display_name||"T").slice(0,1).toUpperCase()}</span>}
+    <div><span className="v2-eyebrow">{tr("Profil Tourneo")}</span><h1>{profil.display_name||tr("Joueur")}</h1><p className="tourneo-scanned-code">{profil.player_code}</p></div>
+    <button type="button" className="tourneo-explicit-action" onClick={async()=>{try{await navigator.clipboard.writeText(profil.player_code);setMessage("Code joueur copié ✓");}catch{setMessage("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Copier le code joueur")}</button>
+    {message&&<p role="status">{tr(message)}</p>}
+   </section>
+   <section className="v2-card"><h2>{tr("Palmarès")}</h2>
+    {courant.statut==="chargement"?<p role="status">{tr("Chargement…")}</p>:courant.erreurResultats?<><p role="alert">{tr("Le profil est disponible, mais les résultats n’ont pas pu être chargés.")}</p><button type="button" className="tourneo-explicit-action" onClick={actualiser}>{tr("Réessayer")}</button></>:<>
+    {sports.length>1&&<label className="tourneo-scanned-filter">{tr("Discipline")}<select value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{sports.map(s=><option key={s} value={s}>{tr(libelleSport(s))}</option>)}</select></label>}
+    <div className="tourneo-scanned-stats">{[[tr("Points"),points],[tr("Victoires"),victoires],[tr("Résultats"),resultats.length]].map(([label,valeur])=><div key={label}><strong>{valeur}</strong><span>{label}</span></div>)}</div>
+    {resultats.length?resultats.map(r=><article key={r.id} className="tourneo-scanned-result"><div><strong>{r.tournament_name}</strong><small>{tr(libelleSport(r.sport))}{Number.isFinite(Date.parse(r.created_at))?" · "+new Date(r.created_at).toLocaleDateString(localeFormat()):""}</small></div><div><strong>#{r.placement}</strong><small>{trModele("{0} points",r.points)}</small></div></article>):<p>{tr("Aucun tournoi identifié pour le moment.")}</p>}
+    </>}
+   </section>
+   <p className="tourneo-scanned-note">{tr("Profil public en lecture seule. Aucune donnée de contact n’est affichée.")}</p>
+  </>}
+ </div></main>;
 }
-const s: Record<string, CSSProperties> = {
-    page: { minHeight: "100vh", padding: "32px 18px", background: "radial-gradient(circle at 20% 10%,rgba(124,92,255,.16),transparent 28%),linear-gradient(145deg,#070a12,#0b1220)", color: "white", fontFamily: "Inter,system-ui,sans-serif" }, center: { minHeight: "100vh", display: "grid", placeItems: "center", background: "#08101d", color: "white" }, shell: { maxWidth: 800, margin: "0 auto" }, hero: { display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap", padding: 22, borderRadius: 24, background: "rgba(15,25,43,.78)", border: "1px solid rgba(148,163,184,.12)" }, avatar: { width: 96, height: 96, borderRadius: "50%", objectFit: "cover", border: "4px solid" }, avatarFallback: { width: 96, height: 96, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 36, fontWeight: 900 }, title: { margin: "6px 0" }, eyebrow: { color: "#72e7ff", fontSize: 11, fontWeight: 900, textTransform: "uppercase" }, code: { color: "#8fa6c0" }, stats: { display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10, margin: "22px 0" }, card: { padding: 20, borderRadius: 22, background: "rgba(15,25,43,.78)", border: "1px solid rgba(148,163,184,.12)" }, row: { display: "grid", gridTemplateColumns: "1fr 70px 70px", gap: 8, padding: 12, borderBottom: "1px solid rgba(148,163,184,.09)" }, note: { color: "#7187a2", fontSize: 12, textAlign: "center", marginTop: 18 }, muted: { color: "#8094ae" }
-};

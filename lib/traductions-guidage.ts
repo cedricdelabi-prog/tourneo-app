@@ -99,4 +99,9 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Lien joueur copié ✓": {"en":"Player link copied ✓","nl":"Spelerslink gekopieerd ✓","de":"Spielerlink kopiert ✓"},
   "Partage indisponible. Vous pouvez télécharger le QR code ou copier votre code.": {"en":"Sharing unavailable. You can download the QR code or copy your code.","nl":"Delen niet beschikbaar. Download de QR-code of kopieer je code.","de":"Teilen nicht möglich. Laden Sie den QR-Code herunter oder kopieren Sie Ihren Code."},
   "Impossible de télécharger le QR code. Réessayez.": {"en":"Unable to download the QR code. Try again.","nl":"QR-code downloaden mislukt. Probeer opnieuw.","de":"QR-Code konnte nicht heruntergeladen werden. Versuchen Sie es erneut."},
+  "Ce code joueur est introuvable. Vérifiez le QR code.": {"en":"Player code not found. Check the QR code.","nl":"Spelerscode niet gevonden. Controleer de QR-code.","de":"Spielercode nicht gefunden. Prüfen Sie den QR-Code."},
+  "Impossible de charger ce profil. Réessayez.": {"en":"Unable to load this profile. Try again.","nl":"Profiel laden mislukt. Probeer opnieuw.","de":"Profil konnte nicht geladen werden. Versuchen Sie es erneut."},
+  "Le profil est disponible, mais les résultats n’ont pas pu être chargés.": {"en":"The profile is available, but results could not be loaded.","nl":"Het profiel is beschikbaar, maar de resultaten konden niet worden geladen.","de":"Das Profil ist verfügbar, aber die Ergebnisse konnten nicht geladen werden."},
+  "Copier le code joueur": {"en":"Copy player code","nl":"Spelerscode kopiëren","de":"Spielercode kopieren"},
+  "{0} points": {"en":"{0} points","nl":"{0} punten","de":"{0} Punkte"},
 };

@@ -56,3 +56,12 @@ assert.match(profil,/QRCodeCanvas.*size=\{512\}/,'High resolution QR canvas');
 assert.match(profil,/navigator\.canShare\(\{files:\[image\]\}\)/,'Native file sharing is checked');
 assert.match(profil,/tourneo-qr-joueur\.png/,'QR export is a mobile-friendly PNG');
 assert.match(profil,/navigator\.share\(\{title:"Tourneo",text:texte,url\}\)/,'Fallback shares the actual player URL');
+
+const joueur=fs.readFileSync('app/joueur/[code]/page.tsx','utf8');
+assert.match(joueur,/tourneo_profils_publics/,'Scanned profiles use the existing protected lookup');
+assert.match(joueur,/PhotoPrivee src=\{profil.avatar_url\}/,'Private avatar references are resolved securely');
+assert.match(joueur,/if\(!actif\)return/,'Previous QR requests cannot overwrite the current player');
+assert.match(joueur,/erreurResultats/,'Unconfirmed history is not reported as zero results');
+assert.match(joueur,/range\(debut,debut\+499\)/,'Long histories are paginated');
+assert.match(joueur,/encodeURIComponent\("\/joueur\/"\+identifiant\)/,'Sign-in returns to the scanned code');
+assert.match(css,/tourneo-scanned-result\{display:grid;grid-template-columns:minmax\(0,1fr\)/,'Long tournament names cannot expand the mobile grid');
