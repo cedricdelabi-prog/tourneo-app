@@ -49,7 +49,8 @@ import {verifierPreparation} from '@/lib/conseiller-tournoi';
 import OptionsTournoiV2 from "@/components/OptionsTournoiV2";
 import SaisieManches from "@/components/SaisieManches";
 import { OPTIONS_V2, normaliserOptionsV2, type OptionsV2 } from "@/lib/options-v2";
-import { classementCSV, prochaineRondeSuisse, resultatSerie } from "@/lib/formats-avances";
+import { prochaineRondeSuisse, resultatSerie } from "@/lib/formats-avances";
+import {classementValideCSV,rencontresCSV,telechargerCsvTournoi} from "@/lib/export-tournoi";
 import type { Equipe, Match } from "@/types";
 import { supabase } from "@/lib/supabase";
 import { modifierEquipeEnCours } from "@/lib/modification-equipe";
@@ -1520,7 +1521,8 @@ ${lienPartage}`,
         return { version: 2 as const, nomTournoi, sport, formatTournoi, equipes, matchs, matchsValides, optionsV2, poules, cree, modePoules, nombrePoules, taillePoules, qualifiesParPoule, matchsPhaseFinale, podiumPhotoUrl };
     }
     function sauvegarderFichier() {
-        telechargerSauvegarde(copieExportable());
+        try{telechargerSauvegarde(copieExportable());}
+        catch{setMessageCloud("Export indisponible. Réessayez.");}
     }
     function telechargerAncienneCopie(){
         try{
@@ -1538,17 +1540,24 @@ ${lienPartage}`,
             setMessageCloud('Archive locale supprimée à votre demande.');
         }catch{setMessageCloud('Impossible de supprimer cette archive sur cet appareil.');}
     }
+    const verrouRestauration=useRef(false);
     async function restaurerFichier(event: ChangeEvent<HTMLInputElement>) {
         const fichier = event.target.files?.[0];
         event.target.value = "";
-        if (!fichier)
+        if (!fichier||verrouRestauration.current||operationTournoi||suppressionIncertaine||conflitCloud||!tournoiId||!userId)
             return;
+        verrouRestauration.current=true;
+        const generation=generationSync.current;
         try {
             if (fichier.size > 5000000)
                 throw new Error("Fichier limité à 5 Mo.");
             const d = lireSauvegarde(await fichier.text());
-            if (!confirm(tr("Remplacer les résultats de ce tournoi par la sauvegarde ? Téléchargez d’abord vos résultats actuels si vous souhaitez les conserver.")))
+            if(generation!==generationSync.current)return;
+            if(attenteSync.current||envoiSync.current||suspendreSync.current){setMessageCloud("Synchronisez vos résultats avant de restaurer une sauvegarde.");return;}
+            if (!confirm(trModele("Restaurer « {0} » : {1} participant(s), {2} rencontre(s), {3} résultat(s) validé(s) ? La copie actuelle sera archivée avant le remplacement.",d.nomTournoi,d.equipes.length,d.matchs.length,d.matchsValides.length)))
                 return;
+            archiverAvantChargementCloud(localStorage,tournoiId,userId,JSON.stringify(copieExportable()));
+            setArchiveDisponible(true);
             setNomTournoi(d.nomTournoi);
             setSport(d.sport);setSportChoisi(true);
             setEquipes(d.equipes);
@@ -1568,16 +1577,16 @@ ${lienPartage}`,
             setMessageCloud("Sauvegarde restaurée · synchronisation en attente");
         }
         catch (erreur) {
-            alert(erreur instanceof Error ? erreur.message : "Sauvegarde illisible.");
-        }
+            if(generation===generationSync.current)alert(erreur instanceof Error ? erreur.message : "Sauvegarde illisible.");
+        }finally{verrouRestauration.current=false;}
     }
     function exporterClassement() {
-        const url = URL.createObjectURL(new Blob([classementCSV(equipes, matchs, optionsV2)], { type: "text/csv;charset=utf-8" }));
-        const lien = document.createElement("a");
-        lien.href = url;
-        lien.download = "tourneo-classement.csv";
-        lien.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        try{telechargerCsvTournoi(classementValideCSV(formatTournoi,equipes,matchs,matchsValides,optionsV2),"tourneo-classement-valide.csv");}
+        catch{setMessageCloud("Export indisponible. Réessayez.");}
+    }
+    function exporterRencontres(){
+        try{telechargerCsvTournoi(rencontresCSV(equipes,matchs,matchsValides),"tourneo-rencontres.csv");}
+        catch{setMessageCloud("Export indisponible. Réessayez.");}
     }
     function exporterPDF() {
         window.location.href = `/tournoi/${tournoiId}/imprimer`;
@@ -2471,9 +2480,10 @@ ${lienPartage}`,
             <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('affiche')}>{tr('Créer une affiche')}</button><button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('pronostics')}>{tr('Pronostics du public')}</button>
             <a style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a>
             <button style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>
-            <button style={styles.secondaryButton} onClick={exporterClassement}>{tr("Classement CSV")}</button>
+            <button style={styles.secondaryButton} onClick={exporterClassement}>{tr("Classement CSV (résultats validés)")}</button>
+            <button style={styles.secondaryButton} onClick={exporterRencontres}>{tr("Toutes les rencontres CSV")}</button>
             <button style={styles.secondaryButton} onClick={sauvegarderFichier}>{tr("Sauvegarder les r\u00E9sultats")}</button>
-            <label style={styles.secondaryButton}>{tr("Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" onChange={restaurerFichier} style={{ maxWidth: 180, display: "block", fontSize: 14, marginTop: 6 }}/></label>
+            <label style={styles.secondaryButton}>{tr("Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" disabled={operationTournoi||syncEnAttente||syncEnCours||!!conflitCloud} onChange={restaurerFichier} style={{ maxWidth: 180, display: "block", fontSize: 14, marginTop: 6 }}/></label>
             <button style={styles.secondaryButton} onClick={() => setOnglet("participants")}>{tr("Modifier les \u00E9quipes")}</button>
             <button style={styles.primarySmall} onClick={() => (window.location.href = "/tournoi/nouveau")}>{tr("Nouveau tournoi")}</button>
             <ProchaineEdition nom={nomTournoi} sourceId={tournoiId} source={{sport,formatTournoi,modePoules,nombrePoules,taillePoules,qualifiesParPoule,optionsV2,equipes}} />

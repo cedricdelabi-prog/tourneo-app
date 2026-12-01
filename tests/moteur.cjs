@@ -182,3 +182,31 @@ assert.equal(bilanStats.valides,1);assert.equal(bilanStats.tauxValidation,50);
 assert.equal(statistiquesTournois([]).tauxValidation,0);
 assert.equal(statistiquesTournois([{id:'t',sport:'suisse',donnees:{equipes:joueursStats,matchs:[matchStats],cree:true,formatTournoi:'suisse',optionsV2:{rondes:4}}}]).termines,0);
 console.log('Tests statistiques : participations distinctes, validation et tournoi suisse incomplet : OK');
+
+const {classementValideCSV,rencontresCSV}=charger('lib/export-tournoi');
+const exportEquipes=[{id:'a',nom:'Alice',emoji:'',couleur:''},{id:'b',nom:'Bob',emoji:'',couleur:''},{id:'c',nom:'Charlie',emoji:'',couleur:''},{id:'d',nom:'=CMD()',emoji:'',couleur:''}];
+const exportMatchs=[
+ {id:1,journee:1,equipe1Id:'a',equipe2Id:'b',score1:'1',score2:'0'},
+ {id:2,journee:1,equipe1Id:'c',equipe2Id:'d',score1:'100',score2:'0'},
+ {id:3,journee:2,equipe1Id:'a',equipe2Id:'c',score1:'1',score2:'0'},
+ {id:4,journee:2,equipe1Id:'b',equipe2Id:'d',score1:'0',score2:''},
+ {id:5,journee:3,equipe1Id:'a',equipe2Id:'d',score1:'',score2:'',manches:[{score1:'0',score2:''}]},
+ {id:6,journee:3,equipe1Id:'b',equipe2Id:'c',score1:'',score2:''}
+];
+const exportClassement=classementValideCSV('elimination',exportEquipes,exportMatchs,[1,2,3],OPTIONS_V2);
+assert.match(exportClassement.split('\r\n')[1],/^"1";"Alice"/,'Final winner precedes high-scoring loser');
+const sansValidation=classementValideCSV('complet',exportEquipes,[exportMatchs[1]],[],OPTIONS_V2);
+assert.ok(sansValidation.split('\r\n').slice(1).every(l=>l.split(';')[2]==='"0"'),'Unconfirmed result excluded from standings');
+const exportDetail=rencontresCSV(exportEquipes,exportMatchs,[1,3]);
+assert.match(exportDetail,/"1";"0";"Validé"/);
+assert.match(exportDetail,/"100";"0";"À confirmer"/);
+assert.match(exportDetail,/"0";"";"Saisie en cours"/);
+assert.match(exportDetail,/"Saisie en cours";"0–"/);
+assert.match(exportDetail,/"À jouer"/);
+assert.match(exportDetail,/"'=CMD\(\)"/);
+assert.equal(exportDetail.split('\r\n').length,7);
+assert.equal(exportMatchs[0].id,1,'Export never mutates fixtures');
+const exportUi=fs.readFileSync(path.resolve(__dirname,'../app/tournoi/[id]/page.tsx'),'utf8');
+assert.match(exportUi,/classementValideCSV\(formatTournoi,equipes,matchs,matchsValides,optionsV2\)/);
+assert.match(exportUi,/archiverAvantChargementCloud\(localStorage,tournoiId,userId,JSON.stringify\(copieExportable\(\)\)\);\s*setArchiveDisponible\(true\);\s*setNomTournoi/,'Restore archives before replacing current results');
+console.log('Exports : classement selon le format, scores validés, rencontres détaillées et restauration protégée : OK');
