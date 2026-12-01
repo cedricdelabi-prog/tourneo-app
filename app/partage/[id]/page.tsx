@@ -17,7 +17,7 @@ import { heureCreneau, planifierMatchs } from "@/lib/planning";
 import type { Equipe as EquipeMoteur, Match as MatchMoteur } from "@/types";
 import SelecteurLangue from '@/components/SelecteurLangue';
 import TourneoBrand from "@/components/TourneoBrand";
-import {signerPublication,SITE_TOURNEO,LIEN_TOURNEO} from "@/lib/marque-tourneo";
+import {signerPublication,SITE_TOURNEO,LIEN_TOURNEO,LIEN_ANDROID_TOURNEO,ACCES_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
 type Equipe = {
     id?: string;
     userId?: string;
@@ -302,7 +302,7 @@ export default function PartagePage() {
     return (<main className={ecranGeant ? "tourneo-ecran-geant" : undefined} style={s.page}><div className="tourneo-visitor-language"><SelecteurLangue/></div>
       <div style={s.shell}>
         <header style={s.header}>
-          <div><TourneoBrand compact/><a href={LIEN_TOURNEO} style={{color:'inherit',fontWeight:700}}>TOURNEO · {SITE_TOURNEO}</a></div>
+          <div><TourneoBrand compact/><a href={LIEN_TOURNEO} style={{color:'inherit',fontWeight:700}}>TOURNEO · {SITE_TOURNEO}</a><a href={LIEN_ANDROID_TOURNEO} style={{display:'block',color:'inherit',fontWeight:600,marginTop:4}}>{ACCES_ANDROID_TOURNEO}</a></div>
           <span style={s.readonly}>{tournoiTermine ? tr("TERMINÉ · souvenir") : tr("LIVE · lecture seule")}</span>
         </header>
 

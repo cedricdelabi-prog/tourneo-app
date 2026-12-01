@@ -1,5 +1,9 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Préparer mon carrousel": {en:"Prepare my carousel",nl:"Mijn carrousel voorbereiden",de:"Mein Karussell vorbereiten"},
+  "Deux supports différents sont nécessaires pour créer un carrousel.": {en:"Two different posters are required to create a carousel.",nl:"Twee verschillende posters zijn nodig om een carrousel te maken.",de:"Für ein Karussell sind zwei verschiedene Plakate erforderlich."},
+  "Carrousel : 2 à 8 images au même format 1080 × 1350, numérotées pour une publication multiple.": {en:"Carousel: 2 to 8 numbered images in the same 1080 × 1350 format for a multi-image post.",nl:"Carrousel: 2 tot 8 genummerde afbeeldingen in hetzelfde formaat 1080 × 1350 voor één bericht.",de:"Karussell: 2 bis 8 nummerierte Bilder im einheitlichen Format 1080 × 1350 für einen Mehrbildbeitrag."},
+  "Publiez les images dans l’ordre des numéros, dans une seule publication.": {en:"Publish the images in numbered order in a single post.",nl:"Publiceer de afbeeldingen in nummervolgorde in één bericht.",de:"Veröffentlichen Sie die Bilder in nummerierter Reihenfolge in einem Beitrag."},
   "Créé avec Tourneo": {en:"Created with Tourneo",nl:"Gemaakt met Tourneo",de:"Erstellt mit Tourneo"},
   "Bilan en chiffres": {en:"Tournament in numbers",nl:"Toernooi in cijfers",de:"Turnier in Zahlen"},
   "BILAN DU TOURNOI": {en:"TOURNAMENT RECAP",nl:"TOERNOOIOVERZICHT",de:"TURNIERBILANZ"},

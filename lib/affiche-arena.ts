@@ -1,5 +1,5 @@
 import type {ModeleAffiche} from '@/lib/affiche';
-import {NOM_TOURNEO,SITE_TOURNEO,LOGO_OFFICIEL_TOURNEO} from '@/lib/marque-tourneo';
+import {NOM_TOURNEO,SITE_TOURNEO,LOGO_OFFICIEL_TOURNEO,ACCES_ANDROID_TOURNEO} from '@/lib/marque-tourneo';
 /** User-selectable graphic collections; older drafts use Arena. */
 export const STYLES_AFFICHE={
  arena:{nom:'Arena',fond:['#123150','#0C192B','#07121F'],accent:'#39D5D6'},
@@ -43,7 +43,7 @@ export function peindreMarqueTourneo(c:CanvasRenderingContext2D,logo:HTMLImageEl
  const tx=x+taille+2*marge+10;
  const espace=largeur-(tx-x)-18;
  c.font='900 38px Arial';c.fillStyle='#fff';c.fillText(NOM_TOURNEO,tx,y+hauteur*.36,espace);
- c.font='bold 24px Arial';c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillText(SITE_TOURNEO,tx,y+hauteur*.61,espace);
+ c.font='bold 24px Arial';c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillText(SITE_TOURNEO+' · '+ACCES_ANDROID_TOURNEO,tx,y+hauteur*.61,espace);
  c.font='bold 17px Arial';c.fillStyle='#d3e9f6';c.fillText(slogan,tx,y+hauteur*.83,espace);
  c.restore();
 }
