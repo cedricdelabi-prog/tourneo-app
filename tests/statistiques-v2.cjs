@@ -12,5 +12,9 @@ assert.match(page,/setPret\(false\);setAvisDisponibles\(false\)/,'Old data hidde
 assert.match(page,/setAvis\(avisComplets\?evaluations:\[\]\)/,'Partial evaluation responses never produce a misleading mean');
 assert.match(page,/donneesDisponibles&&avisDisponibles&&!evaluations.length/,'Unavailable results are not an empty review list');
 assert.match(page,/csvStatistiques\(rapport\)/,'CSV exports use hardened encoding');
-assert.match(page,/evaluations.slice\(0,limiteAvis\)/,'Long reviews are rendered progressively');
+assert.match(page,/avisFiltres.slice\(0,limiteAvis\)/,'Long filtered reviews are rendered progressively');
 console.log('Statistiques V2 : périodes locales, CSV protégé, notes valides et états de chargement : OK');
+
+assert.match(page,/aria-pressed=\{periodeActive==="mois"\}/,'Active period is announced');
+assert.match(page,/stats-sport-cards/,'Mobile discipline cards');
+assert.match(page,/aria-pressed=\{triAvis===filtre\}/,'Review filters have accessible state');

@@ -122,4 +122,11 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Les avis ne sont pas disponibles actuellement.": {"en":"Reviews are currently unavailable.","nl":"Beoordelingen zijn momenteel niet beschikbaar.","de":"Bewertungen sind derzeit nicht verfügbar."},
   "Note moyenne": {"en":"Average rating","nl":"Gemiddelde beoordeling","de":"Durchschnittliche Bewertung"},
   "{0} avis reçu(s)": {"en":"{0} review(s) received","nl":"{0} beoordeling(en) ontvangen","de":"{0} Bewertung(en) erhalten"},
+  "Période des statistiques": {"en":"Statistics period","nl":"Statistiekperiode","de":"Statistikzeitraum"},
+  "Export indisponible. Réessayez.": {"en":"Export unavailable. Try again.","nl":"Export niet beschikbaar. Probeer opnieuw.","de":"Export nicht verfügbar. Versuchen Sie es erneut."},
+  "Filtrer les avis": {"en":"Filter reviews","nl":"Beoordelingen filteren","de":"Bewertungen filtern"},
+  "Tous les avis": {"en":"All reviews","nl":"Alle beoordelingen","de":"Alle Bewertungen"},
+  "4–5 étoiles": {"en":"4–5 stars","nl":"4–5 sterren","de":"4–5 Sterne"},
+  "1–3 étoiles": {"en":"1–3 stars","nl":"1–3 sterren","de":"1–3 Sterne"},
+  "Aucun avis pour ce filtre.": {"en":"No reviews match this filter.","nl":"Geen beoordelingen voor dit filter.","de":"Keine Bewertungen für diesen Filter."},
 };

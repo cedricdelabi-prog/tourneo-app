@@ -317,3 +317,9 @@ jobs:
           TEST_WIDTHS: '390'
           TEST_INCIDENT_ONLY: '1'
         run: node tests/experience-browser.cjs
+
+      - name: Tester les statistiques sur petits écrans et le CSV
+        env:
+          TEST_WIDTHS: '320,390'
+          TEST_STATS_ONLY: '1'
+        run: node tests/experience-browser.cjs
