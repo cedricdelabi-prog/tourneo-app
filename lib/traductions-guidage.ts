@@ -1,5 +1,16 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Carré (1080 × 1080)": {en:"Square (1080 × 1080)",nl:"Vierkant (1080 × 1080)",de:"Quadrat (1080 × 1080)"},
+  "Affiche score validé": {en:"Confirmed score poster",nl:"Poster bevestigd resultaat",de:"Plakat bestätigtes Ergebnis"},
+  "SCORE VALIDÉ": {en:"CONFIRMED SCORE",nl:"BEVESTIGDE SCORE",de:"BESTÄTIGTES ERGEBNIS"},
+  "Les rencontres à venir et les scores validés sont repris du tournoi. Le logo officiel Tourneo reste présent.": {en:"Upcoming fixtures and confirmed scores come from the tournament. The official Tourneo logo remains visible.",nl:"Komende wedstrijden en bevestigde scores komen uit het toernooi. Het officiële Tourneo-logo blijft zichtbaar.",de:"Kommende Begegnungen und bestätigte Ergebnisse stammen aus dem Turnier. Das offizielle Tourneo-Logo bleibt sichtbar."},
+  "Inclure le format carré": {en:"Include square format",nl:"Vierkant formaat opnemen",de:"Quadratformat einschließen"},
+  "Participants et prochaines rencontres": {en:"Participants and upcoming fixtures",nl:"Deelnemers en komende wedstrijden",de:"Teilnehmer und kommende Begegnungen"},
+  "Les inscriptions fermées et les récompenses non confirmées sont exclues. Seuls les scores validés sont publiables. Vérifiez les noms avant de publier.": {en:"Closed registration and unconfirmed awards are excluded. Only confirmed scores can be published. Check names before publication.",nl:"Gesloten inschrijvingen en onbevestigde prijzen zijn uitgesloten. Alleen bevestigde scores kunnen worden gepubliceerd. Controleer de namen vóór publicatie.",de:"Geschlossene Anmeldungen und unbestätigte Ehrungen sind ausgeschlossen. Nur bestätigte Ergebnisse können veröffentlicht werden. Prüfen Sie Namen vor Veröffentlichung."},
+  "Affiches individuelles par lot": {en:"Individual posters by batch",nl:"Individuele posters per groep",de:"Einzelplakate in Gruppen"},
+  "Un seul participant": {en:"One participant only",nl:"Slechts één deelnemer",de:"Nur ein Teilnehmer"},
+  "Lot": {en:"Batch",nl:"Groep",de:"Gruppe"},
+  "12 participants maximum par lot pour préserver la mémoire du téléphone.": {en:"Up to 12 participants per batch to save phone memory.",nl:"Maximaal 12 deelnemers per groep om telefoongeheugen te sparen.",de:"Maximal 12 Teilnehmer pro Gruppe, um den Telefonspeicher zu schonen."},
   "Pack Communication Tourneo": {en:"Tourneo communication pack",nl:"Tourneo communicatiepakket",de:"Tourneo-Kommunikationspaket"},
   "Un ZIP avec vos affiches et textes de publication": {en:"A ZIP with your posters and post captions",nl:"Een ZIP met posters en publicatieteksten",de:"Eine ZIP-Datei mit Plakaten und Beitragstexten"},
   "Réunissez les supports disponibles dans un ZIP, avec les textes de publication. Les informations sont relues à la création.": {en:"Collect available posters and captions in one ZIP. Information is checked when generated.",nl:"Verzamel beschikbare posters en teksten in één ZIP. Gegevens worden gecontroleerd bij het maken.",de:"Sammeln Sie verfügbare Plakate und Texte in einer ZIP-Datei. Daten werden bei der Erstellung geprüft."},
