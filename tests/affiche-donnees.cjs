@@ -22,6 +22,9 @@ const ligue=[m(1,1,'a','b'),m(2,1,'c','d'),m(3,2,'a','c'),m(4,2,'b','d'),m(5,3,'
 assert.deepEqual(recompensesAffiche('complet',joueurs,ligue,[1,2,3,4,5,6]).podium.map(l=>l.equipe.id),['a','b','c']);
 const egalites=ligue.map(x=>({...x,score1:'1',score2:'1'}));assert.equal(recompensesAffiche('complet',joueurs,egalites,[1,2,3,4,5,6]).champion,null);
 assert.equal(normaliserCelebration('fake'),'standard');
+const {supportsAnimation}=load('lib/affiche-animation.ts');
+const supports=supportsAnimation(joueurs,[m(1,1,'a','b','',''),m(2,2,'a','c','1',''),m(3,3,'b','d','',''),m(4,4,'a','unknown','','')],[3]);
+assert.equal(supports.filter(s=>s.type==='equipe').length,4);assert.deepEqual(supports.filter(s=>s.type==='rencontre').map(s=>s.noms),[['a','b']]);
 const poster=fs.readFileSync('lib/affiche.ts','utf8');
 const {FORMATS_AFFICHE}=load('lib/affiche.ts'),{STYLES_AFFICHE,normaliserStyleAffiche,accentArena}=load('lib/affiche-arena.ts');
 assert.deepEqual(FORMATS_AFFICHE.story,[1080,1920]);assert.equal(Object.keys(STYLES_AFFICHE).length,6);assert.equal(normaliserStyleAffiche('unknown'),'arena');assert.equal(normaliserStyleAffiche('__proto__'),'arena');assert.equal(normaliserStyleAffiche('esport'),'esport');assert.equal(new Set(Object.keys(STYLES_AFFICHE).map(s=>accentArena('inscriptions',s))).size,6);

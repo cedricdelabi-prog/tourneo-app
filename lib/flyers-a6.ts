@@ -1,4 +1,4 @@
-import {blocArena,accentArena,normaliserStyleAffiche} from '@/lib/affiche-arena';
+import {blocArena,accentArena,normaliserStyleAffiche,peindreMarqueTourneo} from '@/lib/affiche-arena';
 import {peindreVisuelAffiche} from '@/lib/visuel-affiche';
 import type {TexteAffiche,ContexteAffiche} from '@/lib/affiche';
 // A4 at 300 dpi, four identical A6 cards; content stays inside printer margins.
@@ -8,7 +8,7 @@ export function peindreFlyersA6(canvas:HTMLCanvasElement,t:TexteAffiche,marque:H
  const wrap=(s:string,size:number,width:number)=>{c.font=`bold ${size}px Arial`;const lines:string[]=[];let line='';for(const word of s.trim().split(/\s+/)){if(line&&c.measureText(line+' '+word).width>width){lines.push(line);line=word;}else line=line?line+' '+word:word;}if(line)lines.push(line);return lines;};
  const text=(s:string,x:number,y:number,size:number,max=2,color='#153851',width=1080)=>{const lines=wrap(s,size,width);c.fillStyle=color;lines.slice(0,max).forEach((line,i)=>{let l=line;if(i===max-1&&lines.length>max)l+='…';while(c.measureText(l).width>width&&l.length>1)l=l.slice(0,-2)+'…';c.fillText(l,x,y+i*(size+12));});};
  for(let row=0;row<2;row++)for(let col=0;col<2;col++){
-  c.save();c.translate(col*1240,row*1754);c.fillStyle='#0B2442';c.fillRect(55,55,1130,140);c.save();c.beginPath();c.rect(55,55,1130,140);c.clip();c.fillStyle=accent;c.beginPath();c.moveTo(820,55);c.lineTo(1185,55);c.lineTo(1185,195);c.lineTo(1015,195);c.closePath();c.fill();c.restore();c.drawImage(marque,70,65,120,120);text('TOURNEO',215,143,50,1,'#fff',730);
+  c.save();c.translate(col*1240,row*1754);c.fillStyle='#0B2442';c.fillRect(55,55,1130,140);c.save();c.beginPath();c.rect(55,55,1130,140);c.clip();c.fillStyle=accent;c.beginPath();c.moveTo(820,55);c.lineTo(1185,55);c.lineTo(1185,195);c.lineTo(1015,195);c.closePath();c.fill();c.restore();peindreMarqueTourneo(c,marque,65,65,765,120,tr('Créez. Jouez. Gagnez.'));
   if(logo){const r=Math.min(160/logo.width,105/logo.height);c.fillStyle='#fff';c.fillRect(990,72,175,108);c.drawImage(logo,1077-logo.width*r/2,126-logo.height*r/2,logo.width*r,logo.height*r);}
   blocArena(c,75,215,1090,66,'#EAF8F8','#13818A',5);text(contexte?.campagne||tr('TOURNOI · INSCRIPTIONS'),96,258,contexte?.campagne?36:28,1,'#126771');text(contexte?.libelleSport||'',80,336,38,1);
   const maxLignes=photo?3:4;let size=photo?48:62;while(size>32&&wrap(t.titre,size,1080).length>maxLignes)size-=2;text(t.titre,80,395,size,maxLignes);if(photo){const top=395+(Math.min(maxLignes,wrap(t.titre,size,1080).length)-1)*(size+12)+24;peindreVisuelAffiche(c,photo,80,top,1080,Math.max(0,680-top));}

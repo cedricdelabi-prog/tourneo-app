@@ -1,16 +1,17 @@
 import type {CelebrationAffiche} from '@/lib/celebration-affiche';
-import {fondArena,accentArena,blocArena,normaliserStyleAffiche,type StyleAffiche} from '@/lib/affiche-arena';
+import type {SupportAnimationAffiche} from '@/lib/affiche-animation';
+import {fondArena,accentArena,blocArena,normaliserStyleAffiche,LOGO_AFFICHE_TOURNEO,peindreMarqueTourneo,type StyleAffiche} from '@/lib/affiche-arena';
 import {normaliserIdentiteAffiche} from '@/lib/modeles-affiche';
 import {lireVisuelAffiche,peindreVisuelAffiche} from '@/lib/visuel-affiche';
 import {peindreFlyersA6}from'@/lib/flyers-a6';
 import {peindreAffichePronostics}from'@/lib/affiche-pronostics';
 import type {Classement}from'@/types';
 import {illustrationSport}from'@/lib/illustration-sport';
-export type ModeleAffiche='inscriptions'|'resultats'|'pronostics';
+export type ModeleAffiche='inscriptions'|'resultats'|'pronostics'|'animation';
 export type FormatAffiche='A4'|'A3'|'social'|'story'|'flyersA6';
 export const FORMATS_AFFICHE={A4:[2480,3508],A3:[3508,4961],social:[1080,1350],story:[1080,1920],flyersA6:[2480,3508]}as const;
 export type TexteAffiche={titre:string;date:string;lieu:string;message:string;logo:string;organisateur?:string};
-export type ContexteAffiche={sport:string;libelleSport:string;illustration:boolean;imageSport?:string;capacite?:number;terrains?:number;locale?:string;sponsors?:string[];liens?:{principal:string;photos?:string};cloturePronostics?:string;sansCompte?:boolean;style?:StyleAffiche;campagne?:string;celebration?:CelebrationAffiche;finalistes?:boolean;effectif?:number};
+export type ContexteAffiche={sport:string;libelleSport:string;illustration:boolean;imageSport?:string;capacite?:number;terrains?:number;locale?:string;sponsors?:string[];liens?:{principal:string;photos?:string};cloturePronostics?:string;sansCompte?:boolean;style?:StyleAffiche;campagne?:string;celebration?:CelebrationAffiche;finalistes?:boolean;effectif?:number;animation?:SupportAnimationAffiche;animationDetail?:string};
 const borne=(v:unknown,max=180)=>typeof v==='string'?v.slice(0,max):'';
 export function texteDepuisTournoi(nom:string,donnees:Record<string,unknown>,structure=''):TexteAffiche{const o=(donnees.optionsV2||{})as Record<string,unknown>;return{titre:borne(nom,150),date:borne(o.depart||donnees.date,100),lieu:borne(o.lieu||donnees.lieu||donnees.adresse),organisateur:borne(o.organisateur||donnees.organisateur||structure,150),message:normaliserIdentiteAffiche(o.identiteAffiche).message,logo:normaliserIdentiteAffiche(o.identiteAffiche).logo};}
 export function appliquerPersonnalisation(base:TexteAffiche,ancien:unknown):TexteAffiche{if(!ancien||typeof ancien!=='object')return base;const a=ancien as Record<string,unknown>,modifs=(a.version===2?a.modifications:a)as Record<string,unknown>;if(!modifs||typeof modifs!=='object')return base;const copie={...base};for(const k of Object.keys(base)as(keyof TexteAffiche)[]){const v=modifs[k];if(typeof v==='string'&&v.length<=(k==='logo'?3000000:300)&&(a.version===2||v.trim())){if(k==='logo'&&v&&!/^data:image\/(png|jpeg|webp);base64,/.test(v))continue;copie[k]=v;}}return copie;}
@@ -20,23 +21,30 @@ function image(src:string):Promise<HTMLImageElement>{if(images.has(src))return i
 export async function logoAffiche(f:File){if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024)throw new Error('Choisissez un logo JPG, PNG ou WebP de moins de 8 Mo.');const url=URL.createObjectURL(f);try{const i=await image(url),c=document.createElement('canvas'),ratio=Math.min(1,700/Math.max(i.width,i.height));c.width=Math.max(1,Math.round(i.width*ratio));c.height=Math.max(1,Math.round(i.height*ratio));c.getContext('2d')!.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/png');}finally{images.delete(url);URL.revokeObjectURL(url);}}
 export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffiche,modele:ModeleAffiche,format:FormatAffiche,classement:Classement[],officiel:boolean,qr:string,tr:(s:string)=>string,contexte?:ContexteAffiche){
  const[w,h]=FORMATS_AFFICHE[format];canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Aperçu indisponible.');const c:CanvasRenderingContext2D=ctx,k=w/1240,hauteur=h/k,H=format==='story'?1800:hauteur;c.scale(k,k);
- const [marque,logo,qri,sponsors,photo]=await Promise.all([image('/tourneo-officiel.png'),texte.logo?image(texte.logo):null,qr?image(qr):null,Promise.all((contexte?.sponsors||[]).slice(0,6).map(image)),contexte?.illustration!==false&&lireVisuelAffiche(contexte?.imageSport)?image(contexte!.imageSport!):null]);
+ const [marque,logo,qri,sponsors,photo]=await Promise.all([image(LOGO_AFFICHE_TOURNEO),texte.logo?image(texte.logo):null,qr?image(qr):null,Promise.all((contexte?.sponsors||[]).slice(0,6).map(image)),contexte?.illustration!==false&&lireVisuelAffiche(contexte?.imageSport)?image(contexte!.imageSport!):null]);
  if(format==='flyersA6'){peindreFlyersA6(canvas,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
  const style=normaliserStyleAffiche(contexte?.style),accent=accentArena(modele,style);fondArena(c,1240,hauteur,modele,style);
  // Keep the story content outside the top and bottom interface overlays.
  if(format==='story')c.translate(0,(hauteur-H)/2);
  if(modele==='pronostics'){peindreAffichePronostics(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
- c.drawImage(marque,75,52,105,105);c.fillStyle='#fff';c.font='900 38px Arial';c.fillText('TOURNEO',204,115);
+ peindreMarqueTourneo(c,marque,75,48,760,120,tr('Créez. Jouez. Gagnez.'));
  if(logo){const r=Math.min(130/logo.width,100/logo.height);c.fillStyle='#fff';c.fillRect(1000,52,165,110);c.drawImage(logo,1082-logo.width*r/2,107-logo.height*r/2,logo.width*r,logo.height*r);}
  function lignes(s:string,x:number,y:number,size:number,largeur:number,max=2,couleur='#fff',gras=true){c.font=`${gras?'bold':'normal'} ${size}px Arial`;c.fillStyle=couleur;let mot='',tab:string[]=[];for(const m of s.trim().split(/\s+/)){if(c.measureText(mot?mot+' '+m:m).width>largeur&&mot){tab.push(mot);mot=m;}else mot=mot?mot+' '+m:m;}if(mot)tab.push(mot);tab.slice(0,max).forEach((l,i)=>{if(i===max-1&&tab.length>max)l+='…';while(l.length>1&&c.measureText(l).width>largeur)l=l.slice(0,-2)+'…';c.fillText(l,x,y+i*(size+12));});return y+Math.min(max,tab.length)*(size+12);}
  const celebration=modele==='resultats'&&officiel?contexte?.celebration||'standard':'standard';
+ const titreAnimation=modele==='animation'?tr(contexte?.animation?.type==='rencontre'?'PROCHAINE RENCONTRE':'PRÉSENTATION PARTICIPANT'):'';
  const titreCelebration=celebration==='champion'?tr('CHAMPION'):celebration==='podium'?tr(contexte?.finalistes?'FINALISTES':'PODIUM'):celebration==='merci'?tr('MERCI À TOUS !'):'';
- blocArena(c,75,190,1090,54,'#ffffff0d',accent,4);lignes(titreCelebration||(modele==='inscriptions'&&contexte?.campagne?contexte.campagne.toLocaleUpperCase(contexte.locale):tr(modele==='inscriptions'?'TOURNOI · INSCRIPTIONS':'TOURNOI · RÉSULTATS')),98,226,contexte?.campagne?32:25,1030,1,accent);
+ blocArena(c,75,190,1090,54,'#ffffff0d',accent,4);lignes(titreAnimation||titreCelebration||(modele==='inscriptions'&&contexte?.campagne?contexte.campagne.toLocaleUpperCase(contexte.locale):tr(modele==='inscriptions'?'TOURNOI · INSCRIPTIONS':'TOURNOI · RÉSULTATS')),98,226,contexte?.campagne?32:25,1030,1,accent);
  // The event name is the headline, the sport is supporting information.
  let y=lignes(texte.titre||contexte?.libelleSport||'',75,326,texte.titre.length>75?54:72,1090,2);
  if(contexte?.libelleSport&&texte.titre.toLocaleLowerCase()!==contexte.libelleSport.toLocaleLowerCase())y=lignes(contexte.libelleSport.toLocaleUpperCase(),75,y+5,28,1090,1,accent);
  const reserveSponsors=sponsors.length?150:0,bas=H-455-reserveSponsors;
- if(modele!=='resultats'){
+ if(modele==='animation'){
+  const a=contexte?.animation,top=y+8,dispo=bas-top-42;
+  if(a){
+   if(a.type==='rencontre'){const haut=Math.min(125,Math.max(68,Math.floor((dispo-62)/2)));for(let i=0;i<2;i++){const pos=top+i*(haut+45);blocArena(c,75,pos,1090,haut,'#ffffff14',accent,7);lignes(a.noms[i]||'',100,pos+Math.min(55,haut-15),a.noms[i]?.length>48?34:46,1030,haut>=110?2:1);if(i===0)lignes('VS',585,pos+haut+32,28,130,1,accent);}if(contexte?.animationDetail)lignes(contexte.animationDetail,75,bas-12,25,1090,1,accent);}
+   else{blocArena(c,75,top,1090,Math.max(110,Math.min(dispo,230)),'#ffffff14',accent,8);lignes(a.noms[0],100,top+65,a.noms[0].length>55?40:58,1030,2);if(dispo>250&&contexte?.illustration!==false){const h=Math.min(220,dispo-240);if(h>50)illustrationSport(c,contexte.sport,240,top+230,760,h);}}
+  }
+ }else if(modele!=='resultats'){
   if(contexte?.campagne){const espace=bas-y-88;if(espace>=100){const taille=Math.min(90,Math.max(42,Math.floor(espace*.37)));blocArena(c,75,y+5,1090,taille+46,accent,accent,0);lignes(contexte.campagne,100,y+taille+15,taille,1040,1,'#08152B');y+=taille+60;}}
   if(contexte?.illustration!==false){const espace=bas-y-92,haut=Math.min(440,espace);if(haut>=80){const top=y+Math.max(0,(espace-haut)/2);blocArena(c,75,top,1090,haut,'#ffffff08',accent,3);if(photo)peindreVisuelAffiche(c,photo,95,top+8,1050,haut-16);else illustrationSport(c,contexte?.sport||'autre',120,top+4,1000,haut-8);}}
   lignes(texte.message||tr('À vous de jouer !'),75,bas-35,34,1090,2,accent);
@@ -68,7 +76,7 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
  if(texte.lieu)infoY=lignes(texte.lieu,90,infoY+8,29,infoLargeur,2,'#d3e9f6');
  if(texte.organisateur)infoY=lignes(texte.organisateur,90,infoY+8,24,infoLargeur,1,'#9bc4db');
  const extras=[];if(modele==='inscriptions'&&contexte?.capacite)extras.push(String(contexte.capacite)+' '+tr('places'));if(modele==='inscriptions'&&contexte?.terrains&&contexte.terrains>1)extras.push(String(contexte.terrains)+' '+tr('terrains'));if(extras.length)lignes(extras.join(' · '),90,Math.min(infoY+8,H-165-reserveSponsors),23,infoLargeur,1,'#a6cfdf');
- blocArena(c,80,bas+320,qri?810:1080,59,accent,accent,0);lignes(tr(modele==='inscriptions'?((qri||contexte?.liens?.principal)?'Inscrivez-vous en ligne':'Inscriptions sur place'):'Merci à tous les participants !'),100,bas+360,29,infoLargeur-30,1,'#08152B');
+ blocArena(c,80,bas+320,qri?810:1080,59,accent,accent,0);lignes(tr(modele==='animation'?((qri||contexte?.liens?.principal)?'Suivre le tournoi':'Créez. Jouez. Gagnez.'):modele==='inscriptions'?((qri||contexte?.liens?.principal)?'Inscrivez-vous en ligne':'Inscriptions sur place'):'Merci à tous les participants !'),100,bas+360,29,infoLargeur-30,1,'#08152B');
  if(qri){c.fillStyle='#fff';c.fillRect(915,bas+62,250,250);c.imageSmoothingEnabled=false;c.drawImage(qri,927,bas+74,226,226);c.imageSmoothingEnabled=true;lignes(tr('Scannez ce code'),915,bas+349,20,250,1,'#e4f3ff');}
  // A scannable QR already carries the destination: do not duplicate a technical URL.
  // In text-link mode, retain the actual URL because visitors need it to join.

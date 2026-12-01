@@ -1,5 +1,16 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Équipes et rencontres": {en:"Teams and fixtures",nl:"Teams en wedstrijden",de:"Teams und Begegnungen"},
+  "Présenter les participants et les rencontres": {en:"Introduce participants and fixtures",nl:"Stel deelnemers en wedstrijden voor",de:"Teilnehmer und Begegnungen vorstellen"},
+  "Présentation participant": {en:"Participant spotlight",nl:"Deelnemer in de kijker",de:"Teilnehmerporträt"},
+  "PRÉSENTATION PARTICIPANT": {en:"PARTICIPANT SPOTLIGHT",nl:"DEELNEMER IN DE KIJKER",de:"TEILNEHMERPORTRÄT"},
+  "PROCHAINE RENCONTRE": {en:"UPCOMING FIXTURE",nl:"VOLGENDE WEDSTRIJD",de:"KOMMENDE BEGEGNUNG"},
+  "Prochaine rencontre": {en:"Upcoming fixture",nl:"Volgende wedstrijd",de:"Kommende Begegnung"},
+  "Animation du tournoi": {en:"Tournament promotion",nl:"Toernooipromotie",de:"Turnierkommunikation"},
+  "Type de support": {en:"Poster type",nl:"Postertype",de:"Plakattyp"},
+  "Choisir un participant ou une rencontre": {en:"Choose a participant or fixture",nl:"Kies een deelnemer of wedstrijd",de:"Teilnehmer oder Begegnung wählen"},
+  "Aucun support disponible": {en:"No poster available",nl:"Geen poster beschikbaar",de:"Kein Plakat verfügbar"},
+  "Les rencontres sont reprises du planning et seules celles sans score sont proposées. Le logo officiel Tourneo reste présent.": {en:"Fixtures are taken from the schedule and only unscored fixtures are offered. The official Tourneo logo remains visible.",nl:"Wedstrijden komen uit de planning; alleen wedstrijden zonder score worden aangeboden. Het officiële Tourneo-logo blijft zichtbaar.",de:"Begegnungen stammen aus dem Spielplan; nur Spiele ohne Ergebnis werden angeboten. Das offizielle Tourneo-Logo bleibt sichtbar."},
   "Affiche de célébration": {en:"Celebration poster",nl:"Feestposter",de:"Siegerplakat"},
   "Type de célébration": {en:"Celebration type",nl:"Type viering",de:"Art der Ehrung"},
   "Affiche champion": {en:"Champion poster",nl:"Kampioensposter",de:"Siegerplakat"},

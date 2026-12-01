@@ -13,6 +13,8 @@ export default function AffichesTournoi({id}:{id:string}){
   [`${base}/affiche?modele=inscriptions&format=social&campagne=places`,'Dernières places','Campagne de communication'],
   [`${base}/affiche?modele=inscriptions&format=flyersA6`,'4 flyers A6 à découper','Une feuille A4 pour distribuer les inscriptions.'],
   [`${base}/pronostics/affiche`,'Affiche spectateurs','Un QR code pour participer aux pronostics.'],
+  [`${base}/affiche?modele=animation&format=social&animation=equipe`,'Présentation participant','Présenter les participants et les rencontres'],
+  [`${base}/affiche?modele=animation&format=story&animation=rencontre`,'Prochaine rencontre','Présenter les participants et les rencontres'],
   [`${base}/affiche?modele=resultats&format=A4`,'Présenter les résultats','Classement et remerciements'],
   [`${base}/affiche?modele=resultats&format=story&celebration=champion`,'Affiche champion','Affiche de célébration'],
   [`${base}/affiche?modele=resultats&format=social&celebration=podium`,'Affiche podium','Affiche de célébration'],
