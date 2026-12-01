@@ -1,0 +1,60 @@
+"use client";
+import {useEffect,useRef,useState} from 'react';
+import {QRCodeSVG} from 'qrcode.react';
+import {supabase} from '@/lib/supabase';
+import {urlPubliqueTournoi} from '@/lib/url-publique';
+import {dessinerAffiche,dateAffiche,texteDepuisTournoi,type TexteAffiche,type ContexteAffiche} from '@/lib/affiche';
+import {planifierPack,type ChoixPack,type DonneesPack} from '@/lib/pack-communication';
+import {zipPack,type FichierPack} from '@/lib/zip-pack';
+import {tr,trModele,useLangue,localeFormat} from '@/lib/langue';
+import {libelleSport} from '@/lib/libelles-sports';
+type Props={id:string;texte:TexteAffiche;modifications:Partial<TexteAffiche>;contexte:ContexteAffiche;modeLiens:'qr'|'texte';supportId?:string};
+const initial:ChoixPack={annonces:true,animation:true,resultats:true,pronostics:true,partenaires:true,impression:true,surPlace:false};
+const champs:[keyof ChoixPack,string][]=[['annonces','Inscriptions et campagnes'],['animation','Un participant et une prochaine rencontre'],['resultats','Résultats et célébrations'],['pronostics','Pronostics spectateurs'],['partenaires','Affiche partenaires'],['impression','Inclure les versions imprimables A4'],['surPlace','Confirmer les inscriptions sur place']];
+function png(c:HTMLCanvasElement){return new Promise<Blob>((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error('PNG')),'image/png'));}
+export default function PackCommunication({id,texte,modifications,contexte,modeLiens,supportId}:Props){
+ const langue=useLangue(),[choix,setChoix]=useState(initial),[occupe,setOccupe]=useState(false),[progression,setProgression]=useState(''),[erreur,setErreur]=useState(''),[resultat,setResultat]=useState<{url:string;fichiers:string[];date:string;taille:number}|null>(null);
+ const verrou=useRef(false),vivant=useRef(true),urlRef=useRef(''),qrRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>{vivant.current=true;return()=>{vivant.current=false;if(urlRef.current)URL.revokeObjectURL(urlRef.current);};},[]);
+ const liens={inscriptions:urlPubliqueTournoi(id,'t'),resultats:urlPubliqueTournoi(id,'partage'),pronostics:urlPubliqueTournoi(id,'partage')+'/pronostics'};
+ const configuration=JSON.stringify([id,texte,modifications,contexte,modeLiens,supportId,choix,langue]),configurationRef=useRef(configuration);
+ useEffect(()=>{configurationRef.current=configuration;},[configuration]);
+ useEffect(()=>{if(window.location.hash==='#pack-communication'){const frame=requestAnimationFrame(()=>document.getElementById('pack-communication')?.scrollIntoView({block:'start'}));return()=>cancelAnimationFrame(frame);}},[]);
+ useEffect(()=>{if(urlRef.current){URL.revokeObjectURL(urlRef.current);urlRef.current='';}setResultat(null);},[configuration]);
+ async function preparer(){
+  if(verrou.current)return;verrou.current=true;setOccupe(true);setErreur('');setProgression(tr('Vérification du tournoi…'));setResultat(null);if(urlRef.current){URL.revokeObjectURL(urlRef.current);urlRef.current='';}
+  try{
+   const auth=await supabase.auth.getUser();if(!auth.data.user)throw new Error('Accès organisateur requis');
+   const [r,c,o,p,pr]=await Promise.all([
+    supabase.from('tournois').select('nom,sport,donnees').eq('id',id).eq('user_id',auth.data.user.id).single(),
+    supabase.from('tourneo_inscriptions_config').select('ouvert,echeance,capacite').eq('tournoi_id',id).maybeSingle(),
+    supabase.from('tourneo_inscriptions').select('id',{count:'exact',head:true}).eq('tournoi_id',id).in('statut',['accepte','a_valider']),
+    supabase.rpc('tourneo_public_v2',{p_id:id}),supabase.rpc('tourneo_pronostics_lecture',{p_id:id})
+   ]);
+   if(r.error||!r.data)throw new Error('Accès organisateur requis');
+   const brut=r.data.donnees||{},d:DonneesPack={...brut,equipes:brut.equipes||[],matchs:brut.matchs||[],matchsValides:brut.matchsValides||[],formatTournoi:brut.formatTournoi||'complet'};
+   const maintenant=new Date(),dateReelle=texteDepuisTournoi(r.data.nom,brut,texte.organisateur).date,t={...texteDepuisTournoi(r.data.nom,brut,texte.organisateur),...modifications};
+   const etat=!c.error&&c.data&&!o.error&&typeof o.count==='number'?{ouvert:c.data.ouvert===true,capacite:c.data.capacite,occupees:o.count,echeance:c.data.echeance,demarre:!!d.cree,verifieA:maintenant.getTime()}:null;
+   const publicOK=!p.error&&(Array.isArray(p.data)?p.data.length>0:!!p.data);
+   const plans=planifierPack({donnees:d,texte:t,dateReelle,maintenant,inscriptions:etat,pronostics:pr.error?null:pr.data,liens:{...liens,resultats:publicOK?liens.resultats:'',pronostics:publicOK?liens.pronostics:''},choix,sponsors:contexte.sponsors||[],sport:tr(libelleSport(r.data.sport||contexte.sport)),supportId,tr,trNombre:(s,n)=>trModele(s,n),dateFormatee:dateAffiche(t.date,localeFormat()),locale:localeFormat()});
+   if(!plans.length){setErreur('Aucun support ne correspond aux choix et à l’état actuel du tournoi.');return;}
+   const qrs=new Map<string,string>();
+   for(const div of Array.from(qrRef.current?.querySelectorAll('[data-lien]')||[])){const svg=div.querySelector('svg'),lien=div.getAttribute('data-lien');if(svg&&lien)qrs.set(lien,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)));}
+   const fichiers:FichierPack[]=[],textes:string[]=[];
+   for(let i=0;i<plans.length;i++){
+    if(!vivant.current||configurationRef.current!==configuration)return;
+    const plan=plans[i],lienTexte=modeLiens==='texte'&&plan.modele!=='pronostics',qr=plan.lien&&!lienTexte?qrs.get(plan.lien):'';
+    if(plan.lien&&!lienTexte&&!qr)throw new Error('QR');
+    setProgression(trModele('Création de l’affiche {0} / {1}',i+1,plans.length));
+    const canvas=document.createElement('canvas');
+    try{await dessinerAffiche(canvas,plan.texte,plan.modele,plan.format,plan.classement,plan.officiel,qr||'',tr,{...contexte,sport:r.data.sport||contexte.sport,libelleSport:tr(libelleSport(r.data.sport||contexte.sport)),...plan.contexte,liens:lienTexte&&plan.lien?{principal:plan.lien}:undefined});fichiers.push({nom:plan.nom+'.png',contenu:await png(canvas)});}finally{canvas.width=1;canvas.height=1;}
+    textes.push(plan.nom+'.png\n'+plan.legende);
+   }
+   fichiers.push({nom:'textes-publication.txt',contenu:new Blob(['\uFEFF'+tr('Pack Communication Tourneo')+'\n'+maintenant.toLocaleString(localeFormat())+'\n'+tr('Les dates et disponibilités sont vérifiées à la création. Une image partagée ne se met pas à jour automatiquement.')+'\n\n'+textes.join('\n\n--------------------\n\n')],{type:'text/plain;charset=utf-8'})});
+   const archive=await zipPack(fichiers);
+   if(!vivant.current||configurationRef.current!==configuration)return;const url=URL.createObjectURL(archive);urlRef.current=url;setResultat({url,fichiers:plans.map(p=>p.nom+'.png'),date:maintenant.toLocaleString(localeFormat()),taille:archive.size});
+  }catch{if(vivant.current)setErreur('Le pack n’a pas pu être préparé. Vérifiez la connexion et les logos, puis réessayez.');}
+  finally{verrou.current=false;if(vivant.current){setOccupe(false);setProgression('');}}
+ }
+ return <section className="tourneo-poster-step" id="pack-communication" style={{scrollMarginTop:100}}><h2><span>4</span>{tr('Pack Communication Tourneo')}</h2><p>{tr('Réunissez les supports disponibles dans un ZIP, avec les textes de publication. Les informations sont relues à la création.')}</p><fieldset disabled={occupe} style={{border:0,padding:0,margin:0,minWidth:0}}><legend>{tr('Supports à inclure')}</legend>{champs.map(([k,label])=><label key={k} style={{display:'flex',alignItems:'center',gap:10,minHeight:44}}><input type="checkbox" checked={choix[k]} onChange={e=>setChoix(v=>({...v,[k]:e.target.checked}))}/><span>{tr(label)}</span></label>)}</fieldset><p className="tourneo-tool-note">{tr('Les annonces fermées, les rencontres déjà jouées et les récompenses non confirmées sont exclues. Vérifiez les noms avant de publier.')}</p><button type="button" className="tourneo-nav-primary" disabled={occupe||!champs.slice(0,5).some(([k])=>choix[k])} onClick={()=>void preparer()}>{tr(occupe?'Préparation du pack…':'Préparer mon pack')}</button>{progression&&<p role="status">{progression}</p>}{erreur&&<p role="alert">{tr(erreur)}</p>}{resultat&&<div><p role="status">{trModele('{0} affiches prêtes',resultat.fichiers.length)} · {(resultat.taille/1048576).toFixed(1)} Mo</p><p className="tourneo-tool-note">{resultat.date}</p><a className="tourneo-nav-primary" href={resultat.url} download="tourneo-pack-communication.zip">{tr('Télécharger le ZIP')}</a><details><summary>{tr('Voir les fichiers du pack')}</summary><ul>{resultat.fichiers.map(f=><li key={f}>{f}</li>)}<li>textes-publication.txt</li></ul></details></div>}<div hidden ref={qrRef}>{Object.values(liens).map(lien=><div key={lien} data-lien={lien}><QRCodeSVG value={lien} size={480} marginSize={4}/></div>)}</div></section>;
+}

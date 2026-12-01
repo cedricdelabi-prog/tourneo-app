@@ -4,6 +4,7 @@ import {tr,useLangue} from '@/lib/langue';
 export default function AffichesTournoi({id}:{id:string}){
  useLangue();const base=`/tournoi/${id}`;
  const cartes=[
+  [`${base}/affiche#pack-communication`,'Pack Communication Tourneo','Un ZIP avec vos affiches et textes de publication'],
   [`${base}/tv`,'Écran TV','Résultats, appels et pauses sur un deuxième écran.'],
   [`${base}/inscriptions`,'Inscriptions en ligne','Ouvrir les inscriptions et gérer les demandes'],
   [`${base}/affiche?modele=inscriptions&format=A4`,'Annoncer le tournoi','Date, lieu et inscriptions'],
