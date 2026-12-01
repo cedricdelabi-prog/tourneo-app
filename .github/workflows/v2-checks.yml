@@ -338,3 +338,8 @@ jobs:
           TEST_WIDTHS: '390'
           TEST_SYNC_ONLY: '1'
         run: node tests/experience-browser.cjs
+      - name: Tester l’ouverture sécurisée et la reprise d'un tournoi
+        env:
+          TEST_WIDTHS: '390'
+          TEST_OPEN_ONLY: '1'
+        run: node tests/experience-browser.cjs

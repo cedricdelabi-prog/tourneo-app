@@ -57,3 +57,12 @@ export function delaiRelanceSynchronisation(echecs:number):number|null{
  if(!Number.isSafeInteger(echecs)||echecs<1||echecs>5)return null;
  return Math.min(30000,2000*2**(echecs-1));
 }
+
+/** A local snapshot belongs to its tournament and account. Legacy snapshots
+ * can be recovered only after a successful owner-filtered cloud read. */
+export function copieLocaleAutorisee(copie:unknown,id:string,proprietaire:string,accesCloudConfirme=false){
+ if(!copie||typeof copie!=='object'||!id||id==='nouveau'||!proprietaire)return false;
+ const d=copie as Record<string,unknown>;
+ if(d.tournoiId!==id||!Array.isArray(d.equipes)||!Array.isArray(d.matchs))return false;
+ return d.proprietaireCache===proprietaire||(!d.proprietaireCache&&accesCloudConfirme);
+}

@@ -31,3 +31,19 @@ assert.match(app,/delaiRelanceSynchronisation\(\+\+tentativesSync.current\)/,'Re
 assert.match(app,/if\(relance!==null\)window.clearTimeout\(relance\)/,'Retry timers cancel on route or data change');
 assert.match(app,/attenteSync.current&&!stockageSyncFiable.current/,'Warn only when a pending copy is not durable');
 assert.match(app,/syncEnAttente&&!conflitCloud/,'Conflict resolution is not bypassed by retry UI');
+
+const {copieLocaleAutorisee:autorisee}=moduleSync.exports;
+const copie={tournoiId:'t',proprietaireCache:'u',equipes:[],matchs:[]};
+assert.equal(autorisee(copie,'t','u'),true);
+assert.equal(autorisee(copie,'t','autre'),false);
+assert.equal(autorisee(copie,'t','autre',true),false);
+assert.equal(autorisee(copie,'autre','u',true),false);
+assert.equal(autorisee(copie,'t',''),false);
+const legacy={tournoiId:'t',equipes:[],matchs:[]};
+assert.equal(autorisee(legacy,'t','u'),false);
+assert.equal(autorisee(legacy,'t','u',true),true);
+assert.equal(autorisee({...copie,matchs:null},'t','u',true),false);
+assert.match(app,/if\(!tournoiCloud\)\{setErreurOuverture/,'Missing remote tournament is not an empty editable form');
+assert.match(app,/if \(!pret\|\|routeChargee!==params.id\|\|!userId\)/,'Unconfirmed or previous route cannot be autosaved');
+assert.match(app,/const cleInitiale=\x60\$\{CLE\}:\$\{params.id\}\x60/,'Reads use requested route, not a stale tournament ID');
+assert.match(app,/setPret\(ouvertureAutorisee\)/,'Failed initialization cannot enable editing');

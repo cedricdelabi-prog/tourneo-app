@@ -54,7 +54,7 @@ import type { Equipe, Match } from "@/types";
 import { supabase } from "@/lib/supabase";
 import { modifierEquipeEnCours } from "@/lib/modification-equipe";
 import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
-import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, type VersionTournoi } from "@/lib/synchronisation";
+import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, copieLocaleAutorisee, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { comparerVersionsTournoi } from "@/lib/versions-conflit";
 import { normaliserSaisieScore, structureModifiable } from "@/lib/saisie-score";
@@ -176,8 +176,7 @@ export default function TournoiPage() {
         const reconnecter = () => {
             tentativesSync.current=0;
             setRevisionConnexion((revision) => revision + 1);
-            void supabase.auth.getSession().then(({ data }) => { if (data.session?.user)
-                setUserId(data.session.user.id); }).catch(()=>{});
+            // Never replace the owner of an open local snapshot on reconnect.
         };
         const deconnecter=()=>setRevisionConnexion(v=>v+1);
         const avantQuitter=(event:BeforeUnloadEvent)=>{if(attenteSync.current&&!stockageSyncFiable.current){event.preventDefault();event.returnValue="";}};
@@ -193,6 +192,9 @@ export default function TournoiPage() {
     const [matchs, setMatchs] = useState<Match[]>([]);
     const [cree, setCree] = useState(false);
     const [pret, setPret] = useState(false);
+    const [erreurOuverture,setErreurOuverture]=useState("");
+    const [revisionOuverture,setRevisionOuverture]=useState(0);
+    const [routeChargee,setRouteChargee]=useState("");
     const [modalOuvert, setModalOuvert] = useState(false);
     const [equipeAModifier, setEquipeAModifier] = useState<Equipe | null>(null);
     const [onglet, setOnglet] = useState<Onglet>("matchs");
@@ -269,7 +271,9 @@ export default function TournoiPage() {
         }
         async function initialiser() {
             const generation = ++generationSync.current;
-            setPret(false);
+            setPret(false);setErreurOuverture("");setRouteChargee("");setUserId("");
+            let ouvertureAutorisee=false;
+            const cleInitiale=`${CLE}:${params.id}`;
             revisionCloud.current = null;
             premiereSauvegarde.current = true;
             derniereSignature.current = '';
@@ -277,12 +281,13 @@ export default function TournoiPage() {
             attenteSync.current=false;stockageSyncFiable.current=true;envoiSync.current=false;tentativesSync.current=0;signatureRelance.current="";
             setSyncEnAttente(false);setSyncEnCours(false);setSyncLocaleFragile(false);
             setConflitCloud(null);
-            try {
-                revisionCloud.current = lireRevision(localStorage.getItem(revisionKey));
-                attenteSync.current=Boolean(localStorage.getItem(pendingKey));
-                premiereSauvegarde.current = !attenteSync.current;
+            function lireEtatLocal(){
+                try{
+                    revisionCloud.current=lireRevision(localStorage.getItem(cleInitiale+":revision"));
+                    attenteSync.current=Boolean(localStorage.getItem(cleInitiale+":pending"));
+                    premiereSauvegarde.current=!attenteSync.current;
+                }catch{}
             }
-            catch { }
             if (params.id === "nouveau") {
                 try{localStorage.removeItem(CLE);}catch{}
                 setNomTournoi("");
@@ -309,18 +314,15 @@ export default function TournoiPage() {
                 setPodiumPhotoUrl("");
                 setPhotosExpirentAt("");
             }
-            const chargerLocal = () => {
+            const chargerLocal = (proprietaire:string,accesCloudConfirme=false) => {
                 let brut:string|null=null;
-                try{brut=localStorage.getItem(cacheKey)??localStorage.getItem(CLE);}catch{return false;}
+                try{brut=localStorage.getItem(cleInitiale)??localStorage.getItem(CLE);}catch{return false;}
                 if (!brut)
                     return false;
                 try {
                     const data = JSON.parse(brut);
-                    if (params.id === "nouveau")
-                        return false;
-                    const correspondAuTournoi = Boolean(data.tournoiId) && data.tournoiId === params.id;
-                    if (!correspondAuTournoi)
-                        return false;
+                    if(!copieLocaleAutorisee(data,params.id,proprietaire,accesCloudConfirme))return false;
+                    lireEtatLocal();
                     setNomTournoi(data.nomTournoi ?? "");
                     setSport(data.sport ?? "multisport");
                     setSportChoisi(true);
@@ -342,12 +344,11 @@ export default function TournoiPage() {
                     return true;
                 }
                 catch {
-                    try{localStorage.removeItem(CLE);}catch{}
+                    // Preserve unreadable or legacy copies for recovery, never erase them on a failed read.
                     return false;
                 }
             };
-            // On charge d'abord la copie locale pour que l'écran ne reste jamais bloqué.
-            const localCharge = chargerLocal();
+            let localCharge=false;
             // Ne pas activer la sauvegarde avant la fin du chargement initial.
             try {
                 const sessionResult = await Promise.race([
@@ -356,17 +357,14 @@ export default function TournoiPage() {
                 ]);
                 if (!actif || generation !== generationSync.current)
                     return;
-                const user = sessionResult?.data?.session?.user;
+                if(!sessionResult||sessionResult.error){setErreurOuverture("Impossible de vérifier votre session. Réessayez.");return;}
+                const user = sessionResult.data.session?.user;
                 if (!user) {
-                    if (localCharge) {
-                        setMessageCloud("Mode local · connexion cloud indisponible");
-                        setPret(true);
-                        return;
-                    }
                     window.location.href = "/login";
                     return;
                 }
                 setUserId(user.id);
+                localCharge=chargerLocal(user.id);
                 if (params.id === "nouveau") {
                     if (new URLSearchParams(window.location.search).get('equipes') === 'tirage') {
                         try {
@@ -395,7 +393,7 @@ export default function TournoiPage() {
                             setMessageCloud("Liste du groupe copiée dans ce nouveau tournoi.");
                         }
                     }
-                    setPret(true);
+                    ouvertureAutorisee=true;
                     return;
                 }
                 setMessageCloud(localCharge ? "Ouverture locale · synchronisation…" : "Chargement…");
@@ -411,29 +409,32 @@ export default function TournoiPage() {
                 if (!actif || generation !== generationSync.current)
                     return;
                 if (!cloudResult) {
-                    setMessageCloud(localCharge ? "Mode local · cloud lent" : "Cloud indisponible");
-                    setPret(true);
+                    if(localCharge){setMessageCloud("Mode local · cloud lent");ouvertureAutorisee=true;}
+                    else setErreurOuverture("Impossible de charger le tournoi. Vérifiez la connexion puis réessayez.");
                     return;
                 }
                 const { data: tournoiCloud, error } = cloudResult;
                 if (error) {
                     console.error(error);
-                    setMessageCloud(localCharge ? "Mode local · cloud indisponible" : "Cloud indisponible");
-                    setPret(true);
+                    if(localCharge&&error.code!=="42501"){setMessageCloud("Mode local · cloud indisponible");ouvertureAutorisee=true;}
+                    else setErreurOuverture("Impossible de charger le tournoi. Vérifiez la connexion puis réessayez.");
                     return;
                 }
+                if(!tournoiCloud){setErreurOuverture("Tournoi introuvable ou accès indisponible.");return;}
+                // Recover a legacy pending snapshot only after ownership was confirmed online.
+                if(!localCharge)localCharge=chargerLocal(user.id,true);
                 if (tournoiCloud) {
                     setPhotosExpirentAt(tournoiCloud.photos_expirent_at || "");
                     if (tournoiCloud.photos_expirent_at && Date.parse(tournoiCloud.photos_expirent_at) <= Date.now())
                         setPodiumPhotoUrl("");
                 }
-                if (localCharge && localStorage.getItem(pendingKey)) {
+                if (localCharge && attenteSync.current) {
                     setMessageCloud("Modifications locales · synchronisation en attente");
                 }
                 else if (tournoiCloud) {
                     revisionCloud.current = lireRevision(tournoiCloud.revision);
                     try {
-                        localStorage.setItem(revisionKey, String(tournoiCloud.revision));
+                        localStorage.setItem(cleInitiale+":revision", String(tournoiCloud.revision));
                     }
                     catch { }
                     const donnees = tournoiCloud.donnees ?? {};
@@ -457,22 +458,25 @@ export default function TournoiPage() {
                     setLienPartage(urlPubliqueTournoi(tournoiCloud.id,'t'));
                     setMessageCloud("Synchronisé");
                 }
-                else if (!localCharge) {
-                    setMessageCloud("");
-                }
+                ouvertureAutorisee=true;
             }
             catch (error) {
                 console.error(error);
-                setMessageCloud(localCharge ? "Mode local" : "Impossible de charger le tournoi");
+                if(actif&&generation===generationSync.current){
+                    if(localCharge){setMessageCloud("Mode local");ouvertureAutorisee=true;}
+                    else setErreurOuverture("Impossible de charger le tournoi. Vérifiez la connexion puis réessayez.");
+                }
             }
             finally {
-                if (actif && generation === generationSync.current)
-                    setPret(true);
+                if (actif && generation === generationSync.current){
+                    setRouteChargee(params.id);
+                    setPret(ouvertureAutorisee);
+                }
             }
         }
         initialiser();
-        return () => { actif = false; };
-    }, [params.id]);
+        return () => { actif = false;generationSync.current++; };
+    }, [params.id,revisionOuverture]);
     useEffect(() => {
         setMatchsPhaseFinale(matchs.filter((match) => match.id >= SEUIL_PHASE_FINALE));
     }, [matchs]);
@@ -490,9 +494,10 @@ export default function TournoiPage() {
         return()=>{document.removeEventListener("visibilitychange",masquer);window.removeEventListener("pagehide",quitter);};
     },[scannerOuvert]);
     useEffect(() => {
-        if (!pret)
+        if (!pret||routeChargee!==params.id||!userId)
             return;
         const copie = {
+            proprietaireCache:userId,
             nomTournoi,
             sport,
             equipes,
@@ -624,6 +629,8 @@ export default function TournoiPage() {
         return () => { annule = true; window.clearTimeout(minuterie);if(relance!==null)window.clearTimeout(relance); };
     }, [
         revisionConnexion,
+        routeChargee,
+        params.id,
         conflitCloud,
         nomTournoi,
         sport,
@@ -1783,7 +1790,7 @@ ${lienPartage}`,
       </section>);
     }
     useEffect(() => {
-        if (!tournoiId || !userId || !matchs.length)
+        if (!pret||routeChargee!==params.id||!tournoiId || !userId || !matchs.length)
             return;
         if (!tournoiEstTermine(formatTournoi, equipes, matchs, optionsV2, matchsValides))
             return;
@@ -1843,8 +1850,9 @@ ${lienPartage}`,
             }
         }
         synchroniserPalmares();
-    }, [tournoiId, userId, matchs, equipes, formatTournoi, classement, nomTournoi, sport, optionsV2]);
-    if (!pret) {
+    }, [pret,routeChargee,params.id,tournoiId, userId, matchs, equipes, formatTournoi, classement, nomTournoi, sport, optionsV2]);
+    if(erreurOuverture&&routeChargee===params.id){return <main className="v2-page"><div className="v2-shell"><TourneoNav active="tournoi" primaryLabel={tr("Mes tournois")} primaryHref="/dashboard"/><section className="v2-card"><h1>{tr("Impossible d’ouvrir ce tournoi")}</h1><p role="alert">{tr(erreurOuverture)}</p><p>{tr("Aucune modification n’a été effectuée. Les copies locales existantes sont conservées.")}</p><div className="tourneo-player-quick-links"><button type="button" className="tourneo-explicit-action" onClick={()=>setRevisionOuverture(v=>v+1)}>{tr("Réessayer")}</button><a className="tourneo-explicit-action tourneo-action-secondary" href="/dashboard">{tr("Mes tournois")}</a></div></section></div></main>}
+    if (!pret||routeChargee!==params.id) {
         return (<main style={styles.page}>
         <div style={styles.loaderCard}>
           <LogoTourneo />
