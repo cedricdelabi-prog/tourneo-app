@@ -3,6 +3,7 @@ import {urlPubliqueTournoi} from '@/lib/url-publique';
 import ChampEntier from '@/components/ChampEntier';
 import ChampDate from '@/components/ChampDate';
 import {tr,trModele,useLangue} from "@/lib/langue";
+import {signerPublication} from "@/lib/marque-tourneo";
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
@@ -66,7 +67,7 @@ export default function GestionInscriptions() {
     }
     async function partagerInscription(){
       if(typeof navigator.share==='function'){
-        try{await navigator.share({title:nom||'Tourneo',url:lien});return;}
+        try{await navigator.share({title:nom?nom+' · Tourneo':'Tourneo',text:signerPublication(tr('Inscriptions en ligne'),tr),url:lien});return;}
         catch(e){if(e instanceof Error&&e.name==='AbortError')return;}
       }
       await copierInscription();

@@ -1,6 +1,7 @@
 import type {Classement,Equipe,Match} from '@/types';
 import type {ContexteAffiche,FormatAffiche,ModeleAffiche,TexteAffiche} from '@/lib/affiche';
 import {campagneDisponible,type EtatCampagne} from '@/lib/campagne-affiche';
+import {signerPublication} from '@/lib/marque-tourneo';
 import {bilanAffiche,legendeBilan} from '@/lib/bilan-affiche';
 import {recompensesAffiche} from '@/lib/celebration-affiche';
 import {supportsAnimation,lotEquipesAffiche} from '@/lib/affiche-animation';
@@ -16,7 +17,7 @@ export function planifierPack(p:Params):SupportPack[]{
  const recompenses=recompensesAffiche(d.formatTournoi,d.equipes,d.matchs,d.matchsValides,regles,d.poules,d.qualifiesParPoule),supports=supportsAnimation(d.equipes,d.matchs,d.matchsValides),liste:SupportPack[]=[];
  function ajouter(nom:string,modele:ModeleAffiche,format:FormatAffiche,lien:string,contexte:Partial<ContexteAffiche>={},lignes:Classement[]=[],officiel=false,message=texte.message,accroche=''){
   const t={...texte,message};
-  liste.push({nom,modele,format,lien,contexte,classement:lignes,officiel,texte:t,legende:[accroche,t.titre,p.sport,p.dateFormatee,t.lieu,t.organisateur,message,lien].filter(Boolean).join('\n')});
+  liste.push({nom,modele,format,lien,contexte,classement:lignes,officiel,texte:t,legende:signerPublication([accroche,t.titre,p.sport,p.dateFormatee,t.lieu,t.organisateur,message,lien].filter(Boolean).join('\n'),tr)});
  }
  const etat=p.inscriptions,ouvert=campagneDisponible('ouverture',p.dateReelle,maintenant,etat,!!liens.inscriptions),datePassee=!!p.dateReelle&&Number.isFinite(Date.parse(p.dateReelle))&&Date.parse(p.dateReelle)<maintenant.getTime();
  const enLigne=!d.cree&&!d.termine&&!datePassee&&!!ouvert;

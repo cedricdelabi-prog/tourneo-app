@@ -86,7 +86,7 @@ const menuOrganisateur=fs.readFileSync('app/tournoi/[id]/page.tsx','utf8');
 const inscriptionQr=fs.readFileSync('app/tournoi/[id]/inscriptions/page.tsx','utf8');
 assert.ok(inscriptionQr.indexOf('className="tourneo-registration-qr"')<inscriptionQr.indexOf('Réglages et ouverture des inscriptions'),'Registration QR is visible before settings');
 assert.match(inscriptionQr,/publication\?\.ouvert/,'Published registration state is distinct from unsaved form edits');
-assert.match(inscriptionQr,/navigator\.share\(\{title:nom\|\|'Tourneo',url:lien\}\)/,'Native sharing sends the registration link');
+assert.match(inscriptionQr,/navigator\.share\(\{title:nom\?nom\+' · Tourneo':'Tourneo',text:signerPublication\(tr\('Inscriptions en ligne'\),tr\),url:lien\}\)/,'Native sharing sends the registration link and brand signature');
 assert.match(inscriptionQr,/await copierInscription\(\)/,'Clipboard fallback');
 assert.ok(menuOrganisateur.indexOf('QR des résultats')<menuOrganisateur.indexOf('className="tourneo-tournament-more"'),'Results QR available outside the management menu');
 assert.ok(menuOrganisateur.indexOf('Inscriptions / pointage')<menuOrganisateur.indexOf('className="tourneo-tournament-more"'),'Attendance shortcut outside management menu');

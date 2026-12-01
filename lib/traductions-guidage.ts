@@ -1,5 +1,6 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Créé avec Tourneo": {en:"Created with Tourneo",nl:"Gemaakt met Tourneo",de:"Erstellt mit Tourneo"},
   "Bilan en chiffres": {en:"Tournament in numbers",nl:"Toernooi in cijfers",de:"Turnier in Zahlen"},
   "BILAN DU TOURNOI": {en:"TOURNAMENT RECAP",nl:"TOERNOOIOVERZICHT",de:"TURNIERBILANZ"},
   "BILAN PROVISOIRE": {en:"PROVISIONAL RECAP",nl:"VOORLOPIG OVERZICHT",de:"VORLÄUFIGE BILANZ"},

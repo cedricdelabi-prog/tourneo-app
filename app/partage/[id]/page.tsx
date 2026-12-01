@@ -17,6 +17,7 @@ import { heureCreneau, planifierMatchs } from "@/lib/planning";
 import type { Equipe as EquipeMoteur, Match as MatchMoteur } from "@/types";
 import SelecteurLangue from '@/components/SelecteurLangue';
 import TourneoBrand from "@/components/TourneoBrand";
+import {signerPublication,SITE_TOURNEO,LIEN_TOURNEO} from "@/lib/marque-tourneo";
 type Equipe = {
     id?: string;
     userId?: string;
@@ -301,7 +302,7 @@ export default function PartagePage() {
     return (<main className={ecranGeant ? "tourneo-ecran-geant" : undefined} style={s.page}><div className="tourneo-visitor-language"><SelecteurLangue/></div>
       <div style={s.shell}>
         <header style={s.header}>
-          <TourneoBrand compact/>
+          <div><TourneoBrand compact/><a href={LIEN_TOURNEO} style={{color:'inherit',fontWeight:700}}>TOURNEO · {SITE_TOURNEO}</a></div>
           <span style={s.readonly}>{tournoiTermine ? tr("TERMINÉ · souvenir") : tr("LIVE · lecture seule")}</span>
         </header>
 
@@ -363,7 +364,7 @@ export default function PartagePage() {
             const url = window.location.href;
             try {
                 if (navigator.share)
-                    await navigator.share({ title: tournoi.nom, url });
+                    await navigator.share({ title: tournoi.nom+' · Tourneo', text:signerPublication(tournoi.nom,tr), url });
                 else {
                     await navigator.clipboard.writeText(url);
                     setMessage("Lien du tournoi copié.");

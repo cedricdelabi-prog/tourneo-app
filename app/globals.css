@@ -1520,3 +1520,6 @@ body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid
 .tourneo-affiche-contextuelle:disabled{opacity:.5;cursor:not-allowed}
 .tourneo-classement-affiches{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .tourneo-ranking-table .tourneo-affiche-contextuelle{display:flex;width:fit-content;padding:6px 9px;margin-top:4px;font-size:.78rem}
+
+/* Tourneo always remains visible next to the optional organizer mark on TV. */
+.tourneo-tv-signature{display:flex;align-items:center;gap:12px;flex-shrink:0}.tourneo-tv-signature>span:last-child{display:grid;gap:4px}.tourneo-tv-signature strong{font-weight:900;color:#fff;letter-spacing:.04em;font-size:clamp(16px,2vw,30px)}.tourneo-tv-signature small{font-weight:700;color:#39D5D6;font-size:clamp(13px,1.3vw,20px)}

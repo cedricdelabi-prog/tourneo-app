@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {signerPublication} from '@/lib/marque-tourneo';
 import {assurerProfilCompte} from '@/lib/profil-compte';
 import {supabase} from '@/lib/supabase';
 import {tr,trModele,useLangue,localeFormat} from '@/lib/langue';
@@ -30,7 +31,7 @@ export default function PronosticsPublic({id}:{id:string}){
   }catch(e){if(present.current)setMessage(erreurPronostics(e));}finally{verrou.current=false;if(present.current)setOccupe(false);}
  }
  async function retirer(){if(verrou.current||!confirm(tr('Supprimer votre participation à ce jeu ?')))return;verrou.current=true;++numero.current;setOccupe(true);try{const r=await supabase.rpc('tourneo_pronostics_invite_retirer',{p_id:id,p_jeton:monJeton()});if(r.error)throw r.error;modifie.current=false;appliquer(r.data);setMessage('Votre participation a été supprimée.');}catch{setMessage('Suppression non confirmée. Actualisez pour vérifier.');}finally{verrou.current=false;setOccupe(false);}}
- async function partager(){const url=urlPubliqueTournoi(id)+'/pronostics';try{if(navigator.share)await navigator.share({title:tr('Pronostics du public')+' · '+(etat?.nom||'Tourneo'),url});else{await navigator.clipboard.writeText(url);setMessage('Lien copié.');}}catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setMessage('Copiez le lien ci-dessous pour le partager.');}}
+ async function partager(){const url=urlPubliqueTournoi(id)+'/pronostics';try{if(navigator.share)await navigator.share({title:tr('Pronostics du public')+' · '+(etat?.nom||'Tourneo'),text:signerPublication(tr('Pronostics du public'),tr),url});else{await navigator.clipboard.writeText(url);setMessage('Lien copié.');}}catch(e){if(!(e instanceof Error&&e.name==='AbortError'))setMessage('Copiez le lien ci-dessous pour le partager.');}}
  const mode=etat?.mode||'vainqueur',n=nombrePronostics(mode),ferme=!!etat?.ferme||etat?.compatible===false,libre=etat?.invites_autorises===true;
  return <section className="v2-card tournoi-predictions"><span className="v2-eyebrow">{tr('À vous de pronostiquer !')}</span><h1>{tr('Pronostics du public')}</h1>{etat?.nom&&<h2>{etat.nom}</h2>}<p>{tr('Un jeu gratuit pour suivre le tournoi ensemble. Aucune mise d’argent, aucune récompense obligatoire.')}</p>{libre&&<p className="tourneo-free-badge">{tr('Sans compte · votre nom suffit')}</p>}{message&&<p role="status">{tr(message)}</p>}
   {charge?<p>{tr('Chargement…')}</p>:!etat?.actif?<p>{tr('Ce jeu n’est pas activé par l’organisateur.')}</p>:<>
