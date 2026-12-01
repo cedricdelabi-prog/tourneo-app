@@ -1,5 +1,8 @@
 /** Tournament setup and organizer controls, English / Dutch / German. */
 export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> = {
+  "Style graphique": {en:"Graphic style",nl:"Grafische stijl",de:"Grafikstil"},
+  "Story (1080 × 1920)": {en:"Story (1080 × 1920)",nl:"Story (1080 × 1920)",de:"Story (1080 × 1920)"},
+  "Festif": {en:"Festive",nl:"Feestelijk",de:"Festlich"},
   "QR des résultats": {en:"Results QR code",nl:"QR-code voor resultaten",de:"Ergebnis-QR-Code"},
   "Partager les résultats": {en:"Share results",nl:"Resultaten delen",de:"Ergebnisse teilen"},
   "Ouvrez les inscriptions dans les réglages ci-dessous et enregistrez avant de partager.": {en:"Open registration in the settings below and save before sharing.",nl:"Open de inschrijvingen in de instellingen hieronder en sla op voordat je deelt.",de:"Öffnen Sie die Anmeldung in den Einstellungen unten und speichern Sie vor dem Teilen."},
