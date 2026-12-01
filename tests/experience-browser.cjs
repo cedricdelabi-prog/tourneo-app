@@ -18,6 +18,15 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  assert.equal(ecrituresOuverture,0,'Opening does not rewrite existing scores');
  await page.waitForFunction(({uid,tid})=>Boolean(localStorage.getItem('tourneo-v04:compte:'+uid+':'+tid)),{uid,tid});
  assert.ok(await page.evaluate(({tid})=>localStorage.getItem('tourneo-v04:'+tid).includes('autre-compte'),{tid}),'Successful opening also preserves the foreign legacy snapshot');
+ const gestion=page.locator('.tourneo-tournament-more');await gestion.locator('summary').click();
+ const [csvClassement]=await Promise.all([page.waitForEvent('download'),gestion.getByRole('button',{name:'Classement CSV (résultats validés)',exact:true}).click()]);
+ assert.equal(csvClassement.suggestedFilename(),'tourneo-classement-valide.csv');
+ const lignes=fs.readFileSync(await csvClassement.path(),'utf8').split('\r\n').slice(1);
+ assert.equal(lignes.reduce((n,l)=>n+Number(l.split(';')[2].replaceAll('"','')),0),2,'One confirmed match contributes exactly two appearances');
+ const [csvRencontres]=await Promise.all([page.waitForEvent('download'),gestion.getByRole('button',{name:'Toutes les rencontres CSV',exact:true}).click()]);
+ assert.equal(csvRencontres.suggestedFilename(),'tourneo-rencontres.csv');
+ const detail=fs.readFileSync(await csvRencontres.path(),'utf8');assert.equal(detail.split('\r\n').length,matchs.length+1);assert.match(detail,/"13";"7";"Validé"/);assert.match(detail,/"À jouer"/);
+ assert.equal(ecrituresOuverture,0,'Downloads are read-only');
  assert.deepEqual(errors,[]);await ctx.close();console.log('Ouverture tournoi : absence, panne, copie étrangère ignorée, reprise sans écrasement : OK');continue;
 }
 if(process.env.TEST_SYNC_ONLY==='1'){

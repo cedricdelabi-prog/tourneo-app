@@ -208,5 +208,8 @@ assert.equal(exportDetail.split('\r\n').length,7);
 assert.equal(exportMatchs[0].id,1,'Export never mutates fixtures');
 const exportUi=fs.readFileSync(path.resolve(__dirname,'../app/tournoi/[id]/page.tsx'),'utf8');
 assert.match(exportUi,/classementValideCSV\(formatTournoi,equipes,matchs,matchsValides,optionsV2\)/);
-assert.match(exportUi,/archiverAvantChargementCloud\(localStorage,tournoiId,userId,JSON.stringify\(copieExportable\(\)\)\);\s*setArchiveDisponible\(true\);\s*setNomTournoi/,'Restore archives before replacing current results');
+assert.match(exportUi,/archiverAvantChargementCloud\(localStorage,tournoiId,userId,JSON.stringify\(actuel.copie\)\);\s*setArchiveDisponible\(true\);\s*setNomTournoi/,'Restore archives before replacing current results');
 console.log('Exports : classement selon le format, scores validés, rencontres détaillées et restauration protégée : OK');
+
+assert.match(exportUi,/const actuel=contexteRestauration.current/,'A delayed file read archives the latest committed snapshot');
+assert.match(exportUi,/actuel.tournoiId!==tournoiId\|\|actuel.userId!==userId/,'A delayed restoration cannot cross account or route');

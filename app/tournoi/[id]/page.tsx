@@ -1541,6 +1541,8 @@ ${lienPartage}`,
         }catch{setMessageCloud('Impossible de supprimer cette archive sur cet appareil.');}
     }
     const verrouRestauration=useRef(false);
+    const contexteRestauration=useRef({copie:copieExportable(),conflitCloud,operationTournoi,suppressionIncertaine,tournoiId,userId});
+    useLayoutEffect(()=>{contexteRestauration.current={copie:copieExportable(),conflitCloud,operationTournoi,suppressionIncertaine,tournoiId,userId};});
     async function restaurerFichier(event: ChangeEvent<HTMLInputElement>) {
         const fichier = event.target.files?.[0];
         event.target.value = "";
@@ -1553,10 +1555,12 @@ ${lienPartage}`,
                 throw new Error("Fichier limité à 5 Mo.");
             const d = lireSauvegarde(await fichier.text());
             if(generation!==generationSync.current)return;
-            if(attenteSync.current||envoiSync.current||suspendreSync.current){setMessageCloud("Synchronisez vos résultats avant de restaurer une sauvegarde.");return;}
+            const actuel=contexteRestauration.current;
+            if(actuel.tournoiId!==tournoiId||actuel.userId!==userId)return;
+            if(attenteSync.current||envoiSync.current||suspendreSync.current||actuel.conflitCloud||actuel.operationTournoi||actuel.suppressionIncertaine){setMessageCloud("Synchronisez vos résultats avant de restaurer une sauvegarde.");return;}
             if (!confirm(trModele("Restaurer « {0} » : {1} participant(s), {2} rencontre(s), {3} résultat(s) validé(s) ? La copie actuelle sera archivée avant le remplacement.",d.nomTournoi,d.equipes.length,d.matchs.length,d.matchsValides.length)))
                 return;
-            archiverAvantChargementCloud(localStorage,tournoiId,userId,JSON.stringify(copieExportable()));
+            archiverAvantChargementCloud(localStorage,tournoiId,userId,JSON.stringify(actuel.copie));
             setArchiveDisponible(true);
             setNomTournoi(d.nomTournoi);
             setSport(d.sport);setSportChoisi(true);

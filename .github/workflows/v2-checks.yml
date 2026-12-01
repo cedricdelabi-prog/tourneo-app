@@ -231,6 +231,8 @@ jobs:
         run: node tests/compatibilite-v1.cjs
       - name: Contrôler les conflits entre appareils
         run: node tests/versions-conflit.cjs
+      - name: Contrôler les sauvegardes locales et les suppressions conditionnelles
+        run: node tests/synchronisation.cjs
       - name: Vérifier la conservation de la copie avant rechargement cloud
         run: node tests/archive-conflit.cjs
       - name: Vérifier les formats, QR et pieds d'affiches V2
