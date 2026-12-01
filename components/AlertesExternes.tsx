@@ -25,13 +25,18 @@ export default function AlertesExternes() {
   const [detailCompatibilite, setDetailCompatibilite] = useState('');
   const [iphone, setIphone] = useState({ detecte: false, installe: false, autorisation: 'unknown' });
   const verrou = useRef(false);
+  const actualisationDemandee=useRef(false);
+  const actualiserRef=useRef<()=>void>(()=>{});
+  const enCours=useRef(false);
 
   useEffect(() => {
     let present = true;
     let generation = 0;
     async function charger() {
+      if(!present)return;
+      if(verrou.current||enCours.current){actualisationDemandee.current=true;return;}
       const version = ++generation;
-      if (!present || verrou.current) return;
+      enCours.current=true;
       setChargement(true);
       setPret(false);
       const natifAndroid=Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -43,6 +48,7 @@ export default function AlertesExternes() {
       setMessage('Chargement des alertes en cours…');
       try {
         const a = await supabase.auth.getUser();
+        if(a.error&&a.error.name!=='AuthSessionMissingError'&&a.error.status!==401)throw a.error;
         if (!a.data.user) {
           if (present && version === generation) {
             setPret(false);
@@ -70,7 +76,7 @@ export default function AlertesExternes() {
             const reg = await navigator.serviceWorker.getRegistration('/');
             const subscription = await reg?.pushManager.getSubscription();
             if (subscription) {
-              const r = await supabase.from('tourneo_push_abonnements').select('id').eq('endpoint', subscription.endpoint).maybeSingle();
+              const r = await supabase.from('tourneo_push_abonnements').select('id').eq('user_id', a.data.user.id).eq('endpoint', subscription.endpoint).maybeSingle();
               if (r.error) throw r.error;
               inscrit = Boolean(r.data);
             }
@@ -112,18 +118,22 @@ export default function AlertesExternes() {
             ? detail + ' Réessayez le chargement.'
             : 'Impossible de charger vos alertes. Vérifiez la connexion et réessayez.');
         }
+      }finally{
+        if(present&&version===generation){enCours.current=false;if(actualisationDemandee.current){actualisationDemandee.current=false;void charger();}}
       }
     }
+    actualiserRef.current=()=>{if(present)void charger();};
     void charger();
     window.addEventListener('tourneo-preferences', charger);
-    return () => { present = false; generation++; window.removeEventListener('tourneo-preferences', charger); };
+    return () => { present = false; generation++; enCours.current=false;actualisationDemandee.current=false;actualiserRef.current=()=>{};window.removeEventListener('tourneo-preferences', charger); };
   }, []);
 
   async function appareil() {
-    if (verrou.current || !pret) return;
+    if (verrou.current || enCours.current || !pret) return;
     verrou.current = true;
     setOccupe(true);
     let nouvelle: PushSubscription | null = null;
+    const desactivation=actif;
     try {
       if (actif) {
         const reg = await navigator.serviceWorker.getRegistration('/');
@@ -173,15 +183,16 @@ export default function AlertesExternes() {
       setMessage('Appareil enregistré. Vérifiez aussi les réglages de votre téléphone.');
     } catch {
       if (nouvelle) {
-        await nouvelle.unsubscribe().catch(() => false);
-        await supabase.from('tourneo_push_abonnements').delete().eq('user_id', user).eq('endpoint', nouvelle.endpoint);
+        try{await nouvelle.unsubscribe();}catch{}
+        try{await supabase.from('tourneo_push_abonnements').delete().eq('user_id', user).eq('endpoint', nouvelle.endpoint);}catch{}
       }
-      setMessage('Activation impossible. Vérifiez la connexion et réessayez.');
-    } finally { verrou.current = false; setOccupe(false); }
+      setMessage(desactivation?'Désactivation non confirmée. Revérifiez cet appareil.':'Activation impossible. Vérifiez la connexion et réessayez.');
+      if(desactivation){setPret(false);}
+    } finally { verrou.current = false; setOccupe(false); if(actualisationDemandee.current){actualisationDemandee.current=false;actualiserRef.current();} }
   }
 
   async function changerEmail() {
-    if (verrou.current || !pret) return;
+    if (verrou.current || enCours.current || !pret) return;
     verrou.current = true;
     setOccupe(true);
     try {
@@ -190,16 +201,16 @@ export default function AlertesExternes() {
       setEmail(v => !v);
       setMessage('Préférence enregistrée.');
     } catch { setMessage('Préférence non enregistrée. Réessayez.'); }
-    finally { verrou.current = false; setOccupe(false); }
+    finally { verrou.current = false; setOccupe(false); if(actualisationDemandee.current){actualisationDemandee.current=false;actualiserRef.current();} }
   }
 
-  return <section className="v2-card tourneo-alert-settings">
+  return <section id="alertes-appareils" className="v2-card tourneo-alert-settings" aria-busy={chargement||occupe}>
     <h2>{tr('Alertes sur mes appareils')}</h2>
     <p>{tr('Recevez les informations de vos tournois. Ces choix sont distincts des communications promotionnelles.')}</p>
     {android ? <AlertesAndroid /> : <div className="v2-entry">
       <h3>{tr('Notifications du téléphone')}</h3>
       <p>{tr(chargement?'Chargement des alertes en cours…':!pret?(detailCompatibilite||'État non vérifié'):actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
-      <button type="button" className="tourneo-explicit-action" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
+      <button type="button" aria-pressed={pret?actif:undefined} className="tourneo-explicit-action" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
       {iphone.detecte && <div className="tourneo-ios-push-guide">
         <strong>{tr('Tourneo V2 (test) · notifications iPhone')}</strong>
         <p>{tr(iphone.installe
@@ -211,7 +222,8 @@ export default function AlertesExternes() {
         {pret && iphone.installe && actif && <p>{tr('Cet iPhone est inscrit. Pour entendre les alertes : Réglages de l’iPhone → Notifications → Tourneo V2 → Sons et Bannières. Vérifiez aussi le mode Concentration.')}</p>}
         <button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={chargement || occupe} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Revérifier cet iPhone')}</button>
       </div>}
-      {!sport && <p>{tr('Activez d’abord les informations sportives dans vos préférences.')}</p>}
+      {pret && !config.push && <p>{tr('Les notifications du téléphone ne sont pas disponibles actuellement.')}</p>}
+      {pret && !sport && <p>{tr('Activez d’abord les informations sportives dans vos préférences.')}</p>}
     </div>}
     <div className="v2-entry">
       <h3>{tr('Alertes sportives par e-mail')}</h3>

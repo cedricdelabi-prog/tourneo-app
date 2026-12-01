@@ -1424,3 +1424,7 @@ body .tourneo-player-scanner .tourneo-scanner-close{min-width:44px;min-height:44
 body .tourneo-player-scanner button:focus-visible{outline:2px solid #a9efff;outline-offset:3px}
 body .tourneo-player-scanner .tourneo-explicit-action{margin-top:12px}
 @media(max-height:650px){body .tourneo-player-scanner video{max-height:34dvh;object-fit:contain}body .tourneo-player-scanner{padding:14px!important}}
+
+#alertes-appareils,#preferences-compte{scroll-margin-top:16px}
+body .tourneo-profile-settings a.tourneo-explicit-action{text-decoration:none}
+body .tourneo-alert-settings[aria-busy=true]{cursor:progress}

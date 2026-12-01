@@ -17,12 +17,14 @@ export default function PreferencesCompte() {
     const [message, setMessage] = useState("");
     const [pret, setPret] = useState(false), [occupe, setOccupe] = useState(false);
     const verrou=useRef(false);
+    const [revision,setRevision]=useState(0),[chargement,setChargement]=useState(true);
     useEffect(() => {
-        let actif = true;
+        let actif = true;setPret(false);setChargement(true);setMessage("");
         void (async () => {
-            const { data } = await supabase.auth.getUser();
-            if (!data.user)
-                return;
+          try{
+            const { data,error } = await supabase.auth.getUser();
+            if (!actif)return;
+            if (error||!data.user)throw error||new Error('session');
             const r = await supabase.from("tourneo_preferences").select("langue,notifications_sportives,communications_tourneo,texte_agrandi,animations_reduites").eq("user_id", data.user.id).maybeSingle();
             if (!actif)
                 return;
@@ -34,9 +36,11 @@ export default function PreferencesCompte() {
                     setPrefs(r.data);
                 setPret(true);
             }
+          }catch{if(actif)setMessage("Impossible de charger vos préférences. Réessayez.");}
+          finally{if(actif)setChargement(false);}
         })();
         return () => { actif = false; };
-    }, []);
+    }, [revision]);
     useEffect(()=>setPrefs(p=>({...p,langue:langueCourante})),[langueCourante]);
     async function enregistrer() {
         if(verrou.current||!pret||!user)return;
@@ -54,7 +58,7 @@ export default function PreferencesCompte() {
         }catch{setMessage("Enregistrement impossible. Réessayez.");}
         finally{verrou.current=false;setOccupe(false);}
     }
-    return <section className="v2-card tourneo-profile-settings"><h2>{tr("Mes pr\u00E9f\u00E9rences")}</h2><p>{tr('Choisissez vos informations sportives et vos alertes sur cette page.')}</p><div className="v2-form"><label>{tr("Langue de mon compte")}<select value={prefs.langue} disabled={!pret || occupe} onChange={e => setPrefs(p => ({ ...p, langue: e.target.value as Langue }))}><option value="fr">{tr("Fran\u00E7ais")}</option><option value="en">{tr("English")}</option><option value="nl">{tr("Nederlands")}</option><option value="de" lang="de">Deutsch</option></select></label>
+    return <section id="preferences-compte" className="v2-card tourneo-profile-settings" aria-busy={chargement||occupe}><h2>{tr("Mes pr\u00E9f\u00E9rences")}</h2><p>{tr('Choisissez vos informations sportives et vos alertes sur cette page.')}</p><div className="v2-form"><label>{tr("Langue de mon compte")}<select value={prefs.langue} disabled={!pret || occupe} onChange={e => setPrefs(p => ({ ...p, langue: e.target.value as Langue }))}><option value="fr">{tr("Fran\u00E7ais")}</option><option value="en">{tr("English")}</option><option value="nl">{tr("Nederlands")}</option><option value="de" lang="de">Deutsch</option></select></label>
     {([['notifications_sportives', 'Recevoir les informations de mes inscriptions et arbitrages'], ['communications_tourneo', 'J’accepte de recevoir des communications promotionnelles de Tourneo uniquement'], ['texte_agrandi', 'Agrandir les textes'], ['animations_reduites', 'Réduire les animations']] as const).map(([cle, label]) => <label className="v2-check" key={cle}><input type="checkbox" disabled={!pret || occupe} checked={prefs[cle]} onChange={e => setPrefs(p => ({ ...p, [cle]: e.target.checked }))}/>{tr(label)}</label>)}
-    <p>{tr("Vous pouvez retirer votre consentement promotionnel \u00E0 tout moment. Ce choix est distinct des informations sportives.")}</p><button type="button" className="tourneo-explicit-action" disabled={!pret || occupe} onClick={enregistrer}>{tr("Enregistrer mes pr\u00E9f\u00E9rences")}</button><p role="status">{tr(message)}</p></div></section>;
+    <p>{tr("Vous pouvez retirer votre consentement promotionnel \u00E0 tout moment. Ce choix est distinct des informations sportives.")}</p><button type="button" className="tourneo-explicit-action" disabled={!pret || occupe} onClick={enregistrer}>{tr("Enregistrer mes pr\u00E9f\u00E9rences")}</button>{chargement&&<p role="status">{tr('Chargement…')}</p>}{message&&<p role={!pret?'alert':'status'}>{tr(message)}</p>}{!pret&&!chargement&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>setRevision(v=>v+1)}>{tr('Réessayer')}</button>}<a className="tourneo-explicit-action tourneo-action-secondary" href="#alertes-appareils">{tr('Gérer les alertes sur mes appareils')}</a></div></section>;
 }

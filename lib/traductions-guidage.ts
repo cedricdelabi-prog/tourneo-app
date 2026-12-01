@@ -108,4 +108,8 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Lecture du QR indisponible. Utilisez le code joueur.": {"en":"QR scanning unavailable. Enter the player code.","nl":"QR-scanner niet beschikbaar. Gebruik de spelerscode.","de":"QR-Scan nicht verfügbar. Verwenden Sie den Spielercode."},
   "Saisir le code sans caméra": {"en":"Enter code without camera","nl":"Code invoeren zonder camera","de":"Code ohne Kamera eingeben"},
   "Un résultat a été saisi. Les rencontres sont conservées.": {"en":"A score has been entered. Matches are preserved.","nl":"Er is een score ingevoerd. De wedstrijden blijven behouden.","de":"Ein Ergebnis wurde erfasst. Die Begegnungen bleiben erhalten."},
+  "Désactivation non confirmée. Revérifiez cet appareil.": {"en":"Deactivation not confirmed. Check this device again.","nl":"Deactivering niet bevestigd. Controleer dit apparaat opnieuw.","de":"Deaktivierung nicht bestätigt. Prüfen Sie dieses Gerät erneut."},
+  "Revérifier cet appareil": {"en":"Check this device again","nl":"Dit apparaat opnieuw controleren","de":"Dieses Gerät erneut prüfen"},
+  "Les notifications du téléphone ne sont pas disponibles actuellement.": {"en":"Phone notifications are currently unavailable.","nl":"Telefoonmeldingen zijn momenteel niet beschikbaar.","de":"Telefonbenachrichtigungen sind derzeit nicht verfügbar."},
+  "Gérer les alertes sur mes appareils": {"en":"Manage alerts on my devices","nl":"Meldingen op mijn apparaten beheren","de":"Benachrichtigungen auf meinen Geräten verwalten"},
 };
