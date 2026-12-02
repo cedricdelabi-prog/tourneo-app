@@ -185,6 +185,13 @@ on:
       - 'lib/traductions-guidage.ts'
       - 'tests/ecran-tv.cjs'
       - 'tests/tv-multi-appareils-browser.cjs'
+      - 'lib/affiche*.ts'
+      - 'lib/marque-tourneo.ts'
+      - 'lib/celebration-affiche.ts'
+      - 'lib/flyers-a6.ts'
+      - 'components/AccessibiliteUniverselle.tsx'
+      - 'public/sw-v2.js'
+      - 'tests/**'
       - 'package*.json'
       - '.github/workflows/v2-checks.yml'
   workflow_dispatch:
@@ -350,3 +357,36 @@ jobs:
           TEST_WIDTHS: '390'
           TEST_OPEN_ONLY: '1'
         run: node tests/experience-browser.cjs
+
+  validation_communication:
+    name: Affiches, accessibilité et opérations V2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Vérifier les réglages accessibles et les opérations
+        run: npm run test:accessibilite && npm run test:operations && npm run test:arbitres-ergonomie && npm run test:configuration
+      - name: Installer Chromium et les outils PDF
+        run: |
+          npx playwright install chromium
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+      - name: Tester les affiches et le partage mobile
+        run: node tests/affiche-browser.cjs
+      - name: Tester la haute résolution et les logos
+        run: node tests/qualite-affiche-browser.cjs
+      - name: Tester les quatre QR des flyers et le PDF A4
+        run: node tests/flyers-browser.cjs
+      - name: Conserver les preuves graphiques
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: affiches-v2-simulees
+          path: tests/screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
