@@ -21,6 +21,7 @@ export default function robots(): MetadataRoute.Robots {
         '/inscriptions/',
         '/partage/',
         '/joueur/',
+        '/clubs/',
         '/mes-matchs',
         '/messages',
       ],
