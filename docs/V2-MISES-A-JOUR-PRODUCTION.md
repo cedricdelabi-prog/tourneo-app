@@ -11,3 +11,6 @@ Constat Vercel du 2 décembre 2026 : www.tourneo.org sert un déploiement READY 
 - Les essais sur téléphones physiques, les notifications réellement reçues, le pointage par caméra et la synchronisation entre appareils restent à confirmer.
 
 Aucune modification de base de production ni promotion réalisée dans cette étape.
+
+## Contrôle en lecture seule du 2 décembre après déploiement 170a51f
+Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_publier_annuaire et tourneo_rechercher_annuaire sont désormais présentes sur les deux bases. En production, seules les recherches annuaire sont exécutables anonymement ; les trois autres fonctions nécessitent le rôle authenticated. Les droits internes par propriétaire et les parcours réels restent à tester, et les notes historiques ci-dessus ne constituent plus un état actuel des installations. Aucun changement de base de production n'a été exécuté pendant ce contrôle.

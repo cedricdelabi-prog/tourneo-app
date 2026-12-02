@@ -436,4 +436,5 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Les petits tournois aussi méritent de grandes expériences.": {"en":"Small tournaments deserve great experiences too.","nl":"Ook kleine toernooien verdienen grote ervaringen.","de":"Auch kleine Turniere verdienen große Erlebnisse."},
   "Simple. Autonome. Professionnel.": {"en":"Simple. Independent. Professional.","nl":"Eenvoudig. Zelfstandig. Professioneel.","de":"Einfach. Eigenständig. Professionell."},
   "Clubs, campings, associations, centres de loisirs, entreprises, familles et amis.": {"en":"Clubs, campsites, associations, leisure centers, businesses, families and friends.","nl":"Clubs, campings, verenigingen, jeugdcentra, bedrijven, families en vrienden.","de":"Vereine, Campingplätze, Verbände, Freizeitzentren, Unternehmen, Familien und Freunde."},
+  "La disponibilité des terrains a changé, sans déplacer de rencontre.": {en:"Court availability has changed without moving any fixtures.",nl:"De beschikbaarheid van velden is gewijzigd zonder wedstrijden te verplaatsen.",de:"Die Platzverfügbarkeit wurde geändert, ohne Spiele zu verschieben."},
 };

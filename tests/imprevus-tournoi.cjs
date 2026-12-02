@@ -54,3 +54,12 @@ assert.ok(ecran.includes("exporterComparaisonImprevu("),'organizer can download 
 assert.ok(ecran.includes("Confirmer le nouveau planning"),'a preview is required before applying');
 assert.ok(ecran.includes("Annuler cette adaptation"),'undo is available');
 console.log('Tourneo V2 imprévus : scénarios, résultats protégés, comparaison et export CSV : OK');
+
+const terrainInutilise=preparerImprevu([{...matchs[1],terrain:1}],[],{...options,terrains:3},0,[3]);
+assert.equal(terrainInutilise.changements.length,0,'Unused court closure does not move fixtures');
+assert.equal(terrainInutilise.bilan.disponibiliteModifiee,true,'Court closure may be saved even without moved fixtures');
+const rouvrir=preparerImprevu([{...matchs[1],terrain:1}],[],terrainInutilise.options,0,[]);
+assert.equal(rouvrir.changements.length,0,'Unused court reopening does not move fixtures');
+assert.equal(rouvrir.bilan.disponibiliteModifiee,true,'Court reopening can be saved');
+assert.equal(aucun.bilan.disponibiliteModifiee,false,'No fake change for an identical scenario');
+assert.ok(ecran.includes('disabled={!pret.changements.length&&!pret.bilan.disponibiliteModifiee}'),'Availability changes are confirmable even when fixtures remain unchanged');

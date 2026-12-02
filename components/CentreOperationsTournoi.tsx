@@ -9,7 +9,7 @@ import {tr,trModele,useLangue} from '@/lib/langue';
 import {bilanPresences,prochainPassageJoueur,projectionRetard,simulationTerrainSupplementaire,exporterPointageCSV,type PresenceLocale} from '@/lib/operations-tournoi';
 import {heureCreneau} from '@/lib/planning';
 import {nomParticipant} from '@/lib/rotation';
-type Props={id:string;equipes:Equipe[];matchs:Match[];valides:number[];options:OptionsV2;termine:boolean;surPartager:()=>void};
+type Props={id:string;equipes:Equipe[];matchs:Match[];valides:number[];options:OptionsV2;termine:boolean;surPartager:()=>void;surImprevu:()=>void};
 const retardValeurs=[0,10,20,30] as const;
 function matchssansValidation(matchs:Match[],valides:readonly number[],options:OptionsV2){
  const liste=new Set(valides);
@@ -19,7 +19,7 @@ function matchssansValidation(matchs:Match[],valides:readonly number[],options:O
  return {restants:prevision.length,fin:creneaux.finPrevue};
 }
 
-export default function CentreOperationsTournoi({id,equipes,matchs,valides,options,termine,surPartager}:Props){
+export default function CentreOperationsTournoi({id,equipes,matchs,valides,options,termine,surPartager,surImprevu}:Props){
  useLangue();
  const [retard,setRetard]=useState<number>(0),[presences,setPresences]=useState<PresenceLocale>({});
  const [joueur,setJoueur]=useState(''),[confirmation,setConfirmation]=useState('');
@@ -88,6 +88,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
      {retardValeurs.map(n=><button type="button" key={n} aria-pressed={retard===n} onClick={()=>setRetard(n)}>{n===0?tr('À l’heure'):trModele('+{0} min',n)}</button>)}
     </div>
     {projection&&<p role="status">{trModele('{0} match(s) restant(s). Fin estimée : {1} (contre {2} initialement).',projection.reste,heureCreneau(projection.finEstimee,options.depart),heureCreneau(projection.finPrevue,options.depart))}</p>}
+    {!termine&&matchs.length>0&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>}
     {terrainPossible&&terrainPossible.gainMinutes>0&&<p>{trModele('Avec un terrain disponible de plus : jusqu’à {0} minute(s) gagnée(s), selon le planning simulé.',terrainPossible.gainMinutes)} {tr('Vérifiez les ressources avant de modifier le planning.')}</p>}
    </section>
    <section><h3>{tr('2 · Préparer les notifications')}</h3><p>{tr('Les rappels dépendent des préférences des joueurs, de leur abonnement et de la disponibilité du service.')}</p>

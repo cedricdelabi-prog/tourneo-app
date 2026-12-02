@@ -4,6 +4,7 @@ on:
     branches:
       - release-v2-preparation-2026-11-19
       - tourneo-v2-dev
+      - stabilisation-v2-2026-12-02
     paths:
       - 'app/page.tsx'
       - 'app/robots.ts'

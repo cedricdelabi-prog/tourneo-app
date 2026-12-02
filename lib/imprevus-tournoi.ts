@@ -34,7 +34,9 @@ export function preparerImprevu(matchs:Match[],valides:readonly number[],options
   return !!a&&(c.debut!==a.debut||c.terrain!==a.terrain);
  }).map(c=>({avant:ancien.get(c.matchId)!,apres:c}));
  const finAvant=Math.max(...avant.map(c=>c.fin)),finApres=Math.max(...apres.map(c=>c.fin));
+ const fermesAvant=[...new Set(options.adaptationPlanning?.terrainsFermes||[])].sort((a,b)=>a-b);
  const bilan={
+  disponibiliteModifiee:JSON.stringify(fermesAvant)!==JSON.stringify(fermes),
   total:avant.length,
   restants:restants.length,
   deplaces:changements.length,

@@ -42,7 +42,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
    setTypeUrgence('tous');setFileComplete(false);
   }
  },[typeUrgence,bilan.aValider,bilan.saisiesIncompletes]);
- if(!bilan.total&&!termine)return <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage}/>;
+ if(!bilan.total&&!termine)return <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage} surImprevu={surImprevu}/>;
  const prioritaire=bilan.prioritaire;
  const prochain=prochainMatchAJouer(bilan.liste);
  const premierAValider=bilan.liste.find(item=>item.statut==='aValider');
@@ -131,7 +131,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
     {urgencesFiltrees.length>5&&<button type="button" className="tourneo-cockpit-queue-toggle" aria-expanded={fileComplete}
        onClick={()=>setFileComplete(v=>!v)}>{fileComplete?tr('Afficher moins de résultats'):trModele('Afficher tous les {0} résultats à traiter',urgencesFiltrees.length)}</button>}
   </details>}
-  <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage}/>
+  <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage} surImprevu={surImprevu}/>
   <div className="tourneo-cockpit-tools">
    <button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>
    <Link href={`/tournoi/${encodeURIComponent(id)}/tv`}>{tr('Piloter l’écran TV')}</Link>

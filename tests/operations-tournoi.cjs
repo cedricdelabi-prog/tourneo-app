@@ -41,7 +41,8 @@ const options={...OPTIONS_V2,terrains:1,duree:10,repos:0,depart:''};
 const initial=JSON.stringify(matchs);
 assert.deepEqual(bilanPresences(participants,{a:true,c:true}),{total:3,presents:2,absents:1});
 assert.deepEqual(bilanPresences([],{}),{total:0,presents:0,absents:0});
-assert.equal(prochainPassageJoueur('a',matchs,[1],options)?.match.id,2,'Next match ignores confirmed fixtures');
+assert.equal(prochainPassageJoueur('a',matchs,[1],options),null,'No announcement for a score already entered but awaiting confirmation');
+assert.equal(prochainPassageJoueur('a',matchs,[],options)?.match.id,1,'Next unplayed fixture is still announced');
 assert.equal(prochainPassageJoueur('b',matchs,[1],options),null,'No false fixture for players whose games are complete');
 assert.equal(projectionRetard(matchs,[1],options,0).finPrevue,20,'Original planning is unchanged');
 assert.equal(projectionRetard(matchs,[1],options,20).finEstimee,40,'Projected delay changes only the preview');
@@ -86,3 +87,10 @@ assert.equal(prochainPassageJoueur('a',duo,[],options)?.match.id,3,'Individual p
 assert.match(ui,/window\.addEventListener\('storage',changer\)/,'Attendance updates across tabs of the same browser');
 assert.match(ui,/event\.key===cle\|\|event\.key===null/,'Unrelated tournament storage updates are ignored');
 assert.match(ui,/window\.removeEventListener\('storage',changer\)/,'Attendance listener cleans up on tournament changes');
+
+const scoresDejaSaisis=[{...matchs[0],id:10,score1:'0',score2:'0'},{...matchs[0],id:11,score1:'2',score2:''},{...matchs[0],id:12,manches:[{score1:'2',score2:''}]},{...matchs[0],id:13,journee:2}];
+assert.equal(prochainPassageJoueur('a',scoresDejaSaisis,[],options)?.match.id,13,'Do not call zero scores, partial scores or multi-set matches as unplayed');
+assert.ok(exporterPointageCSV([{id:'space',nom:'  =1+1'},{id:'bom',nom:'\uFEFF+1'}],{}).includes("'  =1+1"),'Leading spaces cannot bypass CSV formula guards');
+assert.ok(exporterPointageCSV([{id:'bom',nom:'\uFEFF+1'}],{}).includes("'\uFEFF+1"),'BOM cannot bypass CSV formula guards');
+assert.match(ui,/onClick=\{surImprevu\}/,'Operations panel links to the real planning adaptation');
+assert.match(cockpit,/surPartager=\{surPartage\} surImprevu=\{surImprevu\}/,'Existing incident workflow is wired to the operations panel');

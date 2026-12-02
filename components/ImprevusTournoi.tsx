@@ -88,6 +88,7 @@ export default function ImprevusTournoi({matchs,equipes,valides,options,onChange
    </div>
    <p className="tourneo-imprevus-fin"><strong>{tr('Fin estimée')}</strong> : {heureCreneau(pret.finAvant,options.depart)} → {heureCreneau(pret.finApres,options.depart)} <span>({pret.bilan.variationFin>=0?'+':''}{pret.bilan.variationFin} {tr('min')})</span></p>
    <p>{tr('Retard maximal d’un match')} : {minutes(pret.bilan.retardMaximum)}. {tr('Cette simulation ne sauvegarde aucun changement tant que vous ne confirmez pas.')}</p>
+   {pret.bilan.disponibiliteModifiee&&pret.changements.length===0&&<p role="status">{tr('La disponibilité des terrains a changé, sans déplacer de rencontre.')}</p>}
    {pret.changements.length>0&&<ol className="tourneo-imprevus-liste">
     {(montrerTout?pret.changements:pret.changements.slice(0,8)).map(({avant,apres})=>{
      const m=matchs.find(m=>m.id===apres.matchId);
@@ -100,7 +101,7 @@ export default function ImprevusTournoi({matchs,equipes,valides,options,onChange
    </ol>}
    {!montrerTout&&pret.changements.length>8&&<button type="button" onClick={()=>setMontrerTout(true)}>{trModele('Voir les {0} modifications',pret.changements.length)}</button>}
    <div className="tourneo-imprevus-actions">
-    <button type="button" disabled={!pret.changements.length} onClick={()=>appliquer(pret)}>{tr('Confirmer le nouveau planning')}</button>
+    <button type="button" disabled={!pret.changements.length&&!pret.bilan.disponibiliteModifiee} onClick={()=>appliquer(pret)}>{tr('Confirmer le nouveau planning')}</button>
     <button type="button" onClick={()=>exporterCSV(pret)}>{tr('Télécharger le comparatif CSV')}</button>
     <button type="button" onClick={()=>setApercu(null)}>{tr('Garder le planning actuel')}</button>
    </div>

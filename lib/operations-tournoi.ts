@@ -1,6 +1,7 @@
 import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {planifierMatchs,joueursDuMatch} from '@/lib/planning';
+import {statutMatchCockpit} from '@/lib/cockpit-tournoi';
 
 export type PresenceLocale=Record<string,boolean>;
 /** A local check-in is NOT a server-side registration or a proof of identity. */
@@ -13,7 +14,7 @@ export function prochainPassageJoueur(equipeId:string,matchs:readonly Match[],va
  const confirms=new Set(valides);
  const creneaux=planifierMatchs([...matchs],options);
  const calendrier=new Map(creneaux.map(c=>[c.matchId,c]));
- return matchs.filter(m=>!confirms.has(m.id)&&(m.equipe1Id===equipeId||m.equipe2Id===equipeId||joueursDuMatch(m).includes(equipeId)))
+ return matchs.filter(m=>statutMatchCockpit(m,confirms)==='aJouer'&&(m.equipe1Id===equipeId||m.equipe2Id===equipeId||joueursDuMatch(m).includes(equipeId)))
   .map(match=>({match,creneau:calendrier.get(match.id)||null}))
   .sort((a,b)=>(a.creneau?.debut??Infinity)-(b.creneau?.debut??Infinity)||a.match.id-b.match.id)[0]||null;
 }
@@ -40,7 +41,7 @@ export function simulationTerrainSupplementaire(matchs:readonly Match[],options:
 
 // Operator-only CSV export: no remote storage, network request or implicit download.
 export function exporterPointageCSV(equipes:readonly Equipe[],presences:PresenceLocale):string{
- const cellule=(v:string)=>'"'+v.replace(/^[=+@\-\t\r\n]/,"'$&").replaceAll('"','""')+'"';
+ const cellule=(v:string)=>'"'+v.replace(/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/,"'v.replace(/^[=+@\-\t\r\n]/,"'$&")").replaceAll('"','""')+'"';
  const lignes=[['Participant','Statut'],...equipes.map(e=>[e.nom,presences[e.id]===true?'Présent':'Non pointé'])];
  return '\uFEFF'+lignes.map(l=>l.map(cellule).join(';')).join('\r\n');
 }
