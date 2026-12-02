@@ -1,3 +1,4 @@
+import {traductionsGrowth} from '@/lib/traductions-growth';
 import {traductionsSimplicite} from '@/lib/traductions-simplicite';
 import {traductionsGuidage} from '@/lib/traductions-guidage';
 import {traductionsConflits} from '@/lib/traductions-conflits';
@@ -6,6 +7,7 @@ import {traductionsCorrections} from '@/lib/traductions-corrections';
 import {traductionsLivraison} from '@/lib/traductions-livraison';
 import {traductionsAllemandCompletes} from '@/lib/traductions-allemand-complet';
 export const traductionsAllemand: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(traductionsGrowth).map(([fr,v])=>[fr,v.de])),
   ...traductionsAllemandCompletes,
   ...Object.fromEntries(Object.entries(traductionsSimplicite).map(([fr,v])=>[fr,v.de])),
   ...Object.fromEntries(Object.entries(traductionsGuidage).map(([fr,v])=>[fr,v.de])),
