@@ -87,7 +87,7 @@ const simple=fs.readFileSync('app/tournoi/[id]/affiche/page.tsx','utf8');assert.
 const {themeSelonFormat}=load('lib/affiche-arena.ts');assert.equal(themeSelonFormat('A4'),'clair');assert.equal(themeSelonFormat('flyersA6'),'clair');assert.equal(themeSelonFormat('social'),'sombre');assert.equal(themeSelonFormat('story','clair'),'clair');assert.equal(themeSelonFormat('A3','sombre'),'sombre');
 
 // Regression: all results use the same editorial renderer, certificates preserve the brand and stay on canvas.
-assert.match(poster,/if\(modele==='resultats'\|\|format==='social'/);
+assert.ok(poster.includes("['resultats'].includes(modele)||['social','story','carre'].includes(format)"),'All results and digital formats use the editorial renderer');
 {const {peindreDiplome}=load('lib/affiche-diplome.ts');const {appliquerThemeAffiche}=load('lib/affiche-arena.ts');for(const H of [1240,1550,1754,1800])for(const theme of ['clair','sombre']){
  const drawn=[],images=[];const c={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},arcTo(){},closePath(){},fill(){},stroke(){},strokeRect(){},fillRect(){},measureText(s){return {width:s.length*18}},drawImage(...a){images.push(a)},fillText(...a){drawn.push(a)}};
  appliquerThemeAffiche(c,theme);const im={width:200,height:200};peindreDiplome(c,H,{titre:'Tournoi des amis',date:'Samedi 21 novembre',lieu:'Calais',message:'',logo:'',organisateur:'Club'},im,im,im,[im,im],s=>s,{animation:{type:'diplome',id:'diplome:a',noms:['Une équipe avec un nom particulièrement long']}});

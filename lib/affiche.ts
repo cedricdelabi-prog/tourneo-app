@@ -33,7 +33,7 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
  // Keep the story content outside the top and bottom interface overlays.
  if(format==='story')c.translate(0,(hauteur-H)/2);
  if(modele==='animation'&&contexte?.animation?.type==='diplome'){peindreDiplome(c,H,{...texte,date:dateAffiche(texte.date,contexte.locale)},marque,logo,qri,sponsors,tr,contexte);return;}
- if(modele==='resultats'||format==='social'||format==='story'||format==='carre'){peindreSocialEditorial(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},modele,classement,officiel,marque,logo,qri,sponsors,tr,contexte,photo);return;}
+ if(['resultats'].includes(modele)||['social','story','carre'].includes(format)){peindreSocialEditorial(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},modele,classement,officiel,marque,logo,qri,sponsors,tr,contexte,photo);return;}
  if(format==='carre'){peindreCarre(c,{...texte,date:dateAffiche(texte.date,contexte?.locale)},modele,classement,officiel,marque,logo,qri,sponsors,tr,contexte,photo);return;}
  if(modele==='inscriptions'&&!contexte?.campagne){peindreAnnonceImprimable(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
  if(modele==='pronostics'){peindreAffichePronostics(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
