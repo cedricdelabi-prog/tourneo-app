@@ -14,6 +14,7 @@ import SecuriteCompte from '@/components/SecuriteCompte';
 import AlertesExternes from '@/components/AlertesExternes';
 import PreferencesCompte from "@/components/PreferencesCompte";
 import TourneoNav from "@/components/TourneoNav";
+import Link from "next/link";
 type Profil = {
     id: string;
     display_name: string;
@@ -279,6 +280,7 @@ export default function ProfilPage() {
               <button type="button" className="tourneo-explicit-action" onClick={async()=>{try{await navigator.clipboard.writeText(profil.player_code);setMessageCarte("Code joueur copié ✓");}catch{setMessageCarte("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Copier mon code")}</button>
               <button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={partageEnCours} onClick={()=>void partagerCarteJoueur()}>{tr("Partager mon code")}</button>
               <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={telechargerCarteJoueur}>{tr("Télécharger mon QR code")} (PNG)</button>
+              <Link className="tourneo-explicit-action tourneo-action-secondary" href={"/joueur/"+encodeURIComponent(profil.player_code)}>{tr("Mon palmarès et ma carte de performance")}</Link>
               {messageCarte&&<p role="status">{tr(messageCarte)}</p>}
             </div>
           </div>:<><p role={chargement?"status":"alert"}>{tr(chargement?"Chargement du profil…":message||"Votre profil n’est pas encore prêt. Réessayez dans quelques instants.")}</p>{!chargement&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>void charger()}>{tr("Réessayer")}</button>}</>}
