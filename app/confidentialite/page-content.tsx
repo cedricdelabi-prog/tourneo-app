@@ -51,7 +51,7 @@ export default function ConfidentialitePage() {
 
           <p style={s.text}>{tr("La création d’un compte Tourneo utilise une adresse e-mail, un mot de passe et un pseudo affiché. Le prénom, le nom, la ville et la structure sont facultatifs.")}</p>
           <p style={s.text}>{tr("Les fiches de club sont facultatives. Si vous choisissez de publier une fiche, son nom, sa ville, sa discipline et sa présentation sont visibles dans l’annuaire. Votre identifiant de compte n’est pas affiché. Vous pouvez retirer la publication ou supprimer la fiche depuis votre profil. Ne publiez pas de données de mineurs ou de coordonnées personnelles.")}</p>
-          <p style={s.text}>{tr("Lors de l’inscription par e-mail, vous pouvez indiquer volontairement comment vous avez découvert Tourneo. Cette réponse facultative est utilisée pour produire des statistiques agrégées, reste liée au compte jusqu’à son effacement et peut être retirée à tout moment via Contact, sans effet sur votre accès. Aucun cookie publicitaire ni identifiant de suivi n’est créé pour cette question.")}</p>
+          <p style={s.text}>{tr("Lors de l’inscription par e-mail ou dans votre profil, vous pouvez indiquer volontairement comment vous avez découvert Tourneo. Cette réponse facultative est utilisée pour produire des statistiques agrégées, reste liée au compte jusqu’à son effacement et peut être retirée à tout moment depuis votre profil ou via Contact, sans effet sur votre accès. Aucun cookie publicitaire ni identifiant de suivi n’est créé pour cette question.")}</p>
 
           <p style={s.text}>{tr("Les informations d\u2019authentification sont g\u00E9r\u00E9es \u00E0 l\u2019aide du service Supabase Authentication.")}</p>
         </section>
