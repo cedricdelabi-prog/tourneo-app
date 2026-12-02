@@ -18,6 +18,7 @@ import type { Equipe as EquipeMoteur, Match as MatchMoteur } from "@/types";
 import SelecteurLangue from '@/components/SelecteurLangue';
 import TourneoBrand from "@/components/TourneoBrand";
 import CroissanceTourneo from "@/components/CroissanceTourneo";
+import CarteViraleTourneo from "@/components/CarteViraleTourneo";
 import {signerPublication,SITE_TOURNEO,LIEN_TOURNEO,LIEN_ANDROID_TOURNEO,ACCES_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
 type Equipe = {
     id?: string;
@@ -474,6 +475,7 @@ export default function PartagePage() {
                 </article>)))}
           </section>)}
 
+        {!ecranGeant&&!erreur&&tournoiTermine&&<CarteViraleTourneo story titre={tr("Tournoi terminé")} nom={tournoi.nom} sousTitre={tr("Résultats définitifs")} chiffres={[{label:tr("Participants"),valeur:String(equipes.length)},{label:tr("Matchs"),valeur:String(matchsMoteur.length)}]} lien={"https://www.tourneo.org/partage/"+encodeURIComponent(tournoiId!)}/>}
         {!ecranGeant&&<CroissanceTourneo source="resultats" nom={tournoi.nom} lienPublic={"/partage/"+encodeURIComponent(tournoiId!)}/>}
         <footer style={s.footer}>{tr("Ce lien est public : aucune connexion n\u2019est n\u00E9cessaire pour suivre le tournoi.")}</footer>
       </div>
