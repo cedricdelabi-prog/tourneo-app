@@ -1,17 +1,21 @@
 export type RencontreJoueur={id:number;journee:number;terrain?:number;participant1:string;participant2:string;score1?:string|null;score2?:string|null;valide:boolean};
 export type ParticipationJoueur={id:string;nom:string;matchs:RencontreJoueur[]};
 function ordreRencontres(a:RencontreJoueur,b:RencontreJoueur){return a.journee-b.journee||a.id-b.id;}
+const vide=(v:string|null|undefined)=>v==null||v.trim()==='';
+/** Match the organizer's non-negative safe-integer score validation. */
+export function scoreJoueurValide(v:string|null|undefined):boolean{return v!=null&&/^(0|[1-9]\d*)$/.test(v)&&Number.isSafeInteger(Number(v));}
+export function etatScoreJoueur(m:RencontreJoueur):'ajouer'|'incomplet'|'attente'|'valide'{
+ if(vide(m.score1)&&vide(m.score2))return 'ajouer';
+ if(!scoreJoueurValide(m.score1)||!scoreJoueurValide(m.score2))return 'incomplet';
+ return m.valide===true?'valide':'attente';
+}
 /** Un score 0 est une valeur saisie : ne pas confondre avec un champ vide. */
 export function resumeMatchsJoueur(t:ParticipationJoueur){
  const matchs=[...t.matchs].sort(ordreRencontres);
- const vide=(valeur:string|null|undefined)=>valeur==null||valeur.trim()==='';
- const sansScore=(m:RencontreJoueur)=>vide(m.score1)&&vide(m.score2);
- const scoreComplet=(m:RencontreJoueur)=>!vide(m.score1)&&!vide(m.score2);
- const confirme=(m:RencontreJoueur)=>m.valide===true&&scoreComplet(m);
- const prochain=matchs.find(m=>!confirme(m)&&sansScore(m))||null;
- const enAttente=matchs.filter(m=>!confirme(m)&&scoreComplet(m)).length;
- const saisiesPartielles=matchs.filter(m=>!confirme(m)&&!sansScore(m)&&!scoreComplet(m)).length;
- return {matchs,prochain,enAttente,saisiesPartielles,valides:matchs.filter(confirme).length};
+ const prochain=matchs.find(m=>etatScoreJoueur(m)==='ajouer')||null;
+ const enAttente=matchs.filter(m=>etatScoreJoueur(m)==='attente').length;
+ const saisiesPartielles=matchs.filter(m=>etatScoreJoueur(m)==='incomplet').length;
+ return {matchs,prochain,enAttente,saisiesPartielles,valides:matchs.filter(m=>etatScoreJoueur(m)==='valide').length};
 }
 
 /** Accept only safely displayable tournament rows from the authenticated RPC. */
@@ -30,7 +34,7 @@ export function normaliserParticipationsJoueur(donnees:unknown):ParticipationJou
     participant1:texte(match.participant1),participant2:texte(match.participant2),
     score1:score(match.score1),
     score2:score(match.score2),
-    valide:match.valide===true&&[match.score1,match.score2].every(v=>typeof v==='string'?v.trim()!=='':typeof v==='number'&&Number.isFinite(v))
+    valide:match.valide===true&&scoreJoueurValide(score(match.score1))&&scoreJoueurValide(score(match.score2))
    }))
  }));
 }
@@ -54,10 +58,8 @@ export function rechercherParticipationsJoueur<T extends {t:ParticipationJoueur}
 
 export type FiltreRencontresJoueur='tous'|'ajouer'|'attente'|'valides';
 export function statutRencontreJoueur(m:RencontreJoueur):Exclude<FiltreRencontresJoueur,'tous'>{
- const complet=[m.score1,m.score2].every(v=>v!=null&&v.trim()!=='');
- if(m.valide&&complet)return 'valides';
- if([m.score1,m.score2].some(v=>v!=null&&v.trim()!==''))return 'attente';
- return 'ajouer';
+ const etat=etatScoreJoueur(m);
+ return etat==='valide'?'valides':etat==='ajouer'?'ajouer':'attente';
 }
 export function filtrerRencontresJoueur(matchs:readonly RencontreJoueur[],filtre:FiltreRencontresJoueur){
  return matchs.filter(m=>filtre==='tous'||statutRencontreJoueur(m)===filtre);

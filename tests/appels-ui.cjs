@@ -49,3 +49,16 @@ async function run(){
  console.log('Appels UI : consultation sans envoi, profil absent, clics rapides, dépôt/lecture et réponse réseau perdue : OK');
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});
+
+const {appelSurPlace}=moduleUnderTest.exports;
+const destinataire={participant_id:'p',nom:'P',statut:'depose'};
+assert.equal(appelSurPlace({...destinataire,canal_email:true,envoi_email:'transmis'}),true);
+assert.equal(appelSurPlace({...destinataire,canal_android:true,envoi_android:'echec'}),true);
+assert.equal(appelSurPlace({...destinataire,canal_push:true,envoi_push:'annule'}),true);
+assert.equal(appelSurPlace({...destinataire,canal_push:true,envoi_push:'echec',canal_android:true,envoi_android:'annule'}),true);
+assert.equal(appelSurPlace({...destinataire,canal_push:true,envoi_push:'transmis',canal_android:true,envoi_android:'echec'}),false);
+assert.equal(appelSurPlace({...destinataire,statut:'lu',canal_push:true,envoi_push:'echec'}),false);
+assert.equal(appelSurPlace({...destinataire,statut:'match_termine'}),false);
+assert.ok(source.includes('etatTransmission(p.envoi_android)'));
+assert.ok(source.includes('etatTransmission(p.envoi_push)'));
+assert.ok(source.includes('etatTransmission(p.envoi_email)'));

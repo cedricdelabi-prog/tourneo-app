@@ -53,7 +53,7 @@ assert.equal(resumeIncoherent.prochain.id,5);
 assert.equal(resumeIncoherent.saisiesPartielles,1);
 assert.equal(classerParticipationsJoueur([incoherent],'enCours').length,1);
 assert.equal(normaliserParticipationsJoueur([incoherent])[0].matchs[0].valide,false);
-assert.match(page,/m.valide&&score1&&score2/,'No incomplete score is rendered as validated');
+assert.ok(page.includes("etat==='valide'?"),'Only the shared validated-score status renders confirmed results');
 assert.match(page,/Toutes vos rencontres actuellement programmées sont validées/,'Current fixtures are not confused with tournament completion');
 assert.match(page,/className="tourneo-player-progress"/,'Player progress is accessible');
 
@@ -80,3 +80,17 @@ assert.equal(filtrerRencontres(source,'tous').length,4);
 assert.match(page,/ouvert&&<>/,'Collapsed match history avoids rendering full fixtures');
 assert.match(page,/liste.slice\(0,limite\)/,'Individual match lists are paginated');
 assert.match(page,/Filtrer mes rencontres/,'Players can filter fixtures inside a tournament');
+
+const {etatScoreJoueur,scoreJoueurValide}=moduleJoueur.exports;
+for(const invalide of ['-1','1.5','NaN','99999999999999999','abc','01']){
+ assert.equal(scoreJoueurValide(invalide),false);
+ const m=match(1,invalide,'2',true);
+ assert.equal(etatScoreJoueur(m),'incomplet');
+ assert.equal(resumeMatchsJoueur({id:'invalid',nom:'Invalid',matchs:[m]}).valides,0);
+ assert.equal(normaliserParticipationsJoueur([{id:'invalid',matchs:[m]}])[0].matchs[0].valide,false);
+}
+assert.equal(scoreJoueurValide('0'),true);
+assert.equal(etatScoreJoueur(match(1,'0','0',true)),'valide');
+assert.equal(etatScoreJoueur(match(1,'0','0',false)),'attente');
+assert.ok(page.includes('href="/activite"'));
+assert.ok(page.includes('Voir le match dans le planning partagé'));

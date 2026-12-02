@@ -20,3 +20,9 @@ Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_pub
 - Simulation de retard : même moteur que la replanification explicite, sans déplacer les matchs avec un score saisi. Cas historiques de scores manquants et scores partiels à zéro ajoutés aux tests.
 - Aucune estimation de durée réelle ni d'absentéisme n'est introduite sans données fiables.
 - Ne rattacher le commit à la branche de livraison qu'au moment du lot final ; l'exécution CI complète reste nécessaire.
+
+## Lot joueur et appels (préparé sans déploiement)
+- L’espace joueur utilise une classification stricte des scores entiers positifs ou nuls. Les données incohérentes ne sont plus affichées comme validées.
+- Accès direct aux notifications et au match sur le planning partagé, sous réserve de sa disponibilité publique.
+- Les appels non lus dont les canaux téléphone sont tous en échec/annulés, ou dont le seul canal externe est l’e-mail, figurent dans les appels à effectuer sur place. Les états Android, Web Push et e-mail sont présentés séparément. Aucun envoi automatique supplémentaire.
+- Tests de régression ajoutés. Pas de modification SQL, de configuration Firebase ou de déploiement.

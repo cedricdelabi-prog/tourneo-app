@@ -451,4 +451,8 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "{0} à valider · {1} incomplet(s) · {2} à jouer": {"en":"{0} to confirm · {1} incomplete · {2} to play","nl":"{0} te bevestigen · {1} onvolledig · {2} te spelen","de":"{0} zu bestätigen · {1} unvollständig · {2} zu spielen"},
   "Afficher moins": {"en":"Show less","nl":"Minder weergeven","de":"Weniger anzeigen"},
   "Afficher tous les tournois": {"en":"Show all tournaments","nl":"Alle toernooien tonen","de":"Alle Turniere anzeigen"},
+  "Score incomplet ou à corriger": {"en":"Incomplete score or correction needed","nl":"Onvolledige score of correctie nodig","de":"Unvollständiges oder zu korrigierendes Ergebnis"},
+  "{0} score(s) incomplet(s) ou à corriger.": {"en":"{0} incomplete score(s) or correction(s) needed.","nl":"{0} onvolledige of te corrigeren score(s).","de":"{0} unvollständige oder zu korrigierende Ergebnisse."},
+  "Voir le match dans le planning partagé": {"en":"View game in the shared schedule","nl":"Bekijk de wedstrijd in de gedeelde planning","de":"Spiel im geteilten Spielplan ansehen"},
+  "Web push": {"en":"Web push","nl":"Webpush","de":"Web-Push"},
 };
