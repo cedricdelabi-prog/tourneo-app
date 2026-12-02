@@ -3,7 +3,7 @@ import Contenu from '@/components/DecouvrirTourneo';
 
 const origineOfficielle = 'https://www.tourneo.org';
 const title = 'Tourneo | Application pour organiser vos tournois sportifs';
-const description = 'Organisez vos tournois de pétanque, badminton, fléchettes et autres sports. Gérez les inscriptions, les matchs, les scores et les classements avec Tourneo.';
+const description = 'Organisez vos tournois de pétanque, badminton, fléchettes et autres sports. Pilotez les matchs, inscriptions QR, scores en direct sur TV, pronostics gratuits et affiches personnalisables avec Tourneo.';
 const estProduction = process.env.VERCEL_ENV === 'production';
 
 export const metadata: Metadata = {

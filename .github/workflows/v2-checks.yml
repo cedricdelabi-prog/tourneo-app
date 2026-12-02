@@ -149,6 +149,8 @@ on:
       - 'tests/compteur-communaute.cjs'
       - 'components/DecouvrirTourneo.tsx'
       - 'components/DecouvrirTourneo.module.css'
+      - 'components/SceneTourneo.tsx'
+      - 'components/InstallerTourneo.tsx'
       - 'lib/ecran-tv.ts'
       - 'lib/modeles-affiche.ts'
       - 'app/tournoi/[id]/affiches/resultats/page.tsx'
@@ -328,6 +330,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install chromium
+      - name: Tester les trois scènes d’accueil et la proposition Android
+        run: node tests/accueil-v2-browser.cjs
       - name: Tester les transitions, les raccourcis, les drapeaux et le scanner
         env:
           TEST_WIDTHS: '320,390'
