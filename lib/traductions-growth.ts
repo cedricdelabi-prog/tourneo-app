@@ -563,6 +563,30 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "Indicative estimate: rest periods, actual constraints, breaks and knockout stages after groups may increase the duration. In single elimination, rounds are counted sequentially.",
     "Indicatieve schatting: rusttijden, praktische beperkingen, pauzes en eindrondes kunnen de duur verlengen. Bij rechtstreekse uitschakeling worden rondes na elkaar geteld.",
     "Richtwert: Erholungszeiten, praktische Einschränkungen, Pausen und Finalrunden nach der Gruppenphase können die Dauer verlängern. Im K.-o.-System werden die Runden nacheinander berechnet."
+  ],
+  [
+    "Ajouter à mon calendrier",
+    "Add to my calendar",
+    "Toevoegen aan mijn agenda",
+    "Zu meinem Kalender hinzufügen"
+  ],
+  [
+    "Fichier calendrier préparé. Vérifiez les horaires sur la page du tournoi.",
+    "Calendar file prepared. Check the times on the tournament page.",
+    "Agendabestand voorbereid. Controleer de tijden op de toernooipagina.",
+    "Kalenderdatei erstellt. Prüfen Sie die Uhrzeiten auf der Turnierseite."
+  ],
+  [
+    "Date du tournoi indisponible.",
+    "Tournament date unavailable.",
+    "Toernooidatum niet beschikbaar.",
+    "Turnierdatum nicht verfügbar."
+  ],
+  [
+    "Export calendrier indisponible.",
+    "Calendar export unavailable.",
+    "Agenda-export niet beschikbaar.",
+    "Kalenderexport nicht verfügbar."
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
