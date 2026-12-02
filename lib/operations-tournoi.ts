@@ -41,7 +41,7 @@ export function simulationTerrainSupplementaire(matchs:readonly Match[],options:
 
 // Operator-only CSV export: no remote storage, network request or implicit download.
 export function exporterPointageCSV(equipes:readonly Equipe[],presences:PresenceLocale):string{
- const cellule=(v:string)=>'"'+v.replace(/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/,"'v.replace(/^[=+@\-\t\r\n]/,"'$&")").replaceAll('"','""')+'"';
+ const cellule=(v:string)=>'"'+v.replace(/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/,prefix=>"'"+prefix).replaceAll('"','""')+'"';
  const lignes=[['Participant','Statut'],...equipes.map(e=>[e.nom,presences[e.id]===true?'Présent':'Non pointé'])];
  return '\uFEFF'+lignes.map(l=>l.map(cellule).join(';')).join('\r\n');
 }
