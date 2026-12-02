@@ -15,6 +15,7 @@ import AlertesExternes from '@/components/AlertesExternes';
 import PreferencesCompte from "@/components/PreferencesCompte";
 import TourneoNav from "@/components/TourneoNav";
 import Link from "next/link";
+import MonClubGrowth from "@/components/MonClubGrowth";
 type Profil = {
     id: string;
     display_name: string;
@@ -349,6 +350,7 @@ export default function ProfilPage() {
         <AlertesExternes />
         <SecuriteCompte />
         <CompteUsage />
+        {profil&&<MonClubGrowth key={profil.id}/>}
         <ModelesAffiche />
       </div>
     </main>);
