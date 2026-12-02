@@ -36,7 +36,7 @@ assert.deepEqual(ex.lireRecherchesExplore(JSON.stringify([{lieu:" Lille ",sport:
 assert.equal(ex.lireRecherchesExplore("{invalide",sport).length,0);
 assert.equal(ex.lireRecherchesExplore(JSON.stringify(Array.from({length:15},(_,i)=>({lieu:String(i),sport:""}))),sport).length,10);
 assert.equal(ex.lienRechercheExplore({lieu:"",sport:""}),"/decouvrir?lieu=&sport=");
-const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,149);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
+const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,195);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
 console.log("Growth : calculateur, recherches favorites, traductions");
 
 const {construireCalendrierTournoi}=load("lib/explore-calendrier.ts");
@@ -53,4 +53,10 @@ console.log("Growth : favoris, bilan annuel, récompenses et intégration HTML")
 
 const veille=load("lib/explore-veille.ts");const liste=veille.lireVeilles(JSON.stringify([{lieu:" Lille ",sport:"basket",vus:[clubId,clubId.toUpperCase(),"bad"]},{lieu:"lille",sport:"basket",vus:[]},{lieu:"",sport:"bad",vus:[]}]),s=>s==="basket");assert.deepEqual(liste,[{lieu:"Lille",sport:"basket",vus:[clubId]}]);assert.deepEqual(veille.nouveauxTournois(liste[0],[{id:clubId},{id:ids[1]},{id:ids[1].toUpperCase()},{id:"bad"}]),[{id:ids[1]}]);assert.equal(veille.lireVeilles(JSON.stringify(Array.from({length:8},(_,i)=>({lieu:"ville "+i,sport:"basket",vus:[]}))),s=>s==="basket").length,5);assert.deepEqual(veille.lireVeilles("invalid",()=>true),[]);console.log("Explore : suivis volontaires et déduplication des nouveautés");
 
-assert.ok(fs.readFileSync("app/decouvrir/page.tsx","utf8").includes("<VeilleExplore"));assert.ok(fs.readFileSync("components/VeilleExplore.tsx","utf8").includes("Aucun push ni e-mail"));assert.ok(fs.readFileSync("app/confidentialite/page-content.tsx","utf8").includes("suivis Explore sont conservés uniquement sur votre appareil"));console.log("Explore : navigation et transparence du stockage local");
+assert.ok(fs.readFileSync("app/decouvrir/page.tsx","utf8").includes("<VeilleExplore"));assert.ok(fs.readFileSync("components/VeilleExplore.tsx","utf8").includes("Aucun push ni e-mail"));assert.ok(fs.readFileSync("app/confidentialite/page-content.tsx","utf8").includes("suivis locaux Explore sont conservés uniquement sur votre appareil"));console.log("Explore : navigation et transparence du stockage local");
+
+const compte=fs.readFileSync("docs/sql/production_v2_growth_explore_compte.sql","utf8");assert.match(compte,/growth_sauvegarde_owner.*using\(user_id=\(select auth.uid\(\)\)\)/);assert.match(compte,/growth_alertes_owner/);assert.match(compte,/primary key\(user_id,tournoi_id\)/);assert.match(compte,/join tourneo_annuaire_prive.publications/);assert.match(compte,/c.publie and not c.suspendu/);
+const worker=fs.readFileSync("docs/sql/production_v2_growth_explore_worker.sql","utf8");assert.ok(worker.includes("growth_explore_delivery_guard"));assert.ok(worker.includes("join public.tourneo_explore_alertes a on a.user_id=j.user_id"));assert.ok(fs.readFileSync("app/activite/page.tsx","utf8").includes("n.type === 'explore'"));
+const refSql=fs.readFileSync("docs/sql/production_v2_growth_parrainage.sql","utf8");assert.match(refSql,/filleul_id uuid primary key/);assert.match(refSql,/p=auth.uid\(\)/);assert.match(refSql,/interval '7 days'/);
+for(const path of ["/parrainage","/parrainage?code="+clubId])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),path);for(const path of ["/parrainage?code="+clubId+"&next=https://evil.invalid","/parrainage?code=invalid"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),"/dashboard");
+console.log("Growth : sauvegarde, publication club, protection avant envoi et parrainage");
