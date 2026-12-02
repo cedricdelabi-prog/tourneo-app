@@ -42,6 +42,8 @@ on:
       - 'components/ProchaineActionTournoi.tsx'
       - 'components/PlanningTournoi.tsx'
       - 'lib/cockpit-tournoi.ts'
+      - 'lib/operations-tournoi.ts'
+      - 'components/CentreOperationsTournoi.tsx'
       - 'tests/cockpit-tournoi.cjs'
       - 'tests/bascule-v2.cjs'
       - 'tests/migration-compatibilite.cjs'
