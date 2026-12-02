@@ -150,6 +150,7 @@ on:
       - 'components/DecouvrirTourneo.tsx'
       - 'components/DecouvrirTourneo.module.css'
       - 'components/SceneTourneo.tsx'
+      - 'public/accueil/**'
       - 'components/InstallerTourneo.tsx'
       - 'lib/ecran-tv.ts'
       - 'lib/modeles-affiche.ts'
