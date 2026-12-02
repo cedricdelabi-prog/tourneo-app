@@ -7,3 +7,5 @@ assert.match(publicPage,/inscription.statut==='accepte'&&!inscription.present/);
 assert.match(organisateur,/rpc\('tourneo_accueil_pointage',\{p_tournoi:id,p_inscription:inscriptionId\}/);
 assert.match(ui,/x.id===id&&x.statut==='accepte'/);assert.match(ui,/await confirmer\(inscription.id\)/);assert.match(ui,/stream\?\.getTracks\(\).forEach\(t=>t.stop\(\)\)/);assert.match(ui,/if\(!actif\)\{stream.getTracks\(\).forEach\(t=>t.stop\(\)\);return;\}/);
 console.log('Pointage QR : code isolé du jeton privé, contrôle tournoi, confirmation explicite, fermeture caméra et RPC synchronisée.');
+
+assert.match(ui,/if\(!e.currentTarget.open\)setCamera\(false\)/,'Closing the panel stops the camera');assert.match(ui,/event.key==='Escape'/,'Escape closes the scanner');
