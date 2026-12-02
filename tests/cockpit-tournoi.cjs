@@ -138,3 +138,7 @@ assert.doesNotMatch(component,/className="tourneo-cockpit-shortcuts"/,'The dashb
 
 const traductionsCockpit=fs.readFileSync('lib/traductions-guidage.ts','utf8');
 for(const phrase of ['{0} résultat(s) à valider. Ouvrir le premier.','{0} score(s) incomplet(s). Ouvrir le premier.','{0} match(s) à jouer. Ouvrir le prochain.'])assert.ok(traductionsCockpit.includes(phrase),'Metric accessible label translated: '+phrase);
+
+assert.equal(statutMatchCockpit(m(9,'3',''),new Set([9])),'saisieIncomplet','Invalid historical confirmation is not a validated result');
+assert.equal(statutMatchCockpit(m(9,'',''),new Set([9])),'saisieIncomplet','Missing confirmed score must be reviewed, not called as a new fixture');
+assert.equal(bilanCockpitTournoi([m(9,'-1','0')],[9],options).valides,0);

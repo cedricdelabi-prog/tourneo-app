@@ -150,12 +150,12 @@ export default function Statistiques() {
     <p className="stats-explanation">{tr("Une participation correspond \u00E0 une place dans un tournoi. Une \u00E9quipe compte pour une place.")}</p>
     {donneesDisponibles&&stats.aSuivre.length>0&&<section className="v2-card" aria-labelledby="stats-suivi">
       <div className="stats-section-heading"><div><h2 id="stats-suivi">{tr("Tournois à suivre")}</h2><p>{tr("Retrouvez les rencontres restantes et les scores à vérifier.")}</p></div></div>
-      <div className="stats-metrics" aria-label={tr("Rencontres à traiter")}>
+      <div className="stats-metrics stats-suivi-metrics" aria-label={tr("Rencontres à traiter")}>
         {([{label:"Résultats à valider",valeur:stats.aValider},{label:"Scores incomplets",valeur:stats.incomplets},{label:"Matchs à jouer",valeur:stats.aJouer}]).map(i=><article key={i.label} className="stats-metric"><span className="stats-metric-label">{tr(i.label)}</span><strong className="stats-metric-value">{i.valeur}</strong></article>)}
       </div>
       <details className="tourneo-optional-panel"><summary>{trModele("Voir les {0} tournoi(s) à suivre",stats.aSuivre.length)}</summary>
-        <div style={{display:"grid",gap:12}}>{(suiviComplet?stats.aSuivre:stats.aSuivre.slice(0,5)).map(t=><article key={t.id} style={{padding:"12px 0",borderBottom:"1px solid currentColor"}}>
-          <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8}}><strong style={{overflowWrap:"anywhere",minWidth:0}}>{t.nom}</strong><Link className="tourneo-explicit-action tourneo-action-secondary" href={`/tournoi/${encodeURIComponent(t.id)}`}>{tr("Ouvrir le tournoi")}</Link></div>
+        <div className="stats-suivi-list">{(suiviComplet?stats.aSuivre:stats.aSuivre.slice(0,5)).map(t=><article key={t.id} className="stats-suivi-entry">
+          <div className="stats-suivi-heading"><strong>{t.nom}</strong><Link className="tourneo-explicit-action tourneo-action-secondary" href={`/tournoi/${encodeURIComponent(t.id)}`}>{tr("Ouvrir le tournoi")}</Link></div>
           <p>{trModele("{0} à valider · {1} incomplet(s) · {2} à jouer",t.aValider,t.incomplets,t.aJouer)}</p>
         </article>)}</div>
         {stats.aSuivre.length>5&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" aria-expanded={suiviComplet} onClick={()=>setSuiviComplet(v=>!v)}>{tr(suiviComplet?"Afficher moins":"Afficher tous les tournois")}</button>}

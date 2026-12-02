@@ -1534,3 +1534,19 @@ body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid
 
 /* Phase results remain economical on paper and can also be exported in dark mode. */
 .tourneo-phase-pages.theme-sombre .tourneo-phase-sheet{background:#102338;color:#edf5ff}.tourneo-phase-pages.theme-sombre .tourneo-phase-match{border-color:#48647b;background:#152d44}.tourneo-phase-pages.theme-sombre .tourneo-phase-date,.tourneo-phase-pages.theme-sombre .tourneo-phase-match>div,.tourneo-phase-pages.theme-sombre .tourneo-phase-footer-identity small{color:#c3d6e7}.tourneo-phase-pages.theme-sombre .tourneo-phase-sheet header p,.tourneo-phase-pages.theme-sombre .tourneo-phase-sheet>footer strong{color:#70e1e3}.tourneo-phase-pages.theme-sombre svg{background:white;border:4px solid white;box-sizing:content-box}.tourneo-phase-pages.theme-sombre img{object-fit:contain}.tourneo-phase-pages.theme-sombre .tourneo-phase-sponsors img{background:#fff;border-radius:4px}@media print{.tourneo-phase-pages.theme-sombre .tourneo-phase-sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* Stabilisation V2: compact actions and coherent follow-up cards at 320px. */
+.stats-suivi-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats-suivi-metrics .stats-metric{padding:14px;gap:7px}
+.stats-suivi-list{display:grid;gap:10px;margin:12px 0}
+.stats-suivi-entry{padding:14px;border:1px solid #36566f;border-radius:12px;background:#10263b;min-width:0}
+.stats-suivi-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.stats-suivi-heading strong{min-width:0;overflow-wrap:anywhere}
+.stats-suivi-entry p{margin:8px 0 0;color:#c3d6e7;overflow-wrap:anywhere}
+.tourneo-player-next .tourneo-explicit-action{display:inline-flex;max-width:100%;margin-top:12px;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+.tourneo-player-quick-links>*{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.tourneo-affiches-hub>button,.tourneo-affiches-hub>a{min-width:0;overflow-wrap:anywhere}
+.tourneo-affiches-hub>button>span{color:#64e3e3;font-size:24px}
+@media(max-width:650px){.tourneo-affiches-hub{margin-top:14px;gap:10px}.tourneo-affiches-hub>a,.tourneo-affiches-hub>button{padding:16px;min-height:0;gap:6px}.tourneo-affiches-hub h3{font-size:18px}.tourneo-affiches-hub p{margin:0 0 4px}.stats-suivi-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){.stats-suivi-metrics{grid-template-columns:minmax(0,1fr)}.stats-suivi-metrics .stats-metric{flex-direction:row;align-items:center;justify-content:space-between}.stats-suivi-metrics .stats-metric::before{display:none}.stats-suivi-heading>a{width:100%;box-sizing:border-box}}
+@media print{.stats-suivi-entry{background:white;color:#111;border-color:#aaa;break-inside:avoid}.stats-suivi-entry p{color:#444}.stats-suivi-heading>a{display:none!important}}

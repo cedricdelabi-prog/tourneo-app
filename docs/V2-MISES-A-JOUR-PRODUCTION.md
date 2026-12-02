@@ -39,3 +39,10 @@ Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_pub
 - QR d'inscription accessible depuis le hub, téléchargement SVG vectoriel 1024 px avec zone calme existante. Les affiches complètes restent signées Tourneo, avec le site et le lien Android.
 - Annulation de la génération du ZIP sans publier un fichier incomplet, et abandon du rendu si la configuration a changé.
 - Tests de routes internes, garde-fous de partage et export QR ajoutés. Compilation et tests navigateur nécessaires avant livraison.
+
+## Finitions et régressions croisées
+- Un indicateur de validation ancien sans score valide ne compte plus comme une victoire, un match terminé ou une nouvelle rencontre à annoncer. Il reste à corriger ; aucun résultat historique n'est réécrit.
+- Les statistiques utilisent les mêmes validations historiques que le tournoi ; une liste explicite vide ou nulle ne valide aucun score automatiquement.
+- Les manches partielles ne déclenchent pas de nouvelle affiche de rencontre ; les identifiants d'équipe servent de repli quand les listes de joueurs sont vides.
+- Cartes statistiques et actions de communication compactées aux petits écrans ; tests joueur et statistiques enrichis en 320/390 px.
+- Tests de suivi ajoutés au workflow de validation. Compilation complète encore requise.

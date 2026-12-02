@@ -7,6 +7,7 @@ import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {tr,trModele,useLangue} from '@/lib/langue';
 import {bilanPresences,prochainPassageJoueur,projectionRetard,simulationTerrainSupplementaire,exporterPointageCSV,type PresenceLocale} from '@/lib/operations-tournoi';
+import {rencontresValidees} from '@/lib/resultats';
 import {heureCreneau} from '@/lib/planning';
 import {nomParticipant} from '@/lib/rotation';
 type Props={id:string;equipes:Equipe[];matchs:Match[];valides:number[];options:OptionsV2;termine:boolean;surPartager:()=>void;surImprevu:()=>void};
@@ -49,7 +50,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
  const projection=useMemo(()=>{try{return projectionRetard(matchs,valides,options,retard);}catch{return null;}},[matchs,valides,options,retard]);
  const terrainPossible=useMemo(()=>{try{return simulationTerrainSupplementaire(matchs,options);}catch{return null;}},[matchs,options]);
  const prochain=useMemo(()=>{try{return joueur?prochainPassageJoueur(joueur,matchs,valides,options):null;}catch{return null;}},[joueur,matchs,valides,options]);
- const rapport=useMemo(()=>({matches:matchs.length,valides:new Set(valides.filter(id=>matchs.some(m=>m.id===id))).size}),[matchs,valides]);
+ const rapport=useMemo(()=>({matches:matchs.length,valides:rencontresValidees(matchs,valides).length}),[matchs,valides]);
  const inscriptionPublique=urlPubliqueTournoi(id,'inscriptions');
  const prochainAnnonce=useMemo(()=>{try{return matchssansValidation(matchs,valides,options);}catch{return null;}},[matchs,valides,options]);
  async function copierProchainMatch(){

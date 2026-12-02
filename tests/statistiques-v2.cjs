@@ -26,7 +26,7 @@ assert.match(page,/aria-pressed=\{periodeActive==="mois"\}/,'Active period is an
 assert.match(page,/stats-sport-cards/,'Mobile discipline cards');
 assert.match(page,/aria-pressed=\{triAvis===filtre\}/,'Review filters have accessible state');
 
-assert.match(source,/new Set\(d.matchsValides\)/,'Validation lookup is constant-time per match');
+assert.ok(source.includes('new Set(validations)'),'Validation lookup is constant-time per match');
 assert.match(page,/editionA===editionB/,'Cannot compare an edition to itself');
 assert.match(page,/statistiquesTournois\(\[a\]\),statistiquesTournois\(\[b\]\)/,'Comparison uses the same validated metrics as the dashboard');
 assert.match(page,/stats-comparaison/);
@@ -50,3 +50,10 @@ assert.equal(JSON.stringify(fixtures),avant,'Statistics never change saved match
 assert.equal(statistiquesTournois([]).aSuivre.length,0);
 assert.match(page,/stats-suivi/);assert.match(page,/stats\.aSuivre\.slice\(0,5\)/);
 assert.match(page,/encodeURIComponent\(t\.id\)/);
+
+const validationNulle=statistiquesTournois([tournoi('null',{cree:true,equipes,matchs:[match(1,'0','0')],matchsValides:null})]);
+assert.equal(validationNulle.valides,0,'Explicit null confirmation must not become legacy approval');
+assert.equal(validationNulle.termines,0);
+assert.equal(validationNulle.aValider,1);
+const confirmationVide=statistiquesTournois([tournoi('flag',{cree:true,equipes,matchs:[match(1)],matchsValides:[1]})]);
+assert.equal(confirmationVide.incomplets,1);assert.equal(confirmationVide.aJouer,0);

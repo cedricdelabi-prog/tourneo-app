@@ -11,8 +11,9 @@ export type BilanCockpit={
 };
 /** Scores entered but not confirmed are never counted as validated. */
 export function statutMatchCockpit(match:Match,confirmes:ReadonlySet<number>):StatutCockpit{
- if(confirmes.has(match.id))return 'valide';
- if(scoreValide(match.score1)&&scoreValide(match.score2))return 'aValider';
+ const complet=scoreValide(match.score1)&&scoreValide(match.score2);
+ if(confirmes.has(match.id))return complet?'valide':'saisieIncomplet';
+ if(complet)return 'aValider';
  const commence=String(match.score1??'').trim()!==''||String(match.score2??'').trim()!==''||
   !!match.manches?.some(m=>String(m.score1??'').trim()!==''||String(m.score2??'').trim()!=='');
  return commence?'saisieIncomplet':'aJouer';

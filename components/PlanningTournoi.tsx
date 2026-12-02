@@ -249,7 +249,7 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
                 const avant = planning[index - 1], apres = planning[index + 1];
                 const reperes = reperesAppel(m, equipes, profils);
                 const texte = `Match sur le terrain ${c.terrain} : ${nom(m.equipe1Id)} contre ${nom(m.equipe2Id)}.`;
-                return <article id={`organisateur-match-${m.id}`} tabIndex={-1} data-cible={matchCible===m.id?'true':undefined} className={`tourneo-unified-match${valides.includes(m.id) ? ' is-validated' : ''}${glisse === m.id ? ' is-dragging' : ''}`} key={m.id} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (glisse !== null)
+                return <article id={`organisateur-match-${m.id}`} tabIndex={-1} data-cible={matchCible===m.id?'true':undefined} className={`tourneo-unified-match${statutMatchCockpit(m,validesSet)==='valide' ? ' is-validated' : ''}${glisse === m.id ? ' is-dragging' : ''}`} key={m.id} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); if (glisse !== null)
                     deplacer(glisse, m.id); setGlisse(null); }}>
           <div className="tourneo-unified-match-toolbar">
             <span className="tourneo-match-status" data-statut={statutMatchCockpit(m,validesSet)}>{etiquetteStatut(statutMatchCockpit(m,validesSet))}</span>

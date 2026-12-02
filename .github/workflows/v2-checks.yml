@@ -262,7 +262,7 @@ jobs:
       - name: Vérifier les filtres et exports statistiques
         run: node tests/statistiques-v2.cjs
       - name: Vérifier les prochains matchs et l’historique joueur
-        run: npm run test:espace-joueur
+        run: npm run test:espace-joueur && node tests/suivi.cjs
       - name: Vérifier la duplication privée des tournois
         run: npm run test:edition
       - name: Vérifier la saisie des scores mobiles

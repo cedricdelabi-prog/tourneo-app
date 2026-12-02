@@ -2714,7 +2714,7 @@ ${lienPartage}`,
                             : <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match)}>{tr("Valider ce résultat")}</button>}
                         </div>}
                       {matchsValides.includes(match.id) && (<div className="tourneo-score-actions tourneo-score-validation-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-                          <span style={{ ...styles.pill, color: "#9EF4C5" }}>{tr("Résultat validé")}</span>
+                          <span style={{ ...styles.pill, color: matchTermine(match)?"#9EF4C5":"#FFD28A" }}>{tr(matchTermine(match)?"Résultat validé":"Score incomplet ou à corriger")}</span>
                           {prochainMatchApres(navigationMatchs,match.id)&&<button type="button" style={styles.secondaryButton} onClick={()=>ouvrirMatchSuivant(match.id)}>{tr("Match suivant")}</button>}
                           <button type="button" style={styles.ghostButton} onClick={() => corrigerScore(match)}>{tr("Modifier le résultat")}</button>
                         </div>)}

@@ -154,6 +154,8 @@ if(process.env.TEST_PLAYER_ONLY==='1'){
  await page.goto(root+'/mes-matchs');
  await page.getByRole('heading',{name:'Pétanque du club',exact:true}).waitFor({timeout:45000});
  assert.ok(await page.getByText('Mon prochain match',{exact:true}).isVisible());
+ assert.ok(await page.locator('.tourneo-player-quick-links').getByRole('link',{name:'Mes notifications',exact:true}).isVisible());
+ assert.equal(await page.getByRole('link',{name:'Voir le match dans le planning partagé',exact:true}).first().getAttribute('href'),'/partage/p1#match-1');
  assert.equal(await page.locator('.tourneo-player-progress').getAttribute('value'),'1');
  await page.getByRole('button',{name:/Matchs validés · 0/}).click();
  await page.getByText('Aucun tournoi dans cette sélection.',{exact:true}).waitFor();
@@ -179,6 +181,8 @@ if(process.env.TEST_STATS_ONLY==='1'){
  await page.goto(root+'/statistiques');
  await page.getByText('Très bon tournoi',{exact:true}).waitFor({timeout:45000});
  assert.ok(await page.locator('.stats-sport-cards').isVisible(),'Mobile cards replace wide tables');
+ const suiviStats=page.locator('section[aria-labelledby="stats-suivi"]');await suiviStats.waitFor();
+ await suiviStats.locator('summary').click();assert.ok(await suiviStats.getByRole('link',{name:'Ouvrir le tournoi',exact:true}).first().isVisible());
  assert.ok(!(await page.locator('.stats-table-scroll').isVisible()),'No sideways table scroll required');
  await page.getByRole('button',{name:'4–5 étoiles',exact:true}).click();
  assert.equal(await page.locator('.stats-review').count(),1);

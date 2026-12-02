@@ -95,3 +95,7 @@ assert.ok(publicPage.includes('document.visibilityState'));
 const familleUI=fs.readFileSync(path.join(__dirname,'../components/SuiviFamille.tsx'),'utf8');
 assert.ok(familleUI.includes('programme.slice(0,limite)'));
 assert.ok(familleUI.includes('setLimite(v=>v+12)'));
+
+assert.equal(passagesJoueur('a',[a],options,[1])[0].statut,'saisie','An empty flagged result is a correction, not a call');
+assert.equal(passagesJoueur('a',[{...a,manches:[{score1:'1',score2:''}]}],options,[])[0].statut,'saisie');
+assert.ok(publicPage.includes('manches:Array.isArray(m.manches)'),'Public partial set scores reach the shared follow-up logic');

@@ -1,6 +1,6 @@
 import type { Equipe, Match } from "@/types";
 import { tournoiEstTermine } from "@/lib/resultats";
-import { matchTermine } from "@/lib/formats-avances";
+import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { normaliserOptionsV2, type OptionsV2 } from "@/lib/options-v2";
 import { statutMatchCockpit } from "@/lib/cockpit-tournoi";
 export type TournoiStat = { id: string; nom: string; sport: string; created_at: string; donnees: { equipes?: Equipe[]; matchs?: Match[]; matchsValides?: number[]; cree?: boolean; formatTournoi?: string; optionsV2?: Partial<OptionsV2> } | null };
@@ -12,10 +12,10 @@ export function statistiquesTournois(tournois: TournoiStat[]) {
   for (const t of tournois) {
     const d = t.donnees || {};
     const es = Array.isArray(d.equipes) ? d.equipes : [], ms = Array.isArray(d.matchs) ? d.matchs : [];
-    const confirmations=Array.isArray(d.matchsValides)?new Set(d.matchsValides):null;
-    // Legacy tournaments without explicit confirmation retain historical completed scores.
-    const confirmes=new Set(ms.filter(m=>matchTermine(m)&&(!confirmations||confirmations.has(m.id))).map(m=>m.id));
-    const joues=ms.filter(m=>confirmes.has(m.id)).length;
+    // Match the explicit/legacy validation rules used in the organizer and public views.
+    const validations=lireValidationsHistoriques(d);
+    const confirmes=new Set(validations);
+    const joues=ms.filter(m=>statutMatchCockpit(m,confirmes)==='valide').length;
     const suivi={aValider:0,incomplets:0,aJouer:0};
     for(const m of ms){
       const statut=statutMatchCockpit(m,confirmes);
@@ -26,7 +26,7 @@ export function statistiquesTournois(tournois: TournoiStat[]) {
     aValider+=suivi.aValider;incomplets+=suivi.incomplets;aJouer+=suivi.aJouer;
     participations += es.length; matchs += ms.length; valides += joues;
     for (const e of es) if (e.profilId) profils.add(e.profilId);
-    const termine=tournoiEstTermine(d.formatTournoi || "complet", es, ms, normaliserOptionsV2(d.optionsV2), d.matchsValides);
+    const termine=tournoiEstTermine(d.formatTournoi || "complet", es, ms, normaliserOptionsV2(d.optionsV2), validations);
     if(termine)termines++;
     else if(!d.cree&&!ms.length)brouillons++;
     else enCours++;

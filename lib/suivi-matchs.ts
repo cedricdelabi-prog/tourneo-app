@@ -19,7 +19,7 @@ export function passagesParticipants(matchs: Match[], options: Parameters<typeof
     const match = parId.get(creneau.matchId)!;
     const scores = scoreValide(match.score1) && scoreValide(match.score2);
     if (scores && (!marques || marques.has(match.id))) continue;
-    const saisie=String(match.score1??'').trim()!==''||String(match.score2??'').trim()!==''||!!match.manches?.some(m=>String(m.score1??'').trim()!==''||String(m.score2??'').trim()!=='');
+    const saisie=!!marques?.has(match.id)||String(match.score1??'').trim()!==''||String(match.score2??'').trim()!==''||!!match.manches?.some(m=>String(m.score1??'').trim()!==''||String(m.score2??'').trim()!=='');
     // Keep team identifiers alongside individual players in doubles/rotations.
     const joueurs = [...new Set([...joueursDuMatch(match),match.equipe1Id,match.equipe2Id].filter(Boolean))];
     const autres = new Set<number>();
@@ -43,7 +43,7 @@ export function passagesJoueur(participant: string, matchs: Match[], options: Pa
 // No account IDs or subscription are sent to the server: this is device-local follow-up.
 export async function notifierPassage(tournoi: string, match: number, body: string): Promise<boolean> {
   if (typeof window === 'undefined' || !('Notification' in window) || Notification.permission !== 'granted') return false;
-  const options: NotificationOptions = { body, tag: `tourneo-${tournoi}-${match}`, icon: '/tourneo-icon.png', data: { url: `/partage/${encodeURIComponent(tournoi)}#match-${match}` } };
+  const options: NotificationOptions = { body, tag: `tourneo-${tournoi}-${match}`, icon: '/tourneo-officiel.png', data: { url: `/partage/${encodeURIComponent(tournoi)}#match-${match}` } };
   try {
     const registration = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
     if (registration?.active) await registration.showNotification('Tourneo · Prochain match', options);

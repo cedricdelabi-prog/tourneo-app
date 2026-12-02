@@ -108,3 +108,6 @@ const inscriptionUI=fs.readFileSync('app/tournoi/[id]/inscriptions/page.tsx','ut
 assert.ok(inscriptionUI.includes("a.download='tourneo-qr-inscription.svg'"));
 assert.ok(inscriptionUI.includes('marginSize={4}'));
 assert.ok(inscriptionUI.includes('URL.revokeObjectURL(url)'));
+
+const casAffiche=supportsAnimation(joueurs,[{...m(11,1,'a','b','',''),manches:[{score1:'1',score2:''}]},{...m(12,1,'c','d','',''),joueurs1Ids:[],joueurs2Ids:[]}],[]);
+assert.deepEqual(casAffiche.filter(s=>s.type==='rencontre').map(s=>s.id),['match:12'],'Partial set match is not announced, empty legacy player arrays fall back to teams');

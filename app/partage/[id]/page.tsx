@@ -40,6 +40,7 @@ type Match = {
     equipe2Id?: string;
     score1?: string | number | null;
     score2?: string | number | null;
+    manches?: {score1?:string|number|null;score2?:string|number|null}[];
 };
 type PodiumFinal = {
     rang: number;
@@ -195,6 +196,7 @@ export default function PartagePage() {
     const validationsHistoriques = useMemo(()=>lireValidationsHistoriques(donnees),[donnees]);
     const equipes = useMemo(()=>donnees.equipes ?? [],[donnees]);
     const matchs = useMemo(()=>donnees.matchs ?? [],[donnees]);
+    const confirmationsPubliques=useMemo(()=>new Set(validationsHistoriques),[validationsHistoriques]);
     function enregistrerSuivi(participant: string, actif: boolean) {
         setMonEquipeId(participant);
         setSuivi(actif);
@@ -233,7 +235,7 @@ export default function PartagePage() {
     }
     const options = useMemo(()=>normaliserOptionsV2(donnees.optionsV2),[donnees]);
     const equipesMoteur: EquipeMoteur[] = useMemo(()=>equipes.filter(e => e.id).map(e => ({ id: e.id!, nom: e.nomEquipe || e.nom || "Participant", emoji: e.emoji || "", couleur: e.couleur || "", photo: e.photo, profilId: e.profilId })),[equipes]);
-    const matchsMoteur: MatchMoteur[] = useMemo(()=>matchs.map(m => ({ id: Number(m.id), journee: m.journee ?? 1, equipe1Id: m.equipe1Id || "", equipe2Id: m.equipe2Id || "", score1: m.score1 == null ? "" : String(m.score1), score2: m.score2 == null ? "" : String(m.score2), branche: m.branche, ordre: m.ordre, terrain: typeof m.terrain === "number" ? m.terrain : undefined, joueurs1Ids: m.joueurs1Ids, joueurs2Ids: m.joueurs2Ids })),[matchs]);
+    const matchsMoteur: MatchMoteur[] = useMemo(()=>matchs.map(m => ({ id: Number(m.id), journee: m.journee ?? 1, equipe1Id: m.equipe1Id || "", equipe2Id: m.equipe2Id || "", score1: m.score1 == null ? "" : String(m.score1), score2: m.score2 == null ? "" : String(m.score2), branche: m.branche, ordre: m.ordre, terrain: typeof m.terrain === "number" ? m.terrain : undefined, joueurs1Ids: m.joueurs1Ids, joueurs2Ids: m.joueurs2Ids, manches:Array.isArray(m.manches)?m.manches.filter(v=>v&&typeof v==="object").map(v=>({score1:String(v.score1??""),score2:String(v.score2??"")})):undefined })),[matchs]);
     const planningPublic = useMemo(()=>new Map(planifierMatchs(matchsMoteur, options).map(c => [c.matchId, c])),[matchsMoteur,options]);
     const formatParcours = donnees.formatTournoi === "doubleElimination" || donnees.formatTournoi === "consolante" ? donnees.formatTournoi : null;
     const classement = useMemo(()=>classementTournoi(donnees.formatTournoi || "complet", equipesMoteur, matchsClassementPublic(matchsMoteur,validationsHistoriques), options).map(l => ({ ...l, id: l.equipe.id, nom: l.equipe.nom })),[donnees, equipesMoteur, matchsMoteur, options,validationsHistoriques]);
@@ -432,7 +434,7 @@ export default function PartagePage() {
                       {scoreRenseigne(m.score1) ? m.score1 : "–"} :{" "}
                       {scoreRenseigne(m.score2) ? m.score2 : "–"}
                     </strong>
-                    <small style={s.muted}>{validationsHistoriques.includes(Number(m.id))&&scoreRenseigne(m.score1)&&scoreRenseigne(m.score2)?tr("Validé par l’organisateur"):scoreRenseigne(m.score1)&&scoreRenseigne(m.score2)?tr("En attente de l’organisateur"):String(m.score1??"").trim()||String(m.score2??"").trim()?tr("Score incomplet ou à corriger"):tr("À jouer")}</small>
+                    <small style={s.muted}>{confirmationsPubliques.has(Number(m.id))&&scoreRenseigne(m.score1)&&scoreRenseigne(m.score2)?tr("Validé par l’organisateur"):scoreRenseigne(m.score1)&&scoreRenseigne(m.score2)?tr("En attente de l’organisateur"):confirmationsPubliques.has(Number(m.id))||String(m.score1??"").trim()||String(m.score2??"").trim()||m.manches?.some(v=>String(v?.score1??"").trim()||String(v?.score2??"").trim())?tr("Score incomplet ou à corriger"):tr("À jouer")}</small>
                   </div>
 
                   <div style={s.teamBlock}>
