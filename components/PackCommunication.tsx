@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
 import {supabase} from '@/lib/supabase';
 import {urlPubliqueTournoi} from '@/lib/url-publique';
+import {verifierPartageAffiche} from '@/lib/partage-affiche';
 import {dessinerAffiche,dateAffiche,texteDepuisTournoi,type TexteAffiche,type ContexteAffiche} from '@/lib/affiche';
 import {planifierCarrousel} from '@/lib/carrousel-communication';
 import {signerPublication,LIEN_TOURNEO,LIEN_ANDROID_TOURNEO} from '@/lib/marque-tourneo';
@@ -34,13 +35,13 @@ export default function PackCommunication({id,texte,modifications,contexte,modeL
     supabase.from('tournois').select('nom,sport,donnees').eq('id',id).eq('user_id',auth.data.user.id).single(),
     supabase.from('tourneo_inscriptions_config').select('ouvert,echeance,capacite').eq('tournoi_id',id).maybeSingle(),
     supabase.from('tourneo_inscriptions').select('id',{count:'exact',head:true}).eq('tournoi_id',id).in('statut',['accepte','a_valider']),
-    supabase.rpc('tourneo_public_v2',{p_id:id}),supabase.rpc('tourneo_pronostics_lecture',{p_id:id})
+    verifierPartageAffiche(id),supabase.rpc('tourneo_pronostics_lecture',{p_id:id})
    ]);
    if(r.error||!r.data)throw new Error('Accès organisateur requis');
    const brut=r.data.donnees||{},d:DonneesPack={...brut,equipes:brut.equipes||[],matchs:brut.matchs||[],matchsValides:brut.matchsValides||[],formatTournoi:brut.formatTournoi||'complet'};
    const maintenant=new Date(),dateReelle=texteDepuisTournoi(r.data.nom,brut,texte.organisateur).date,t={...texteDepuisTournoi(r.data.nom,brut,texte.organisateur),...modifications};
    const etat=!c.error&&c.data&&!o.error&&typeof o.count==='number'?{ouvert:c.data.ouvert===true,capacite:c.data.capacite,occupees:o.count,echeance:c.data.echeance,demarre:!!d.cree,verifieA:maintenant.getTime()}:null;
-   const publicOK=!p.error&&(Array.isArray(p.data)?p.data.length>0:!!p.data);
+   const publicOK=p;
    const disponibles=planifierPack({donnees:d,texte:t,dateReelle,maintenant,inscriptions:etat,pronostics:pr.error?null:pr.data,liens:{...liens,resultats:publicOK?liens.resultats:'',pronostics:publicOK?liens.pronostics:''},choix,sponsors:contexte.sponsors||[],sport:tr(libelleSport(r.data.sport||contexte.sport)),supportId,tr,trNombre:(s,n)=>trModele(s,n),dateFormatee:dateAffiche(t.date,localeFormat()),locale:localeFormat()});
    const plans=carrousel?planifierCarrousel(disponibles):disponibles;
    if(carrousel&&plans.length<2){setErreur('Deux supports différents sont nécessaires pour créer un carrousel.');return;}

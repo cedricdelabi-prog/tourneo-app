@@ -9,6 +9,7 @@ import {normaliserIdentiteAffiche} from '@/lib/modeles-affiche';
 import {lireVisuelAffiche,peindreVisuelAffiche} from '@/lib/visuel-affiche';
 import {peindreFlyersA6}from'@/lib/flyers-a6';
 import {peindreAffichePronostics}from'@/lib/affiche-pronostics';
+import {peindreAnnonceImprimable} from '@/lib/affiche-annonce-imprimable';
 import type {Classement}from'@/types';
 import {illustrationSport}from'@/lib/illustration-sport';
 export type ModeleAffiche='inscriptions'|'resultats'|'pronostics'|'animation'|'partenaires';
@@ -34,6 +35,7 @@ export async function dessinerAffiche(canvas:HTMLCanvasElement,texte:TexteAffich
  if(modele==='animation'&&contexte?.animation?.type==='diplome'&&format!=='carre'){peindreDiplome(c,H,{...texte,date:dateAffiche(texte.date,contexte.locale)},marque,logo,qri,sponsors,tr,contexte);return;}
  if((format==='social'||format==='story'||format==='carre')&&contexte?.animation?.type!=='diplome'){peindreSocialEditorial(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},modele,classement,officiel,marque,logo,qri,sponsors,tr,contexte,photo);return;}
  if(format==='carre'){peindreCarre(c,{...texte,date:dateAffiche(texte.date,contexte?.locale)},modele,classement,officiel,marque,logo,qri,sponsors,tr,contexte,photo);return;}
+ if(modele==='inscriptions'&&!contexte?.campagne){peindreAnnonceImprimable(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
  if(modele==='pronostics'){peindreAffichePronostics(c,H,{...texte,date:dateAffiche(texte.date,contexte?.locale)},marque,logo,qri,sponsors,tr,contexte,photo);return;}
  peindreMarqueTourneo(c,marque,75,48,760,120,tr('Créez. Jouez. Gagnez.'));
  if(logo){const r=Math.min(130/logo.width,100/logo.height);c.fillStyle='#fff';c.fillRect(1000,52,165,110);c.drawImage(logo,1082-logo.width*r/2,107-logo.height*r/2,logo.width*r,logo.height*r);}

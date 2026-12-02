@@ -81,3 +81,5 @@ assert.match(editeur,/canvas\.toBlob\(/,'Poster preview uses compressed binary d
 assert.match(editeur,/new File\(\[rendu\.blob\]/,'Share reuses the already generated PNG');
 assert.match(editeur,/URL\.revokeObjectURL\(image\)/,'Canceled renders release memory');
 assert.match(editeur,/rendu\.id===id&&rendu\.signature===signature/,'An export cannot reuse the previous tournament');
+
+const simple=fs.readFileSync('app/tournoi/[id]/affiche/page.tsx','utf8');assert.ok(simple.indexOf('className="tourneo-poster-preview-area"')<simple.indexOf('id="poster-personnalisation"'),'Preview comes before optional controls');assert.match(simple,/setPersonnalisation\(false\)/);assert.match(simple,/function modeleStandard\(\)/);assert.match(simple,/verifierPartageAffiche\(id\)/);assert.match(fs.readFileSync('lib/partage-affiche.ts','utf8'),/fetch\('\/api\/partage\?id='/);assert.match(fs.readFileSync('lib/affiche.ts','utf8'),/peindreAnnonceImprimable\(c,H/);
