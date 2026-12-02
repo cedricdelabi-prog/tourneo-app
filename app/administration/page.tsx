@@ -1,6 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import AdministrationGrowth from "@/components/AdministrationGrowth";
+import AdministrationClubsGrowth from "@/components/AdministrationClubsGrowth";
 const ModerationDiscussions=dynamic(()=>import("@/components/ModerationDiscussions"));
 const CommunicationsAdmin=dynamic(()=>import("@/components/CommunicationsAdmin"));
 const ModerationPhotos=dynamic(()=>import("@/components/ModerationPhotos"));
@@ -30,6 +31,7 @@ export default function Administration(){useLangue();const[photosDisponibles,set
  {role==='superadmin'&&alertes!==null&&alertes>0&&tab!=='securite'&&<section className="v2-card tourneo-security-alert" role="status"><strong>{tr('Des signalements nécessitent votre attention.')} ({alertes})</strong><button type="button" onClick={()=>setTab('securite')}>{tr('Examiner les signalements')}</button></section>}
  {role==='superadmin'&&tab==='securite'&&<ModerationDiscussions surChangement={()=>void actualiserAlertes()}/>}
  {role&&tab==='growth'&&<AdministrationGrowth/>}
+ {role==='superadmin'&&tab==='growth'&&<AdministrationClubsGrowth/>}
  {role==='superadmin'&&tab==='messages'&&<CommunicationsAdmin/>}
  {role==='superadmin'&&photosDisponibles&&tab==='photos'&&<ModerationPhotos/>}
  {role&&tab==='tableau'&&<><section className="v2-card"><h2>{tr('Utilisation de Tourneo')}</h2><form className="tourneo-admin-period" onSubmit={e=>{e.preventDefault();void executer(tableau);}}><label>{tr('Du')}<ChampDate type="date" value={du} max={au||undefined} onChange={e=>setDu(e.target.value)}/></label><label>{tr('Au')}<ChampDate type="date" value={au} min={du||undefined} onChange={e=>setAu(e.target.value)}/></label><button type="submit" disabled={occupe}>{tr('Actualiser')}</button></form><p className="tourneo-tool-note">{tr('Sans dates, la période couvre les 30 derniers jours. Les totaux de comptes et d’accès offerts sont globaux.')}</p>{stats&&<div className="stats-metrics">{[['Comptes au total',stats.comptes],['Nouveaux comptes',stats.nouveaux_comptes],['Comptes connectés sur la période',stats.connexions],['Tournois créés sur la période',stats.tournois],['Accès Expert offerts',stats.expert_offert]].map(([label,n])=><article className="stats-metric" key={label}><span>{tr(label)}</span><strong className="stats-metric-value">{n}</strong></article>)}</div>}</section>{stats&&([['Sports',stats.sports],['Formats',stats.formats]]as const).map(([titre,lignes])=><section className="v2-card" key={titre}><h2>{tr(titre)}</h2>{!lignes.length&&<p>{tr('Aucune donnée pour le moment.')}</p>}<ul className="tourneo-admin-breakdown">{lignes.map(l=><li key={l.nom}><span>{tr(titre==='Sports'?libelleSport(l.nom):l.nom)}</span><strong>{l.nombre}</strong></li>)}</ul></section>)}</>}
