@@ -36,7 +36,7 @@ assert.deepEqual(ex.lireRecherchesExplore(JSON.stringify([{lieu:" Lille ",sport:
 assert.equal(ex.lireRecherchesExplore("{invalide",sport).length,0);
 assert.equal(ex.lireRecherchesExplore(JSON.stringify(Array.from({length:15},(_,i)=>({lieu:String(i),sport:""}))),sport).length,10);
 assert.equal(ex.lienRechercheExplore({lieu:"",sport:""}),"/decouvrir?lieu=&sport=");
-const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,195);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
+const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,196);for(const [fr,v] of Object.entries(traductions)){assert.ok(v.en&&v.nl&&v.de);for(const l of ["en","nl","de"])assert.deepEqual([...fr.matchAll(/\{\d+\}/g)].map(m=>m[0]),[...v[l].matchAll(/\{\d+\}/g)].map(m=>m[0]));}
 console.log("Growth : calculateur, recherches favorites, traductions");
 
 const {construireCalendrierTournoi}=load("lib/explore-calendrier.ts");
