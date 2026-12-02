@@ -1,0 +1,10 @@
+"use client";
+import {useState,useRef} from "react";
+import {communication,texteCommunication,visuelsCommunication} from "@/lib/communication-tourneo";
+import type {LangueRessource} from "@/lib/ressources-tournoi";
+import {LIEN_TOURNEO} from "@/lib/marque-tourneo";
+export default function Kit({lang}:{lang:LangueRessource}){
+ const l=communication[lang], [theme,setTheme]=useState(0),[message,setMessage]=useState("");const texte=useRef<HTMLTextAreaElement>(null);
+ async function copier(){try{await navigator.clipboard.writeText(texteCommunication(lang,theme));setMessage(l.copie);}catch{texte.current?.focus();texte.current?.select();setMessage(l.erreur);}}
+ return <><section className="v2-card"><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{l.themes.map((v,i)=><button type="button" key={v} aria-pressed={i===theme} className={i===theme?"tourneo-explicit-action":"tourneo-explicit-action tourneo-action-secondary"} onClick={()=>{setTheme(i);setMessage("");}}>{v}</button>)}</div><textarea ref={texte} readOnly aria-label={l.themes[theme]} value={texteCommunication(lang,theme)} rows={8} style={{width:"100%",marginTop:16,boxSizing:"border-box"}}/><button className="tourneo-explicit-action" type="button" onClick={()=>void copier()}>{l.copier}</button>{message&&<p role="status">{message}</p>}</section><section className="v2-card"><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,240px),1fr))",gap:16}}>{visuelsCommunication.map((v,i)=><article key={v.id} className="v2-entry" style={{minWidth:0}}><img src={v.src} alt={l.visuels[i]} loading="lazy" style={{width:"100%",height:"auto",maxHeight:v.id==="logo"?180:undefined,objectFit:"contain",borderRadius:12}}/><h2 style={{fontSize:18}}>{l.visuels[i]}</h2><div style={{display:"flex",flexWrap:"wrap",gap:12}}><a download href={v.src}>{l.telecharger}</a><a href={v.src} target="_blank" rel="noopener noreferrer">{l.ouvrir}</a></div></article>)}</div></section><a href={LIEN_TOURNEO} className="tourneo-explicit-action">{l.decouvrir} · Tourneo.org</a></>;
+}
