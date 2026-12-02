@@ -10,12 +10,12 @@ export default function CroissanceTourneo({source,nom,lienPublic}: {source:Sourc
   useLangue();
   const [message,setMessage]=useState("");
   const site="https://www.tourneo.org";
-  const creation="/tournoi/nouveau?utm_source=tourneo&utm_medium=public&utm_campaign="+source;
+  const creation="/login?mode=inscription&utm_source=tourneo&utm_medium=public&utm_campaign="+source;
   const invitation=site+"/?utm_source=whatsapp&utm_medium=referral&utm_campaign=organisateur";
   const inviter="https://wa.me/?text="+encodeURIComponent(tr("Découvrez Tourneo pour organiser vos tournois.")+"\n"+invitation+"\n"+ACCES_ANDROID_TOURNEO+" : "+LIEN_ANDROID_TOURNEO);
   const url=lienPublic?new URL(lienPublic,site).toString():invitation;
   const texte=nom&&lienPublic?nom+" · "+tr("Retrouvez le tournoi sur Tourneo"):tr("Découvrez Tourneo pour organiser vos tournois.");
-  const whatsapp="https://wa.me/?text="+encodeURIComponent(texte+"\n"+url);
+  const whatsapp="https://wa.me/?text="+encodeURIComponent(texte+"\n"+url+"\n"+ACCES_ANDROID_TOURNEO+" : "+LIEN_ANDROID_TOURNEO);
   async function copier(){
     try{await navigator.clipboard.writeText(url);setMessage(tr("Lien copié."));}
     catch{setMessage(tr("Copie indisponible. Utilisez le lien de partage."));}
