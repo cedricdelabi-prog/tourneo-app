@@ -1,5 +1,5 @@
 "use client";
-import {tr,trModele,useLangue} from "@/lib/langue";
+import {tr,useLangue} from "@/lib/langue";
 import { useEffect, useRef, useState } from 'react';
 export default function OfflineV2() {
     useLangue();
@@ -30,7 +30,7 @@ export default function OfflineV2() {
         if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production')
             navigator.serviceWorker.register('/sw-v2.js', { scope: '/' }).then(() => navigator.serviceWorker.ready).then(registration => {
                 const ressources = performance.getEntriesByType('resource').map(r => r.name).filter(url => { const u = new URL(url); return u.origin === location.origin && u.pathname.startsWith('/_next/static/'); });
-                registration.active?.postMessage({ type: 'CACHE_VISITED_PAGE', urls: [...new Set([location.href, ...ressources])] });
+                registration.active?.postMessage({ type: 'CACHE_VISITED_PAGE', urls: [...new Set(ressources)] });
             }).catch(() => { });
         return () => {
             window.removeEventListener('online', connexion);

@@ -33,3 +33,6 @@ assert.match(styles,/tourneo-access-trigger span:last-child/,"Accessibility cont
 const menu=fs.readFileSync('components/MenuCompteTourneo.tsx','utf8');
 assert.match(menu,/tourneo:ouvrir-accessibilite/,'The account menu offers an alternate accessibility entry');
 assert.match(code,/addEventListener\('tourneo:ouvrir-accessibilite'/,'The account menu opens the same dialog');
+
+assert.match(code,/retourFocus\.current=document\.activeElement/,'Dialog restores focus to its actual entry point');
+assert.match(code,/cible\?\.isConnected/,'Removed triggers have a safe fallback');

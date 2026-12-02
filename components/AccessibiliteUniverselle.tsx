@@ -39,6 +39,7 @@ export default function AccessibiliteUniverselle(){
  const [message,setMessage]=useState("");
  const dialogue=useRef<HTMLDialogElement>(null);
  const declencheur=useRef<HTMLButtonElement>(null);
+ const retourFocus=useRef<HTMLElement|null>(null);
  const sequenceVocale=useRef(0);
  useEffect(()=>{
   try{
@@ -62,6 +63,7 @@ export default function AccessibiliteUniverselle(){
  }
  function ouvrir(){
   if(!dialogue.current||dialogue.current.open)return;
+  retourFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
   dialogue.current.showModal();
   setOuvert(true);
  }
@@ -72,7 +74,7 @@ export default function AccessibiliteUniverselle(){
   return()=>window.removeEventListener('tourneo:ouvrir-accessibilite',depuisMenu);
  },[]);
  function fermer(){dialogue.current?.close();}
- function fermerEtat(){setOuvert(false);declencheur.current?.focus();}
+ function fermerEtat(){setOuvert(false);const cible=retourFocus.current;retourFocus.current=null;if(cible?.isConnected&&cible.getClientRects().length)cible.focus();else declencheur.current?.focus();}
  function appuiClavier(event:KeyboardEvent<HTMLDialogElement>){
   if(event.key==="Escape"&&parle)stopper();
  }

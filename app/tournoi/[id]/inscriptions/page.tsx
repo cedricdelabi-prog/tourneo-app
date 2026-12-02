@@ -4,7 +4,7 @@ import ChampEntier from '@/components/ChampEntier';
 import ChampDate from '@/components/ChampDate';
 import {tr,trModele,useLangue} from "@/lib/langue";
 import {signerPublication} from "@/lib/marque-tourneo";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { supabase } from '@/lib/supabase';
@@ -29,7 +29,9 @@ export default function GestionInscriptions() {
     const [publication, setPublication] = useState<{ouvert:boolean;echeance:string|null}|null>(null);
     const [partageMessage,setPartageMessage]=useState('');
     const [filtre, setFiltre] = useState('tous');
+    const verrouAction=useRef(false);
     async function charger() {
+      try{
         const { data: auth } = await supabase.auth.getUser();
         if (!auth.user) {
             window.location.href = '/login';
@@ -59,13 +61,16 @@ export default function GestionInscriptions() {
         } else {setOuvert(false);setCapacite(32);setValidation(true);setEcheance('');}
         setLignes(inscriptions.data || []);
         setErreur('');
+      }catch{setLien('');setPublication(null);setErreur('Vérifiez votre connexion et réessayez.');}
     }
     useEffect(() => { setLien('');setPublication(null);setPartageMessage('');void charger(); }, [id]);
     async function copierInscription(){
+      if(!lien)return;
       try{await navigator.clipboard.writeText(lien);setPartageMessage('Lien copié.');}
       catch{setPartageMessage('Copiez le lien ci-dessus.');}
     }
     async function partagerInscription(){
+      if(!lien)return;
       if(typeof navigator.share==='function'){
         try{await navigator.share({title:nom?nom+' · Tourneo':'Tourneo',text:signerPublication(tr('Inscriptions en ligne'),tr),url:lien});return;}
         catch(e){if(e instanceof Error&&e.name==='AbortError')return;}
@@ -75,8 +80,10 @@ export default function GestionInscriptions() {
     const inscriptionsOuvertes=Boolean(!demarre&&publication?.ouvert&&(!publication.echeance||Date.parse(publication.echeance)>Date.now()));
     async function enregistrer(event: React.FormEvent) {
         event.preventDefault();
-        setOccupe(true);
-        setMessage('');
+        if(verrouAction.current)return;
+        verrouAction.current=true;setOccupe(true);
+        setMessage('');setErreur('');
+        try{
         const { error } = await supabase.rpc('tourneo_configurer_inscriptions', { p_tournoi: id, p_ouvert: ouvert, p_capacite: capacite, p_echeance: echeance ? new Date(echeance).toISOString() : null, p_validation: validation });
         if (error)
             setErreur(erreurInscriptions(error.message));
@@ -84,17 +91,21 @@ export default function GestionInscriptions() {
             setMessage('Paramètres enregistrés.');
             await charger();
         }
-        setOccupe(false);
+        }catch{setErreur('Vérifiez votre connexion et réessayez.');}
+        finally{verrouAction.current=false;setOccupe(false);}
     }
     async function traiter(ligne: Inscription, statut: StatutInscription, present = ligne.present) {
-        setOccupe(true);
-        setErreur('');
+        if(verrouAction.current)return;
+        verrouAction.current=true;setOccupe(true);
+        setErreur('');setMessage('');
+        try{
         const { error } = await supabase.rpc('tourneo_traiter_inscription', { p_tournoi: id, p_id: ligne.id, p_statut: statut, p_present: present });
         if (error)
             setErreur(erreurInscriptions(error.message));
         else
             await charger();
-        setOccupe(false);
+        }catch{setErreur('Vérifiez votre connexion et réessayez.');}
+        finally{verrouAction.current=false;setOccupe(false);}
     }
     const visibles = lignes.filter(l => filtre === 'tous' || l.statut === filtre);
     return <main className="v2-page"><div className="v2-shell"><TourneoNav active="tournoi" showBack backHref={`/tournoi/${id}?etape=participants`} backLabel={tr("Retour au tournoi")} contextLabel={tr("Inscriptions et pointage")}/><section className="v2-card"><h1>{tr("Inscriptions \u00B7 ")}{nom}</h1>
@@ -110,7 +121,7 @@ export default function GestionInscriptions() {
           <button type="button" style={{minHeight:44}} onClick={partagerInscription}>{tr('Partager le lien')}</button>
           <button type="button" style={{minHeight:44}} onClick={copierInscription}>{tr('Copier le lien')}</button>
           <button type="button" style={{minHeight:44}} onClick={()=>window.location.assign(`/tournoi/${id}/affiche?modele=inscriptions&format=A4`)}>{tr('Imprimer l’affiche QR')}</button>
-          <p role="status">{tr(partageMessage)}</p>
+          <p role="status" aria-live="polite">{tr(partageMessage)}</p>
         </div>
       </div>
     </section>}

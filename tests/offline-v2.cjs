@@ -25,3 +25,17 @@ try{
  Object.defineProperty(global,'navigator',{configurable:true,value:original.navigator});
  global.window=original.window;global.setTimeout=original.setTimeout;global.clearTimeout=original.clearTimeout;
 }
+
+ // Service worker must never put account pages or token-bearing links in a shared device cache.
+ {const vm=require('node:vm');const handlers={},site='https://tourneo-v2-test.vercel.app';
+ const ctx={URL,self:{location:{origin:site},addEventListener:(n,f)=>handlers[n]=f}};
+ vm.runInNewContext(fs.readFileSync('public/sw-v2.js','utf8'),ctx);
+ const eligible=url=>vm.runInNewContext('ressourceCacheable(new URL(candidate))',{...ctx,candidate:url,ressourceCacheable:vm.runInNewContext('ressourceCacheable',ctx)});
+ for(const path of ['/dashboard','/profil','/tournoi/secret','/partage/secret','/api/partage','/auth/callback?code=secret'])assert.equal(eligible(site+path),false,path);
+ assert.equal(eligible(site+'/_next/static/chunks/app.js'),true);
+ assert.equal(eligible(site+'/tourneo-officiel.png'),true);
+ assert.equal(eligible('https://other.invalid/_next/static/a.js'),false);
+ const src=fs.readFileSync('public/sw-v2.js','utf8');
+ assert.doesNotMatch(src,/await caches\.match\(request\)/,'No private navigation replay');
+ assert.match(src,/credentials:'omit'/,'Prefetch omits account cookies');
+ }

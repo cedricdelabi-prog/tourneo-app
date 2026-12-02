@@ -92,3 +92,6 @@ assert.ok(menuOrganisateur.indexOf('QR des résultats')<menuOrganisateur.indexOf
 assert.ok(menuOrganisateur.indexOf('Inscriptions / pointage')<menuOrganisateur.indexOf('className="tourneo-tournament-more"'),'Attendance shortcut outside management menu');
 for(const nom of ['Organisation','Communication et partage','Exports et sauvegardes','Prochaine édition'])assert.ok(menuOrganisateur.includes('className="tourneo-management-group"><h3>{tr("'+nom+'")}'),'Organized menu: '+nom);
 assert.match(menuOrganisateur,/tourneo-organizer-actions/,'Organizer header is independently responsive');
+
+assert.match(inscriptionQr,/if\(verrouAction\.current\)return/,'Double taps cannot duplicate registration updates');
+assert.equal((inscriptionQr.match(/finally\{verrouAction\.current=false;setOccupe\(false\);\}/g)||[]).length,2,'Save and attendance always release pending state');
