@@ -98,6 +98,7 @@ export default function ConfidentialitePage() {
         </section>
         <section style={s.card} id="stockage-local">
           <h2 style={s.heading}>{tr('Stockage local et messagerie')}</h2>
+          <p style={s.text}>{tr("Les recherches favorites, clubs favoris et suivis Explore sont conservés uniquement sur votre appareil lorsque vous les activez. Les suivis comparent les identifiants de résultats publics déjà vus lors de l’ouverture de la page ou sur demande. Ils peuvent être supprimés à tout moment. Aucun e-mail ni notification push n’est envoyé pour ces suivis.")}</p>
           <p style={s.text}>{tr('Le navigateur conserve des éléments nécessaires aux fonctions demandées : session de connexion, langue, préférences de son, participation invitée et copies locales des tournois ou affiches. Effacer les données du navigateur retire ces copies et peut empêcher de retrouver une participation invitée. Les données déjà enregistrées sur le serveur ne sont pas supprimées par cette action.')}</p>
           <p style={s.text}>{tr('Les informations sur le service et les messages promotionnels sont distincts dans la messagerie Tourneo. Les promotions ne sont déposées que pour les comptes ayant autorisé les communications correspondantes. Les rappels de tournoi dépendent du réglage de l’organisateur et de vos préférences de notification.')}</p>
         </section>
