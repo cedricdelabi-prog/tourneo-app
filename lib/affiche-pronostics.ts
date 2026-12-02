@@ -16,11 +16,12 @@ export function peindreAffichePronostics(c:CanvasRenderingContext2D,H:number,t:T
  const infoTop=H-320-(sponsors.length?110:0),top=595,taille=Math.min(330,infoTop-top-95);
  blocArena(c,55,top-20,1130,taille+76,'#201E45',accent,6);
  if(qr){c.fillStyle='#fff';c.fillRect(80,top,taille,taille);c.imageSmoothingEnabled=false;c.drawImage(qr,92,top+12,taille-24,taille-24);c.imageSmoothingEnabled=true;}
- text(tr('Scannez pour participer'),80,top+taille+34,20,380,1,'#E1D8FF');
- const actionX=80+taille+42,actionW=1150-actionX;
+ if(qr)text(tr('Scannez pour participer'),80,top+taille+34,20,380,1,'#E1D8FF');
+ const actionX=qr?80+taille+42:85,actionW=1150-actionX;
  text(tr('FAITES VOTRE CHOIX'),actionX,top+46,38,actionW,2);
  text(tr(contexte?.sansCompte?'Sans compte · votre nom suffit':'Participez gratuitement'),actionX,top+145,26,actionW,2,accent);
  text(contexte?.cloturePronostics||tr('Pronostiquez avant le lancement du tournoi'),actionX,top+taille-25,22,actionW,2,'#cce4f1');
+ if(!qr&&contexte?.liens?.principal)text(contexte.liens.principal,actionX,top+taille+34,20,actionW,1,'#E1D8FF');
  blocArena(c,55,infoTop,1130,190,'#10263E',accent,6);
  const rows=[t.date,t.lieu,t.organisateur].filter(Boolean);if(t.date)text(t.date,85,infoTop+40,24,1065,1,'#e3edf7');if(t.lieu)text(t.lieu,85,infoTop+92,23,1065,2,'#e3edf7');if(t.organisateur)text(t.organisateur,85,infoTop+170,21,1065,1,'#a8d0e2');
  if(!rows.length)text(tr('Horaires et lieu : renseignez-vous auprès de l’organisateur.'),85,infoTop+70,27,1065,2,'#c3dce9');

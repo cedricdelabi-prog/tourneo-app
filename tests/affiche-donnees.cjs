@@ -68,3 +68,11 @@ assert.ok(!pronostics.includes('HOTE_PUBLIC_V2'),'Prediction poster does not pri
 assert.ok(flyer.includes("tr('Créez. Jouez. Gagnez.')"),'A6 flyer uses Tourneo signature');
 assert.ok(pronostics.includes("tr('Créez. Jouez. Gagnez.')"),'Prediction poster uses Tourneo signature');
 console.log('Affiches : métadonnées du tournoi, anciennes personnalisations vides, retouches volontaires, langues et QR sur adresse publique V2 : OK');
+
+ // Brand signature is consistent and resilient, including a failed logo load.
+ {const {peindreMarqueTourneo}=load('lib/affiche-arena.ts');const drawn=[],images=[];
+ const c={save(){},restore(){},beginPath(){},moveTo(){},arcTo(){},closePath(){},fill(){},clip(){},fillRect(){},drawImage(...a){images.push(a)},fillText(...a){drawn.push(a)}};
+ peindreMarqueTourneo(c,{width:200,height:100},0,0,760,120,'Créez. Jouez. Gagnez.');
+ assert.equal(images.length,1);assert.equal(drawn[0][0],'TOURNEO');assert.ok(drawn[1][0].includes('Web : tourneo.org'));assert.ok(drawn[1][0].includes('Android · Google Play'));assert.ok(drawn.every(a=>a[3]>0));
+ peindreMarqueTourneo(c,{width:0,height:0},0,0,760,120,'');assert.equal(images.length,1);
+ }

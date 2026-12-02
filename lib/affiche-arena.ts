@@ -37,13 +37,22 @@ export function blocArena(c:CanvasRenderingContext2D,x:number,y:number,w:number,
 export const LOGO_AFFICHE_TOURNEO=LOGO_OFFICIEL_TOURNEO;
 export const CHARTE_AFFICHE_TOURNEO={nuit:'#07121f',bleu:'#087cfa',turquoise:'#39d5d6'} as const;
 export function peindreMarqueTourneo(c:CanvasRenderingContext2D,logo:HTMLImageElement,x:number,y:number,largeur:number,hauteur:number,slogan:string){
+ if(largeur<=0||hauteur<=0)return;
  c.save();
- const marge=7,taille=hauteur-2*marge,r=Math.min(taille/logo.width,taille/logo.height);
- c.drawImage(logo,x+marge+(taille-logo.width*r)/2,y+marge+(taille-logo.height*r)/2,logo.width*r,logo.height*r);
- const tx=x+taille+2*marge+10;
- const espace=largeur-(tx-x)-18;
- c.font='900 42px Arial';c.fillStyle='#fff';c.fillText(NOM_TOURNEO,tx,y+hauteur*.36,espace);
- c.font='bold 23px Arial';c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillText(SITE_TOURNEO+' · '+ACCES_ANDROID_TOURNEO,tx,y+hauteur*.61,espace);
- c.font='bold 17px Arial';c.fillStyle='#d3e9f6';c.fillText(slogan,tx,y+hauteur*.83,espace);
+ // Dedicated dark signature gives the official logo and text a stable contrast on every collection.
+ const marge=Math.max(4,Math.round(hauteur*.065)),taille=Math.min(hauteur-2*marge,largeur*.22);
+ if(taille<=0){c.restore();return;}
+ blocArena(c,x,y,largeur,hauteur,'#07121f',CHARTE_AFFICHE_TOURNEO.bleu,4);
+ if(logo.width>0&&logo.height>0){
+  const r=Math.min(taille/logo.width,taille/logo.height);
+  c.drawImage(logo,x+marge+(taille-logo.width*r)/2,y+(hauteur-logo.height*r)/2,logo.width*r,logo.height*r);
+ }
+ const tx=x+taille+2*marge+10,espace=largeur-(tx-x)-14;
+ if(espace>0){
+  c.textAlign='left';c.textBaseline='alphabetic';
+  c.font='900 '+Math.round(hauteur*.37)+'px Arial';c.fillStyle='#fff';c.fillText(NOM_TOURNEO,tx,y+hauteur*.37,espace);
+  c.font='bold '+Math.round(hauteur*.19)+'px Arial';c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillText('Web : '+SITE_TOURNEO+' · '+ACCES_ANDROID_TOURNEO,tx,y+hauteur*.64,espace);
+  c.font='bold '+Math.round(hauteur*.15)+'px Arial';c.fillStyle='#d3e9f6';c.fillText(slogan,tx,y+hauteur*.85,espace);
+ }
  c.restore();
 }
