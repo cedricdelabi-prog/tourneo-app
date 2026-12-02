@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import TourneoBrand from '@/components/TourneoBrand';
+import {QRCodeSVG} from 'qrcode.react';
+import {codePointage} from '@/lib/pointage-qr';
 import { erreurInscriptions, STATUTS_INSCRIPTION, type Inscription } from '@/lib/inscriptions';
 type Infos = {
     nom: string;
@@ -105,6 +107,7 @@ export default function InscriptionPublique() {
     {!lectureInitiale&&jeton&&<button type="button" disabled={occupe} onClick={()=>void charger(jeton)}>{tr('Actualiser')}</button>}
     {inscription ? <><h2>{tr(STATUTS_INSCRIPTION[inscription.statut])}</h2><p>{inscription.nom}</p><p>{inscription.statut === 'en_attente' ? tr('L’organisateur pourra vous proposer une place si elle se libère.') : inscription.statut === 'a_valider' ? tr('L’organisateur doit encore valider votre demande.') : inscription.statut === 'accepte' ? tr('Votre place est réservée. Présentez-vous à l’organisateur pour le pointage.') : tr('Contactez l’organisateur pour toute nouvelle demande.')}</p>
       {inscription.present && <p>{tr("Pr\u00E9sence confirm\u00E9e")}</p>}
+      {inscription.statut==='accepte'&&!inscription.present&&<section aria-label={tr('Mon QR de présence')}><h3>{tr('Mon QR de présence')}</h3><p>{tr('Montrez ce QR à l’accueil. L’organisateur confirme votre présence sur place.')}</p><div style={{background:'white',padding:12,borderRadius:12,width:'fit-content',maxWidth:'100%'}}><QRCodeSVG value={codePointage(id,inscription.id)} size={200} marginSize={4} style={{display:'block',width:'100%',height:'auto'}} title={tr('Mon QR de présence')}/></div><details><summary>{tr('Afficher le code sans caméra')}</summary><p style={{overflowWrap:'anywhere',userSelect:'all'}}>{codePointage(id,inscription.id)}</p></details></section>}
       <button disabled={occupe} onClick={() => void charger(jeton)}>{tr("Actualiser le statut")}</button>
       {infos?.ouvert && !['annule', 'refuse'].includes(inscription.statut) && <button disabled={occupe} onClick={annuler}>{tr("Annuler mon inscription")}</button>}
       <p>{tr("Revenez sur cette page depuis ce m\u00EAme appareil pour consulter votre statut.")}</p>

@@ -38,3 +38,6 @@ La commande `npm run verify:release` couvre maintenant également les tests exis
 Le nouveau calcul pur `lib/suivi-joueur-v2.ts` est testé sur des scores à zéro, des saisies partielles, des matchs non validés et l'ordre des rencontres.
 
 - Le suivi manuel des présences écoute maintenant les événements `storage` entre onglets du **même navigateur**. Ce n'est pas une synchronisation entre téléphones ni une preuve de présence.
+
+## 2 décembre : pointage QR synchronisé (V2 test)
+Le QR individuel d’une inscription acceptée contient uniquement l’identifiant du tournoi et de l’inscription, jamais le jeton de gestion privée. L’organisateur peut scanner ou saisir le code, vérifier le nom et confirmer manuellement via la RPC existante `tourneo_accueil_pointage` (contrôle d’accès serveur et écriture idempotente constatés sur la base de test). Le QR ne constitue pas une preuve d’identité ; présence physique à vérifier. Le pointage local des participants ajoutés manuellement reste distinct. La caméra physique, les tests navigateur et la compatibilité avec la base de production restent à valider. Aucun nouveau droit de production accordé.

@@ -10,6 +10,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { supabase } from '@/lib/supabase';
 import TourneoNav from '@/components/TourneoNav';
 import PublicationAnnuaire from '@/components/PublicationAnnuaire';
+import PointageQrInscription from '@/components/PointageQrInscription';
 import { erreurInscriptions, STATUTS_INSCRIPTION, type Inscription, type StatutInscription } from '@/lib/inscriptions';
 export default function GestionInscriptions() {
     useLangue();
@@ -108,6 +109,12 @@ export default function GestionInscriptions() {
         }catch{setErreur('Vérifiez votre connexion et réessayez.');}
         finally{verrouAction.current=false;setOccupe(false);}
     }
+    async function confirmerPointage(inscriptionId:string):Promise<boolean>{
+      if(verrouAction.current)throw Error('Action en cours');
+      verrouAction.current=true;setOccupe(true);setErreur('');setMessage('');
+      try{const r=await supabase.rpc('tourneo_accueil_pointage',{p_tournoi:id,p_inscription:inscriptionId});if(r.error||typeof r.data!=='boolean')throw r.error||Error('Pointage non confirmé');await charger();return r.data;}
+      finally{verrouAction.current=false;setOccupe(false);}
+    }
     const visibles = lignes.filter(l => filtre === 'tous' || l.statut === filtre);
     return <main className="v2-page"><div className="v2-shell"><TourneoNav active="tournoi" showBack backHref={`/tournoi/${id}?etape=participants`} backLabel={tr("Retour au tournoi")} contextLabel={tr("Inscriptions et pointage")}/><section className="v2-card"><h1>{tr("Inscriptions \u00B7 ")}{nom}</h1>
     {tr(erreur) && <p role="alert" className="v2-alert">{tr(erreur)}</p>}{tr(message) && <p role="status">{tr(message)}</p>}
@@ -132,7 +139,7 @@ export default function GestionInscriptions() {
       <label>{tr("Date et heure de clôture (facultatives)")}<ChampDate type="datetime-local" value={echeance} onChange={e => setEcheance(e.target.value)}/></label>
       <label className="v2-check"><input type="checkbox" checked={validation} onChange={e => setValidation(e.target.checked)}/>{tr("Valider manuellement les demandes")}</label><button disabled={occupe}>{tr("Enregistrer")}</button>
     </form></details>
-  </section><section className="v2-card"><h2>{tr("Demandes et pointage")}</h2><div className="v2-row"><select aria-label={tr("Filtrer les inscriptions")} value={filtre} onChange={e => setFiltre(e.target.value)}><option value="tous">{tr("Toutes (")}{lignes.length})</option>{Object.entries(STATUTS_INSCRIPTION).map(([s, libelle]) => <option key={s} value={s}>{tr(libelle)} ({lignes.filter(l => l.statut === s).length})</option>)}</select><button disabled={occupe} onClick={charger}>{tr("Actualiser")}</button></div>
+  </section><section className="v2-card"><h2>{tr("Demandes et pointage")}</h2>{lien&&<PointageQrInscription key={id} tournoiId={id} inscriptions={lignes} occupe={occupe} confirmer={confirmerPointage}/>}<div className="v2-row"><select aria-label={tr("Filtrer les inscriptions")} value={filtre} onChange={e => setFiltre(e.target.value)}><option value="tous">{tr("Toutes (")}{lignes.length})</option>{Object.entries(STATUTS_INSCRIPTION).map(([s, libelle]) => <option key={s} value={s}>{tr(libelle)} ({lignes.filter(l => l.statut === s).length})</option>)}</select><button disabled={occupe} onClick={charger}>{tr("Actualiser")}</button></div>
     <p>{tr("Les participants accept\u00E9s seront ajout\u00E9s au d\u00E9marrage. Les places lib\u00E9r\u00E9es sont attribu\u00E9es par l\u2019organisateur depuis la liste d\u2019attente.")}</p>
     {visibles.length === 0 && <p>{tr("Aucune demande dans cette cat\u00E9gorie.")}</p>}
     {visibles.map(l => <article key={l.id} className="v2-entry"><h3>{l.nom}</h3><p>{tr(STATUTS_INSCRIPTION[l.statut])} · {l.type_participant === 'equipe' ? tr('Équipe') : tr('Individuel')}</p>{!!l.joueurs?.length && <p>{l.joueurs.join(', ')}</p>}<div className="v2-row">

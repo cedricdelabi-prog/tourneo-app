@@ -98,7 +98,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
    </section>
    <section className="tourneo-operations-presences"><h3>{tr('3 · Pointer les participants')}</h3>
     <p>{trModele('{0} présent(s) sur {1} participant(s)',compte.presents,compte.total)}</p>
-    <p><strong>{tr('Sur cet appareil uniquement.')}</strong> {tr('Ce pointage manuel ne vaut pas inscription, ne scanne pas de QR code et ne se synchronise pas entre appareils.')}</p>
+    <p><strong>{tr('Sur cet appareil uniquement.')}</strong> {tr('Ce pointage manuel ne vaut pas inscription, ne scanne pas de QR code et ne se synchronise pas entre appareils.')}</p><Link className="tourneo-explicit-action tourneo-action-secondary" href={`/tournoi/${id}/inscriptions`}>{tr('Pointage synchronisé des inscriptions par QR')}</Link>
     <label className="tourneo-operations-presence-search">{tr('Rechercher un participant')}<input type="search" value={recherchePresence} onChange={e=>setRecherchePresence(e.target.value)} placeholder={tr('Nom du joueur ou de l’équipe')}/></label>
     <div className="tourneo-operations-roster">{presentsVisibles.map(e=><label key={e.id}><input type="checkbox" checked={!!presences[e.id]} onChange={()=>pointer(e.id)}/><span>{e.nom}</span></label>)}</div>
     {presentsVisibles.length===0&&<p role="status">{tr('Aucun participant ne correspond à la recherche.')}</p>}
