@@ -46,3 +46,7 @@ Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_pub
 - Les manches partielles ne déclenchent pas de nouvelle affiche de rencontre ; les identifiants d'équipe servent de repli quand les listes de joueurs sont vides.
 - Cartes statistiques et actions de communication compactées aux petits écrans ; tests joueur et statistiques enrichis en 320/390 px.
 - Tests de suivi ajoutés au workflow de validation. Compilation complète encore requise.
+
+## Prévol final
+- La branche `stabilisation-v2-*` exécute les contrôles GitHub sans déploiement Vercel automatique. `tourneo-v2-dev` conserve son comportement actuel.
+- Attendre la réussite des contrôles du SHA candidat avant toute mise à jour de la branche publique. Ne pas contourner les protections ni le quota de builds.

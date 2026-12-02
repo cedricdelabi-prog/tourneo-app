@@ -204,6 +204,7 @@ on:
       - 'components/ConseillerTournoi.tsx'
       - 'docs/sql/annuaire_v2_proposition.sql'
       - 'package*.json'
+      - 'vercel.json'
       - '.github/workflows/v2-checks.yml'
   workflow_dispatch:
 permissions:
