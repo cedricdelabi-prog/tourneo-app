@@ -18,7 +18,7 @@ export function peindreAnnonceImprimable(c:CanvasRenderingContext2D,H:number,t:T
  const sport=ctx?.libelleSport||tr('TOURNOI');
  c.fillStyle=accent;c.fillRect(x,222,42,5);texte(sport.toLocaleUpperCase(ctx?.locale)+'  /  '+tr('TOURNOI'),x+60,235,w-60,26,20,1,accent,800);
  // Long titles can occupy three lines; the first baseline adapts to their chosen size.
- const taille=t.titre.length>85?64:t.titre.length>45?82:104;
+ const taille=t.titre.length>85?72:t.titre.length>45?92:118;
  const titreH=texte(t.titre||sport,x,270+taille,w,taille,38,3,ink,900);
  const debut=Math.max(450,270+titreH+38);
  const logos=sponsors.filter(s=>s.width>0&&s.height>0).slice(0,6);
@@ -26,9 +26,11 @@ export function peindreAnnonceImprimable(c:CanvasRenderingContext2D,H:number,t:T
  const actionY=fin-320,infoY=actionY-340;
  const espaceArt=infoY-debut-30;
  if(espaceArt>76&&ctx?.illustration!==false){
-  const h=Math.min(225,espaceArt),y=debut+(espaceArt-h)/2;
+  const h=Math.min(photo?360:290,espaceArt),y=debut+(espaceArt-h)/2;
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
   if(photo)peindreVisuelAffiche(c,photo,x,y,w,h);
-  else {const iw=Math.min(620,h*2.15);c.save();c.globalAlpha=.9;illustrationSport(c,ctx?.sport||'autre',x+(w-iw)/2,y,iw,h);c.restore();}
+  else {const iw=Math.min(w,h*2.3);illustrationSport(c,ctx?.sport||'autre',x+(w-iw)/2,y,iw,h);}
+  c.restore();
  }
  ligne(infoY);
  const gap=30,cell=(w-gap)/2;
@@ -36,13 +38,15 @@ export function peindreAnnonceImprimable(c:CanvasRenderingContext2D,H:number,t:T
  c.fillStyle=rule;c.fillRect(x+cell+gap/2,infoY+25,2,170);
  const extras=[ctx?.capacite?String(ctx.capacite)+' '+tr('places'):'',ctx?.terrains&&ctx.terrains>1?String(ctx.terrains)+' '+tr('terrains'):''].filter(Boolean).join(' · ');
  texte([t.organisateur,extras].filter(Boolean).join('  ·  '),x,infoY+242,w,27,19,1,muted,600);
- texte(t.message||tr('À vous de jouer !'),x,infoY+285,w,28,21,2,accent,700);
- ligne(actionY);
- const textWidth=qr?735:w;
- texte(tr(qr||ctx?.liens?.principal?'Inscrivez-vous en ligne':'Inscriptions sur place'),x,actionY+93,textWidth,57,36,2,ink,900);
- if(qr){texte(tr('Scannez ce code'),x,actionY+218,textWidth,31,23,1,accent,700);const q=288,qx=x+w-q-12,qy=actionY+14;c.fillStyle='#fff';c.fillRect(qx-10,qy-10,q+20,q+20);c.imageSmoothingEnabled=false;c.drawImage(qr,qx,qy,q,q);c.imageSmoothingEnabled=true;}
- else if(ctx?.liens?.principal)texte(ctx.liens.principal,x,actionY+208,textWidth,26,17,2,accent,600);
- else texte(tr('À vous de jouer !'),x,actionY+218,textWidth,31,23,1,accent,700);
+ if(t.message)texte(t.message,x,infoY+285,w,28,21,2,accent,700);
+ // A dedicated action panel separates the practical details from the invitation.
+ c.fillStyle=clair?'#f2f6f9':'#10283e';c.fillRect(x,actionY,w,306);
+ c.fillStyle=accent;c.fillRect(x,actionY,7,306);
+ const actionX=x+32,textWidth=qr?680:w-64;
+ texte(tr(qr||ctx?.liens?.principal?'Inscrivez-vous en ligne':'Inscriptions sur place'),actionX,actionY+91,textWidth,60,36,2,ink,900);
+ if(qr){texte(tr('Scannez ce code'),actionX,actionY+218,textWidth,34,23,1,accent,700);const q=262,qx=x+w-q-22,qy=actionY+22;c.save();c.fillStyle='#fff';c.fillRect(qx-10,qy-10,q+20,q+20);c.imageSmoothingEnabled=false;c.drawImage(qr,qx,qy,q,q);c.restore();}
+ else if(ctx?.liens?.principal)texte(ctx.liens.principal,actionX,actionY+208,textWidth,29,17,2,accent,600);
+ else if(t.message!==tr('À vous de jouer !'))texte(tr('À vous de jouer !'),actionX,actionY+218,textWidth,34,23,1,accent,700);
  if(logos.length){ligne(sponsorY-15);texte(tr('Avec le soutien de'),x,sponsorY+10,w,21,18,1,muted,600);const width=w/logos.length;for(let i=0;i<logos.length;i++){const im=logos[i],ww=Math.min(170,width-12),hh=68,xx=x+width*i+(width-ww)/2,yy=sponsorY+24,r=Math.min((ww-12)/im.width,(hh-12)/im.height);c.fillStyle='#fff';c.fillRect(xx,yy,ww,hh);c.drawImage(im,xx+(ww-im.width*r)/2,yy+(hh-im.height*r)/2,im.width*r,im.height*r);}}
  ligne(footer);texte(tr('Créez. Jouez. Gagnez.'),x,H-27,w-100,21,17,1,muted,600);
  c.fillStyle=CHARTE_AFFICHE_TOURNEO.bleu;c.fillRect(x+w-56,H-44,32,5);c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillRect(x+w-20,H-44,20,5);
