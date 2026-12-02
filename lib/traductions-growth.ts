@@ -875,6 +875,24 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "Unable to save the watch.",
     "Volgen kan niet worden opgeslagen.",
     "Suchabo konnte nicht gespeichert werden."
+  ],
+  [
+    "Clubs et associations",
+    "Clubs and associations",
+    "Clubs en verenigingen",
+    "Vereine"
+  ],
+  [
+    "Tourneo Explore",
+    "Tourneo Explore",
+    "Tourneo Explore",
+    "Tourneo Explore"
+  ],
+  [
+    "Les recherches favorites, clubs favoris et suivis Explore sont conservés uniquement sur votre appareil lorsque vous les activez. Les suivis comparent les identifiants de résultats publics déjà vus lors de l’ouverture de la page ou sur demande. Ils peuvent être supprimés à tout moment. Aucun e-mail ni notification push n’est envoyé pour ces suivis.",
+    "Favourite searches, favourite clubs and Explore watches are stored only on your device when you enable them. Watches compare the IDs of public results already seen when the page is opened or on request. You can remove them at any time. No email or push notification is sent for these watches.",
+    "Favoriete zoekopdrachten, favoriete clubs en Explore-volglijsten worden alleen op je apparaat opgeslagen wanneer je ze inschakelt. De volglijsten vergelijken de identificatoren van eerder bekeken openbare resultaten bij het openen van de pagina of op verzoek. Je kunt ze altijd verwijderen. Voor deze volglijsten worden geen e-mails of pushmeldingen verstuurd.",
+    "Favorisierte Suchen, Vereine und Explore-Suchabos werden bei Aktivierung nur auf Ihrem Gerät gespeichert. Die Suchabos vergleichen beim Öffnen der Seite oder auf Anfrage die Kennungen bereits gesehener öffentlicher Ergebnisse. Sie können jederzeit gelöscht werden. Für diese Suchabos werden keine E-Mails oder Push-Nachrichten versendet."
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
