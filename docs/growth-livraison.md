@@ -31,3 +31,9 @@ Branche : tourneo-growth-2026-12-02. Ne pas fusionner ni publier avant validatio
 - Les traductions Growth complètent le catalogue sans écraser les traductions existantes. Les tests i18n incluent ce catalogue et les champs textuels des cartes.
 - Les résultats Explore précèdent les réglages de favoris et alertes.
 - Pas de fusion de la PR #4 ni de build Vercel supplémentaire avant validation. La production sera livrée en un seul lot après contrôle complet.
+
+## Acquisition commerciale
+- Après les six migrations Growth, appliquer `production_v2_growth_acquisition.sql` uniquement après validation et autorisation de production.
+- Migration testée sur la base de test : accès superadmin, refus utilisateur standard et anonyme, contrainte de relance en cas d'opposition. Transaction de vérification annulée.
+- Interface Acquisition codée, contrôle navigateur et compilation complète à effectuer. Aucun envoi automatique, aucune campagne en production.
+- Plan de lancement et sources institutionnelles : `docs/growth-lancement-100-tournois.md`.
