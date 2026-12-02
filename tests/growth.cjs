@@ -21,7 +21,7 @@ console.log("Growth : intégrations tableau de bord, annuaire et garde SQL prés
 const clubs=fs.readFileSync("docs/sql/production_v2_growth_clubs.sql","utf8");assert.match(clubs,/enable row level security/i);assert.match(clubs,/grant select\(id,nom,ville,sport,description,publie\)/i);assert.match(clubs,/owner_id=\(select auth.uid\(\)\)/);const profil=fs.readFileSync("app/joueur/[code]/page.tsx","utf8");assert.ok(profil.includes("proprietaire===profil.id&&resultats.length>0&&<CarteViraleTourneo"));const partage=fs.readFileSync("app/partage/[id]/page.tsx","utf8");assert.ok(partage.includes("!ecranGeant&&!erreur&&tournoiTermine&&<CarteViraleTourneo"));console.log("Growth : annuaire à publication volontaire et exports conditionnés aux profils/résultats (contrôles statiques)");
 
 const moderation=fs.readFileSync("docs/sql/production_v2_growth_clubs_moderation.sql","utf8");assert.match(moderation,/role_admin\(\) is distinct from 'superadmin'/);assert.match(moderation,/tourneo_private\.journal_admin/);assert.match(moderation,/publie and not suspendu/);for(const path of ["app/clubs/page.tsx","app/clubs/[id]/page.tsx"])assert.ok(fs.readFileSync(path,"utf8").includes('.eq("suspendu",false)'));
-const {retourPronostics}=load("lib/pronostics.ts");for(const path of ["/tournoi/nouveau","/profil?onglet=club"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),path);for(const path of ["//evil.invalid","/tournoi/nouveau?next=evil","/profil?onglet=club&next=evil"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),"/dashboard");
+const {retourPronostics}=load("lib/pronostics.ts");for(const path of ["/tournoi/nouveau","/profil?onglet=club","/decouvrir"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),path);for(const path of ["//evil.invalid","/tournoi/nouveau?next=evil","/profil?onglet=club&next=evil","/decouvrir?next=evil"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),"/dashboard");
 console.log("Growth : modération journalisée et retours de connexion bornés (contrôles statiques)");
 
 const {calculerTournoi}=load("lib/calculateur-growth.ts");
@@ -36,7 +36,7 @@ assert.deepEqual(ex.lireRecherchesExplore(JSON.stringify([{lieu:" Lille ",sport:
 assert.equal(ex.lireRecherchesExplore("{invalide",sport).length,0);
 assert.equal(ex.lireRecherchesExplore(JSON.stringify(Array.from({length:15},(_,i)=>({lieu:String(i),sport:""}))),sport).length,10);
 assert.equal(ex.lienRechercheExplore({lieu:"",sport:""}),"/decouvrir?lieu=&sport=");
-const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,196);for(const [fr,v] of Object.entries(traductions)){assert.ok(v.en&&v.nl&&v.de);for(const l of ["en","nl","de"])assert.deepEqual([...fr.matchAll(/\{\d+\}/g)].map(m=>m[0]),[...v[l].matchAll(/\{\d+\}/g)].map(m=>m[0]));}
+const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,197);for(const [fr,v] of Object.entries(traductions)){assert.ok(v.en&&v.nl&&v.de);for(const l of ["en","nl","de"])assert.deepEqual([...fr.matchAll(/\{\d+\}/g)].map(m=>m[0]),[...v[l].matchAll(/\{\d+\}/g)].map(m=>m[0]));}
 console.log("Growth : calculateur, recherches favorites, traductions");
 
 const {construireCalendrierTournoi}=load("lib/explore-calendrier.ts");
@@ -60,3 +60,5 @@ const worker=fs.readFileSync("docs/sql/production_v2_growth_explore_worker.sql",
 const refSql=fs.readFileSync("docs/sql/production_v2_growth_parrainage.sql","utf8");assert.match(refSql,/filleul_id uuid primary key/);assert.match(refSql,/p=auth.uid\(\)/);assert.match(refSql,/interval '7 days'/);
 for(const path of ["/parrainage","/parrainage?code="+clubId])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),path);for(const path of ["/parrainage?code="+clubId+"&next=https://evil.invalid","/parrainage?code=invalid"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),"/dashboard");
 console.log("Growth : sauvegarde, publication club, protection avant envoi et parrainage");
+
+assert.ok(fs.readFileSync('app/login/page.tsx','utf8').includes('window.location.replace(retour)'));assert.ok(fs.readFileSync('components/AlertesExploreCompte.tsx','utf8').includes('/login?retour=%2Fdecouvrir'));assert.ok(fs.readFileSync('components/SauvegardeExplore.tsx','utf8').includes('/login?retour=%2Fdecouvrir'));
