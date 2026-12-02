@@ -5,6 +5,8 @@ import {useParams} from "next/navigation";
 import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
 import {supabase} from "@/lib/supabase";
 import PhotoPrivee from "@/components/PhotoPrivee";
+import TourneoBrand from "@/components/TourneoBrand";
+import {LIEN_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
 import {libelleSport} from "@/lib/libelles-sports";
 type P={id:string;display_name:string;player_code:string;avatar_url?:string|null;favorite_color?:string|null};
 type R={id:string;tournament_name:string;sport:string;placement:number;points:number;created_at:string};
@@ -56,17 +58,19 @@ export default function JoueurPublic(){
  const retour="/login?retour="+encodeURIComponent("/joueur/"+identifiant);
  function actualiser(){setEtat(initial(identifiant));setRevision(v=>v+1);}
  return <main className="v2-page tourneo-scanned-player"><div className="v2-shell">
-  <header className="tourneo-scanned-header"><Link href="/" className="tourneo-scanned-brand">Tourneo</Link><Link href="/profil#carte-joueur" className="tourneo-explicit-action tourneo-action-secondary">{tr("Mon QR code joueur")}</Link></header>
+  <header className="tourneo-scanned-header"><Link href="/" className="tourneo-scanned-brand" aria-label="Tourneo"><TourneoBrand compact/></Link><Link href="/profil#carte-joueur" className="tourneo-explicit-action tourneo-action-secondary">{tr("Mon QR code joueur")}</Link></header>
   {!profil?<section className="v2-card"><h1>{tr("Profil Tourneo")}</h1>
    {courant.statut==="chargement"?<p role="status">{tr("Chargement…")}</p>:<>
    <p role="alert">{tr(courant.statut==="connexion"?"Connectez-vous à Tourneo pour consulter ce profil.":courant.statut==="introuvable"?"Ce code joueur est introuvable. Vérifiez le QR code.":"Impossible de charger ce profil. Réessayez.")}</p>
    {courant.statut==="connexion"?<Link className="tourneo-explicit-action" href={retour}>{tr("Se connecter")}</Link>:courant.statut==="erreur"?<button type="button" className="tourneo-explicit-action" onClick={actualiser}>{tr("Réessayer")}</button>:<Link className="tourneo-explicit-action" href="/">{tr("Accueil")}</Link>}
+   {courant.statut==="connexion"&&<p><Link className="tourneo-explicit-action tourneo-action-secondary" href={retour+"&mode=inscription"}>{tr("Créer un compte Tourneo")}</Link></p>}
    </>}
   </section>:<>
    <section className="v2-card tourneo-scanned-hero">
     {profil.avatar_url?<PhotoPrivee src={profil.avatar_url} alt={tr("Avatar joueur")} className="tourneo-scanned-avatar" style={{width:80,height:80,borderRadius:"50%",objectFit:"cover"}}/>:<span className="tourneo-scanned-avatar" aria-hidden="true">{(profil.display_name||"T").slice(0,1).toUpperCase()}</span>}
     <div><span className="v2-eyebrow">{tr("Profil Tourneo")}</span><h1>{profil.display_name||tr("Joueur")}</h1><p className="tourneo-scanned-code">{profil.player_code}</p></div>
     <button type="button" className="tourneo-explicit-action" onClick={async()=>{try{await navigator.clipboard.writeText(profil.player_code);setMessage("Code joueur copié ✓");}catch{setMessage("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Copier le code joueur")}</button>
+    <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={async()=>{try{const url=new URL("/joueur/"+encodeURIComponent(identifiant),window.location.origin).href;if(navigator.share){await navigator.share({title:"Tourneo · "+tr("Profil joueur"),url});}else{await navigator.clipboard.writeText(url);setMessage("Lien copié.");}}catch(e){if(!(e instanceof Error&&e.name==="AbortError"))setMessage("Partage indisponible sur cet appareil.");}}}>{tr("Partager ce profil")}</button>
     {message&&<p role="status">{tr(message)}</p>}
    </section>
    <section className="v2-card"><h2>{tr("Palmarès")}</h2>
@@ -78,5 +82,6 @@ export default function JoueurPublic(){
    </section>
    <p className="tourneo-scanned-note">{tr("Profil public en lecture seule. Aucune donnée de contact n’est affichée.")}</p>
   </>}
+ <footer style={{display:"flex",gap:14,flexWrap:"wrap",padding:"16px 0"}}><Link href="/">Tourneo.org</Link><a href={LIEN_ANDROID_TOURNEO} target="_blank" rel="noopener noreferrer">{tr("Disponible sur Android")}</a></footer>
  </div></main>;
 }
