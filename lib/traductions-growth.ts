@@ -587,6 +587,198 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "Calendar export unavailable.",
     "Agenda-export niet beschikbaar.",
     "Kalenderexport nicht verfügbar."
+  ],
+  [
+    "Mes clubs favoris",
+    "My favourite clubs",
+    "Mijn favoriete clubs",
+    "Meine Lieblingsvereine"
+  ],
+  [
+    "Retirer des favoris",
+    "Remove from favourites",
+    "Verwijderen uit favorieten",
+    "Aus Favoriten entfernen"
+  ],
+  [
+    "Ajouter aux favoris",
+    "Add to favourites",
+    "Toevoegen aan favorieten",
+    "Zu Favoriten hinzufügen"
+  ],
+  [
+    "Favoris enregistrés sur cet appareil uniquement.",
+    "Favourites saved on this device only.",
+    "Favorieten worden alleen op dit apparaat opgeslagen.",
+    "Favoriten werden nur auf diesem Gerät gespeichert."
+  ],
+  [
+    "Aucun club favori publié pour le moment.",
+    "No published favourite clubs at the moment.",
+    "Momenteel geen gepubliceerde favoriete clubs.",
+    "Derzeit keine veröffentlichten Lieblingsvereine."
+  ],
+  [
+    "Limite de 50 clubs favoris atteinte.",
+    "Limit of 50 favourite clubs reached.",
+    "Limiet van 50 favoriete clubs bereikt.",
+    "Limit von 50 Lieblingsvereinen erreicht."
+  ],
+  [
+    "Mon année sportive",
+    "My sporting year",
+    "Mijn sportjaar",
+    "Mein Sportjahr"
+  ],
+  [
+    "Bilan de vos résultats enregistrés durant l’année, et non de la date réelle des événements.",
+    "Summary of results recorded during the year, not the actual event dates.",
+    "Overzicht van resultaten die in het jaar zijn geregistreerd, niet van de werkelijke evenementdata.",
+    "Übersicht der im Jahr erfassten Ergebnisse, nicht der tatsächlichen Veranstaltungsdaten."
+  ],
+  [
+    "Mes trophées numériques",
+    "My digital trophies",
+    "Mijn digitale trofeeën",
+    "Meine digitalen Trophäen"
+  ],
+  [
+    "Récompenses symboliques calculées à partir de vos résultats Tourneo, sans valeur financière.",
+    "Symbolic achievements based on your Tourneo results, with no monetary value.",
+    "Symbolische beloningen op basis van je Tourneo-resultaten, zonder geldwaarde.",
+    "Symbolische Auszeichnungen anhand Ihrer Tourneo-Ergebnisse, ohne Geldwert."
+  ],
+  [
+    "Premier résultat",
+    "First result",
+    "Eerste resultaat",
+    "Erstes Ergebnis"
+  ],
+  [
+    "Au moins un résultat enregistré",
+    "At least one recorded result",
+    "Minstens één geregistreerd resultaat",
+    "Mindestens ein erfasstes Ergebnis"
+  ],
+  [
+    "Joueur régulier",
+    "Regular player",
+    "Regelmatige speler",
+    "Regelmäßiger Spieler"
+  ],
+  [
+    "Au moins cinq résultats enregistrés",
+    "At least five recorded results",
+    "Minstens vijf geregistreerde resultaten",
+    "Mindestens fünf erfasste Ergebnisse"
+  ],
+  [
+    "Passionné de tournois",
+    "Tournament enthusiast",
+    "Toernooiliefhebber",
+    "Turnierbegeisterter"
+  ],
+  [
+    "Au moins dix résultats enregistrés",
+    "At least ten recorded results",
+    "Minstens tien geregistreerde resultaten",
+    "Mindestens zehn erfasste Ergebnisse"
+  ],
+  [
+    "Première victoire",
+    "First win",
+    "Eerste overwinning",
+    "Erster Sieg"
+  ],
+  [
+    "Au moins une première place",
+    "At least one first place",
+    "Minstens één eerste plaats",
+    "Mindestens ein erster Platz"
+  ],
+  [
+    "Habitué des podiums",
+    "Podium regular",
+    "Vaste podiumgast",
+    "Podiumsprofi"
+  ],
+  [
+    "Au moins trois podiums",
+    "At least three podium finishes",
+    "Minstens drie podiumplaatsen",
+    "Mindestens drei Podiumsplätze"
+  ],
+  [
+    "Esprit multisport",
+    "Multisport spirit",
+    "Multisportmentaliteit",
+    "Multisportgeist"
+  ],
+  [
+    "Au moins trois disciplines",
+    "At least three sports",
+    "Minstens drie disciplines",
+    "Mindestens drei Sportarten"
+  ],
+  [
+    "Mon bilan Tourneo",
+    "My Tourneo recap",
+    "Mijn Tourneo-overzicht",
+    "Meine Tourneo-Bilanz"
+  ],
+  [
+    "Suivre le tournoi sur Tourneo",
+    "Follow the tournament on Tourneo",
+    "Volg het toernooi op Tourneo",
+    "Turnier auf Tourneo verfolgen"
+  ],
+  [
+    "S’inscrire au tournoi sur Tourneo",
+    "Register for the tournament on Tourneo",
+    "Schrijf je in voor het toernooi op Tourneo",
+    "Auf Tourneo zum Turnier anmelden"
+  ],
+  [
+    "Découvrir notre club sur Tourneo",
+    "Discover our club on Tourneo",
+    "Ontdek onze club op Tourneo",
+    "Unseren Verein auf Tourneo entdecken"
+  ],
+  [
+    "Ajouter à mon site internet",
+    "Add to my website",
+    "Toevoegen aan mijn website",
+    "Zu meiner Website hinzufügen"
+  ],
+  [
+    "Copiez ce bouton HTML dans une page de votre site. Il ouvre la page Tourneo dans un nouvel onglet. Aucun script ni accès privé n’est nécessaire.",
+    "Copy this HTML button to a page on your site. It opens Tourneo in a new tab. No script or private access is needed.",
+    "Kopieer deze HTML-knop naar een pagina op je website. Tourneo opent in een nieuw tabblad. Geen script of privétoegang vereist.",
+    "Kopieren Sie diesen HTML-Button auf Ihre Website. Er öffnet Tourneo in einem neuen Tab. Kein Skript und kein privater Zugriff erforderlich."
+  ],
+  [
+    "Code HTML à copier",
+    "HTML code to copy",
+    "Te kopiëren HTML-code",
+    "HTML-Code zum Kopieren"
+  ],
+  [
+    "Code HTML copié.",
+    "HTML code copied.",
+    "HTML-code gekopieerd.",
+    "HTML-Code kopiert."
+  ],
+  [
+    "Copie indisponible. Sélectionnez le code HTML.",
+    "Copy unavailable. Select the HTML code.",
+    "Kopiëren niet beschikbaar. Selecteer de HTML-code.",
+    "Kopieren nicht verfügbar. Markieren Sie den HTML-Code."
+  ],
+  [
+    "Copier le code HTML",
+    "Copy HTML code",
+    "HTML-code kopiëren",
+    "HTML-Code kopieren"
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
