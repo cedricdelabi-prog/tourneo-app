@@ -52,7 +52,7 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
    imageZone(y+10,Math.max(0,my-y-58));line(msg,x,my,w,44,accent,900,'left',true);
   }
  }else{
-  const titleY=top+57,used=block(title,x,titleY,w,43,30,2,'#d7e6f4',700);const y=titleY+used+13;
+  const titleSize=H>1500?64:49,titleY=top+titleSize+8,used=block(title,x,titleY,w,titleSize,30,2,'#fff',800);const y=titleY+used-titleSize*.60+22;
   const messageResultats=modele==='resultats'&&(celebr==='standard'||!celebr)?t.message:'';
   const h=Math.max(120,bodyEnd-y-(messageResultats?42:0));
   if(modele==='animation'&&a){
@@ -70,13 +70,17 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
    line(tr('Merci à nos partenaires'),x,bodyEnd-5,w,29,accent);
   }else if(celebr==='champion'&&classement[0]){
    const gold=accentImprimable(c,'#F6CB68');
-   const size=Math.min(150,Math.max(54,h*.28));
+   const withPhoto=!!photo&&ctx?.illustration!==false&&h>=620;
+   const size=Math.min(120,Math.max(45,h*.15)),numberSize=Math.min(270,h*.33);
    c.save();c.fillStyle=estClairAffiche(c)?'#f7f5ef':'#ffffff09';c.fillRect(x,y,w,h-12);
-   c.fillStyle=gold;c.fillRect(x,y,8,h-12);
-   line('01',x+35,y+Math.min(96,h*.24),w-70,Math.min(94,h*.24),gold,900,'left',true);
-   const nameY=y+Math.min(96,h*.24)+size+15;
-   const n=block(classement[0].equipe.nom,x+35,nameY,w-70,size,36,2,'#fff',900,true);
-   const art=Math.max(0,y+h-nameY-n-18);if(photo&&art>100)imageZone(nameY+n+8,art,ctx?.sport||'autre',photo);
+   const mid=x+w/2;
+   const badgeY=y+h*(withPhoto?.28:.36);
+   line('01',mid,badgeY,w-96,numberSize,gold,900,'center',true);
+   const dividerY=badgeY+Math.min(42,h*.07);c.fillStyle=gold;c.fillRect(mid-84,dividerY,168,3);
+   const nameY=dividerY+size+Math.min(30,h*.035);
+   const n=block(classement[0].equipe.nom,mid,nameY,w-120,size,30,3,'#fff',900,false,'center');
+   const artY=nameY+n-size+28,art=Math.max(0,y+h-artY-26);
+   if(withPhoto&&art>100)imageZone(artY,art,ctx?.sport||'autre',photo);
    c.restore();
   }else if(celebr==='bilan'&&ctx?.bilan){
    const ch=h/2;chiffresBilan(ctx.bilan,tr).forEach(([v,l],i)=>{const xx=x+i%2*(w/2+12),yy=y+Math.floor(i/2)*ch;line(v,xx,yy+ch*.52,w/2-32,Math.min(142,ch*.56),accent,900,'left',true);line(l,xx,yy+ch*.81,w/2-32,34,'#fff',700);c.fillStyle=estClairAffiche(c)?'#dce5eb':'#ffffff35';c.fillRect(xx,yy+ch-8,w/2-24,2);});
@@ -87,16 +91,17 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
    // Make a shortened ranking explicit, even on a poster without a public QR.
    const extrait=!podium&&classement.length>rows.length;
    if(extrait)line(rows.length+' / '+classement.length+' '+tr('participants'),x+w,y+15,w,21,'#d7e6f4',600,'right');
-   const start=y+(extrait?37:0),space=Math.max(60,h-(extrait?37:0)),ch=Math.min(podium?195:150,space/Math.max(1,rows.length));
+   const space=Math.max(60,h-(extrait?37:0)),ch=Math.min(podium?250:235,space/Math.max(1,rows.length));
+   const start=y+(extrait?37:0)+Math.max(0,(space-ch*rows.length)*.40);
    rows.forEach((r,i)=>{
     const yy=start+i*ch,medal=officiel&&i<3?accentImprimable(c,['#F6CB68','#C7D6E8','#E2A77B'][i]):accent;
     c.fillStyle=estClairAffiche(c)?(officiel&&i===0?'#f7f5ef':'#f2f6f9'):(officiel&&i===0?'#F6CB6814':'#ffffff08');c.fillRect(x,yy,w,ch-8);
     c.fillStyle=medal;c.fillRect(x,yy,5,ch-8);
-    line(String(i+1).padStart(2,'0'),x+23,yy+ch*.65,100,Math.min(76,ch*.62),medal,900,'left',true);
-    const name=r.equipe.nom,nameWidth=w-185,nameSize=Math.min(58,ch*.48);
+    line(String(i+1).padStart(2,'0'),x+23,yy+ch*.65,122,Math.min(92,ch*.62),medal,900,'left',true);
+    const name=r.equipe.nom,nameWidth=w-205,nameSize=Math.min(70,ch*.48);
     const fitted=fit(name,nameWidth,nameSize,17,800);
-    if(fitted<30&&ch>=84)block(name,x+155,yy+ch*.39,nameWidth,Math.min(40,ch*.29),20,2,'#fff',800);
-    else line(name,x+155,yy+ch*.65,nameWidth,nameSize,'#fff',800);
+    if(fitted<42&&ch>=84)block(name,x+175,yy+ch*.39,nameWidth,Math.min(52,ch*.29),20,2,'#fff',800);
+    else line(name,x+175,yy+ch*.65,nameWidth,nameSize,'#fff',800);
    });
    if(!rows.length)block(tr('Les résultats seront disponibles après les matchs.'),x,y+45,w,39,28,2,'#fff',700);
    if(messageResultats)line(messageResultats,x,bodyEnd-5,w,26,'#d7e6f4',600);
@@ -111,5 +116,9 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
  if(qr){c.save();c.fillStyle='#fff';c.fillRect(x+w-qrSize-24,footer+10,qrSize+24,qrSize+24);c.imageSmoothingEnabled=false;c.drawImage(qr,x+w-qrSize-12,footer+22,qrSize,qrSize);c.restore();}
  if(ctx?.liens?.principal&&!qr)line(ctx.liens.principal,x,footer+185,w,20,'#d7e6f4',600);
  if(ctx?.liens?.photos)line(ctx.liens.photos,x,footer+218,fw,17,'#d7e6f4',600);
- if(sponsorBand){const sy=H-86,cell=w/sponsors.length;line(tr('Avec le soutien de'),x,sy-12,w,19,'#9bb6cb',600);for(let i=0;i<sponsors.length;i++){const s=sponsors[i],ww=cell-12,xx=x+i*cell+6,r=Math.min((ww-14)/s.width,55/s.height);c.fillStyle='#fff';c.fillRect(xx,sy,ww,68);c.drawImage(s,xx+(ww-s.width*r)/2,sy+(68-s.height*r)/2,s.width*r,s.height*r);}}
+ if(sponsorBand){
+  const sy=H-86,cell=Math.min(174,w/sponsors.length);
+  line(tr('Avec le soutien de'),x,sy-12,w,19,'#9bb6cb',600);
+  for(let i=0;i<sponsors.length;i++){const s=sponsors[i],ww=cell-10,xx=x+i*cell,r=Math.min((ww-14)/s.width,55/s.height);c.fillStyle='#fff';c.fillRect(xx,sy,ww,68);c.drawImage(s,xx+(ww-s.width*r)/2,sy+(68-s.height*r)/2,s.width*r,s.height*r);}
+ }
 }
