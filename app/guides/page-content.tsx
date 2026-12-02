@@ -3,7 +3,9 @@ import TourneoNav from "@/components/TourneoNav";
 import {tr,trModele,useLangue} from "@/lib/langue";
 import type { CSSProperties } from "react";
 import Link from "next/link";
+import {guidesCroissance,lienGuideCroissance} from "@/lib/guides-croissance";
 const guides = [
+    ...guidesCroissance.map(g=>[lienGuideCroissance(g.slug),g.icone,g.titre,g.description]),
     ["/guides/generateur-tournoi", "🧮", "Générateur de tournoi gratuit", "Nombre de matchs et durée selon les équipes, terrains et formats."],
     ["/guides/tournoi-badminton", "🏸", "Tournoi de badminton", "Poules, nombre de matchs, terrains et classement."],
     ["/guides/outils-et-olympiades", "🎲", "Outils arbitre et Olympiades", "Chrono, points, tirage des équipes et journée avec plusieurs activités."],
