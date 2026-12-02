@@ -75,3 +75,23 @@ async function run() {
   console.log('Suivi : repos public, ordre manuel, attente de validation, rotations, notifications mobiles et liens de retour : OK');
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
+
+const {matchsClassementPublic}=load('lib/suivi-matchs.ts');
+const scored=[{...a,score1:'0',score2:'2'},{...b,score1:'13',score2:'0'}];
+assert.equal(matchsClassementPublic(scored,[1])[0].score1,'0');
+assert.equal(matchsClassementPublic(scored,[1])[1].score1,'');
+assert.equal(scored[1].score1,'13','Public standings never change saved matches');
+assert.equal(matchsClassementPublic([{...a,score1:'-1',score2:'0'}],[1])[0].score1,'');
+assert.equal(passagesJoueur('a',[{...a,score1:'0',score2:''},b],options,[])[0].statut,'saisie','Partial zero never triggers a next-match call');
+assert.equal(passagesJoueur('a',[{...a,score1:'-1',score2:'0'}],options,[1])[0].statut,'saisie','Invalid confirmed legacy score remains visible as a correction');
+assert.equal(passagesJoueur('team1',[{...a,equipe1Id:'team1',joueurs1Ids:['a','c']}],options,[]).length,1);
+const {programmeFamille}=load('lib/suivi-famille.ts');
+const famille=programmeFamille(['a','a','b'],[a,b],options,[]);
+assert.deepEqual(famille[0].noms,['a','b']);
+const publicPage=fs.readFileSync(path.join(__dirname,'../app/partage/[id]/page.tsx'),'utf8');
+assert.ok(publicPage.includes('matchsClassementPublic(matchsMoteur,validationsHistoriques)'));
+assert.ok(publicPage.includes('Données non actualisées'));
+assert.ok(publicPage.includes('document.visibilityState'));
+const familleUI=fs.readFileSync(path.join(__dirname,'../components/SuiviFamille.tsx'),'utf8');
+assert.ok(familleUI.includes('programme.slice(0,limite)'));
+assert.ok(familleUI.includes('setLimite(v=>v+12)'));

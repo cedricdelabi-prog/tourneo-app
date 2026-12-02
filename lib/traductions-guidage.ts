@@ -455,4 +455,6 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "{0} score(s) incomplet(s) ou à corriger.": {"en":"{0} incomplete score(s) or correction(s) needed.","nl":"{0} onvolledige of te corrigeren score(s).","de":"{0} unvollständige oder zu korrigierende Ergebnisse."},
   "Voir le match dans le planning partagé": {"en":"View game in the shared schedule","nl":"Bekijk de wedstrijd in de gedeelde planning","de":"Spiel im geteilten Spielplan ansehen"},
   "Web push": {"en":"Web push","nl":"Webpush","de":"Web-Push"},
+  "Données non actualisées": {"en":"Data not refreshed","nl":"Gegevens niet vernieuwd","de":"Daten nicht aktualisiert"},
+  "Connexion perdue. Les dernières données reçues restent affichées.": {"en":"Connection lost. The last received data remains visible.","nl":"Verbinding verbroken. De laatst ontvangen gegevens blijven zichtbaar.","de":"Verbindung verloren. Zuletzt empfangene Daten bleiben sichtbar."},
 };

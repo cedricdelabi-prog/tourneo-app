@@ -1,7 +1,7 @@
 "use client";
 import {LienPronostics} from '@/components/PronosticsPublic';
 import {LienAlbumPublic} from '@/components/AlbumPublic';
-import {tr,trModele,useLangue} from "@/lib/langue";
+import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useParams } from "next/navigation";
@@ -12,7 +12,7 @@ import { normaliserOptionsV2, type OptionsV2 } from "@/lib/options-v2";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
 import { scoreValide } from "@/lib/formats-avances";
 import SuiviFamille from '@/components/SuiviFamille';
-import { passagesJoueur, notifierPassage } from "@/lib/suivi-matchs";
+import { passagesJoueur, notifierPassage, matchsClassementPublic } from "@/lib/suivi-matchs";
 import { heureCreneau, planifierMatchs } from "@/lib/planning";
 import type { Equipe as EquipeMoteur, Match as MatchMoteur } from "@/types";
 import SelecteurLangue from '@/components/SelecteurLangue';
@@ -90,6 +90,9 @@ export default function PartagePage() {
     const [tournoi, setTournoi] = useState<Tournoi | null>(null);
     const [erreur, setErreur] = useState("");
     const [chargement, setChargement] = useState(true);
+    const [actualiseA,setActualiseA]=useState<number|null>(null);
+    const [actualisation,setActualisation]=useState(false);
+    const actualiserRef=useRef<()=>void>(()=>{});
     const [onglet, setOnglet] = useState<"matchs" | "classement" | "participants">("matchs");
     const [monEquipeId, setMonEquipeId] = useState("");
     const [permissionEnCours, setPermissionEnCours] = useState(false);
@@ -122,13 +125,14 @@ export default function PartagePage() {
             return;
         }
         let actif = true;
-        let minuterie: ReturnType<typeof setTimeout>;
+        let minuterie: ReturnType<typeof setTimeout> | undefined;
         let enCours = false;
         let derniereVersion = "";
         async function charger() {
             if (!actif || enCours)
                 return;
             enCours = true;
+            setActualisation(true);
             try {
                 let ligne: Tournoi | null;
                 if (process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED === "true") {
@@ -145,6 +149,7 @@ export default function PartagePage() {
                 if (!ligne) {
                     derniereVersion="";
                     setTournoi(null);
+                    setActualiseA(null);
                     setErreur("Tournoi introuvable ou partage public indisponible.");
                     return;
                 }
@@ -153,6 +158,7 @@ export default function PartagePage() {
                     derniereVersion=version;
                     setTournoi({ ...ligne, donnees: normaliserDonnees(ligne.donnees) });
                 }
+                setActualiseA(Date.now());
                 setErreur("");
             }
             catch {
@@ -163,17 +169,27 @@ export default function PartagePage() {
                 enCours = false;
                 if (actif) {
                     setChargement(false);
-                    minuterie = setTimeout(() => void charger(), 4000);
+                    setActualisation(false);
+                    minuterie = setTimeout(() => {
+                        if(document.visibilityState==='visible'&&navigator.onLine!==false)void charger();
+                    }, 4000);
                 }
             }
         }
-        const reconnecter = () => { clearTimeout(minuterie); void charger(); };
-        setTournoi(null);
+        const reconnecter = () => {
+            if(document.visibilityState!=='visible'||navigator.onLine===false)return;
+            clearTimeout(minuterie);void charger();
+        };
+        const horsLigne=()=>{clearTimeout(minuterie);if(actif)setErreur("Connexion perdue. Les dernières données reçues restent affichées.");};
+        actualiserRef.current=reconnecter;
+        setTournoi(null);setActualiseA(null);
         setChargement(true);
         setErreur("");
         void charger();
         window.addEventListener("online", reconnecter);
-        return () => { actif = false; clearTimeout(minuterie); window.removeEventListener("online", reconnecter); };
+        window.addEventListener("offline",horsLigne);
+        document.addEventListener("visibilitychange",reconnecter);
+        return () => { actif = false; clearTimeout(minuterie);actualiserRef.current=()=>{};window.removeEventListener("online", reconnecter);window.removeEventListener("offline",horsLigne);document.removeEventListener("visibilitychange",reconnecter); };
     }, [tournoiId]);
     const donnees = useMemo(()=>normaliserDonnees(tournoi?.donnees),[tournoi]);
     const validationsHistoriques = useMemo(()=>lireValidationsHistoriques(donnees),[donnees]);
@@ -220,10 +236,10 @@ export default function PartagePage() {
     const matchsMoteur: MatchMoteur[] = useMemo(()=>matchs.map(m => ({ id: Number(m.id), journee: m.journee ?? 1, equipe1Id: m.equipe1Id || "", equipe2Id: m.equipe2Id || "", score1: m.score1 == null ? "" : String(m.score1), score2: m.score2 == null ? "" : String(m.score2), branche: m.branche, ordre: m.ordre, terrain: typeof m.terrain === "number" ? m.terrain : undefined, joueurs1Ids: m.joueurs1Ids, joueurs2Ids: m.joueurs2Ids })),[matchs]);
     const planningPublic = useMemo(()=>new Map(planifierMatchs(matchsMoteur, options).map(c => [c.matchId, c])),[matchsMoteur,options]);
     const formatParcours = donnees.formatTournoi === "doubleElimination" || donnees.formatTournoi === "consolante" ? donnees.formatTournoi : null;
-    const classement = useMemo(()=>classementTournoi(donnees.formatTournoi || "complet", equipesMoteur, matchsMoteur, options).map(l => ({ ...l, id: l.equipe.id, nom: l.equipe.nom })),[donnees, equipesMoteur, matchsMoteur, options]);
+    const classement = useMemo(()=>classementTournoi(donnees.formatTournoi || "complet", equipesMoteur, matchsClassementPublic(matchsMoteur,validationsHistoriques), options).map(l => ({ ...l, id: l.equipe.id, nom: l.equipe.nom })),[donnees, equipesMoteur, matchsMoteur, options,validationsHistoriques]);
     const tournoiTermine = useMemo(()=>tournoiEstTermine(donnees.formatTournoi || "complet", equipesMoteur, matchsMoteur, options, validationsHistoriques),[donnees,equipesMoteur,matchsMoteur,options,validationsHistoriques]);
     const passages = useMemo(()=>passagesJoueur(monEquipeId, matchsMoteur, options, validationsHistoriques),[monEquipeId,matchsMoteur,options,validationsHistoriques]);
-    const prochain = passages.find(p => p.statut !== "validation");
+    const prochain = passages.find(p => p.statut === "prochain" || p.statut === "attente");
     const clePassage = prochain?.statut === "prochain" ? `${tournoiId}:${monEquipeId}:${prochain.match.id}` : "";
     const prochainId = prochain?.match.id;
     const textePassage = prochain ? `${nomParticipant(prochain.match.equipe1Id, equipesMoteur)} / ${nomParticipant(prochain.match.equipe2Id, equipesMoteur)} · terrain ${prochain.creneau.terrain}. Vérifiez l’appel de l’organisateur.` : "";
@@ -303,7 +319,7 @@ export default function PartagePage() {
       <div style={s.shell}>
         <header style={s.header}>
           <div><TourneoBrand compact/><a href={LIEN_TOURNEO} style={{color:'inherit',fontWeight:700}}>TOURNEO · {SITE_TOURNEO}</a><a href={LIEN_ANDROID_TOURNEO} style={{display:'block',color:'inherit',fontWeight:600,marginTop:4}}>{ACCES_ANDROID_TOURNEO}</a></div>
-          <span style={s.readonly}>{tournoiTermine ? tr("TERMINÉ · souvenir") : tr("LIVE · lecture seule")}</span>
+          <span style={s.readonly}>{erreur?tr("Données non actualisées"):tournoiTermine ? tr("TERMINÉ · souvenir") : tr("LIVE · lecture seule")}</span>
         </header>
 
         <section style={s.hero}>
@@ -313,6 +329,10 @@ export default function PartagePage() {
             {tournoi.sport || tr("Multisport")} · {tournoiTermine ? tr("Résultats définitifs") : tr("Actualisation automatique")}
           </p>
 
+          <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:8}}>
+            {actualiseA!==null&&<small style={s.muted}>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit",second:"2-digit"}))}</small>}
+            <button type="button" style={s.follow} disabled={actualisation} onClick={()=>actualiserRef.current()}>{tr(actualisation?"Actualisation…":"Actualiser")}</button>
+          </div>
           <div style={{ marginTop: 18, display: "grid", gap: 8, maxWidth: 560 }}>
             <label htmlFor="tourneo-joueur-suivi">{tr("Voir les prochains matchs d\u2019un participant")}</label>
             <select id="tourneo-joueur-suivi" value={monEquipeId} disabled={permissionEnCours} style={{ padding: 12, color: "white", background: "#101c32", border: "1px solid #475579", borderRadius: 12 }} onChange={e => { enregistrerSuivi(e.target.value, false); setMessage(""); }}>
@@ -322,7 +342,7 @@ export default function PartagePage() {
             <small style={s.muted}>{tr("Choix sur cet appareil uniquement. Aucun acc\u00E8s \u00E0 la modification des scores.")}</small>
             {monEquipeId && <button type="button" style={s.follow} disabled={permissionEnCours} onClick={() => void activerSuivi()}>{permissionEnCours ? tr("Activation…") : suivi ? tr("Arrêter les alertes locales") : tr("Activer les alertes locales")}</button>}
             {monEquipeId && <div aria-live="polite">
-              {passages.slice(0, 3).map(p => <p key={p.match.id} style={{ lineHeight: 1.6 }}><a href={`#match-${p.match.id}`} onClick={() => setOnglet("matchs")} style={{ color: "#8deaff" }}>{tr("Match ")}{p.match.id}</a> · {nomParticipant(p.match.equipe1Id, equipesMoteur)} / {nomParticipant(p.match.equipe2Id, equipesMoteur)}{tr(" \u00B7 terrain ")}{p.creneau.terrain} · {heureCreneau(p.creneau.debut, options.depart)}{tr(" (estim\u00E9)")}<br /><small>{p.statut === "validation" ? tr("Score saisi · validation organisateur en attente") : p.avant ? trModele("{0} rencontre(s) \u00E0 terminer avant ce passage", p.avant) : tr("Prochain passage prévu · attendre l’appel de l’organisateur")}</small></p>)}
+              {passages.slice(0, 3).map(p => <p key={p.match.id} style={{ lineHeight: 1.6 }}><a href={`#match-${p.match.id}`} onClick={() => setOnglet("matchs")} style={{ color: "#8deaff" }}>{tr("Match ")}{p.match.id}</a> · {nomParticipant(p.match.equipe1Id, equipesMoteur)} / {nomParticipant(p.match.equipe2Id, equipesMoteur)}{tr(" \u00B7 terrain ")}{p.creneau.terrain} · {heureCreneau(p.creneau.debut, options.depart)}{tr(" (estim\u00E9)")}<br /><small>{p.statut === "validation" ? tr("Score saisi · validation organisateur en attente") : p.statut==="saisie"?tr("Score incomplet ou à corriger"):p.avant ? trModele("{0} rencontre(s) \u00E0 terminer avant ce passage", p.avant) : tr("Prochain passage prévu · attendre l’appel de l’organisateur")}</small></p>)}
               {!passages.length && <p>{tr("Aucun passage pr\u00E9vu pour ce participant dans les rencontres actuellement g\u00E9n\u00E9r\u00E9es.")}</p>}
             </div>}
           </div>
@@ -391,9 +411,9 @@ export default function PartagePage() {
         </div>
         <style jsx global>{`article[id^="match-"]:target { outline: 3px solid #72e7ff; } @keyframes tourneo-celebrate { from { opacity:0; transform:translateY(20px) scale(.8) } to { opacity:1; transform:translateY(0) scale(1) } } @media print { button, footer {display:none !important} body {background:white !important;color:black !important} main {background:white !important;color:black !important} }`}</style>
         <div style={s.tabs}>
-          <button style={onglet === "matchs" ? s.tabActive : s.tab} onClick={() => setOnglet("matchs")}>{tr("Matchs")}</button>
-          <button style={onglet === "classement" ? s.tabActive : s.tab} onClick={() => setOnglet("classement")}>{tr("Classement")}</button>
-          <button style={onglet === "participants" ? s.tabActive : s.tab} onClick={() => setOnglet("participants")}>{tr("Participants")}</button>
+          <button type="button" aria-pressed={onglet==="matchs"} style={onglet === "matchs" ? s.tabActive : s.tab} onClick={() => setOnglet("matchs")}>{tr("Matchs")}</button>
+          <button type="button" aria-pressed={onglet==="classement"} style={onglet === "classement" ? s.tabActive : s.tab} onClick={() => setOnglet("classement")}>{tr("Classement")}</button>
+          <button type="button" aria-pressed={onglet==="participants"} style={onglet === "participants" ? s.tabActive : s.tab} onClick={() => setOnglet("participants")}>{tr("Participants")}</button>
         </div>
 
         <LienPronostics id={tournoiId}/><LienAlbumPublic id={tournoiId}/>
@@ -412,6 +432,7 @@ export default function PartagePage() {
                       {scoreRenseigne(m.score1) ? m.score1 : "–"} :{" "}
                       {scoreRenseigne(m.score2) ? m.score2 : "–"}
                     </strong>
+                    <small style={s.muted}>{validationsHistoriques.includes(Number(m.id))&&scoreRenseigne(m.score1)&&scoreRenseigne(m.score2)?tr("Validé par l’organisateur"):scoreRenseigne(m.score1)&&scoreRenseigne(m.score2)?tr("En attente de l’organisateur"):String(m.score1??"").trim()||String(m.score2??"").trim()?tr("Score incomplet ou à corriger"):tr("À jouer")}</small>
                   </div>
 
                   <div style={s.teamBlock}>
@@ -422,7 +443,7 @@ export default function PartagePage() {
                 </article>)))}
           </section>)}
 
-        {onglet === "classement" && (<section style={s.list}>
+        {onglet === "classement" && (<section style={s.list}><p style={s.muted}>{tr("Le classement tient compte uniquement des résultats validés.")}</p>
             {classement.length === 0 ? (<p style={s.empty}>{tr("Le classement appara\u00EEtra ici.")}</p>) : (classement.map((l, i) => (<article key={l.id} style={s.rank}>
                   <strong style={s.position}>{i + 1}</strong>
                   <span>{l.nom}</span>

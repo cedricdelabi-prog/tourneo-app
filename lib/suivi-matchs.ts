@@ -2,7 +2,12 @@ import type { Match } from '@/types';
 import { joueursDuMatch, planifierMatchs, type Creneau } from '@/lib/planning';
 import { scoreValide } from '@/lib/formats-avances';
 
-export type PassageJoueur = { match: Match; creneau: Creneau; avant: number; statut: 'validation' | 'attente' | 'prochain' };
+export type PassageJoueur = { match: Match; creneau: Creneau; avant: number; statut: 'validation' | 'saisie' | 'attente' | 'prochain' };
+/** A confirmed, valid result is the only result eligible for public standings. */
+export function matchsClassementPublic(matchs:readonly Match[],valides:readonly number[]):Match[]{
+ const ids=new Set(valides);
+ return matchs.map(m=>ids.has(m.id)&&scoreValide(m.score1)&&scoreValide(m.score2)?m:{...m,score1:'',score2:'',manches:undefined});
+}
 export function passagesParticipants(matchs: Match[], options: Parameters<typeof planifierMatchs>[1], valides?: readonly number[]): Map<string, PassageJoueur[]> {
   const planning = planifierMatchs(matchs, options);
   const parId = new Map(matchs.map(m => [m.id,m]));
@@ -13,12 +18,14 @@ export function passagesParticipants(matchs: Match[], options: Parameters<typeof
   for (const creneau of planning) {
     const match = parId.get(creneau.matchId)!;
     const scores = scoreValide(match.score1) && scoreValide(match.score2);
-    if (marques ? marques.has(match.id) : scores) continue;
-    const joueurs = joueursDuMatch(match);
+    if (scores && (!marques || marques.has(match.id))) continue;
+    const saisie=String(match.score1??'').trim()!==''||String(match.score2??'').trim()!==''||!!match.manches?.some(m=>String(m.score1??'').trim()!==''||String(m.score2??'').trim()!=='');
+    // Keep team identifiers alongside individual players in doubles/rotations.
+    const joueurs = [...new Set([...joueursDuMatch(match),match.equipe1Id,match.equipe2Id].filter(Boolean))];
     const autres = new Set<number>();
     for (const joueur of joueurs) for (const [id,terrain] of attenteJoueur.get(joueur) || []) if (terrain !== creneau.terrain) autres.add(id);
     const avant = (attenteTerrain.get(creneau.terrain) || 0) + autres.size;
-    const passage: PassageJoueur = { match,creneau,avant,statut:scores ? 'validation' : avant ? 'attente' : 'prochain' };
+    const passage: PassageJoueur = { match,creneau,avant,statut:scores ? 'validation' : saisie ? 'saisie' : avant ? 'attente' : 'prochain' };
     for (const joueur of joueurs) {
       if (!resultats.has(joueur)) resultats.set(joueur,[]);
       resultats.get(joueur)!.push(passage);

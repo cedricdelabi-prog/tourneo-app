@@ -26,3 +26,10 @@ Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_pub
 - Accès direct aux notifications et au match sur le planning partagé, sous réserve de sa disponibilité publique.
 - Les appels non lus dont les canaux téléphone sont tous en échec/annulés, ou dont le seul canal externe est l’e-mail, figurent dans les appels à effectuer sur place. Les états Android, Web Push et e-mail sont présentés séparément. Aucun envoi automatique supplémentaire.
 - Tests de régression ajoutés. Pas de modification SQL, de configuration Firebase ou de déploiement.
+
+## Lot spectateur et synchronisation (sans déploiement)
+- Classement public calculé sur les seuls scores valides et confirmés ; état des résultats visible sur les rencontres.
+- Un score partiel ou invalide ne déclenche plus d'annonce du prochain match ; les identifiants d'équipe et de joueur sont pris en compte.
+- Horodatage du dernier chargement réussi, indication de données non actualisées et reprise à la reconnexion/au retour au premier plan ; pause des interrogations périodiques hors ligne ou page masquée.
+- Recherche des favoris et programme extensible au-delà de douze rencontres.
+- Une confirmation cloud sans révision nouvelle et valide n'est plus considérée comme une sauvegarde réussie. Tests complémentaires ajoutés ; validation multiappareils réelle encore nécessaire.

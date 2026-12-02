@@ -34,12 +34,16 @@ function canonique(valeur: unknown): string {
 }
 // Compare-and-swap: a stale or unknown base never overwrites the remote tournament.
 export async function synchroniserTournoi(client: SupabaseClient, id: string, proprietaire: string, revision: number | null, copie: CopieTournoi): Promise<ResultatSynchronisation> {
-    if (revision !== null) {
-        const r = await client.from('tournois').update(copie).eq('id', id).eq('user_id', proprietaire).eq('revision', revision).select('id,revision,photos_expirent_at,updated_at').maybeSingle();
+    if(!id||!proprietaire)throw new Error('Tournoi inaccessible : votre copie locale reste conservée.');
+    const base=lireRevision(revision);
+    if (base !== null) {
+        const r = await client.from('tournois').update(copie).eq('id', id).eq('user_id', proprietaire).eq('revision', base).select('id,revision,photos_expirent_at,updated_at').maybeSingle();
         if (r.error)
             throw r.error;
-        if (r.data)
+        if (r.data){
+            if(r.data.id!==id||lireRevision(r.data.revision)===null||Number(r.data.revision)<=base)throw new Error('Confirmation cloud invalide : votre copie locale reste conservée.');
             return { statut: 'sauve', version: r.data };
+        }
     }
     const r = await client.from('tournois').select('id,nom,sport,donnees,revision,photos_expirent_at,updated_at').eq('id', id).eq('user_id', proprietaire).maybeSingle();
     if (r.error)

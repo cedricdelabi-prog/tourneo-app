@@ -15,6 +15,9 @@ async function run(){
  assert.equal((await synchroniserTournoi(client,'t','u',b.version.revision,initial)).statut,'conflit','third device invalidates an earlier conflict resolution');
  await assert.rejects(()=>synchroniserTournoi(client,'t','other',2,initial),/inaccessible/);assert.equal(writes,1);
  assert.equal((await synchroniserTournoi(client,'t','u',2,initial)).statut,'sauve');assert.equal(row.revision,3);
+ const incoherent={from(){return{update(){return this;},eq(){return this;},select(){return this;},async maybeSingle(){return{data:{id:'t',revision:3},error:null};}};}};
+ await assert.rejects(()=>synchroniserTournoi(incoherent,'t','u',3,initial),/Confirmation cloud invalide/);
+ await assert.rejects(()=>synchroniserTournoi(client,'t','',3,initial),/inaccessible/);
  const broken={from(){return{update(){return this;},eq(){return this;},select(){return this;},async maybeSingle(){return{error:new Error('offline'),data:null};}};}};
  await assert.rejects(()=>synchroniserTournoi(broken,'t','u',3,initial),/offline/);
  console.log('Synchronisation : base inconnue, copies concurrentes, troisième appareil, réponse perdue et accès propriétaire : OK');
