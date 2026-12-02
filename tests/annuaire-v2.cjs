@@ -16,3 +16,5 @@ try{
  await db.exec('reset role');await db.exec("update public.tourneo_inscriptions_config set ouvert=true");await as('authenticated',owner);await q("select public.tourneo_publier_annuaire('"+id+"','', '',null,false)");await as('anon');assert.equal((await q(rechercher)).length,0,'Withdrawn listing is hidden');
  console.log('Annuaire : opt-in, propriété, projection limitée, retrait et clôture vérifiés sur base fictive.');
  }finally{await db.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+
+const page=fs.readFileSync('app/decouvrir/page.tsx','utf8');assert.match(page,/Mémoriser mes critères sur cet appareil/);assert.match(page,/if\(memoriser\)localStorage.setItem/);assert.match(page,/prochainOffset.current=offset\+r.data.length/);

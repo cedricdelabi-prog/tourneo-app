@@ -337,4 +337,5 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Date du tournoi": {"en":"Tournament date","nl":"Toernooidatum","de":"Turnierdatum"},
   "Voir les inscriptions": {"en":"View registration","nl":"Bekijk inschrijvingen","de":"Anmeldung ansehen"},
   "Rechercher par ville, code postal ou sport, sans partager votre position.": {"en":"Search by town, postal code or sport without sharing your location.","nl":"Zoek op plaats, postcode of sport zonder uw locatie te delen.","de":"Suchen Sie nach Ort, Postleitzahl oder Sportart, ohne Ihren Standort zu teilen."},
+  "Mémoriser mes critères sur cet appareil": {"en":"Remember my filters on this device","nl":"Mijn filters op dit apparaat onthouden","de":"Meine Filter auf diesem Gerät speichern"},
 };
