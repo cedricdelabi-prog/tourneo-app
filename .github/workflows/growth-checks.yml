@@ -2,6 +2,8 @@ name: Tourneo Growth - contrôle TypeScript sans déploiement
 on:
   push:
     branches: [tourneo-growth-2026-12-02]
+  pull_request:
+    branches: [tourneo-v2-dev]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,3 +22,5 @@ jobs:
       - run: npx tsc --noEmit
 
       - run: node tests/growth.cjs
+      - run: npm test
+      - run: npm run test:alertes
