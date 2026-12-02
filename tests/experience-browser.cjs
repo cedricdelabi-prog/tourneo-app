@@ -198,7 +198,8 @@ if(process.env.TEST_STATS_ONLY==='1'){
  await comparateur.waitFor();
  await comparateur.locator('select').nth(0).selectOption(tid);
  await comparateur.locator('select').nth(1).selectOption('a2200000-0000-4000-8000-000000000003');
- const participations=comparateur.locator('tr').filter({has:comparateur.getByRole('rowheader',{name:'Participations',exact:true})});
+ const participations=comparateur.locator('tr').filter({has:page.getByRole('rowheader',{name:'Participations',exact:true})});
+ await participations.waitFor();
  assert.deepEqual(await participations.locator('td').allTextContents(),['8','0']);
  assert.ok(await comparateur.locator('select').nth(1).locator('option[value="'+tid+'"]').isDisabled());
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Edition comparison fits mobile viewport');

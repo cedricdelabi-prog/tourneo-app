@@ -1,21 +1,21 @@
 {
   "objet": "Préparation de la bascule de Tourneo V1 vers V2 ; inventaire agrégé, aucune donnée personnelle ni secret",
-  "dateControle": "2026-11-26",
+  "dateControle": "2026-12-02",
   "sourceProduction": "gjtxlzhfqcecyfciyllc",
   "cibleDeMigration": "gjtxlzhfqcecyfciyllc",
   "baseEssaisIndependante": "kmjfmjhdnokkaiolxiin",
   "branchePreparation": "tourneo-v2-dev",
   "inventaireV1": {
-    "comptes": 65,
-    "profils": 65,
-    "identitesAuth": 67,
-    "tournois": 25,
+    "comptes": 68,
+    "profils": 68,
+    "identitesAuth": 70,
+    "tournois": 27,
     "tournoisOrphelins": 0,
     "profilsOrphelins": 0,
     "partageManquants": 0,
     "partageDupliques": 0,
     "resultatsJsonMalformes": 0,
-    "objetsStorage": 1
+    "objetsStorage": 2
   },
   "inventaireEssais": {
     "comptes": 2,
@@ -28,7 +28,7 @@
   "preuves": {
     "inventaireProductionActualise": {
       "statut": "a_faire",
-      "preuve": "26/11/2026 : lecture seule via Supabase : 65 comptes Auth, 67 identites, 65 profils, 25 tournois publics, 25 liens de partage, 1 objet Storage. Zero compte sans profil, orphelin, lien manquant/duplique, structure JSON malformee ou nom incompatible. Concordance avec les fichiers SQL locaux et restauration complete encore non validees. Aucune modification de production."
+      "preuve": "02/12/2026 : 68 comptes, 68 profils, 70 identités Auth, 27 tournois publics, 27 identifiants de partage et 2 objets Storage. Aucun orphelin, lien manquant ou dupliqué, JSON malformé ni nom incompatible. Inventaire non rapproché d’une nouvelle sauvegarde complète ; statut bloquant maintenu."
     },
     "sauvegardeRestaurableComplete": {
       "statut": "a_faire",
@@ -36,19 +36,19 @@
     },
     "restaurationIsoléeVerifiee": {
       "statut": "a_faire",
-      "preuve": ""
+      "preuve": "Historique du 26/11/2026 : restauration SQL locale Supabase rapportée réussie (66 comptes, 66 profils, 25 tournois, 1 média recensé), cinq empreintes concordantes et deux triggers Auth actifs. Le 02/12, 68 comptes, 27 tournois et 2 objets Storage sont recensés. La nouvelle sauvegarde et sa restauration, y compris les binaires, restent à prouver."
     },
     "schemaV2CompatibleSurCopie": {
       "statut": "a_faire",
-      "preuve": ""
+      "preuve": "26/11/2026 : répétition SQL groupée rapportée réussie sur la copie locale, avec vérification des empreintes, partages et permissions. Les évolutions postérieures, notamment l’annuaire, doivent être éprouvées sur une copie actualisée."
     },
     "comptesEtConnexionsConserves": {
       "statut": "a_faire",
       "preuve": "22/11/2026 : l'utilisateur confirme s'etre connecte avec Google depuis https://www.tourneo.org/login et retrouver ses tournois. Une validation individuelle ne prouve pas la conservation des 59 comptes, des anciens tokens, de la confirmation email et de la recuperation du mot de passe ; statut a_faire jusqu'aux essais de restauration et de migration."
     },
     "urlsPartageHistoriquesVerifiees": {
-      "statut": "valide",
-      "preuve": "22/11/2026 : vérification réelle en HTTPS, sans exposition de données personnelles, du service /api/partage pour chacun des 25 identifiants de tournoi public : 25/25 réponses HTTP 200 sur www.tourneo.org et 25/25 réponses HTTP 200 sur tourneo-app.vercel.app. Deux pages complètes /partage/<id> ont aussi répondu HTTP 200 sur les deux domaines. En SQL, 25/25 ID principaux et 25/25 alias secondaires sont reconnus par les fonctions de compatibilité V2. Les nouveaux QR codes ne changent pas tant qu'une production V2 révisée n'est pas publiée."
+      "statut": "a_faire",
+      "preuve": "22/11/2026 : vérification réelle en HTTPS, sans exposition de données personnelles, du service /api/partage pour chacun des 25 identifiants de tournoi public : 25/25 réponses HTTP 200 sur www.tourneo.org et 25/25 réponses HTTP 200 sur tourneo-app.vercel.app. Deux pages complètes /partage/<id> ont aussi répondu HTTP 200 sur les deux domaines. En SQL, 25/25 ID principaux et 25/25 alias secondaires sont reconnus par les fonctions de compatibilité V2. Les nouveaux QR codes ne changent pas tant qu'une production V2 révisée n'est pas publiée. 02/12/2026 : 27 liens recensés, contre 25 contrôlés le 22/11. Rejouer la vérification HTTPS sur l’inventaire courant."
     },
     "droitsRlsEtFonctionsVerifies": {
       "statut": "a_faire",
@@ -64,26 +64,26 @@
     },
     "retourArriereRepete": {
       "statut": "a_faire",
-      "preuve": ""
+      "preuve": "26/11/2026 : annulation transactionnelle locale rapportée réussie. La stratégie de retour arrière tenant compte des nouvelles écritures après publication reste à valider."
     },
     "accordExpliciteMiseEnProduction": {
       "statut": "valide",
       "preuve": "23/11/2026 : le propriétaire demande explicitement « bon ben publi tout comment ca se fait que se ne soit pas fait » dans la conversation Tourneo. Cette autorisation ne dispense pas des preuves techniques obligatoires de sauvegarde restaurée, compatibilité, sécurité, Android et retour arrière ; aucune migration destructive n'est autorisée par ce seul marqueur."
     }
   },
-  "notes": "Inventaire 22/11/2026 : 59 comptes, 59 profils, 61 identités Auth, 25 tournois publics, 25 identifiants de partage, 1 objet Storage (tourneo-media, 48 191 octets). Inventaire du 19/11/2026 : 59 comptes, 60 identités, 24 tournois, 0 objet Storage. Les chiffres évoluent. Aucune restauration de sauvegarde ni autorisation de bascule n'est déduite de ces constats. Demande explicite de publication totale reçue le 23/11/2026 ; publication retenue par les prérequis techniques encore manquants, et non par défaut d'accord. 26/11/2026 : 65 comptes, 67 identites Auth, 65 profils, 25 tournois, 1 objet Storage; sauvegarde locale de 7 SQL + 1 PNG confirmee par utilisateur, MAIS test de restauration echoue sur PostgreSQL generique (supabase_admin absent). La restauration complete et le test sur copie compatible Supabase restent non verifies.",
+  "notes": "Inventaire 22/11/2026 : 59 comptes, 59 profils, 61 identités Auth, 25 tournois publics, 25 identifiants de partage, 1 objet Storage (tourneo-media, 48 191 octets). Inventaire du 19/11/2026 : 59 comptes, 60 identités, 24 tournois, 0 objet Storage. Les chiffres évoluent. Aucune restauration de sauvegarde ni autorisation de bascule n'est déduite de ces constats. Demande explicite de publication totale reçue le 23/11/2026 ; publication retenue par les prérequis techniques encore manquants, et non par défaut d'accord. 26/11/2026 : 65 comptes, 67 identites Auth, 65 profils, 25 tournois, 1 objet Storage; sauvegarde locale de 7 SQL + 1 PNG confirmee par utilisateur, MAIS test de restauration echoue sur PostgreSQL generique (supabase_admin absent). La restauration complete et le test sur copie compatible Supabase restent non verifies. 02/12/2026 : 68 comptes, 70 identités Auth, 68 profils, 27 tournois et 2 objets Storage. Les échanges du 26/11 postérieurs à l’échec initial rapportent une restauration SQL locale et une répétition réussies ; ces résultats historiques ne couvrent pas les nouvelles données et évolutions. Aucun changement de production effectué.",
   "controleLectureSeule": {
-    "date": "2026-11-26",
-    "type": "SQL SELECT uniquement sur la production ; aucun compte individuel ou secret retourne",
+    "date": "2026-12-02",
+    "type": "SQL SELECT agrégé uniquement sur la production ; aucun identifiant individuel ni secret retourné",
     "requete": "docs/sql/preflight_v1_v2.sql",
     "production": {
-      "comptes": 65,
-      "identitesAuth": 67,
-      "profils": 65,
-      "tournois": 25,
-      "tournoisPublics": 25,
-      "identifiantsPartage": 25,
-      "objetsStorage": 1,
+      "comptes": 68,
+      "identitesAuth": 70,
+      "profils": 68,
+      "tournois": 27,
+      "tournoisPublics": 27,
+      "identifiantsPartage": 27,
+      "objetsStorage": 2,
       "tournoisOrphelins": 0,
       "profilsOrphelins": 0,
       "comptesSansProfil": 0,
@@ -114,7 +114,7 @@
       "dateVerificationSecurite": "2026-11-22",
       "accessibleAuthenticated": false
     },
-    "conclusion": "26/11/2026 : inventaire V1 actualise en lecture seule, 65 comptes et 25 tournois sans anomalie detectee ; reste a valider la restauration et la compatibilite V2 sur une copie de V1. Bascule bloquee.",
+    "conclusion": "02/12/2026 : inventaire de production actualisé en lecture seule. La restauration historique et la répétition du 26/11 constituent des preuves partielles, pas une validation de la copie actuelle. Bascule bloquée.",
     "controleCompatibilitePartage": {
       "date": "2026-11-22",
       "totalPublics": 25,

@@ -89,3 +89,7 @@ Un resultat `STRUCTURE COHERENTE` est **une verification preliminaire**, pas un 
 Le 26 novembre 2026, la phase 1 `compatibilite_v1_v2_staging_DRAFT.sql` et l'adaptation du declencheur Auth `auth_v1_trigger_compatible_v2_staging.sql` ont ete harmonisees avec les autres phases : elles exigent maintenant, sur la meme session PostgreSQL, le marqueur `tourneo.v1_copy_verified=true` avant toute modification. Les tests simulent un refus sans ce marqueur.
 
 **Ce marqueur n'identifie pas techniquement un projet Supabase** : un operateur ayant le droit de changer la configuration d'une session peut l'activer sur n'importe quelle base. Il ne doit donc jamais remplacer la verification manuelle du projet cible, la restauration isolee, les empreintes comparees, l'audit des permissions et l'accord de publication. La phase 1 demeure un brouillon reserve a la copie restauree et non a la V1.
+
+## Actualisation du 2 décembre 2026
+
+Inventaire agrégé en lecture seule : **68 comptes, 68 profils, 70 identités Auth, 27 tournois et 2 objets Storage**. Les contrôles de cohérence ne montrent aucun écart. La restauration SQL et la répétition transactionnelle locales rapportées réussies le 26 novembre restent des éléments historiques : ne pas écraser cette copie. Une archive fraîche, ses médias et une répétition sur une nouvelle copie isolée sont nécessaires avant la bascule. Ne pas transmettre les données privées. La vérification HTTPS historique de 25 liens doit être étendue à l’inventaire courant de 27 liens.
