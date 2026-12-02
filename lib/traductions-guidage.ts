@@ -338,4 +338,7 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Voir les inscriptions": {"en":"View registration","nl":"Bekijk inschrijvingen","de":"Anmeldung ansehen"},
   "Rechercher par ville, code postal ou sport, sans partager votre position.": {"en":"Search by town, postal code or sport without sharing your location.","nl":"Zoek op plaats, postcode of sport zonder uw locatie te delen.","de":"Suchen Sie nach Ort, Postleitzahl oder Sportart, ohne Ihren Standort zu teilen."},
   "Mémoriser mes critères sur cet appareil": {"en":"Remember my filters on this device","nl":"Mijn filters op dit apparaat onthouden","de":"Meine Filter auf diesem Gerät speichern"},
+  "Publication active": {"en":"Listing active","nl":"Publicatie actief","de":"Eintrag aktiv"},
+  "Publication masquée — inscriptions fermées": {"en":"Listing hidden — registration closed","nl":"Publicatie verborgen — inschrijving gesloten","de":"Eintrag verborgen – Anmeldung geschlossen"},
+  "Non publié": {"en":"Not listed","nl":"Niet gepubliceerd","de":"Nicht veröffentlicht"},
 };

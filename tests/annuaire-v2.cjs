@@ -18,3 +18,5 @@ try{
  }finally{await db.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
 
 const page=fs.readFileSync('app/decouvrir/page.tsx','utf8');assert.match(page,/Mémoriser mes critères sur cet appareil/);assert.match(page,/if\(memoriser\)localStorage.setItem/);assert.match(page,/prochainOffset.current=offset\+r.data.length/);
+
+const publication=fs.readFileSync('components/PublicationAnnuaire.tsx','utf8');assert.match(publication,/!disponible\|\|lecture!=='ok'/,'Unverified publication cannot be retried blindly');assert.match(publication,/setDisponible\(false\);setLecture\('erreur'\)/,'Unconfirmed update locks publishing until refresh');

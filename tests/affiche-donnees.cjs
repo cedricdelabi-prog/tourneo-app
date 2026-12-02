@@ -76,3 +76,8 @@ console.log('Affiches : métadonnées du tournoi, anciennes personnalisations vi
  assert.equal(images.length,1);assert.equal(drawn[0][0],'TOURNEO');assert.ok(drawn[1][0].includes('Web : tourneo.org'));assert.ok(drawn[1][0].includes('Android · Google Play'));assert.ok(drawn.every(a=>a[3]>0));
  peindreMarqueTourneo(c,{width:0,height:0},0,0,760,120,'');assert.equal(images.length,1);
  }
+
+assert.match(editeur,/canvas\.toBlob\(/,'Poster preview uses compressed binary data');
+assert.match(editeur,/new File\(\[rendu\.blob\]/,'Share reuses the already generated PNG');
+assert.match(editeur,/URL\.revokeObjectURL\(image\)/,'Canceled renders release memory');
+assert.match(editeur,/rendu\.id===id&&rendu\.signature===signature/,'An export cannot reuse the previous tournament');
