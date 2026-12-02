@@ -5,9 +5,9 @@ const root='http://127.0.0.1:3217';
 const uid='b1000000-0000-4000-8000-000000000001';
 const tid='b2000000-0000-4000-8000-000000000001';
 const adresse='https://kmjfmjhdnokkaiolxiin.supabase.co';
-const equipes=[{id:'a',nom:'Les Lions'},{id:'b',nom:'Les Étoiles'}];
-const matchs=[{id:1,equipe1Id:'a',equipe2Id:'b',journee:1,ordre:1,terrain:1,score1:'42',score2:'36'}];
-const tournoi={nom:'Tournoi du club de basket',donnees:{equipes,matchs,matchsValides:[1],formatTournoi:'complet',optionsV2:{terrains:1,duree:10,repos:0,depart:'2026-12-01T14:00'}}};
+const equipes=[{id:'a',nom:'Les Lions'},{id:'b',nom:'Les Étoiles'},{id:'c',nom:'Les Aigles'},{id:'d',nom:'Les Tigres'}];
+const matchs=[{id:1,equipe1Id:'a',equipe2Id:'b',journee:1,ordre:1,terrain:1,score1:'42',score2:'36'},{id:2,equipe1Id:'c',equipe2Id:'d',journee:1,ordre:2,terrain:2,score1:'28',score2:'31'},{id:3,equipe1Id:'a',equipe2Id:'c',journee:2,ordre:3,terrain:1,score1:'',score2:''},{id:4,equipe1Id:'b',equipe2Id:'d',journee:2,ordre:4,terrain:2,score1:'',score2:''}];
+const tournoi={nom:'Tournoi du club de basket',donnees:{equipes,matchs,matchsValides:[1,2],formatTournoi:'complet',optionsV2:{terrains:1,duree:10,repos:0,depart:'2026-12-01T14:00'}}};
 const etat={reglages:null,revision:0,presence:null,patchs:[],panneRPC:false,echecs:0};
 function jeton(){return Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({sub:uid,exp:Math.floor(Date.now()/1000)+3600,role:'authenticated'})).toString('base64url')+'.fixture';}
 async function contexte(browser,viewport){
