@@ -3,8 +3,8 @@ import {useState} from "react";
 import {tr,trModele,useLangue} from "@/lib/langue";
 import {bornerEntier,calculerTournoi,type FormatCalculateur} from "@/lib/calculateur-growth";
 
-function Nombre({label,valeur,min,max,changer}:{label:string;valeur:string;min:number;max:number;changer:(v:string)=>void}){
- return <label>{tr(label)}<input type="number" inputMode="numeric" min={min} max={max} step={1} value={valeur} onChange={e=>changer(e.target.value)} onBlur={()=>changer(String(bornerEntier(Number(valeur),min,max)))}/></label>;
+function Nombre({label,valeur,min,max,changer,confirmer}:{label:string;valeur:string;min:number;max:number;changer:(v:string)=>void;confirmer?:(v:number)=>void}){
+ return <label>{tr(label)}<input type="number" inputMode="numeric" min={min} max={max} step={1} value={valeur} onChange={e=>changer(e.target.value)} onBlur={()=>{const v=bornerEntier(Number(valeur),min,max);changer(String(v));confirmer?.(v);}}/></label>;
 }
 export default function Calculateur(){
  useLangue();
@@ -14,7 +14,7 @@ export default function Calculateur(){
  const valide=(v:string,min:number,max:number)=>v.trim()!==""&&Number.isInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
  const complet=valide(n,2,64)&&valide(terrains,1,32)&&valide(minutes,1,180)&&valide(rotation,0,60)&&(format!=="poules"||valide(g,1,maxPoules));
  return <><form className="v2-form" onSubmit={e=>e.preventDefault()}>
- <Nombre label="Équipes ou joueurs" valeur={n} min={2} max={64} changer={v=>{setN(v);const max=Math.floor(bornerEntier(Number(v),2,64)/2);if(Number(g)>max)setG(String(max));}}/>
+ <Nombre label="Équipes ou joueurs" valeur={n} min={2} max={64} changer={setN} confirmer={v=>{const max=Math.floor(v/2);if(Number(g)>max)setG(String(max));}}/>
  <label>{tr("Format")}<select value={format} onChange={e=>setFormat(e.target.value as FormatCalculateur)}><option value="championnat">{tr("Championnat (tous contre tous)")}</option><option value="elimination">{tr("Élimination directe")}</option><option value="poules">{tr("Poules (sans phase finale)")}</option></select></label>
  {format==="poules"&&<Nombre label="Nombre de poules" valeur={g} min={1} max={maxPoules} changer={setG}/>}
  <Nombre label="Terrains disponibles" valeur={terrains} min={1} max={32} changer={setTerrains}/>
