@@ -63,3 +63,8 @@ assert.equal(rouvrir.changements.length,0,'Unused court reopening does not move 
 assert.equal(rouvrir.bilan.disponibiliteModifiee,true,'Court reopening can be saved');
 assert.equal(aucun.bilan.disponibiliteModifiee,false,'No fake change for an identical scenario');
 assert.ok(ecran.includes('disabled={!pret.changements.length&&!pret.bilan.disponibiliteModifiee}'),'Availability changes are confirmable even when fixtures remain unchanged');
+
+const sansScores=[{...matchs[1],score1:undefined,score2:undefined}];
+assert.equal(preparerImprevu(sansScores,[],options,10,[]).proteges,0,'Missing legacy score fields are not treated as entered scores');
+const zeroPartiel=[{...matchs[0],score1:'0',score2:''},matchs[1]];
+assert.equal(preparerImprevu(zeroPartiel,[],options,10,[]).proteges,1,'Partial zero scores remain protected');

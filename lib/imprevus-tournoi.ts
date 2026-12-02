@@ -1,6 +1,7 @@
 import type {Match,Equipe} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {planifierMatchs,heureCreneau,type Creneau} from '@/lib/planning';
+import {statutMatchCockpit} from '@/lib/cockpit-tournoi';
 
 export type ChangementPlanning={avant:Creneau;apres:Creneau};
 
@@ -13,7 +14,7 @@ export function preparerImprevu(matchs:Match[],valides:readonly number[],options
  if(fermes.length>=options.terrains)throw new Error('Gardez au moins un terrain ouvert pour poursuivre le tournoi.');
  const avant=planifierMatchs(matchs,options);
  const scoresSauvegardes=new Set(valides);
- const proteges=new Set(matchs.filter(m=>scoresSauvegardes.has(m.id)||m.score1!==''||m.score2!==''||m.manches?.some(s=>s.score1!==''||s.score2!=='')).map(m=>m.id));
+ const proteges=new Set(matchs.filter(m=>statutMatchCockpit(m,scoresSauvegardes)!=='aJouer').map(m=>m.id));
  const restants=avant.filter(c=>!proteges.has(c.matchId));
  if(!restants.length)throw new Error('Aucune rencontre sans score à replanifier.');
  const adaptationPlanning={

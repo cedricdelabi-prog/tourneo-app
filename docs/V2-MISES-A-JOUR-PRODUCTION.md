@@ -14,3 +14,9 @@ Aucune modification de base de production ni promotion réalisée dans cette ét
 
 ## Contrôle en lecture seule du 2 décembre après déploiement 170a51f
 Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_publier_annuaire et tourneo_rechercher_annuaire sont désormais présentes sur les deux bases. En production, seules les recherches annuaire sont exécutables anonymement ; les trois autres fonctions nécessitent le rôle authenticated. Les droits internes par propriétaire et les parcours réels restent à tester, et les notes historiques ci-dessus ne constituent plus un état actuel des installations. Aucun changement de base de production n'a été exécuté pendant ce contrôle.
+
+## Lot préparé sans mise à jour des références Git
+- Statistiques : distinguer tournois actifs, scores à confirmer, scores incomplets et matchs à jouer ; accéder aux tournois concernés et exporter les mêmes indicateurs. Les résultats anciens sans tableau de validation conservent leur traitement historique.
+- Simulation de retard : même moteur que la replanification explicite, sans déplacer les matchs avec un score saisi. Cas historiques de scores manquants et scores partiels à zéro ajoutés aux tests.
+- Aucune estimation de durée réelle ni d'absentéisme n'est introduite sans données fiables.
+- Ne rattacher le commit à la branche de livraison qu'au moment du lot final ; l'exécution CI complète reste nécessaire.

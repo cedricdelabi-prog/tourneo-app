@@ -12,11 +12,9 @@ import {nomParticipant} from '@/lib/rotation';
 type Props={id:string;equipes:Equipe[];matchs:Match[];valides:number[];options:OptionsV2;termine:boolean;surPartager:()=>void;surImprevu:()=>void};
 const retardValeurs=[0,10,20,30] as const;
 function matchssansValidation(matchs:Match[],valides:readonly number[],options:OptionsV2){
- const liste=new Set(valides);
- const prevision=matchs.filter(m=>!liste.has(m.id));
- if(!prevision.length)return null;
  const creneaux=projectionRetard(matchs,valides,options,0);
- return {restants:prevision.length,fin:creneaux.finPrevue};
+ if(!creneaux.reste)return null;
+ return {restants:creneaux.reste,fin:creneaux.finPrevue};
 }
 
 export default function CentreOperationsTournoi({id,equipes,matchs,valides,options,termine,surPartager,surImprevu}:Props){

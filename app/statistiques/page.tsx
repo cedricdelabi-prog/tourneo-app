@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { libelleSport } from "@/lib/libelles-sports";
 import TourneoNav from "@/components/TourneoNav";
+import Link from "next/link";
 import { statistiquesTournois, bornesStatistiques, csvStatistiques, avisStatistiques, type TournoiStat } from "@/lib/statistiques";
 type Evaluation = {
     tournoi_id: string;
@@ -22,6 +23,7 @@ export default function Statistiques() {
     const [actualiseA,setActualiseA]=useState<number|null>(null);
     const [limiteAvis,setLimiteAvis]=useState(12);
     const [editionA,setEditionA]=useState("");
+    const [suiviComplet,setSuiviComplet]=useState(false);
     const [editionB,setEditionB]=useState("");
     const verrou=useRef(false);
     useEffect(() => {
@@ -94,7 +96,7 @@ export default function Statistiques() {
     },[editions,editionA,editionB]);
     const nomsTournois=useMemo(()=>new Map(retenus.map(t=>[t.id,t.nom])),[retenus]);
     const evaluations=useMemo(()=>avisStatistiques(avis,new Set(nomsTournois.keys())),[avis,nomsTournois]);
-    useEffect(()=>setLimiteAvis(12),[du,au,sport,revision]);
+    useEffect(()=>{setLimiteAvis(12);setSuiviComplet(false);},[du,au,sport,revision]);
     const donneesDisponibles=pret&&!chargement&&!periodeInvalide;
     function actualiser(){if(verrou.current)return;verrou.current=true;setPret(false);setChargement(true);setRevision(v=>v+1);}
     function choisirPeriode(periode:'mois'|'annee'){const b=bornesStatistiques(periode);setDu(b.du);setAu(b.au);}
@@ -108,7 +110,7 @@ export default function Statistiques() {
     function exporter() {
         if(!donneesDisponibles||!retenus.length)return;
         const lignes = [[tr('Discipline'),tr('Tournois'),tr('Participations'),tr('Matchs programmés'),tr('Matchs validés')], ...stats.sports.map(s => [tr(libelleSport(s.sport)), s.tournois, s.participations, s.matchs, s.valides]),[tr('Total'),stats.tournois,stats.participations,stats.matchs,stats.valides]];
-        const rapport=[...lignes,[],[tr('Créés à partir du'),du||tr('Toutes les dates')],[tr('Jusqu’au'),au||tr('Toutes les dates')],[tr('Discipline'),sport?tr(libelleSport(sport)):tr('Toutes les disciplines')],[tr('Terminés'),stats.termines],[tr('Brouillons'),stats.brouillons],[tr('Avis participants'),avisDisponibles?evaluations.length:tr('État non vérifié')],[tr('Note moyenne'),avisDisponibles&&evaluations.length?moyenne:'—']];
+        const rapport=[...lignes,[],[tr('Créés à partir du'),du||tr('Toutes les dates')],[tr('Jusqu’au'),au||tr('Toutes les dates')],[tr('Discipline'),sport?tr(libelleSport(sport)):tr('Toutes les disciplines')],[tr('Terminés'),stats.termines],[tr('Brouillons'),stats.brouillons],[tr('En cours'),stats.enCours],[tr('Résultats à valider'),stats.aValider],[tr('Scores incomplets'),stats.incomplets],[tr('Matchs à jouer'),stats.aJouer],[tr('Avis participants'),avisDisponibles?evaluations.length:tr('État non vérifié')],[tr('Note moyenne'),avisDisponibles&&evaluations.length?moyenne:'—']];
         setExportMessage("");
         try{
         const url = URL.createObjectURL(new Blob([csvStatistiques(rapport)], { type: 'text/csv;charset=utf-8' }));
@@ -123,6 +125,7 @@ export default function Statistiques() {
         { label: 'Tournois', valeur: stats.tournois, detail: 'sur la période', accent: 'blue' },
         { label: 'Terminés', valeur: stats.termines, detail: 'résultats validés', accent: 'teal' },
         { label: 'Brouillons', valeur: stats.brouillons, detail: 'à préparer', accent: 'purple' },
+        { label: 'En cours', valeur: stats.enCours, detail: 'tournois non terminés', accent: 'blue' },
         { label: 'Participations', valeur: stats.participations, detail: 'places dans vos tournois', accent: 'blue' },
         { label: 'Matchs validés', valeur: `${stats.valides} / ${stats.matchs}`, detail: 'rencontres programmées', accent: 'teal' },
         { label: 'Progression', valeur: `${stats.tauxValidation} %`, detail: 'de matchs validés', accent: 'purple' },
@@ -145,6 +148,19 @@ export default function Statistiques() {
       {indicateurs.map(i => <article key={i.label} className={`stats-metric stats-accent-${i.accent}`}><span className="stats-metric-label">{tr(i.label)}</span><strong className="stats-metric-value">{donneesDisponibles ? i.valeur : '—'}</strong><span className="stats-metric-detail">{tr(i.detail)}</span>{donneesDisponibles&&i.label === 'Progression' && <div className="stats-progress" role="progressbar" aria-label={tr("Matchs validés")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.tauxValidation}><span style={{ width: `${stats.tauxValidation}%` }}/></div>}</article>)}
     </section>
     <p className="stats-explanation">{tr("Une participation correspond \u00E0 une place dans un tournoi. Une \u00E9quipe compte pour une place.")}</p>
+    {donneesDisponibles&&stats.aSuivre.length>0&&<section className="v2-card" aria-labelledby="stats-suivi">
+      <div className="stats-section-heading"><div><h2 id="stats-suivi">{tr("Tournois à suivre")}</h2><p>{tr("Retrouvez les rencontres restantes et les scores à vérifier.")}</p></div></div>
+      <div className="stats-metrics" aria-label={tr("Rencontres à traiter")}>
+        {([{label:"Résultats à valider",valeur:stats.aValider},{label:"Scores incomplets",valeur:stats.incomplets},{label:"Matchs à jouer",valeur:stats.aJouer}]).map(i=><article key={i.label} className="stats-metric"><span className="stats-metric-label">{tr(i.label)}</span><strong className="stats-metric-value">{i.valeur}</strong></article>)}
+      </div>
+      <details className="tourneo-optional-panel"><summary>{trModele("Voir les {0} tournoi(s) à suivre",stats.aSuivre.length)}</summary>
+        <div style={{display:"grid",gap:12}}>{(suiviComplet?stats.aSuivre:stats.aSuivre.slice(0,5)).map(t=><article key={t.id} style={{padding:"12px 0",borderBottom:"1px solid currentColor"}}>
+          <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:8}}><strong style={{overflowWrap:"anywhere",minWidth:0}}>{t.nom}</strong><Link className="tourneo-explicit-action tourneo-action-secondary" href={`/tournoi/${encodeURIComponent(t.id)}`}>{tr("Ouvrir le tournoi")}</Link></div>
+          <p>{trModele("{0} à valider · {1} incomplet(s) · {2} à jouer",t.aValider,t.incomplets,t.aJouer)}</p>
+        </article>)}</div>
+        {stats.aSuivre.length>5&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" aria-expanded={suiviComplet} onClick={()=>setSuiviComplet(v=>!v)}>{tr(suiviComplet?"Afficher moins":"Afficher tous les tournois")}</button>}
+      </details>
+    </section>}
     {donneesDisponibles&&editions.length>=2&&<section className="v2-card" aria-labelledby="stats-comparaison"><h2 id="stats-comparaison">{tr("Comparer deux éditions")}</h2><p>{tr("Choisissez deux tournois de la sélection pour comparer leurs chiffres.")}</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:12}}>
       <label>{tr("Première édition")}<select value={editions.some(t=>t.id===editionA)?editionA:""} onChange={e=>setEditionA(e.target.value)}><option value="">{tr("Choisir un tournoi")}</option>{editions.map(t=><option disabled={t.id===editionB} key={t.id} value={t.id}>{t.nom} · {new Date(t.created_at).toLocaleDateString(localeFormat())}</option>)}</select></label>
       <label>{tr("Deuxième édition")}<select value={editions.some(t=>t.id===editionB)?editionB:""} onChange={e=>setEditionB(e.target.value)}><option value="">{tr("Choisir un tournoi")}</option>{editions.map(t=><option disabled={t.id===editionA} key={t.id} value={t.id}>{t.nom} · {new Date(t.created_at).toLocaleDateString(localeFormat())}</option>)}</select></label>

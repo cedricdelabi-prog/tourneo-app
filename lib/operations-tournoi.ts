@@ -2,6 +2,7 @@ import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {planifierMatchs,joueursDuMatch} from '@/lib/planning';
 import {statutMatchCockpit} from '@/lib/cockpit-tournoi';
+import {preparerImprevu} from '@/lib/imprevus-tournoi';
 
 export type PresenceLocale=Record<string,boolean>;
 /** A local check-in is NOT a server-side registration or a proof of identity. */
@@ -23,10 +24,12 @@ export function projectionRetard(matchs:readonly Match[],valides:readonly number
  if(!Number.isInteger(retard)||retard<0||retard>240)throw new Error('Retard invalide.');
  const planning=planifierMatchs([...matchs],options);
  const conf=new Set(valides);
- const reste=planning.filter(c=>!conf.has(c.matchId));
+ const jouables=new Set(matchs.filter(m=>statutMatchCockpit(m,conf)==='aJouer').map(m=>m.id));
+ const reste=planning.filter(c=>jouables.has(c.matchId));
  const fin=Math.max(0,...planning.map(c=>c.fin));
- const finRestante=Math.max(0,...reste.map(c=>c.fin));
- return {reste:reste.length,finPrevue:fin,finEstimee:reste.length?Math.max(fin,finRestante+retard):fin,retard};
+ // Same scenario engine as the explicit planning editor.
+ const scenario=reste.length&&retard>0?preparerImprevu([...matchs],valides,options,retard,options.adaptationPlanning?.terrainsFermes||[]):null;
+ return {reste:reste.length,finPrevue:fin,finEstimee:scenario?.finApres??fin,retard};
 }
 
 // Read-only comparison: opening another court is a possibility, never an automatic assignment.
