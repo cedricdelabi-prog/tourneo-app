@@ -16,6 +16,7 @@ import PreferencesCompte from "@/components/PreferencesCompte";
 import TourneoNav from "@/components/TourneoNav";
 import Link from "next/link";
 import MonClubGrowth from "@/components/MonClubGrowth";
+import SourceDecouverteProfil from "@/components/SourceDecouverteProfil";
 type Profil = {
     id: string;
     display_name: string;
@@ -351,6 +352,7 @@ export default function ProfilPage() {
         <SecuriteCompte />
         <CompteUsage />
         {profil&&<MonClubGrowth key={profil.id}/>}
+        {profil&&<SourceDecouverteProfil key={"source-"+profil.id}/>}
         <ModelesAffiche />
       </div>
     </main>);
