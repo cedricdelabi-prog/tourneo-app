@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useState} from "react";
 import {tr,useLangue} from "@/lib/langue";
 import {LIEN_ANDROID_TOURNEO,ACCES_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
+import {ORIGINE_PUBLIQUE_V2} from "@/lib/url-publique";
 import TourneoBrand from "@/components/TourneoBrand";
 
 type Source = "resultats" | "inscription" | "annuaire";
@@ -13,7 +14,7 @@ export default function CroissanceTourneo({source,nom,lienPublic}: {source:Sourc
   const creation="/login?mode=inscription&retour=%2Ftournoi%2Fnouveau&utm_source=tourneo&utm_medium=public&utm_campaign="+source;
   const invitation=site+"/?utm_source=whatsapp&utm_medium=referral&utm_campaign=organisateur";
   const inviter="https://wa.me/?text="+encodeURIComponent(tr("Découvrez Tourneo pour organiser vos tournois.")+"\n"+invitation+"\n"+ACCES_ANDROID_TOURNEO+" : "+LIEN_ANDROID_TOURNEO);
-  const url=lienPublic?new URL(lienPublic,site).toString():invitation;
+  const url=lienPublic?new URL(lienPublic,ORIGINE_PUBLIQUE_V2).toString():invitation;
   const texte=nom&&lienPublic?nom+" · "+tr("Retrouvez le tournoi sur Tourneo"):tr("Découvrez Tourneo pour organiser vos tournois.");
   const whatsapp="https://wa.me/?text="+encodeURIComponent(texte+"\n"+url+"\n"+ACCES_ANDROID_TOURNEO+" : "+LIEN_ANDROID_TOURNEO);
   async function copier(){
