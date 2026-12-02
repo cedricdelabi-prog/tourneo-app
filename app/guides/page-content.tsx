@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import {guidesCroissance,lienGuideCroissance} from "@/lib/guides-croissance";
 const guides = [
+    ["/ressources-tournoi/fr", "📋", "Modèles de tableaux de tournoi gratuits", "Feuilles de 8, 16 ou 32 équipes à imprimer ou télécharger en CSV, sans compte."],
     ...guidesCroissance.map(g=>[lienGuideCroissance(g.slug),g.icone,g.titre,g.description]),
     ["/guides/generateur-tournoi", "🧮", "Générateur de tournoi gratuit", "Nombre de matchs et durée selon les équipes, terrains et formats."],
     ["/guides/tournoi-badminton", "🏸", "Tournoi de badminton", "Poules, nombre de matchs, terrains et classement."],
