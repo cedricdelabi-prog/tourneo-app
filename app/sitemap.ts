@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import {guidesCroissance,lienGuideCroissance} from '@/lib/guides-croissance';
 
 const origine = 'https://www.tourneo.org';
 const pagesPubliques = ['/', '/guides', '/guides/generateur-tournoi', '/decouvrir', '/formats-tournoi', '/aide', '/contact', '/guides/organiser-tournoi', '/guides/nombre-matchs', '/guides/duree-tournoi', '/guides/egalites-classement', '/guides/tournoi-foot', '/guides/tournoi-petanque', '/guides/tournoi-flechettes', '/guides/tournoi-tennis-table', '/guides/tournoi-gaming', '/guides/outils-et-olympiades', '/guides/tournoi-badminton', '/guides/tournoi-badminton/en', '/guides/tournoi-badminton/de'] as const;
@@ -8,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [];
   }
 
-  return pagesPubliques.map((page, index) => ({
+  return [...pagesPubliques,...guidesCroissance.map(g=>lienGuideCroissance(g.slug))].map((page, index) => ({
     url: new URL(page, origine).toString(),
     changeFrequency: 'weekly' as const,
     priority: index === 0 ? 1 : 0.6,
