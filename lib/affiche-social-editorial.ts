@@ -83,13 +83,20 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
   }else if(celebr==='merci'){
    line(tr('MERCI À TOUS !'),x,y+Math.min(112,h*.4),w,Math.min(104,h*.35),accent,900,'left',true);if(ctx?.effectif)line(String(ctx.effectif)+' '+tr('participants'),x,y+h*.68,w,44,'#fff');if(t.message)line(t.message,x,bodyEnd-10,w,27,'#d7e6f4');
   }else{
-   const podium=celebr==='podium',count=podium?(ctx?.finalistes?2:3):Math.min(5,Math.max(3,Math.floor(h/64))),rows=classement.slice(0,count),ch=Math.min(podium?155:118,h/Math.max(1,rows.length));
+   const podium=celebr==='podium',count=podium?(ctx?.finalistes?2:3):Math.min(5,Math.max(3,Math.floor(h/64))),rows=classement.slice(0,count);
+   // Make a shortened ranking explicit, even on a poster without a public QR.
+   const extrait=!podium&&classement.length>rows.length;
+   if(extrait)line(rows.length+' / '+classement.length+' '+tr('participants'),x+w,y+15,w,21,'#d7e6f4',600,'right');
+   const start=y+(extrait?37:0),space=Math.max(60,h-(extrait?37:0)),ch=Math.min(podium?195:150,space/Math.max(1,rows.length));
    rows.forEach((r,i)=>{
-    const yy=y+i*ch,medal=officiel&&i<3?accentImprimable(c,['#F6CB68','#C7D6E8','#E2A77B'][i]):accent;
+    const yy=start+i*ch,medal=officiel&&i<3?accentImprimable(c,['#F6CB68','#C7D6E8','#E2A77B'][i]):accent;
     c.fillStyle=estClairAffiche(c)?(officiel&&i===0?'#f7f5ef':'#f2f6f9'):(officiel&&i===0?'#F6CB6814':'#ffffff08');c.fillRect(x,yy,w,ch-8);
     c.fillStyle=medal;c.fillRect(x,yy,5,ch-8);
     line(String(i+1).padStart(2,'0'),x+23,yy+ch*.65,100,Math.min(76,ch*.62),medal,900,'left',true);
-    line(r.equipe.nom,x+155,yy+ch*.65,w-185,Math.min(58,ch*.48),'#fff',800);
+    const name=r.equipe.nom,nameWidth=w-185,nameSize=Math.min(58,ch*.48);
+    const fitted=fit(name,nameWidth,nameSize,17,800);
+    if(fitted<30&&ch>=84)block(name,x+155,yy+ch*.39,nameWidth,Math.min(40,ch*.29),20,2,'#fff',800);
+    else line(name,x+155,yy+ch*.65,nameWidth,nameSize,'#fff',800);
    });
    if(!rows.length)block(tr('Les résultats seront disponibles après les matchs.'),x,y+45,w,39,28,2,'#fff',700);
    if(messageResultats)line(messageResultats,x,bodyEnd-5,w,26,'#d7e6f4',600);
