@@ -50,6 +50,7 @@ export default function ConfidentialitePage() {
           <h2 style={s.heading}>{tr("3. Cr\u00E9ation et gestion d\u2019un compte")}</h2>
 
           <p style={s.text}>{tr("La création d’un compte Tourneo utilise une adresse e-mail, un mot de passe et un pseudo affiché. Le prénom, le nom, la ville et la structure sont facultatifs.")}</p>
+          <p style={s.text}>{tr("Lors de l’inscription par e-mail, vous pouvez indiquer volontairement comment vous avez découvert Tourneo. Cette réponse facultative est utilisée pour produire des statistiques agrégées, reste liée au compte jusqu’à son effacement et peut être retirée à tout moment via Contact, sans effet sur votre accès. Aucun cookie publicitaire ni identifiant de suivi n’est créé pour cette question.")}</p>
 
           <p style={s.text}>{tr("Les informations d\u2019authentification sont g\u00E9r\u00E9es \u00E0 l\u2019aide du service Supabase Authentication.")}</p>
         </section>
