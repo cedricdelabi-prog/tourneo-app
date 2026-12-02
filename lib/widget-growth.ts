@@ -1,9 +1,10 @@
 import {SITE_TOURNEO,LIEN_TOURNEO,LOGO_OFFICIEL_TOURNEO} from "@/lib/marque-tourneo";
+import {ORIGINE_PUBLIQUE_V2} from "@/lib/url-publique";
 export type TypeLienClub="resultats"|"inscriptions"|"club";
 export function lienWidgetTourneo(type:TypeLienClub,id:string){
  if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))return null;
  const route=type==="resultats"?"partage":type==="inscriptions"?"inscriptions":type==="club"?"clubs":null;
- return route?"https://www.tourneo.org/"+route+"/"+encodeURIComponent(id):null;
+ return route?ORIGINE_PUBLIQUE_V2+"/"+route+"/"+encodeURIComponent(id):null;
 }
 function html(s:string){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 export function construireWidgetTourneo(type:TypeLienClub,id:string,label:string){
