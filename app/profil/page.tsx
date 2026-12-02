@@ -61,7 +61,7 @@ export default function ProfilPage() {
         const user = sessionData.session?.user;
         if(sessionError)throw sessionError;
         if (!user) {
-            window.location.href = "/login";
+            window.location.href = new URLSearchParams(window.location.search).get("onglet")==="club"?"/login?mode=inscription&retour=%2Fprofil%3Fonglet%3Dclub":"/login";
             return;
         }
         const { data, error } = await supabase
