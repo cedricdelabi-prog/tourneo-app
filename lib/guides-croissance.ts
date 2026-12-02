@@ -141,6 +141,83 @@ export const guidesCroissance = [
       "Huit poules de quatre donnent quarante-huit matchs. Une phase finale à seize qualifiés ajoute quinze matchs, soit soixante-trois au total.",
       "Préparez les terrains, les arbitres, l'accueil et les pauses. Vérifiez le planning réel avant de communiquer les horaires."
     ]
+  },
+{
+    "slug": "rugby",
+    "icone": "🏉",
+    "titre": "Organiser un tournoi de rugby",
+    "description": "Préparez vos poules, les terrains et les temps de récupération.",
+    "conseils": [
+      "Choisissez une formule adaptée à la catégorie et aux règles de votre fédération ou de votre événement. Identifiez les arbitres et les personnes chargées de la sécurité.",
+      "Pour huit équipes, deux poules de quatre donnent douze rencontres. La phase finale ajoute des matchs et nécessite des temps de récupération adaptés.",
+      "Prévoyez des pauses, de l’eau, une organisation des secours et des alternatives en cas de météo défavorable."
+    ]
+  },
+  {
+    "slug": "echecs",
+    "icone": "♟️",
+    "titre": "Organiser un tournoi d’échecs",
+    "description": "Préparez vos rondes, les tables et le classement.",
+    "conseils": [
+      "Fixez la cadence de jeu, les règles de départage et le nombre de rondes. Prévoyez une pendule par partie si votre format le nécessite.",
+      "Avec douze joueurs en championnat, soixante-six parties sont nécessaires. Un format suisse en cinq rondes représente trente parties si les douze joueurs participent à chaque ronde.",
+      "Annoncez le règlement, publiez les appariements avant chaque ronde et prévoyez un moyen de corriger les résultats avant la suivante."
+    ]
+  },
+  {
+    "slug": "centre-loisirs",
+    "icone": "🎯",
+    "titre": "Organiser un tournoi en centre de loisirs",
+    "description": "Préparez des activités collectives accessibles et des rotations simples.",
+    "conseils": [
+      "Choisissez des activités adaptées aux âges et capacités des enfants, avec l’encadrement et les autorisations nécessaires.",
+      "Préparez des équipes équilibrées, des ateliers courts et des temps de pause. Utilisez des noms d’équipes anonymes dans les supports publics.",
+      "Valorisez la participation et la coopération, sans obligation de compétition. Évitez les photos publiques identifiantes sans autorisation."
+    ]
+  },
+  {
+    "slug": "affiche",
+    "icone": "📣",
+    "titre": "Créer une affiche de tournoi",
+    "description": "Préparez une affiche claire avec les inscriptions et le QR code.",
+    "conseils": [
+      "Indiquez le sport, le lieu, la date, l’heure, les conditions d’inscription et la capacité. Réservez suffisamment de place aux informations essentielles.",
+      "Si votre tournoi accepte les inscriptions publiques, ajoutez son QR code et testez-le avec un autre téléphone avant d’imprimer.",
+      "Préparez une version imprimée et une version verticale pour les réseaux. Utilisez uniquement des logos et images que vous êtes autorisé à diffuser."
+    ]
+  },
+  {
+    "slug": "planning",
+    "icone": "📅",
+    "titre": "Créer un planning de tournoi",
+    "description": "Calculez les créneaux, la durée et les rotations des équipes.",
+    "conseils": [
+      "Listez les terrains et le temps de jeu, puis ajoutez une marge de rotation, les pauses et les indisponibilités.",
+      "Vérifiez qu’aucun participant ne joue deux matchs en même temps. Les matchs de phase finale dépendent des résultats précédents.",
+      "Publiez le planning avec un lien de consultation et indiquez aux participants comment seront communiqués les changements."
+    ]
+  },
+  {
+    "slug": "poules",
+    "icone": "🧮",
+    "titre": "Créer des poules pour un tournoi",
+    "description": "Répartissez les équipes et estimez le nombre de rencontres.",
+    "conseils": [
+      "Une poule de quatre équipes comprend six rencontres si chacune affronte les trois autres une fois.",
+      "Pour douze équipes, trois poules de quatre donnent dix-huit rencontres. Les matchs de phase finale doivent être ajoutés séparément.",
+      "Annoncez le nombre de qualifiés et les règles de départage avant le début. Équilibrez les poules selon les critères retenus."
+    ]
+  },
+  {
+    "slug": "elimination-directe",
+    "icone": "🏆",
+    "titre": "Créer un tableau à élimination directe",
+    "description": "Préparez les tours successifs et les exemptions éventuelles.",
+    "conseils": [
+      "Avec seize participants, un tableau à élimination directe comporte quinze matchs. Un nombre différent d’une puissance de deux peut nécessiter des exemptions au premier tour.",
+      "Calculez les créneaux par tour en tenant compte des qualifiés disponibles. Les demi-finales ne peuvent pas précéder les quarts de finale correspondants.",
+      "Si vous souhaitez garantir plusieurs rencontres à chaque participant, ajoutez une consolation ou privilégiez une formule en poules suivies d’une finale."
+    ]
   }
 ];
 export const lienGuideCroissance=(slug:string)=>'/guides/organiser/'+slug;
