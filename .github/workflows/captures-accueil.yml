@@ -1,0 +1,33 @@
+name: Captures Tourneo pour validation graphique
+on:
+  push:
+    branches: [visuels-accueil-tourneo-validation]
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install chromium
+      - run: mkdir -p captures && cp public/tourneo-officiel.png captures/logo-officiel.png
+      - run: node tests/capture-accueil-cockpit.cjs
+        continue-on-error: true
+      - run: node tests/capture-accueil-tv.cjs
+        continue-on-error: true
+      - run: node tests/capture-accueil-pronos.cjs
+        continue-on-error: true
+      - run: node tests/capture-accueil-affiches.cjs
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tourneo-authentique
+          path: captures/
+          retention-days: 7
