@@ -1169,6 +1169,12 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "Share registration or results using the QR code.",
     "Deel inschrijvingen of resultaten via de QR-code.",
     "Teilen Sie Anmeldungen oder Ergebnisse über den QR-Code."
+  ],
+  [
+    "Mes favoris et alertes",
+    "My favourites and alerts",
+    "Mijn favorieten en meldingen",
+    "Meine Favoriten und Hinweise"
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
