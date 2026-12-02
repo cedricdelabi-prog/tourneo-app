@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return [];
   }
 
-  return [...pagesPubliques,...languesRessources.map(l=>'/ressources-tournoi/'+l),...guidesCroissance.map(g=>lienGuideCroissance(g.slug))].map((page, index) => ({
+  return [...pagesPubliques,...languesRessources.map(l=>'/ressources-tournoi/'+l),...languesRessources.map(l=>'/communication/'+l),...guidesCroissance.map(g=>lienGuideCroissance(g.slug))].map((page, index) => ({
     url: new URL(page, origine).toString(),
     changeFrequency: 'weekly' as const,
     priority: index === 0 ? 1 : 0.6,
