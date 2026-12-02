@@ -6,6 +6,7 @@ import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
 import {supabase} from "@/lib/supabase";
 import PhotoPrivee from "@/components/PhotoPrivee";
 import TourneoBrand from "@/components/TourneoBrand";
+import CarteViraleTourneo from "@/components/CarteViraleTourneo";
 import {LIEN_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
 import {libelleSport} from "@/lib/libelles-sports";
 type P={id:string;display_name:string;player_code:string;avatar_url?:string|null;favorite_color?:string|null};
@@ -20,9 +21,10 @@ export default function JoueurPublic(){
  const [revision,setRevision]=useState(0);
  const [discipline,setDiscipline]=useState("");
  const [message,setMessage]=useState("");
+ const [proprietaire,setProprietaire]=useState("");
  const courant=etat.code===identifiant?etat:initial(identifiant);
  useEffect(()=>{
-  let actif=true;setEtat(initial(identifiant));setDiscipline("");setMessage("");
+  let actif=true;setEtat(initial(identifiant));setDiscipline("");setMessage("");setProprietaire("");
   async function charger(){
    if(!/^TRN-[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(identifiant)||identifiant.length>80){if(actif)setEtat({...initial(identifiant),statut:"introuvable"});return;}
    try{
@@ -35,6 +37,8 @@ export default function JoueurPublic(){
      setEtat({...initial(identifiant),statut});return;
     }
     const profil=data as P;
+    const session=await supabase.auth.getSession();if(!actif)return;
+    if(!session.error&&session.data.session?.user.id===profil.id)setProprietaire(profil.id);
     setEtat({...initial(identifiant),profil});
     try{
      const resultats:R[]=[];
@@ -77,6 +81,7 @@ export default function JoueurPublic(){
     {courant.statut==="chargement"?<p role="status">{tr("Chargement…")}</p>:courant.erreurResultats?<><p role="alert">{tr("Le profil est disponible, mais les résultats n’ont pas pu être chargés.")}</p><button type="button" className="tourneo-explicit-action" onClick={actualiser}>{tr("Réessayer")}</button></>:<>
     {sports.length>1&&<label className="tourneo-scanned-filter">{tr("Discipline")}<select value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{sports.map(s=><option key={s} value={s}>{tr(libelleSport(s))}</option>)}</select></label>}
     <div className="tourneo-scanned-stats">{[[tr("Points"),points],[tr("Victoires"),victoires],[tr("Résultats"),resultats.length]].map(([label,valeur])=><div key={label}><strong>{valeur}</strong><span>{label}</span></div>)}</div>
+    {proprietaire===profil.id&&resultats.length>0&&<CarteViraleTourneo titre={tr("Mon palmarès")} nom={profil.display_name||tr("Joueur")} sousTitre={discipline?tr(libelleSport(discipline)):tr("Toutes les disciplines")} chiffres={[{label:tr("Points"),valeur:String(points)},{label:tr("Victoires"),valeur:String(victoires)},{label:tr("Résultats"),valeur:String(resultats.length)}]} lien={"https://www.tourneo.org/joueur/"+encodeURIComponent(identifiant)}/>}
     {resultats.length?resultats.map(r=><article key={r.id} className="tourneo-scanned-result"><div><strong>{r.tournament_name}</strong><small>{tr(libelleSport(r.sport))}{Number.isFinite(Date.parse(r.created_at))?" · "+new Date(r.created_at).toLocaleDateString(localeFormat()):""}</small></div><div><strong>#{r.placement}</strong><small>{trModele("{0} points",r.points)}</small></div></article>):<p>{tr("Aucun tournoi identifié pour le moment.")}</p>}
     </>}
    </section>
