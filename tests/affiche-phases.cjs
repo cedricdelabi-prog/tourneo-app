@@ -21,3 +21,5 @@ assert.equal(LOGO_OFFICIEL_TOURNEO,'/tourneo-officiel.png');
 assert.ok(fs.existsSync('public'+LOGO_OFFICIEL_TOURNEO),'Official logo asset exists');
 assert.equal((pageSource.match(/src=\{LOGO_OFFICIEL_TOURNEO\}/g)||[]).length,2,'Official logo appears in header and footer');
 console.log('Affiches par phase : pagination sans perte, journée, poules/finales séparées, quarts/demies/finale, suisse et branches : OK');
+
+assert.match(pageSource,/theme-\$\{theme\}/,'Light/dark phase sheet');assert.match(pageSource,/verifierPartageAffiche\(id\)/,'Verified public URL in production');
