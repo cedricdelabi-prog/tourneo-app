@@ -341,4 +341,5 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Publication active": {"en":"Listing active","nl":"Publicatie actief","de":"Eintrag aktiv"},
   "Publication masquée — inscriptions fermées": {"en":"Listing hidden — registration closed","nl":"Publicatie verborgen — inschrijving gesloten","de":"Eintrag verborgen – Anmeldung geschlossen"},
   "Non publié": {"en":"Not listed","nl":"Niet gepubliceerd","de":"Nicht veröffentlicht"},
+  "Publication expirée": {"en":"Listing expired","nl":"Publicatie verlopen","de":"Eintrag abgelaufen"},
 };
