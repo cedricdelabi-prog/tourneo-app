@@ -7,7 +7,7 @@ const serviceWorker={getRegistration:async()=>registration,register:async()=>reg
 Object.defineProperty(global,'navigator',{value:{serviceWorker},configurable:true});global.Notification={permission:'default',async requestPermission(){requests++;if(attentePermission)await attentePermission;Notification.permission=permission;return permission}};const listeners=new Map();global.Event=class Event{constructor(type){this.type=type}};global.window={PushManager:function(){},Notification,addEventListener(type,callback){listeners.set(type,callback)},removeEventListener(type){listeners.delete(type)},dispatchEvent(event){listeners.get(event.type)?.()}};
 const supabase={auth:{getUser:async()=>({data:{user:{id:'qa'}}})},rpc:async()=>{chargeConfig++;return {data:available?{push:true,cle:'public',email:false}:{},error:loadError?{code:'PGRST_TEST'}:null}},from(table){return{select(){return this},eq(){return this},limit:async()=>({data:autresAppareils?[{id:'autre-appareil'}]:[],error:null}),maybeSingle:async()=>({data:table==='tourneo_preferences'?{notifications_sportives:true,notifications_push:false,notifications_email:false}:null,error:null}),insert:async()=>{inserts++;return{}},delete(){deletes++;return{eq(){return this},then(ok){return Promise.resolve({error:null}).then(ok)}}},upsert:async(value)=>{if('notifications_push' in value)dernierPushPref=value.notifications_push;return{error:upsertFails?new Error('offline'):null}}}}};
 const m={exports:{}};const jsx=(type,props)=>({type,props});const source=ts.transpileModule(fs.readFileSync('components/AlertesExternes.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
-new Function('require','module','exports',source)(id=>id==='react'?react:id==='react/jsx-runtime'?{jsx,jsxs:jsx}:id==='@capacitor/core'?{Capacitor:{isNativePlatform:()=>native,getPlatform:()=>'android'}}:id==='@/lib/supabase'?{supabase}:id==='@/lib/push-client'?{clePush:()=>new ArrayBuffer(1)}:{tr:v=>v,useLangue:()=> 'fr'},m,m.exports);
+new Function('require','module','exports',source)(id=>id==='react'?react:id==='react/jsx-runtime'?{jsx,jsxs:jsx}:id==='@capacitor/core'?{Capacitor:{isNativePlatform:()=>native,getPlatform:()=>'android'}}:id==='@/lib/supabase'?{supabase}:id==='@/lib/push-client'?{clePush:()=>new ArrayBuffer(1)}:id==='@/lib/url-publique'?{get HOTE_PUBLIC_V2(){return process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED==='true'?'www.tourneo.org':'tourneo-v2-test.vercel.app'},get ORIGINE_PUBLIQUE_V2(){return 'https://'+this.HOTE_PUBLIC_V2}}:{tr:v=>v,useLangue:()=> 'fr'},m,m.exports);
 function text(n){if(Array.isArray(n))return n.map(text).join('');return n&&typeof n==='object'?text(n.props?.children):n==null?'':String(n)}
 function all(n){if(Array.isArray(n))return n.flatMap(all);return n&&typeof n==='object'?[n,...all(n.props?.children)]:[]}
 function render(){cursor=0;const tree=m.exports.default();const todo=effects;effects=[];todo.forEach(f=>f());return tree}
@@ -40,5 +40,19 @@ function reset(){hooks=[];cursor=0;effects=[];current=null;requests=inserts=dele
  assert.match(text(t),/autorisez les notifications/,'iOS settings path is given');
  assert.match(fs.readFileSync('app/manifest.ts','utf8'),/short_name:'Tourneo V2'/,'PWA icon has distinguishable V2 name');
  assert.match(fs.readFileSync('app/manifest.ts','utf8'),/id:'\/tourneo-v2'/,'PWA identity must be preserved to keep existing installations');
+ const precedent=process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED;
+ try{
+  process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED='true';
+  reset();navigator.userAgent='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)';window.matchMedia=()=>({matches:false});t=await loaded();
+  assert.match(text(t),/Tourneo · notifications iPhone/,'Production has no test branding');
+  assert.doesNotMatch(text(t),/tourneo-v2-test\\.vercel\\.app|Tourneo V2 \\(test\\)/,'Production never redirects users to the test installation');
+  assert.ok(all(t).some(n=>n.type==='a'&&n.props.href==='https://www.tourneo.org'),'Production opens the official public origin');
+  const manifestSource=fs.readFileSync('app/manifest.ts','utf8');const manifestModule={exports:{}};
+  new Function('require','module','exports',ts.transpileModule(manifestSource,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(()=>({}),manifestModule,manifestModule.exports);
+  assert.equal(manifestModule.exports.default().name,'Tourneo');
+  assert.equal(manifestModule.exports.default().id,'/tourneo-v2');
+  process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED='false';
+  assert.equal(manifestModule.exports.default().name,'Tourneo V2 Test');
+ }finally{if(precedent===undefined)delete process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED;else process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED=precedent;}
  console.log('Alertes UI : opt-in explicite, refus, double clic, rollback réseau, e-mail absent, APK incompatible et désactivation : OK');
 })().catch(e=>{console.error(e);process.exitCode=1});

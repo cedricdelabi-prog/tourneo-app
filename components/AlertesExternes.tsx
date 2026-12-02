@@ -6,6 +6,7 @@ import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/lib/supabase';
 import { clePush } from '@/lib/push-client';
 import { tr, useLangue } from '@/lib/langue';
+import { HOTE_PUBLIC_V2, ORIGINE_PUBLIQUE_V2 } from '@/lib/url-publique';
 
 type Config = { push?: boolean; cle?: string; email?: boolean };
 
@@ -212,10 +213,11 @@ export default function AlertesExternes() {
       <p>{tr(chargement?'Chargement des alertes en cours…':!pret?(detailCompatibilite||'État non vérifié'):actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
       <button type="button" aria-pressed={pret?actif:undefined} className="tourneo-explicit-action" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
       {iphone.detecte && <div className="tourneo-ios-push-guide">
-        <strong>{tr('Tourneo V2 (test) · notifications iPhone')}</strong>
+        <strong>{tr(process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED==='true'?'Tourneo · notifications iPhone':'Tourneo V2 (test) · notifications iPhone')}</strong>
         <p>{tr(iphone.installe
           ? 'Application installée détectée. Pour recevoir les alertes, touchez « Activer sur cet appareil » et acceptez la demande iOS.'
-          : 'Tourneo est ouvert comme un site web. Ouvrez tourneo-v2-test.vercel.app dans Safari, ajoutez-le à l’écran d’accueil, puis ouvrez cette nouvelle icône Tourneo V2.')}</p>
+          : 'Tourneo est ouvert comme un site web. Ouvrez le lien ci-dessous dans Safari, ajoutez le site à l’écran d’accueil, puis ouvrez l’icône Tourneo V2.')}</p>
+        {!iphone.installe&&<p><a href={ORIGINE_PUBLIQUE_V2}>{HOTE_PUBLIC_V2}</a></p>}
         <p>{tr('Autorisation iPhone : ')}<strong>{tr(iphone.autorisation === 'granted' ? 'accordée' : iphone.autorisation === 'denied' ? 'refusée' : iphone.autorisation === 'default' ? 'pas encore demandée' : 'non vérifiée')}</strong>.</p>
         {iphone.autorisation === 'denied' && <p>{tr('Dans les Réglages de l’iPhone → Notifications → Tourneo V2, autorisez les notifications. Revenez ensuite dans Tourneo V2.')}</p>}
         {pret && iphone.installe && !actif && iphone.autorisation === 'granted' && <p>{tr('Les notifications sont autorisées, mais cet iPhone n’est pas encore enregistré dans Tourneo V2. Touchez « Activer sur cet appareil ».')}</p>}
