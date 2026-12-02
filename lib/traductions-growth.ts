@@ -491,6 +491,78 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "No saved searches.",
     "Geen opgeslagen zoekopdrachten.",
     "Keine gespeicherten Suchen."
+  ],
+  [
+    "Équipes ou joueurs",
+    "Teams or players",
+    "Teams of spelers",
+    "Teams oder Spieler"
+  ],
+  [
+    "Championnat (tous contre tous)",
+    "Round robin",
+    "Iedereen tegen iedereen",
+    "Jeder gegen jeden"
+  ],
+  [
+    "Élimination directe",
+    "Single elimination",
+    "Rechtstreekse uitschakeling",
+    "K.-o.-System"
+  ],
+  [
+    "Poules (sans phase finale)",
+    "Groups (no knockout stage)",
+    "Poules (zonder eindronde)",
+    "Gruppen (ohne Finalrunde)"
+  ],
+  [
+    "Nombre de poules",
+    "Number of groups",
+    "Aantal poules",
+    "Anzahl der Gruppen"
+  ],
+  [
+    "Terrains disponibles",
+    "Available courts",
+    "Beschikbare velden",
+    "Verfügbare Spielfelder"
+  ],
+  [
+    "Durée d’un match (min)",
+    "Match duration (min)",
+    "Wedstrijdduur (min)",
+    "Spieldauer (Min.)"
+  ],
+  [
+    "Rotation entre les matchs (min)",
+    "Changeover between matches (min)",
+    "Wisseltijd tussen wedstrijden (min)",
+    "Wechselzeit zwischen Spielen (Min.)"
+  ],
+  [
+    "{0} matchs",
+    "{0} matches",
+    "{0} wedstrijden",
+    "{0} Spiele"
+  ],
+  [
+    "{0} créneaux estimés",
+    "{0} estimated time slots",
+    "{0} geschatte tijdsloten",
+    "{0} geschätzte Zeitfenster"
+  ],
+  [
+    "Estimation du temps de jeu :",
+    "Estimated playing time:",
+    "Geschatte speeltijd:",
+    "Geschätzte Spielzeit:"
+  ],
+  [
+    "Estimation indicative : les temps de repos, les contraintes réelles, les pauses et les phases finales des poules peuvent prolonger la durée. Pour l’élimination directe, les tours sont comptés successivement.",
+    "Indicative estimate: rest periods, actual constraints, breaks and knockout stages after groups may increase the duration. In single elimination, rounds are counted sequentially.",
+    "Indicatieve schatting: rusttijden, praktische beperkingen, pauzes en eindrondes kunnen de duur verlengen. Bij rechtstreekse uitschakeling worden rondes na elkaar geteld.",
+    "Richtwert: Erholungszeiten, praktische Einschränkungen, Pausen und Finalrunden nach der Gruppenphase können die Dauer verlängern. Im K.-o.-System werden die Runden nacheinander berechnet."
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
