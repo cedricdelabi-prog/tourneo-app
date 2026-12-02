@@ -1,0 +1,18 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {QRCodeCanvas} from "qrcode.react";
+import {tr,useLangue} from "@/lib/langue";
+import {chargerLogoCarte,construireCarteVirale,type CarteVirale} from "@/lib/carte-virale";
+import {ACCES_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
+type Props=Omit<CarteVirale,"android"|"format">&{story?:boolean};
+export default function CarteViraleTourneo({titre,nom,sousTitre,chiffres,lien,story=false}:Props){
+ useLangue();
+ const qr=useRef<HTMLDivElement>(null),generation=useRef(0);
+ const [format,setFormat]=useState<"carre"|"story">(story?"story":"carre"),[fichier,setFichier]=useState<File|null>(null),[apercu,setApercu]=useState(""),[message,setMessage]=useState(""),[charge,setCharge]=useState(false);
+ const cle=JSON.stringify([titre,nom,sousTitre,chiffres,lien,format]);
+ useEffect(()=>{generation.current++;setFichier(null);setApercu("");setCharge(false);setMessage("");return()=>{generation.current++;};},[cle]);
+ useEffect(()=>()=>{if(apercu)URL.revokeObjectURL(apercu);},[apercu]);
+ async function preparer(){const g=++generation.current;setCharge(true);setMessage("");setFichier(null);setApercu("");try{const code=qr.current?.querySelector("canvas");if(!code)throw new Error("QR");const logo=await chargerLogoCarte();if(g!==generation.current)return;const canvas=document.createElement("canvas");construireCarteVirale(canvas,{titre,nom,sousTitre,chiffres,lien,format,android:tr(ACCES_ANDROID_TOURNEO)},logo,code);const blob=await new Promise<Blob>((ok,non)=>canvas.toBlob(b=>b?ok(b):non(new Error("PNG")),"image/png"));if(g!==generation.current)return;const file=new File([blob],"tourneo-"+format+".png",{type:"image/png"});setFichier(file);setApercu(URL.createObjectURL(file));}catch{if(g===generation.current)setMessage(tr("Impossible de préparer le visuel. Réessayez."));}finally{if(g===generation.current)setCharge(false);}}
+ async function partager(){if(!fichier)return;try{if(navigator.canShare?.({files:[fichier]})&&navigator.share){await navigator.share({files:[fichier],title:"Tourneo",text:"Tourneo · www.tourneo.org"});}else setMessage(tr("Téléchargez le PNG pour le partager dans votre application préférée."));}catch(e){if(!(e instanceof Error&&e.name==="AbortError"))setMessage(tr("Partage indisponible. Téléchargez le PNG."));}}
+ return <details className="v2-card tourneo-growth-carte" style={{margin:"12px 0"}}><summary style={{cursor:"pointer",fontWeight:800}}>{tr(story?"Créer une story de résultats":"Créer une carte de performance")}</summary><p>{tr("Prévisualisez le visuel avant de le partager. Aucun envoi automatique.")}</p><label>{tr("Format")}<select value={format} onChange={e=>setFormat(e.target.value==="story"?"story":"carre")}><option value="carre">{tr("Carré · publication")}</option><option value="story">{tr("Vertical · story")}</option></select></label><div ref={qr} hidden><QRCodeCanvas value={lien} size={420} marginSize={4}/></div><div style={{display:"flex",gap:10,flexWrap:"wrap",margin:"12px 0"}}><button type="button" className="tourneo-explicit-action" disabled={charge} onClick={()=>void preparer()}>{tr(charge?"Préparation…":"Préparer mon visuel")}</button>{fichier&&apercu&&<><a className="tourneo-explicit-action tourneo-action-secondary" download={fichier.name} href={apercu}>{tr("Télécharger le PNG")}</a><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>void partager()}>{tr("Partager le visuel")}</button></>}</div>{apercu&&<img src={apercu} alt={titre+" · "+nom} style={{width:"100%",maxWidth:360,height:"auto",borderRadius:12}}/>}{message&&<p role="status">{message}</p>}</details>;
+}
