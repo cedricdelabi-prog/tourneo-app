@@ -36,8 +36,12 @@ assert.equal(prochainMatchAJouer(bilan.liste.filter(x=>x.statut==='valide')),nul
 assert.equal(JSON.stringify(matchs),initial,'dashboard does not change scores');
 const partiel=bilanCockpitTournoi(matchs,[1,2],options);
 assert.equal(partiel.prioritaire?.match.id,3,'unfinished score before new match');
-const aJouer=bilanCockpitTournoi([m(6),m(7)],[6],options);
-assert.equal(aJouer.prioritaire?.match.id,7);
+const aJouer=bilanCockpitTournoi([m(6,'0','0'),m(7)],[6],options);
+assert.equal(aJouer.prioritaire?.match.id,7,'Next unplayed match follows a truly validated result');
+const flagSansScore=bilanCockpitTournoi([m(6),m(7)],[6],options);
+assert.equal(flagSansScore.prioritaire?.match.id,6,'An inconsistent confirmation requires correction before a new match');
+assert.equal(flagSansScore.prioritaire?.statut,'saisieIncomplet');
+assert.equal(prochainMatchAJouer(flagSansScore.liste)?.match.id,7,'The separate next-match action still points to a genuinely unplayed fixture');
 assert.equal(bilanCockpitTournoi([m(1,'1','1')],[1],options).prioritaire,null,'no action needed after every match validated');
 assert.equal(bilanCockpitTournoi([],[],options).progression,0,'empty tournament never divides by zero');
 assert.equal(statutMatchCockpit({...m(8),manches:[{score1:'2',score2:''}]},new Set()),'saisieIncomplet','started multi-set score is incomplete');

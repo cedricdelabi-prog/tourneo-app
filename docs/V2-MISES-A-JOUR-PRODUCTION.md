@@ -52,3 +52,5 @@ Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_pub
 - Attendre la réussite des contrôles du SHA candidat avant toute mise à jour de la branche publique. Ne pas contourner les protections ni le quota de builds.
 
 - Premier prévol du 02/12 : deux erreurs TypeScript corrigées (libellé du statut `saisie` dans le suivi organisateur, découpage de l’URL compatible avec la cible TypeScript existante). Aucun déploiement public avant réussite des contrôles.
+
+- Second prévol : typage réussi. Le test historique du cockpit utilisait une validation sans score, désormais traitée comme anomalie. Le scénario valide contient maintenant un résultat 0–0 confirmé ; un second scénario vérifie explicitement la priorité de correction d'une confirmation incohérente. Les garde-fous applicatifs restent inchangés.
