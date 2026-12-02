@@ -7,6 +7,7 @@ import {supabase} from "@/lib/supabase";
 import PhotoPrivee from "@/components/PhotoPrivee";
 import TourneoBrand from "@/components/TourneoBrand";
 import CarteViraleTourneo from "@/components/CarteViraleTourneo";
+import BilanAnnuelGrowth from "@/components/BilanAnnuelGrowth";
 import {LIEN_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
 import {libelleSport} from "@/lib/libelles-sports";
 type P={id:string;display_name:string;player_code:string;avatar_url?:string|null;favorite_color?:string|null};
@@ -85,6 +86,7 @@ export default function JoueurPublic(){
     {resultats.length?resultats.map(r=><article key={r.id} className="tourneo-scanned-result"><div><strong>{r.tournament_name}</strong><small>{tr(libelleSport(r.sport))}{Number.isFinite(Date.parse(r.created_at))?" · "+new Date(r.created_at).toLocaleDateString(localeFormat()):""}</small></div><div><strong>#{r.placement}</strong><small>{trModele("{0} points",r.points)}</small></div></article>):<p>{tr("Aucun tournoi identifié pour le moment.")}</p>}
     </>}
    </section>
+   {proprietaire===profil.id&&courant.statut==="pret"&&!courant.erreurResultats&&courant.resultats.length>0&&<BilanAnnuelGrowth resultats={courant.resultats} nom={profil.display_name||tr("Joueur")} code={identifiant}/>}
    <p className="tourneo-scanned-note">{tr("Profil public en lecture seule. Aucune donnée de contact n’est affichée.")}</p>
   </>}
  <footer style={{display:"flex",gap:14,flexWrap:"wrap",padding:"16px 0"}}><Link href="/">Tourneo.org</Link><a href={LIEN_ANDROID_TOURNEO} target="_blank" rel="noopener noreferrer">{tr("Disponible sur Android")}</a></footer>
