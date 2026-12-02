@@ -1,0 +1,13 @@
+# Tourneo V2 — mises à jour incrémentales après publication
+Constat Vercel du 2 décembre 2026 : www.tourneo.org sert un déploiement READY de la branche tourneo-v2-dev, commit e52cfefa2e2c1b6458c2d42d268f25c21a8e5620 (dpl_DLL5Ty6r5pfp6nRUNRFQMe9RnQSg). La V2 est donc en production ; les anciennes procédures de bascule globale ne sont plus un chantier de développement.
+ 
+## Évolutions à livrer
+- La base de production existante dispose des tables d'inscriptions et des colonnes attendues par l'annuaire et le pointage. Lecture seule effectuée le 02/12 : les RPC d'annuaire et de pointage n'y existent pas encore.
+- `docs/sql/annuaire_v2_proposition.sql` : déjà installé sur la base de test, publication volontaire uniquement. À valider puis installer en production par une migration additive séparée.
+- `docs/sql/pointage_qr_v2_additif.sql` : variante de production réservée au propriétaire. Ne remplace pas la RPC plus étendue déjà présente en test. Test PGlite dédié ajouté, résultat CI à constater. Aucun bénévole n'est habilité automatiquement.
+- Avant installation, vérifier cible et sauvegarde actuelle, absence de conflit de nom, permissions, absence de publication ou pointage automatique. Après installation, vérifier les droits et un scénario fictif autorisé, puis publier le build V2 avec ses variables de production.
+- Ne pas réimporter les comptes et tournois existants. Ne pas supprimer la protection de connexion à la base. Le projet de test est indépendant.
+- Les builds de prévisualisation du projet officiel échouent actuellement parce que la protection de connexion refuse leur environnement. Ce n'est pas une erreur TypeScript : le projet V2 Test compile correctement. Ne pas contourner en autorisant la base réelle dans les previews. Une livraison officielle doit être construite avec l'environnement Production, idéalement sans assigner le domaine avant contrôle et promotion.
+- Les essais sur téléphones physiques, les notifications réellement reçues, le pointage par caméra et la synchronisation entre appareils restent à confirmer.
+
+Aucune modification de base de production ni promotion réalisée dans cette étape.
