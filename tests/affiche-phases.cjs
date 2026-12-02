@@ -16,5 +16,8 @@ assert.ok(pageSource.includes("tr('Créez. Jouez. Gagnez.')"),'Tourneo slogan re
 assert.ok(pageSource.includes('value={lien}'),'QR points to verified public tournament link');
 assert.ok(pageSource.includes("p.matchs.length<=4?' is-sparse'"),'Small phases use legible sparse print layout');
 assert.ok(styles.includes('.tourneo-phase-sheet.is-sparse .tourneo-phase-matches'),'Sparse layout provided');
-assert.ok(pageSource.includes('src="/tourneo-officiel.png"'),'Official Tourneo logo is present');
+const {LOGO_OFFICIEL_TOURNEO}=load('lib/marque-tourneo.ts');
+assert.equal(LOGO_OFFICIEL_TOURNEO,'/tourneo-officiel.png');
+assert.ok(fs.existsSync('public'+LOGO_OFFICIEL_TOURNEO),'Official logo asset exists');
+assert.equal((pageSource.match(/src=\{LOGO_OFFICIEL_TOURNEO\}/g)||[]).length,2,'Official logo appears in header and footer');
 console.log('Affiches par phase : pagination sans perte, journée, poules/finales séparées, quarts/demies/finale, suisse et branches : OK');
