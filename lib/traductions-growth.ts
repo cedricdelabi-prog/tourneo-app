@@ -779,6 +779,102 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "Copy HTML code",
     "HTML-code kopiëren",
     "HTML-Code kopieren"
+  ],
+  [
+    "Mes alertes Explore",
+    "My Explore alerts",
+    "Mijn Explore-meldingen",
+    "Meine Explore-Hinweise"
+  ],
+  [
+    "{0} nouveaux résultats",
+    "{0} new results",
+    "{0} nieuwe resultaten",
+    "{0} neue Ergebnisse"
+  ],
+  [
+    "Vérification à l’ouverture de cette page ou sur demande. Aucun push ni e-mail. Suivis enregistrés uniquement sur cet appareil.",
+    "Checked when opening this page or on request. No push or email. Watches are saved on this device only.",
+    "Controle bij het openen van deze pagina of op verzoek. Geen push of e-mail. Gevolgde zoekopdrachten blijven op dit apparaat.",
+    "Prüfung beim Öffnen dieser Seite oder auf Anfrage. Keine Push-Nachrichten oder E-Mails. Suchabos bleiben auf diesem Gerät."
+  ],
+  [
+    "Jusqu’à cinq recherches, limitées aux 250 premiers résultats de l’annuaire par recherche.",
+    "Up to five searches, limited to the first 250 directory results per search.",
+    "Maximaal vijf zoekopdrachten, beperkt tot de eerste 250 resultaten per zoekopdracht.",
+    "Bis zu fünf Suchen, jeweils auf die ersten 250 Verzeichnisergebnisse begrenzt."
+  ],
+  [
+    "Suivre cette recherche",
+    "Watch this search",
+    "Deze zoekopdracht volgen",
+    "Diese Suche verfolgen"
+  ],
+  [
+    "Vérifier les nouveautés",
+    "Check for new tournaments",
+    "Controleren op nieuwe toernooien",
+    "Nach neuen Turnieren suchen"
+  ],
+  [
+    "Marquer comme vus",
+    "Mark as seen",
+    "Markeren als gezien",
+    "Als gesehen markieren"
+  ],
+  [
+    "Arrêter le suivi",
+    "Stop watching",
+    "Niet meer volgen",
+    "Suche nicht mehr verfolgen"
+  ],
+  [
+    "Certaines recherches n’ont pas pu être vérifiées.",
+    "Some searches could not be checked.",
+    "Sommige zoekopdrachten konden niet worden gecontroleerd.",
+    "Einige Suchen konnten nicht geprüft werden."
+  ],
+  [
+    "Aucun nouveau tournoi dans vos recherches.",
+    "No new tournaments in your searches.",
+    "Geen nieuwe toernooien in je zoekopdrachten.",
+    "Keine neuen Turniere in Ihren Suchen."
+  ],
+  [
+    "Vérification indisponible.",
+    "Checking unavailable.",
+    "Controle niet beschikbaar.",
+    "Prüfung nicht verfügbar."
+  ],
+  [
+    "Stockage local indisponible.",
+    "Local storage unavailable.",
+    "Lokale opslag niet beschikbaar.",
+    "Lokaler Speicher nicht verfügbar."
+  ],
+  [
+    "Cette recherche est déjà suivie.",
+    "You are already watching this search.",
+    "Je volgt deze zoekopdracht al.",
+    "Sie verfolgen diese Suche bereits."
+  ],
+  [
+    "Limite de cinq recherches suivies atteinte.",
+    "Limit of five watched searches reached.",
+    "Limiet van vijf gevolgde zoekopdrachten bereikt.",
+    "Limit von fünf verfolgten Suchen erreicht."
+  ],
+  [
+    "Recherche suivie. Les prochains tournois apparaîtront ici.",
+    "Search watched. New tournaments will appear here.",
+    "Zoekopdracht gevolgd. Nieuwe toernooien verschijnen hier.",
+    "Suche wird verfolgt. Neue Turniere erscheinen hier."
+  ],
+  [
+    "Impossible d’enregistrer le suivi.",
+    "Unable to save the watch.",
+    "Volgen kan niet worden opgeslagen.",
+    "Suchabo konnte nicht gespeichert werden."
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
