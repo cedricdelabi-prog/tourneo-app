@@ -16,6 +16,7 @@ export default function robots(): MetadataRoute.Robots {
         '/dashboard',
         '/login',
         '/profil',
+        '/parrainage',
         '/reset-password',
         '/tournoi/',
         '/inscriptions/',
