@@ -22,3 +22,7 @@ const page=fs.readFileSync('app/decouvrir/page.tsx','utf8');assert.match(page,/M
 const publication=fs.readFileSync('components/PublicationAnnuaire.tsx','utf8');assert.match(publication,/!disponible\|\|lecture!=='ok'/,'Unverified publication cannot be retried blindly');assert.match(publication,/setDisponible\(false\);setLecture\('erreur'\)/,'Unconfirmed update locks publishing until refresh');
 
 assert.match(publication,/expiree\?'Publication expirée'/,'Expired listing is not marked active');
+
+assert.match(fs.readFileSync('components/DecouvrirTourneo.tsx','utf8'),/href="\/decouvrir"/,'Directory is reachable without an account from the home page');
+assert.match(fs.readFileSync('app/login/page.tsx','utf8'),/href="\/decouvrir"/,'Directory is reachable from sign-in');
+assert.match(publication,/expiree=!!datePubliee/,'Publication status reflects the saved date, not draft input');

@@ -114,7 +114,7 @@ export default function DecouvrirTourneo() {
             <p className={styles.description}>{tr(courant.texte)}</p>
             <ul className={styles.atouts}>{courant.atouts.map(t => <li key={t}><span aria-hidden="true">✓</span>{tr(t)}</li>)}</ul>
             <div className={styles.actions}><Link href="/login?mode=inscription" onClick={terminer} className={styles.principal}>{tr(ecran === 3 ? "C’est parti !" : "Créer mon tournoi")} <span aria-hidden="true"><FlechePartage/></span></Link>
-              {ecran === 0 && <button type="button" onClick={() => choisir(1)} className={styles.secondaire}>{tr("Découvrir Tourneo")} <span aria-hidden="true">→</span></button>}</div>
+              {ecran === 0 && <button type="button" onClick={() => choisir(1)} className={styles.secondaire}>{tr("Découvrir Tourneo")} <span aria-hidden="true">→</span></button>}<Link href="/decouvrir" className={styles.secondaire} onClick={terminer}>{tr("Découvrir les tournois")} <span aria-hidden="true">→</span></Link></div>
             <CompteurCommunaute/>
           </div>
           <div className={styles.visuel}><Apercu ecran={ecran}/><p>{tr(courant.legende)}</p></div>

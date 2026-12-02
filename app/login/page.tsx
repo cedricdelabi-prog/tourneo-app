@@ -177,7 +177,7 @@ export default function LoginPage() {
         <div style={s.brandCenter}>
           <TourneoBrand />
         </div>
-        <p style={{ textAlign: 'center', margin: '0 0 20px', fontSize: 13 }}><Link href="/" style={{ color: '#72E7FF' }}>{tr("Découvrir Tourneo avant de me connecter")} →</Link></p>
+        <p style={{ textAlign: 'center', margin: '0 0 20px', fontSize: 13 }}><Link href="/" style={{ color: '#72E7FF' }}>{tr("Découvrir Tourneo avant de me connecter")} →</Link><br/><Link href="/decouvrir" style={{ color: '#72E7FF', display:'inline-block',padding:'8px 0' }}>{tr("Découvrir les tournois")} →</Link></p>
 
         <div style={s.switcher}>
           <button style={{
