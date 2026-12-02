@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),ts=require("typescript");
-function load(path){const m={exports:{}};new Function("module","exports",ts.transpileModule(fs.readFileSync(path,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports);return m.exports;}
+function load(path){const m={exports:{}};new Function("module","exports","require",ts.transpileModule(fs.readFileSync(path,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports,(id)=>{if(id==="@/lib/marque-tourneo")return load("lib/marque-tourneo.ts");throw new Error("Import non prévu : "+id);});return m.exports;}
 const {sourcesDecouverte,sourceDecouverte}=load("lib/source-decouverte.ts");
 assert.equal(new Set(sourcesDecouverte.map(([s])=>s)).size,sourcesDecouverte.length);
 for(const [s] of sourcesDecouverte)assert.equal(sourceDecouverte(s),s);
@@ -36,10 +36,17 @@ assert.deepEqual(ex.lireRecherchesExplore(JSON.stringify([{lieu:" Lille ",sport:
 assert.equal(ex.lireRecherchesExplore("{invalide",sport).length,0);
 assert.equal(ex.lireRecherchesExplore(JSON.stringify(Array.from({length:15},(_,i)=>({lieu:String(i),sport:""}))),sport).length,10);
 assert.equal(ex.lienRechercheExplore({lieu:"",sport:""}),"/decouvrir?lieu=&sport=");
-const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,98);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
+const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,130);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
 console.log("Growth : calculateur, recherches favorites, traductions");
 
 const {construireCalendrierTournoi}=load("lib/explore-calendrier.ts");
 const evt={id:"12345678-1234-1234-1234-123456789abc",nom:"Coupe, été; 2027\nBEGIN:VEVENT",sport:"basket",ville:"Lille",code_postal:"59000",date_tournoi:"2027-12-31"};
 const ics=construireCalendrierTournoi(evt,new Date("2026-12-02T12:30:00Z"));assert.ok(ics.includes("DTSTART;VALUE=DATE:20271231\r\nDTEND;VALUE=DATE:20280101"));assert.equal(ics.split("\r\n").filter(l=>l==="BEGIN:VEVENT").length,1);assert.ok(ics.includes("DTSTAMP:20261202T123000Z"));assert.equal(construireCalendrierTournoi({...evt,date_tournoi:"2027-02-29"}),null);
 console.log("Explore : dates, passage d’année et échappement calendrier");
+
+const fav=load("lib/clubs-favoris.ts"),clubId="abcdef12-1234-1234-1234-123456789abc";
+assert.deepEqual(fav.lireClubsFavoris(JSON.stringify([clubId,clubId.toUpperCase(),"bad",null])),[clubId]);assert.deepEqual(fav.lireClubsFavoris("{invalide"),[]);assert.deepEqual(fav.basculerClubFavori([],clubId),[clubId]);assert.deepEqual(fav.basculerClubFavori([clubId],clubId),[]);assert.deepEqual(fav.basculerClubFavori([],"bad"),[]);
+const ids=Array.from({length:60},(_,i)=>"abcdef12-1234-1234-1234-"+i.toString(16).padStart(12,"0"));assert.equal(fav.lireClubsFavoris(JSON.stringify(ids)).length,50);assert.equal(fav.basculerClubFavori(ids.slice(0,50),ids[50]).length,50);
+const bilan=load("lib/bilan-annuel-growth.ts");const lignes=[{id:"1",sport:"basket",placement:1,points:3,created_at:"2026-01-01T00:00:00Z"},{id:"2",sport:"padel",placement:2,points:2,created_at:"2026-05-01T00:00:00Z"},{id:"3",sport:"tennis",placement:3,points:1,created_at:"2026-12-31T23:59:59Z"},{id:"4",sport:"basket",placement:1,points:10,created_at:"2025-01-01T00:00:00Z"},{id:"5",sport:"tennis",placement:1,points:10,created_at:"invalid"}];assert.deepEqual(bilan.anneesBilan(lignes),[2026,2025]);assert.deepEqual(bilan.bilanAnnuel(lignes,2026),{resultats:3,victoires:1,podiums:3,points:6,sports:3,recompenses:["premier","vainqueur","podiums","multisport"]});assert.equal(bilan.bilanAnnuel(lignes,2024).recompenses.length,0);
+const widget=load("lib/widget-growth.ts");assert.equal(widget.lienWidgetTourneo("resultats",clubId),"https://www.tourneo.org/partage/"+clubId);assert.equal(widget.lienWidgetTourneo("inscriptions",clubId),"https://www.tourneo.org/inscriptions/"+clubId);assert.equal(widget.lienWidgetTourneo("club","https://evil.invalid"),null);const html=widget.construireWidgetTourneo("club",clubId,'<script>alert("x")</script>');assert.ok(html.includes("&lt;script&gt;"));assert.ok(!html.includes("<script>"));assert.ok(html.includes('rel="noopener noreferrer"'));assert.ok(html.includes("/tourneo-officiel.png"));
+console.log("Growth : favoris, bilan annuel, récompenses et intégration HTML");
