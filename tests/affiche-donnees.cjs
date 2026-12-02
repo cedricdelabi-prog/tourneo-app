@@ -111,3 +111,6 @@ assert.ok(inscriptionUI.includes('URL.revokeObjectURL(url)'));
 
 const casAffiche=supportsAnimation(joueurs,[{...m(11,1,'a','b','',''),manches:[{score1:'1',score2:''}]},{...m(12,1,'c','d','',''),joueurs1Ids:[],joueurs2Ids:[]}],[]);
 assert.deepEqual(casAffiche.filter(s=>s.type==='rencontre').map(s=>s.id),['match:12'],'Partial set match is not announced, empty legacy player arrays fall back to teams');
+
+assert.equal(destinationCommunication('/tournoi/abc/affiche?message=a%3Fb#pack-communication','abc').parametres.get('message'),'a?b');
+assert.equal(destinationCommunication('/tournoi/abc/affiche','abc').parametres.get('retour'),'affiches');

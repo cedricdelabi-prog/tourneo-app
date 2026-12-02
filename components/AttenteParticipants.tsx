@@ -5,7 +5,7 @@ import type { Equipe, Match } from '@/types';
 import type { OptionsV2 } from '@/lib/options-v2';
 import { passagesParticipants } from '@/lib/suivi-matchs';
 import { heureCreneau } from '@/lib/planning';
-const ETATS = { attente: 'En attente', prochain: 'Prochain passage prévu', validation: 'Résultat à valider', sans_passage: 'Sans rencontre à venir' };
+const ETATS = { attente: 'En attente', prochain: 'Prochain passage prévu', validation: 'Résultat à valider', saisie: 'Score incomplet ou à corriger', sans_passage: 'Sans rencontre à venir' };
 export default function AttenteParticipants({ equipes, matchs, options, valides }: {
     equipes: Equipe[];
     matchs: Match[];

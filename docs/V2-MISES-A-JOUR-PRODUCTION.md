@@ -50,3 +50,5 @@ Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_pub
 ## Prévol final
 - La branche `stabilisation-v2-*` exécute les contrôles GitHub sans déploiement Vercel automatique. `tourneo-v2-dev` conserve son comportement actuel.
 - Attendre la réussite des contrôles du SHA candidat avant toute mise à jour de la branche publique. Ne pas contourner les protections ni le quota de builds.
+
+- Premier prévol du 02/12 : deux erreurs TypeScript corrigées (libellé du statut `saisie` dans le suivi organisateur, découpage de l’URL compatible avec la cible TypeScript existante). Aucun déploiement public avant réussite des contrôles.

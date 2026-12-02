@@ -21,7 +21,9 @@ export function destinationCommunication(href:string,id:string):{destination:Des
  if(!href.startsWith(base))return null;
  const [chemin,hash,...autres]=href.slice(base.length).split('#');
  if(autres.length||(hash!==undefined&&hash!=='pack-communication'))return null;
- const [destination,recherche='']=chemin.split(/\?(.*)/s);
+ const separateur=chemin.indexOf('?');
+ const destination=separateur<0?chemin:chemin.slice(0,separateur);
+ const recherche=separateur<0?'':chemin.slice(separateur+1);
  if(!['affiche','inscriptions','pronostics/affiche','tv','affiches/resultats'].includes(destination))return null;
  if(destination!=='affiche'&&(recherche||hash))return null;
  const parametres=new URLSearchParams(recherche);
