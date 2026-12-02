@@ -893,6 +893,282 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "Favourite searches, favourite clubs and Explore watches are stored only on your device when you enable them. Watches compare the IDs of public results already seen when the page is opened or on request. You can remove them at any time. No email or push notification is sent for these watches.",
     "Favoriete zoekopdrachten, favoriete clubs en Explore-volglijsten worden alleen op je apparaat opgeslagen wanneer je ze inschakelt. De volglijsten vergelijken de identificatoren van eerder bekeken openbare resultaten bij het openen van de pagina of op verzoek. Je kunt ze altijd verwijderen. Voor deze volglijsten worden geen e-mails of pushmeldingen verstuurd.",
     "Favorisierte Suchen, Vereine und Explore-Suchabos werden bei Aktivierung nur auf Ihrem Gerät gespeichert. Die Suchabos vergleichen beim Öffnen der Seite oder auf Anfrage die Kennungen bereits gesehener öffentlicher Ergebnisse. Sie können jederzeit gelöscht werden. Für diese Suchabos werden keine E-Mails oder Push-Nachrichten versendet."
+  ],
+  [
+    "Retrouver mes favoris sur un autre appareil",
+    "Retrieve my favourites on another device",
+    "Mijn favorieten op een ander apparaat terugvinden",
+    "Meine Favoriten auf einem anderen Gerät abrufen"
+  ],
+  [
+    "Sauvegarder cet appareil",
+    "Back up this device",
+    "Dit apparaat back-uppen",
+    "Dieses Gerät sichern"
+  ],
+  [
+    "Restaurer sur cet appareil",
+    "Restore on this device",
+    "Herstellen op dit apparaat",
+    "Auf diesem Gerät wiederherstellen"
+  ],
+  [
+    "Supprimer la sauvegarde",
+    "Delete backup",
+    "Back-up verwijderen",
+    "Sicherung löschen"
+  ],
+  [
+    "Une sauvegarde est disponible.",
+    "A backup is available.",
+    "Er is een back-up beschikbaar.",
+    "Eine Sicherung ist verfügbar."
+  ],
+  [
+    "Aucune sauvegarde disponible.",
+    "No backup available.",
+    "Geen back-up beschikbaar.",
+    "Keine Sicherung verfügbar."
+  ],
+  [
+    "Sauvegarde momentanément indisponible.",
+    "Backup temporarily unavailable.",
+    "Back-up tijdelijk niet beschikbaar.",
+    "Sicherung vorübergehend nicht verfügbar."
+  ],
+  [
+    "Favoris sauvegardés dans votre compte.",
+    "Favourites backed up to your account.",
+    "Favorieten opgeslagen in je account.",
+    "Favoriten im Konto gesichert."
+  ],
+  [
+    "Sauvegarde supprimée.",
+    "Backup deleted.",
+    "Back-up verwijderd.",
+    "Sicherung gelöscht."
+  ],
+  [
+    "Sauvegarde volontaire des clubs et recherches favoris dans votre compte. Le transfert est manuel et ne comprend pas les suivis locaux.",
+    "Optional account backup of favourite clubs and searches. Transfer is manual and does not include local watches.",
+    "Vrijwillige back-up van favoriete clubs en zoekopdrachten in je account. Overdracht is handmatig en omvat geen lokale volglijsten.",
+    "Freiwillige Kontosicherung der Lieblingsvereine und Suchen. Die Übertragung erfolgt manuell und umfasst keine lokalen Suchabos."
+  ],
+  [
+    "Alertes de nouveaux tournois sur mon compte",
+    "New tournament alerts on my account",
+    "Meldingen van nieuwe toernooien in mijn account",
+    "Hinweise zu neuen Turnieren in meinem Konto"
+  ],
+  [
+    "Activer une alerte pour cette recherche",
+    "Enable an alert for this search",
+    "Een melding voor deze zoekopdracht inschakelen",
+    "Einen Hinweis für diese Suche aktivieren"
+  ],
+  [
+    "Alertes du compte indisponibles.",
+    "Account alerts unavailable.",
+    "Accountmeldingen niet beschikbaar.",
+    "Kontohinweise nicht verfügbar."
+  ],
+  [
+    "Activez volontairement une alerte par recherche. Les nouveaux tournois publiés peuvent déclencher une notification Tourneo et, selon vos réglages sportifs, un push ou un e-mail. Aucun envoi promotionnel.",
+    "Opt in to alerts for individual searches. New published tournaments can trigger a Tourneo notification and, depending on your sports settings, a push or email. No promotional messages.",
+    "Schakel vrijwillig een melding per zoekopdracht in. Nieuwe gepubliceerde toernooien kunnen een Tourneo-melding activeren en, afhankelijk van je sportinstellingen, een pushmelding of e-mail. Geen reclameberichten.",
+    "Aktivieren Sie freiwillig Hinweise pro Suche. Neu veröffentlichte Turniere können eine Tourneo-Nachricht und je nach Sporteinstellungen eine Push-Nachricht oder E-Mail auslösen. Keine Werbung."
+  ],
+  [
+    "Mes tournois sur la fiche club",
+    "My tournaments on the club profile",
+    "Mijn toernooien op het clubprofiel",
+    "Meine Turniere im Vereinsprofil"
+  ],
+  [
+    "Tournoi à associer",
+    "Tournament to link",
+    "Te koppelen toernooi",
+    "Zu verknüpfendes Turnier"
+  ],
+  [
+    "Associer le tournoi",
+    "Link tournament",
+    "Toernooi koppelen",
+    "Turnier verknüpfen"
+  ],
+  [
+    "Retirer l’association",
+    "Remove the link",
+    "Koppeling verwijderen",
+    "Verknüpfung entfernen"
+  ],
+  [
+    "Tournoi associé au club.",
+    "Tournament linked to club.",
+    "Toernooi gekoppeld aan de club.",
+    "Turnier mit Verein verknüpft."
+  ],
+  [
+    "Association retirée.",
+    "Link removed.",
+    "Koppeling verwijderd.",
+    "Verknüpfung entfernt."
+  ],
+  [
+    "Créer ma fiche club",
+    "Create my club profile",
+    "Mijn clubprofiel maken",
+    "Mein Vereinsprofil erstellen"
+  ],
+  [
+    "Publier ma fiche club",
+    "Publish my club profile",
+    "Mijn clubprofiel publiceren",
+    "Mein Vereinsprofil veröffentlichen"
+  ],
+  [
+    "Prochains tournois de ce club",
+    "Upcoming tournaments from this club",
+    "Komende toernooien van deze club",
+    "Kommende Turniere dieses Vereins"
+  ],
+  [
+    "Aucun tournoi publié par ce club pour le moment.",
+    "No tournaments published by this club yet.",
+    "Deze club heeft nog geen toernooien gepubliceerd.",
+    "Dieser Verein hat noch keine Turniere veröffentlicht."
+  ],
+  [
+    "Tournois du club momentanément indisponibles.",
+    "Club tournaments temporarily unavailable.",
+    "Clubtoernooien tijdelijk niet beschikbaar.",
+    "Vereinsturniere vorübergehend nicht verfügbar."
+  ],
+  [
+    "Association club momentanément indisponible.",
+    "Club linking temporarily unavailable.",
+    "Clubkoppeling tijdelijk niet beschikbaar.",
+    "Vereinsverknüpfung vorübergehend nicht verfügbar."
+  ],
+  [
+    "Associez uniquement vos tournois publiés dans Explore. Un tournoi fermé, privé ou dépublié reste invisible sur la fiche publique.",
+    "Link only tournaments you have published in Explore. Closed, private or unpublished tournaments remain hidden from the public profile.",
+    "Koppel alleen je in Explore gepubliceerde toernooien. Gesloten, privé- of ingetrokken toernooien blijven verborgen op het openbare profiel.",
+    "Verknüpfen Sie nur Ihre in Explore veröffentlichten Turniere. Geschlossene, private oder zurückgezogene Turniere bleiben im öffentlichen Profil verborgen."
+  ],
+  [
+    "Parrainage",
+    "Referral",
+    "Doorverwijzing",
+    "Empfehlungsprogramm"
+  ],
+  [
+    "Inviter un ami sur Tourneo",
+    "Invite a friend to Tourneo",
+    "Nodig een vriend uit voor Tourneo",
+    "Einen Freund zu Tourneo einladen"
+  ],
+  [
+    "Inscriptions parrainées",
+    "Referred sign-ups",
+    "Doorverwezen inschrijvingen",
+    "Geworbene Registrierungen"
+  ],
+  [
+    "Organisateurs parrainés",
+    "Referred organisers",
+    "Doorverwezen organisatoren",
+    "Geworbene Veranstalter"
+  ],
+  [
+    "Créer mon lien de parrainage",
+    "Create my referral link",
+    "Mijn uitnodigingslink maken",
+    "Meinen Empfehlungslink erstellen"
+  ],
+  [
+    "Mon lien de parrainage",
+    "My referral link",
+    "Mijn uitnodigingslink",
+    "Mein Empfehlungslink"
+  ],
+  [
+    "J’ai été invité",
+    "I was invited",
+    "Ik ben uitgenodigd",
+    "Ich wurde eingeladen"
+  ],
+  [
+    "Code de parrainage",
+    "Referral code",
+    "Uitnodigingscode",
+    "Empfehlungscode"
+  ],
+  [
+    "Accepter cette invitation",
+    "Accept this invitation",
+    "Deze uitnodiging accepteren",
+    "Diese Einladung annehmen"
+  ],
+  [
+    "Retirer mon parrainage",
+    "Remove my referral",
+    "Mijn doorverwijzing intrekken",
+    "Meine Zuordnung zurückziehen"
+  ],
+  [
+    "Votre lien est prêt.",
+    "Your link is ready.",
+    "Je link is klaar.",
+    "Ihr Link ist bereit."
+  ],
+  [
+    "Parrainage enregistré.",
+    "Referral saved.",
+    "Doorverwijzing opgeslagen.",
+    "Empfehlung gespeichert."
+  ],
+  [
+    "Parrainage retiré.",
+    "Referral removed.",
+    "Doorverwijzing ingetrokken.",
+    "Empfehlung zurückgezogen."
+  ],
+  [
+    "Parrainage momentanément indisponible.",
+    "Referral temporarily unavailable.",
+    "Doorverwijzing tijdelijk niet beschikbaar.",
+    "Empfehlungsprogramm vorübergehend nicht verfügbar."
+  ],
+  [
+    "L’attribution est facultative et peut être retirée à tout moment.",
+    "Attribution is optional and can be withdrawn at any time.",
+    "Toewijzing is optioneel en kan altijd worden ingetrokken.",
+    "Die Zuordnung ist freiwillig und kann jederzeit zurückgezogen werden."
+  ],
+  [
+    "Créer mon premier tournoi",
+    "Create my first tournament",
+    "Mijn eerste toernooi maken",
+    "Mein erstes Turnier erstellen"
+  ],
+  [
+    "Choisissez le sport et le format du tournoi.",
+    "Choose the sport and tournament format.",
+    "Kies de sport en het toernooiformat.",
+    "Wählen Sie die Sportart und das Turnierformat."
+  ],
+  [
+    "Ajoutez vos participants, puis générez les rencontres.",
+    "Add your participants, then generate matches.",
+    "Voeg deelnemers toe en genereer wedstrijden.",
+    "Fügen Sie Teilnehmer hinzu und erstellen Sie die Spiele."
+  ],
+  [
+    "Partagez les inscriptions ou les résultats avec le QR code.",
+    "Share registration or results using the QR code.",
+    "Deel inschrijvingen of resultaten via de QR-code.",
+    "Teilen Sie Anmeldungen oder Ergebnisse über den QR-Code."
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
