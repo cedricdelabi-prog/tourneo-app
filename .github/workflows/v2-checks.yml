@@ -192,6 +192,11 @@ on:
       - 'components/AccessibiliteUniverselle.tsx'
       - 'public/sw-v2.js'
       - 'tests/**'
+      - 'app/decouvrir/**'
+      - 'components/PublicationAnnuaire.tsx'
+      - 'lib/conseiller-tournoi.ts'
+      - 'components/ConseillerTournoi.tsx'
+      - 'docs/sql/annuaire_v2_proposition.sql'
       - 'package*.json'
       - '.github/workflows/v2-checks.yml'
   workflow_dispatch:
@@ -282,6 +287,8 @@ jobs:
         run: npm run test:imprevus
       - name: Vérifier le cockpit organisateur
         run: npm run test:cockpit
+      - name: Tester les préréglages, le planning et l’annuaire sur données fictives
+        run: node tests/experience.cjs && node tests/annuaire-v2.cjs
       - name: Tester le prévol de migration V1 → V2 sans données réelles
         run: npm run test:bascule
       - name: Tester la fin de migration V1 vers V2 (phases 18 a 20 fictives)

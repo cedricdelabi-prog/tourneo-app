@@ -10,3 +10,12 @@ assert.throws(()=>preparerImprevu(matchs,[],options,5,[1,2,3]));assert.throws(()
 const nouveau={id:99999,journee:20,equipe1Id:'j0',equipe2Id:'j7',score1:'',score2:''};const suite=planifierMatchs([...matchs,nouveau],r.options);assert.ok(suite.find(c=>c.matchId===nouveau.id).debut>=r.finApres,'later rounds inherit adapted planning');
 assert.deepEqual(nettoyerFavoris(['j0','j0','inconnu','j1'],equipes),['j0','j1']);const famille=programmeFamille(['j0','j7'],matchs,r.options,[matchs[0].id]);assert.equal(new Set(famille.map(p=>p.match.id)).size,famille.length,'same family match appears once');assert.ok(famille.every(p=>p.match.id!==matchs[0].id));
 assert.ok(verifierPreparation([...equipes,{...equipes[0],id:'other'}],[],options).some(a=>a.niveau==='attention'));assert.ok(verifierPreparation([...equipes,equipes[0]],[],options).some(a=>a.niveau==='bloquant'));assert.ok(verifierPreparation(equipes,matchs,{...options,budgetMinutes:5}).some(a=>a.niveau==='attention'));console.log('Expérience : propositions 2–128 joueurs, tournoi complet estimé, imprévus sans perte de scores, repos/terrains, tours futurs, famille et prévol : OK');
+
+const {appliquerPresetConseiller}=load('lib/conseiller-tournoi.ts');const basePreset={participants:16,terrains:4,minutes:120,duree:12,repos:3,objectif:'convivial'};
+assert.deepEqual(appliquerPresetConseiller(basePreset,'entreprise'),{...basePreset,minutes:90});
+assert.equal(appliquerPresetConseiller(basePreset,'competition').objectif,'competition');
+assert.equal(basePreset.minutes,120);
+const grands=genererMatchs(Array.from({length:128},(_,i)=>({id:'grand-'+i,nom:'P'+i,emoji:'',couleur:''})));
+const planningGrand=planifierMatchs(grands,{terrains:32,duree:10,repos:2});
+assert.equal(planningGrand.length,8128);assert.equal(new Set(planningGrand.map(c=>c.matchId)).size,8128);
+assert.ok(planningGrand.every((c,i)=>!i||c.journee>=planningGrand[i-1].journee));

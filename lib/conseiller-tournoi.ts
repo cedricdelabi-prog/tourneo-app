@@ -19,7 +19,7 @@ export function conseillerTournoi(b:BesoinTournoi):PropositionTournoi[]{
  let ids=equipes.map(e=>e.id),tour=1;const elimination:Match[]=[];while(ids.length>1){const suivants:string[]=[];for(let i=0;i<ids.length;i+=2){suivants.push(ids[i]);if(ids[i+1])elimination.push({id:elimination.length+1,journee:tour,equipe1Id:ids[i],equipe2Id:ids[i+1],score1:'',score2:''});}ids=suivants;tour++;}
  const p=mesurer('elimination','Une coupe avec finale',equipes,elimination,b,tour-1);p.minimum=1;p.maximum=Math.ceil(Math.log2(b.participants));if((b.participants&(b.participants-1))===0)propositions.push(p);
  if(b.participants>=4&&b.objectif==='convivial'){let rotation:PropositionTournoi|undefined;for(let rondes=1;rondes<=32;rondes++){const r=mesurer('rotation','Jouer en double et changer de partenaire',equipes,genererPartenairesTournants(equipes,rondes),b,rondes);if(!rotation||r.dansLeTemps)rotation=r;if(!r.dansLeTemps)break;}if(rotation)propositions.push(rotation);}
- return propositions.sort((a,z)=>Number(z.dansLeTemps)-Number(a.dansLeTemps)||(b.objectif==='convivial'?z.minimum-a.minimum:(a.format==='elimination'?-1:z.format==='elimination'?1:0))||a.minutes-z.minutes);
+ return propositions.sort((a,z)=>Number(z.dansLeTemps)-Number(a.dansLeTemps)||(b.objectif==='convivial'?z.minimum-a.minimum:(Number(z.format==='elimination')-Number(a.format==='elimination')))||a.minutes-z.minutes);
 }
 export type AlertePreparation={niveau:'bloquant'|'attention';texte:string};
 export function verifierPreparation(equipes:Equipe[],matchs:Match[],options:{terrains:number;duree:number;repos:number;budgetMinutes?:number}):AlertePreparation[]{
@@ -32,4 +32,10 @@ export function verifierPreparation(equipes:Equipe[],matchs:Match[],options:{ter
  const ids=new Set(equipes.map(e=>e.id));if(matchs.some(m=>joueursDuMatch(m).some(id=>!ids.has(id))||m.equipe1Id===m.equipe2Id))alertes.push({niveau:'bloquant',texte:'Une rencontre contient un participant absent ou opposé à lui-même.'});
  try{const p=planifierMatchs(matchs,options);if(options.budgetMinutes&&Math.max(0,...p.map(c=>c.fin))>options.budgetMinutes)alertes.push({niveau:'attention',texte:'Le planning dépasse le temps disponible. Ajustez la formule ou la durée estimée.'});}catch{alertes.push({niveau:'bloquant',texte:'Vérifiez le nombre de terrains, la durée et le repos.'});}
  return alertes;
+}
+
+export type PresetConseiller='club'|'entreprise'|'competition';
+export function appliquerPresetConseiller(b:BesoinTournoi,p:PresetConseiller):BesoinTournoi{
+ const presets={club:{minutes:180,objectif:'convivial' as const},entreprise:{minutes:90,objectif:'convivial' as const},competition:{minutes:240,objectif:'competition' as const}};
+ return {...b,...presets[p]};
 }

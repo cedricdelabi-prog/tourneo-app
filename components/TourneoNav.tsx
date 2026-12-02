@@ -10,7 +10,7 @@ import AccesMessagesTourneo from '@/components/AccesMessagesTourneo';
 import SelecteurEspace from '@/components/SelecteurEspace';
 import {liensEspace, type Espace} from '@/lib/espace';
 const sections = [
-    ["/dashboard", "Mes tournois"], ["/evenements", "Événements"],
+    ["/dashboard", "Mes tournois"], ["/evenements", "Événements"], ["/decouvrir","Découvrir les tournois"],
     ["/groupes", "Groupes"], ["/activite", "Activité"],
     ["/outils", "Outils"], ["/regles", "Règles des jeux"], ["/olympiades", "Olympiades"], ["/arbitrage", "Arbitrage"], ["/statistiques", "Statistiques"], ["/profil", "Mon profil"],
 ] as const;
@@ -91,6 +91,7 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
         <Link href="/regles" onClick={()=>setMoreOpen(false)} aria-current={selected("/regles")?"page":undefined}>{tr("Règles des jeux")}</Link>
       </>}
       <div className="tourneo-mobile-more-heading">{tr("Aide")}</div>
+      <Link href="/decouvrir" onClick={()=>setMoreOpen(false)} aria-current={selected("/decouvrir")?"page":undefined}>{tr("Découvrir les tournois")}</Link>
       <Link href="/aide" onClick={() => setMoreOpen(false)}>{tr("Comment ça marche ?")}</Link>
       <Link href="/contact" onClick={() => setMoreOpen(false)}>{tr("Contact")}</Link>
 

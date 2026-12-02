@@ -9,6 +9,7 @@ import { useParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { supabase } from '@/lib/supabase';
 import TourneoNav from '@/components/TourneoNav';
+import PublicationAnnuaire from '@/components/PublicationAnnuaire';
 import { erreurInscriptions, STATUTS_INSCRIPTION, type Inscription, type StatutInscription } from '@/lib/inscriptions';
 export default function GestionInscriptions() {
     useLangue();
@@ -125,6 +126,7 @@ export default function GestionInscriptions() {
         </div>
       </div>
     </section>}
+    {lien&&<PublicationAnnuaire key={id} id={id} ouvert={inscriptionsOuvertes}/>}
     <details className="tourneo-optional-panel"><summary>{tr("Réglages et ouverture des inscriptions")}</summary><form onSubmit={enregistrer} className="v2-form"><label className="v2-check"><input type="checkbox" checked={ouvert} disabled={demarre} onChange={e => setOuvert(e.target.checked)}/>{tr("Ouvrir les inscriptions")}</label>
       <label>{tr("Nombre de places")}<ChampEntier min={2} max={256} required value={capacite} onValue={setCapacite}/></label>
       <label>{tr("Date et heure de clôture (facultatives)")}<ChampDate type="datetime-local" value={echeance} onChange={e => setEcheance(e.target.value)}/></label>
