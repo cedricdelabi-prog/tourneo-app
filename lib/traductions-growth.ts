@@ -1175,6 +1175,12 @@ export const traductionsGrowth:Record<string,{en:string;nl:string;de:string}>=Ob
     "My favourites and alerts",
     "Mijn favorieten en meldingen",
     "Meine Favoriten und Hinweise"
+  ],
+  [
+    "Vérifiez les valeurs du calculateur.",
+    "Check the calculator values.",
+    "Controleer de waarden van de calculator.",
+    "Überprüfen Sie die Werte des Rechners."
   ]
 ].map(([fr,en,nl,de])=>[fr,{en,nl,de}])
 );
