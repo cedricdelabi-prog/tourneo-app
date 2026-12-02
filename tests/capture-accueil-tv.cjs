@@ -11,7 +11,7 @@ const tournoi={nom:'Tournoi du club de basket',donnees:{equipes,matchs,matchsVal
 const etat={reglages:null,revision:0,presence:null,patchs:[],panneRPC:false,echecs:0};
 function jeton(){return Buffer.from(JSON.stringify({alg:'HS256',typ:'JWT'})).toString('base64url')+'.'+Buffer.from(JSON.stringify({sub:uid,exp:Math.floor(Date.now()/1000)+3600,role:'authenticated'})).toString('base64url')+'.fixture';}
 async function contexte(browser,viewport){
- const ctx=await browser.newContext({viewport,locale:'fr-FR'});
+ const ctx=await browser.newContext({viewport,deviceScaleFactor:3,locale:'fr-FR'});
  await ctx.addInitScript(({uid,token})=>{
   const s={access_token:token,refresh_token:'fixture',expires_at:Math.floor(Date.now()/1000)+3600,expires_in:3600,token_type:'bearer',user:{id:uid,aud:'authenticated',email:'fixture@example.invalid',user_metadata:{}}};
   localStorage.setItem('sb-kmjfmjhdnokkaiolxiin-auth-token',JSON.stringify(s));
