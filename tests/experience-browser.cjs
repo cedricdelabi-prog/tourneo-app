@@ -201,7 +201,10 @@ if(process.env.TEST_STATS_ONLY==='1'){
  const participations=comparateur.locator('tr').filter({has:page.getByRole('rowheader',{name:'Participations',exact:true})});
  await participations.waitFor();
  assert.deepEqual(await participations.locator('td').allTextContents(),['8','0']);
- assert.ok(await comparateur.locator('select').nth(1).locator('option[value="'+tid+'"]').isDisabled());
+ const optionDejaChoisie=comparateur.locator('select').nth(1).locator('option[value="'+tid+'"]');
+ assert.equal(await optionDejaChoisie.evaluate(option=>option.disabled),true,'The native option is disabled');
+ assert.equal(await comparateur.locator('select').nth(0).inputValue(),tid);
+ assert.equal(await comparateur.locator('select').nth(1).inputValue(),'a2200000-0000-4000-8000-000000000003');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Edition comparison fits mobile viewport');
  assert.deepEqual(errors,[]);await ctx.close();console.log(`Statistiques mobile ${width}px : cartes, filtres avis, CSV, panne avis distincte : OK`);continue;
 }

@@ -48,7 +48,7 @@
     },
     "urlsPartageHistoriquesVerifiees": {
       "statut": "a_faire",
-      "preuve": "22/11/2026 : vérification réelle en HTTPS, sans exposition de données personnelles, du service /api/partage pour chacun des 25 identifiants de tournoi public : 25/25 réponses HTTP 200 sur www.tourneo.org et 25/25 réponses HTTP 200 sur tourneo-app.vercel.app. Deux pages complètes /partage/<id> ont aussi répondu HTTP 200 sur les deux domaines. En SQL, 25/25 ID principaux et 25/25 alias secondaires sont reconnus par les fonctions de compatibilité V2. Les nouveaux QR codes ne changent pas tant qu'une production V2 révisée n'est pas publiée. 02/12/2026 : 27 liens recensés, contre 25 contrôlés le 22/11. Rejouer la vérification HTTPS sur l’inventaire courant."
+      "preuve": "22/11/2026 : vérification réelle en HTTPS, sans exposition de données personnelles, du service /api/partage pour chacun des 25 identifiants de tournoi public : 25/25 réponses HTTP 200 sur www.tourneo.org et 25/25 réponses HTTP 200 sur tourneo-app.vercel.app. Deux pages complètes /partage/<id> ont aussi répondu HTTP 200 sur les deux domaines. En SQL, 25/25 ID principaux et 25/25 alias secondaires sont reconnus par les fonctions de compatibilité V2. Les nouveaux QR codes ne changent pas tant qu'une production V2 révisée n'est pas publiée. 02/12/2026 : 27 liens recensés, contre 25 contrôlés le 22/11. Rejouer la vérification HTTPS sur l’inventaire courant. 02/12 : les 27 identifiants principaux et les 27 alias sont reconnus par la RPC de compatibilité V2 en lecture seule. La vérification HTTPS reste distincte et à faire."
     },
     "droitsRlsEtFonctionsVerifies": {
       "statut": "a_faire",
@@ -116,12 +116,12 @@
     },
     "conclusion": "02/12/2026 : inventaire de production actualisé en lecture seule. La restauration historique et la répétition du 26/11 constituent des preuves partielles, pas une validation de la copie actuelle. Bascule bloquée.",
     "controleCompatibilitePartage": {
-      "date": "2026-11-22",
-      "totalPublics": 25,
+      "date": "2026-12-02",
+      "totalPublics": 27,
       "liensParIdReconnusV1": 25,
-      "liensParIdReconnusV2": 25,
-      "aliasSecondairesReconnusV2": 25,
-      "portee": "SQL SELECT agrégé uniquement; aucun clic utilisateur en navigateur et aucune restauration vérifiés"
+      "liensParIdReconnusV2": 27,
+      "aliasSecondairesReconnusV2": 27,
+      "portee": "SQL SELECT agrégé : 27/27 identifiants et 27/27 alias reconnus par tourneo_public_compat_v2. Les 25 reconnaissances V1 sont un relevé historique du 22/11, pas une mesure courante. Ancienne RPC interdite à anon et authenticated ; aucun nouveau test HTTP ni restauration."
     },
     "temoignageParcoursDomaine": {
       "date": "2026-11-22",

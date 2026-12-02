@@ -27,8 +27,8 @@ assert.equal(report.pret,false,'No production launch while backups and restore t
 assert.equal(report.comptes,m.inventaireV1.comptes);assert.equal(report.tournois,m.inventaireV1.tournois);
 assert.equal(m.inventaireV1.tournois,controle.production.identifiantsPartage,'Current inventory and link count must agree');
 assert.ok(m.inventaireV1.objetsStorage>=0,'Backup must include all current media objects');
-assert.equal(controle.controleCompatibilitePartage.liensParIdReconnusV2,25);
-assert.equal(controle.controleCompatibilitePartage.aliasSecondairesReconnusV2,25);
+assert.equal(controle.controleCompatibilitePartage.liensParIdReconnusV2,controle.production.tournoisPublics);
+assert.equal(controle.controleCompatibilitePartage.aliasSecondairesReconnusV2,controle.production.tournoisPublics);
 assert.ok(report.blocages.some(s=>s.includes('Inventaire de production V1 récent')));
 assert.ok(report.blocages.some(s=>s.includes('Sauvegarde complète')));
 assert.equal(m.preuves.accordExpliciteMiseEnProduction.statut,'valide','user expressly authorized the full release');
