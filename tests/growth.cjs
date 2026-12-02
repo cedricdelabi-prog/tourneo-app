@@ -23,3 +23,18 @@ const clubs=fs.readFileSync("docs/sql/production_v2_growth_clubs.sql","utf8");as
 const moderation=fs.readFileSync("docs/sql/production_v2_growth_clubs_moderation.sql","utf8");assert.match(moderation,/role_admin\(\) is distinct from 'superadmin'/);assert.match(moderation,/tourneo_private\.journal_admin/);assert.match(moderation,/publie and not suspendu/);for(const path of ["app/clubs/page.tsx","app/clubs/[id]/page.tsx"])assert.ok(fs.readFileSync(path,"utf8").includes('.eq("suspendu",false)'));
 const {retourPronostics}=load("lib/pronostics.ts");for(const path of ["/tournoi/nouveau","/profil?onglet=club"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),path);for(const path of ["//evil.invalid","/tournoi/nouveau?next=evil","/profil?onglet=club&next=evil"])assert.equal(retourPronostics("?retour="+encodeURIComponent(path)),"/dashboard");
 console.log("Growth : modération journalisée et retours de connexion bornés (contrôles statiques)");
+
+const {calculerTournoi}=load("lib/calculateur-growth.ts");
+const p={equipes:16,format:"poules",poules:4,terrains:2,minutes:12,rotation:3};
+assert.deepEqual(calculerTournoi(p),{equipes:16,poules:4,terrains:2,matchs:24,creneaux:12,minutes:177});
+assert.equal(calculerTournoi({...p,equipes:8,format:"elimination",terrains:32}).creneaux,3);
+assert.equal(calculerTournoi({...p,equipes:10,format:"elimination",terrains:32}).creneaux,4);
+assert.equal(calculerTournoi({...p,equipes:5,format:"championnat",terrains:32}).creneaux,5);
+assert.equal(calculerTournoi({...p,equipes:2,poules:64,rotation:0}).minutes,12);
+const ex=load("lib/explore-recherches.ts"),sport=s=>s==="basket";
+assert.deepEqual(ex.lireRecherchesExplore(JSON.stringify([{lieu:" Lille ",sport:"basket"},{lieu:"lille",sport:"basket"},{lieu:"",sport:"invalid"},null]),sport),[{lieu:"Lille",sport:"basket"}]);
+assert.equal(ex.lireRecherchesExplore("{invalide",sport).length,0);
+assert.equal(ex.lireRecherchesExplore(JSON.stringify(Array.from({length:15},(_,i)=>({lieu:String(i),sport:""}))),sport).length,10);
+assert.equal(ex.lienRechercheExplore({lieu:"",sport:""}),"/decouvrir?lieu=&sport=");
+const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,94);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
+console.log("Growth : calculateur, recherches favorites, traductions");
