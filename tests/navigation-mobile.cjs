@@ -94,4 +94,11 @@ for(const nom of ['Organisation','Communication et partage','Exports et sauvegar
 assert.match(menuOrganisateur,/tourneo-organizer-actions/,'Organizer header is independently responsive');
 
 assert.match(inscriptionQr,/if\(verrouAction\.current\)return/,'Double taps cannot duplicate registration updates');
-assert.equal((inscriptionQr.match(/finally\{verrouAction\.current=false;setOccupe\(false\);\}/g)||[]).length,2,'Save and attendance always release pending state');
+for(const [action,suivante] of [['enregistrer','traiter'],['traiter','confirmerPointage'],['confirmerPointage',null]]){
+ const debut=inscriptionQr.indexOf('async function '+action+'(');
+ const fin=suivante?inscriptionQr.indexOf('async function '+suivante+'(',debut+1):inscriptionQr.indexOf('const visibles',debut+1);
+ assert.ok(debut>=0&&fin>debut,'Action exists: '+action);
+ const corps=inscriptionQr.slice(debut,fin);
+ assert.match(corps,/if\(verrouAction\.current\)/,'Double tap protected: '+action);
+ assert.match(corps,/finally\{verrouAction\.current=false;setOccupe\(false\);\}/,'Pending state released: '+action);
+}
