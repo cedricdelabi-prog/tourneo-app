@@ -10,7 +10,7 @@ export default function CroissanceTourneo({source,nom,lienPublic}: {source:Sourc
   useLangue();
   const [message,setMessage]=useState("");
   const site="https://www.tourneo.org";
-  const creation="/login?mode=inscription&utm_source=tourneo&utm_medium=public&utm_campaign="+source;
+  const creation="/login?mode=inscription&retour=%2Ftournoi%2Fnouveau&utm_source=tourneo&utm_medium=public&utm_campaign="+source;
   const invitation=site+"/?utm_source=whatsapp&utm_medium=referral&utm_campaign=organisateur";
   const inviter="https://wa.me/?text="+encodeURIComponent(tr("Découvrez Tourneo pour organiser vos tournois.")+"\n"+invitation+"\n"+ACCES_ANDROID_TOURNEO+" : "+LIEN_ANDROID_TOURNEO);
   const url=lienPublic?new URL(lienPublic,site).toString():invitation;
