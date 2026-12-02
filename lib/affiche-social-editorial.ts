@@ -23,7 +23,7 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
   lines.slice(0,max).forEach((l,i)=>{if(i===max-1&&lines.length>max)l+='…';while(l.length>1&&c.measureText(l).width>width)l=l.slice(0,-2)+'…';c.fillText(l,px,py+i*step,width);});c.textAlign='left';
   return Math.min(max,lines.length)*step;
  }
- function rule(y:number,color='#ffffff35'){c.fillStyle=encreAffiche(c,color);c.fillRect(x,y,w,2);}
+ function rule(y:number,color=estClairAffiche(c)?'#dce5eb':'#ffffff35'){c.fillStyle=encreAffiche(c,color);c.fillRect(x,y,w,2);}
  function diagonal(y:number,h:number){if(h<=0)return;c.fillStyle=estClairAffiche(c)?'#f2f6f9':'#ffffff08';c.fillRect(x,y,w,h);}
  function imageZone(y:number,h:number){if(h<75||ctx?.illustration===false)return;if(photo){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();peindreVisuelAffiche(c,photo,x,y,w,h);c.restore();}else{diagonal(y,h);illustrationSport(c,ctx?.sport||'autre',x-w*.1,y,w*1.2,h);}}
  function action(){return modele==='inscriptions'?(qr||ctx?.liens?.principal?'Inscrivez-vous en ligne':'Inscriptions sur place'):modele==='pronostics'?(qr?'Scannez pour participer':'À vous de pronostiquer !'):modele==='partenaires'?'Merci à nos partenaires':qr||ctx?.liens?.principal?'Suivre le tournoi':'Créez. Jouez. Gagnez.';}

@@ -9,10 +9,10 @@ export function peindreFlyersA6(canvas:HTMLCanvasElement,t:TexteAffiche,marque:H
  for(let row=0;row<2;row++)for(let col=0;col<2;col++){
   c.save();c.translate(col*1240,row*1754);peindreMarqueTourneo(c,marque,65,65,765,120,tr('Créez. Jouez. Gagnez.'),tr);
   if(logo){const r=Math.min(160/logo.width,105/logo.height);c.fillStyle='#fff';c.fillRect(990,72,175,108);c.drawImage(logo,1077-logo.width*r/2,126-logo.height*r/2,logo.width*r,logo.height*r);}
-  blocArena(c,75,215,1090,66,'#EAF8F8','#13818A',5);text(contexte?.campagne||tr('TOURNOI · INSCRIPTIONS'),96,258,contexte?.campagne?36:28,1,'#126771');text(contexte?.libelleSport||'',80,336,38,1);
+  blocArena(c,75,215,1090,66,clair?'#EAF8F8':'#1c344b',accent,5);text(contexte?.campagne||tr('TOURNOI · INSCRIPTIONS'),96,258,contexte?.campagne?36:28,1,'#126771');text(contexte?.libelleSport||'',80,336,38,1);
   const maxLignes=photo?3:4;let size=photo?48:62;while(size>32&&wrap(t.titre,size,1080).length>maxLignes)size-=2;text(t.titre,80,395,size,maxLignes);if(photo){const top=395+(Math.min(maxLignes,wrap(t.titre,size,1080).length)-1)*(size+12)+24;peindreVisuelAffiche(c,photo,80,top,1080,Math.max(0,680-top));}
   if(t.date)text(t.date,80,760,32,2);if(t.lieu)text(t.lieu,80,850,34,2);if(t.organisateur)text(t.organisateur,80,950,28,1,'#526b7b');
-  if(qr){blocArena(c,75,1000,1090,70,'#0B2442',accent,6);text(tr('Scannez pour vous inscrire'),96,1048,39,1,'#fff',1040);c.imageSmoothingEnabled=false;c.drawImage(qr,sponsors.length?420:390,1085,sponsors.length?400:460,sponsors.length?400:460);c.imageSmoothingEnabled=true;}
+  if(qr){blocArena(c,75,1000,1090,70,'#0B2442',accent,6);text(tr('Scannez pour vous inscrire'),96,1048,39,1,'#fff',1040);const qx=sponsors.length?420:390,qs=sponsors.length?400:460;c.fillStyle='#fff';c.fillRect(qx-12,1073,qs+24,qs+24);c.imageSmoothingEnabled=false;c.drawImage(qr,qx,1085,qs,qs);c.imageSmoothingEnabled=true;}
   else {text(tr(contexte?.liens?.principal?'Inscrivez-vous en ligne':'Inscriptions sur place'),80,1070,42,2,'#137b85');if(contexte?.liens?.principal)text(contexte.liens.principal,80,1180,24,3);}
   if(t.message)text(t.message,80,sponsors.length?1525:1590,26,2,'#526b7b',1080);
   // Sponsor logos are optional and kept apart from the QR and practical details.

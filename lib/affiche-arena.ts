@@ -48,7 +48,7 @@ export function peindreMarqueTourneo(c:CanvasRenderingContext2D,logo:HTMLImageEl
  if(taille<=0){c.restore();return;}
  // Original asset, never a generated substitute, recolored or stretched.
  const lx=x+marge,ly=y+(hauteur-taille)/2;
- c.fillStyle='#07121f';c.beginPath();c.roundRect(lx,ly,taille,taille,Math.min(16,taille*.1));c.fill();
+ const rLogo=Math.min(16,taille*.1);c.fillStyle='#07121f';c.beginPath();c.moveTo(lx+rLogo,ly);c.arcTo(lx+taille,ly,lx+taille,ly+taille,rLogo);c.arcTo(lx+taille,ly+taille,lx,ly+taille,rLogo);c.arcTo(lx,ly+taille,lx,ly,rLogo);c.arcTo(lx,ly,lx+taille,ly,rLogo);c.closePath();c.fill();
  if(logo.width>0&&logo.height>0){const r=Math.min((taille-8)/logo.width,(taille-8)/logo.height);c.drawImage(logo,lx+(taille-logo.width*r)/2,ly+(taille-logo.height*r)/2,logo.width*r,logo.height*r);}
  const tx=x+taille+2*marge+14,espace=largeur-(tx-x)-12;
  if(espace>0){c.textAlign='left';c.textBaseline='alphabetic';c.font='800 '+Math.round(hauteur*.32)+'px Arial';c.fillStyle=clair?'#10253b':'#ffffff';c.fillText(NOM_TOURNEO,tx,y+hauteur*.36,espace);
