@@ -85,3 +85,11 @@ assert.match(editeur,/rendu\.id===id&&rendu\.signature===signature/,'An export c
 const simple=fs.readFileSync('app/tournoi/[id]/affiche/page.tsx','utf8');assert.ok(simple.indexOf('className="tourneo-poster-preview-area"')<simple.indexOf('id="poster-personnalisation"'),'Preview comes before optional controls');assert.match(simple,/setPersonnalisation\(false\)/);assert.match(simple,/function modeleStandard\(\)/);assert.match(simple,/verifierPartageAffiche\(id\)/);assert.match(fs.readFileSync('lib/partage-affiche.ts','utf8'),/fetch\('\/api\/partage\?id='/);assert.match(fs.readFileSync('lib/affiche.ts','utf8'),/peindreAnnonceImprimable\(c,H/);
 
 const {themeSelonFormat}=load('lib/affiche-arena.ts');assert.equal(themeSelonFormat('A4'),'clair');assert.equal(themeSelonFormat('flyersA6'),'clair');assert.equal(themeSelonFormat('social'),'sombre');assert.equal(themeSelonFormat('story','clair'),'clair');assert.equal(themeSelonFormat('A3','sombre'),'sombre');
+
+// Regression: all results use the same editorial renderer, certificates preserve the brand and stay on canvas.
+assert.match(poster,/if\(modele==='resultats'\|\|format==='social'/);
+{const {peindreDiplome}=load('lib/affiche-diplome.ts');const {appliquerThemeAffiche}=load('lib/affiche-arena.ts');for(const H of [1240,1550,1754,1800])for(const theme of ['clair','sombre']){
+ const drawn=[],images=[];const c={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},arcTo(){},closePath(){},fill(){},stroke(){},strokeRect(){},fillRect(){},measureText(s){return {width:s.length*18}},drawImage(...a){images.push(a)},fillText(...a){drawn.push(a)}};
+ appliquerThemeAffiche(c,theme);const im={width:200,height:200};peindreDiplome(c,H,{titre:'Tournoi des amis',date:'Samedi 21 novembre',lieu:'Calais',message:'',logo:'',organisateur:'Club'},im,im,im,[im,im],s=>s,{animation:{type:'diplome',id:'diplome:a',noms:['Une équipe avec un nom particulièrement long']}});
+ assert.ok(drawn.some(a=>a[0]==='Tourneo'));assert.ok(drawn.some(a=>a[0]==='www.tourneo.org'));assert.ok(drawn.some(a=>a[0]==='Disponible sur Android'));assert.ok(drawn.every(a=>a[2]>=0&&a[2]<=H));assert.ok(images.every(a=>a[2]>=0&&a[2]+a[4]<=H));
+}}
