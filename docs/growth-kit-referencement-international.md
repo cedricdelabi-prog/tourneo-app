@@ -32,3 +32,6 @@ Tourneo ist eine kostenlose mehrsprachige Plattform für die selbstständige Org
 Après validation et publication seulement : /ressources-tournoi/fr, /ressources-tournoi/en, /ressources-tournoi/nl, /ressources-tournoi/de. 8/16/32 équipes, CSV et impression. Pas de compte requis. Avant publication, ne pas annoncer ces URLs comme déjà accessibles.
 ## Suivi
 Pour chaque canal : statut (à déposer / envoyé / accepté / refusé), URL publique réelle, date, trafic mesuré si disponible. Les liens UTM ne prouvent pas à eux seuls une conversion. Ne pas annoncer une fiche tant que son URL publique n'est pas confirmée.
+
+## Kit public de partage
+Après mise en ligne : `/communication/fr`, `/communication/en`, `/communication/nl`, `/communication/de`. Chaque page contient trois messages adaptés (clubs, entreprises, loisirs) et les quatre assets officiels enregistrables. Aucun compte, rendez-vous ou envoi automatique. Avant publication, utiliser uniquement les URL des assets déjà publics.
