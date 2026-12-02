@@ -32,6 +32,12 @@ export default function LoginPage() {
     useEffect(() => {
         if (new URLSearchParams(window.location.search).get("mode") === "inscription")
             setMode("inscription");
+        const retour=retourPronostics(window.location.search);
+        if(retour==="/tournoi/nouveau"||retour==="/decouvrir"||retour==="/profil?onglet=club"||retour==="/parrainage"||retour.startsWith("/parrainage?code=")){
+            let actif=true;
+            void supabase.auth.getSession().then(async r=>{if(!actif||r.error||!r.data.session||verrou.current)return;const u=await supabase.auth.getUser();if(actif&&!u.error&&u.data.user&&!verrou.current)window.location.replace(retour);}).catch(()=>{});
+            return ()=>{actif=false;};
+        }
     }, []);
     useEffect(() => { if (message)
         messageRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [message]);
