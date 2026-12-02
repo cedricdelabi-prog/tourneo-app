@@ -32,6 +32,7 @@ export default function GestionInscriptions() {
     const [partageMessage,setPartageMessage]=useState('');
     const [filtre, setFiltre] = useState('tous');
     const verrouAction=useRef(false);
+    const qrInscription=useRef<HTMLDivElement>(null);
     async function charger() {
       try{
         const { data: auth } = await supabase.auth.getUser();
@@ -70,6 +71,22 @@ export default function GestionInscriptions() {
       if(!lien)return;
       try{await navigator.clipboard.writeText(lien);setPartageMessage('Lien copié.');}
       catch{setPartageMessage('Copiez le lien ci-dessus.');}
+    }
+    function telechargerQr(){
+      if(!lien)return;
+      const svg=qrInscription.current?.querySelector('svg');
+      if(!svg)return;
+      try{
+        const copie=svg.cloneNode(true) as SVGSVGElement;
+        copie.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        copie.setAttribute('width','1024');copie.setAttribute('height','1024');
+        copie.removeAttribute('style');
+        const fichier=new Blob([new XMLSerializer().serializeToString(copie)],{type:'image/svg+xml;charset=utf-8'});
+        const url=URL.createObjectURL(fichier),a=document.createElement('a');
+        a.href=url;a.download='tourneo-qr-inscription.svg';document.body.appendChild(a);a.click();a.remove();
+        window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+        setPartageMessage('QR code téléchargé.');
+      }catch{setPartageMessage('Téléchargement impossible. Réessayez.');}
     }
     async function partagerInscription(){
       if(!lien)return;
@@ -124,10 +141,11 @@ export default function GestionInscriptions() {
       <p role="status" style={{fontWeight:700}}>{tr(inscriptionsOuvertes?'Inscriptions ouvertes':'Inscriptions fermées')}</p>
       {!inscriptionsOuvertes&&!demarre&&<p>{tr('Ouvrez les inscriptions dans les réglages ci-dessous et enregistrez avant de partager.')}</p>}
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,220px),1fr))',gap:12,alignItems:'center'}}>
-        <div style={{background:'#fff',padding:8,borderRadius:12,width:'fit-content',maxWidth:'100%',margin:'0 auto'}}><QRCodeSVG value={lien} size={180} style={{display:'block',maxWidth:'100%',height:'auto'}} bgColor="#ffffff" fgColor="#000000" marginSize={4} title={tr('QR code d’inscription')}/></div>
+        <div ref={qrInscription} style={{background:'#fff',padding:8,borderRadius:12,width:'fit-content',maxWidth:'100%',margin:'0 auto'}}><QRCodeSVG value={lien} size={180} style={{display:'block',maxWidth:'100%',height:'auto'}} bgColor="#ffffff" fgColor="#000000" marginSize={4} title={tr('QR code d’inscription')}/></div>
         <div style={{minWidth:0,overflowWrap:'anywhere',display:'grid',gap:8}}><p>{tr('Ce QR ouvre les inscriptions ; il ne valide pas une présence.')}</p><p><a href={lien}>{lien}</a></p>
           <button type="button" style={{minHeight:44}} onClick={partagerInscription}>{tr('Partager le lien')}</button>
           <button type="button" style={{minHeight:44}} onClick={copierInscription}>{tr('Copier le lien')}</button>
+          <button type="button" style={{minHeight:44}} onClick={telechargerQr}>{tr('Télécharger le QR code')}</button>
           <button type="button" style={{minHeight:44}} onClick={()=>window.location.assign(`/tournoi/${id}/affiche?modele=inscriptions&format=A4`)}>{tr('Imprimer l’affiche QR')}</button>
           <p role="status" aria-live="polite">{tr(partageMessage)}</p>
         </div>

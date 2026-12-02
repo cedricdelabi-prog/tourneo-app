@@ -6,7 +6,7 @@ import RouletteParticipants from "@/components/RouletteParticipants";
 import AffichesTournoi from "@/components/AffichesTournoi";
 import {supportsAnimation,type SupportAnimationAffiche} from "@/lib/affiche-animation";
 import {recompensesAffiche} from "@/lib/celebration-affiche";
-import {parametresSupportAffiche,parametresResultatsAffiche} from "@/lib/raccourcis-affiche";
+import {destinationCommunication,parametresSupportAffiche,parametresResultatsAffiche} from "@/lib/raccourcis-affiche";
 import ProchaineEdition from '@/components/ProchaineEdition';
 import {nomAvecVille} from "@/lib/identite-joueur";
 import {erreursConfigurationCreation} from "@/lib/configuration-creation";
@@ -925,11 +925,13 @@ export default function TournoiPage() {
 
     function continuerCreation(){if(!configurationComplete){choisirEtapeCreation("configuration");return;}choisirEtapeCreation("participants");}
     const [operationTournoi, setOperationTournoi] = useState(false);
+    const verrouSupport=useRef(false);
     const verrouSuppression=useRef(false);
     const [suppressionIncertaine,setSuppressionIncertaine]=useState(false);
-    async function preparerSupport(destination: 'inscriptions' | 'affiche' | 'arbitres' | 'photos' | 'pronostics' | 'pronostics/affiche' | 'affiches' | 'tv' = 'inscriptions', parametres?:URLSearchParams) {
-        if (operationTournoi)
+    async function preparerSupport(destination: 'inscriptions' | 'affiche' | 'arbitres' | 'photos' | 'pronostics' | 'pronostics/affiche' | 'affiches' | 'affiches/resultats' | 'tv' = 'inscriptions', parametres?:URLSearchParams,pack=false) {
+        if (operationTournoi||verrouSupport.current)
             return;
+        if(conflitCloud){alert(tr('Une autre version existe en ligne. Comparez les versions avant de continuer.'));return;}
         if (!cree&&!configurationComplete) {setCreationEtape("configuration");alert(tr(erreursCreation[0]));return;}
         if (destination.startsWith('pronostics')&&equipes.length<2){alert(tr('Ajoutez au moins deux participants avant de préparer les pronostics.'));return;}
         if (!nomTournoi.trim()) {
@@ -940,6 +942,7 @@ export default function TournoiPage() {
             window.location.href = "/login";
             return;
         }
+        verrouSupport.current=true;
         setOperationTournoi(true);
         suspendreSync.current = true;
         try {
@@ -966,12 +969,13 @@ export default function TournoiPage() {
                 try{localStorage.setItem(revisionKey,String(resultat.version.revision));localStorage.removeItem(pendingKey);}catch{}
             }
             const recherche=destination==='affiche'&&parametres?.size?'?'+parametres.toString():'';
-            window.location.href = `/tournoi/${id}/${destination}${recherche}`;
+            window.location.href = `/tournoi/${encodeURIComponent(id)}/${destination}${recherche}${pack&&destination==='affiche'?'#pack-communication':''}`;
         }
         catch (erreur) {
             alert(erreur instanceof Error ? erreur.message : "Impossible d’enregistrer le tournoi avant de continuer.");
             suspendreSync.current = false;
             setRevisionConnexion(v=>v+1);
+            verrouSupport.current=false;
             setOperationTournoi(false);
         }
     }
@@ -2495,7 +2499,7 @@ ${lienPartage}`,
             <button type="button" className="tourneo-tv-shortcut" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
             <button style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager les résultats")}</button>
             <button type="button" style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR des résultats")}</button>
-            <button type="button" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={() => { window.location.href = `/tournoi/${tournoiId}/inscriptions`; }}>{tr("Inscriptions / pointage")}</button>
+            <button type="button" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={()=>void preparerSupport('inscriptions')}>{tr("Inscriptions / pointage")}</button>
             <details className="tourneo-tournament-more" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}><summary>{tr("Gérer le tournoi")}</summary><div className="tourneo-management-panel">
 <section className="tourneo-management-group"><h3>{tr("Organisation")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={e => {e.currentTarget.closest("details")?.removeAttribute("open");setOnglet("participants");}}>{tr("Modifier les \u00E9quipes")}</button><a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a>
             </div></section>
@@ -2536,8 +2540,8 @@ ${lienPartage}`,
         </nav>
 
         {onglet === "discussions" && cree && tournoiId && <DiscussionsTournoi tournoiId={tournoiId}/>}
-        {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId}/><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}
-        {onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche')} surImprevu={()=>{
+        {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId} occupe={operationTournoi||!!conflitCloud} surOuvrir={href=>{const cible=destinationCommunication(href,tournoiId);if(cible)void preparerSupport(cible.destination,cible.parametres,cible.pack);}}/><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}
+        {onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())} surImprevu={()=>{
           const aides=document.querySelector('.tourneo-organisation-aides') as HTMLDetailsElement|null;
           if(aides)aides.open=true;
           const assistant=aides?.querySelector('.tourneo-imprevus') as HTMLDetailsElement|null;

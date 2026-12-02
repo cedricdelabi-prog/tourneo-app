@@ -13,3 +13,18 @@ export function parametresSupportAffiche(support:SupportAnimationAffiche,retour:
 export function parametresResultatsAffiche(celebration:'standard'|'champion'|'podium'|'merci'='standard'){
  return new URLSearchParams({modele:'resultats',format:celebration==='champion'?'story':'social',celebration,retour:'classement'});
 }
+
+export type DestinationCommunication='affiche'|'inscriptions'|'pronostics/affiche'|'tv'|'affiches/resultats';
+/** Only this tournament's known communication routes may trigger a save-and-open action. */
+export function destinationCommunication(href:string,id:string):{destination:DestinationCommunication;parametres:URLSearchParams;pack:boolean}|null{
+ const base='/tournoi/'+encodeURIComponent(id)+'/';
+ if(!href.startsWith(base))return null;
+ const [chemin,hash,...autres]=href.slice(base.length).split('#');
+ if(autres.length||(hash!==undefined&&hash!=='pack-communication'))return null;
+ const [destination,recherche='']=chemin.split(/\?(.*)/s);
+ if(!['affiche','inscriptions','pronostics/affiche','tv','affiches/resultats'].includes(destination))return null;
+ if(destination!=='affiche'&&(recherche||hash))return null;
+ const parametres=new URLSearchParams(recherche);
+ if(destination==='affiche')parametres.set('retour','affiches');
+ return {destination:destination as DestinationCommunication,parametres,pack:hash==='pack-communication'};
+}

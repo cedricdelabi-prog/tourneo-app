@@ -33,3 +33,9 @@ Les fonctions public.tourneo_accueil_pointage, tourneo_mon_annuaire, tourneo_pub
 - Horodatage du dernier chargement réussi, indication de données non actualisées et reprise à la reconnexion/au retour au premier plan ; pause des interrogations périodiques hors ligne ou page masquée.
 - Recherche des favoris et programme extensible au-delà de douze rencontres.
 - Une confirmation cloud sans révision nouvelle et valide n'est plus considérée comme une sauvegarde réussie. Tests complémentaires ajoutés ; validation multiappareils réelle encore nécessaire.
+
+## Lot communication et organisation (sans déploiement)
+- Raccourcis du cockpit vers le bon modèle de résultats et sauvegarde avant ouverture des supports de communication depuis l'éditeur de tournoi. Verrou immédiat contre les doubles clics.
+- QR d'inscription accessible depuis le hub, téléchargement SVG vectoriel 1024 px avec zone calme existante. Les affiches complètes restent signées Tourneo, avec le site et le lien Android.
+- Annulation de la génération du ZIP sans publier un fichier incomplet, et abandon du rendu si la configuration a changé.
+- Tests de routes internes, garde-fous de partage et export QR ajoutés. Compilation et tests navigateur nécessaires avant livraison.

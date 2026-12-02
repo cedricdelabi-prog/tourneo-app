@@ -93,3 +93,18 @@ assert.ok(poster.includes("['resultats'].includes(modele)||['social','story','ca
  appliquerThemeAffiche(c,theme);const im={width:200,height:200};peindreDiplome(c,H,{titre:'Tournoi des amis',date:'Samedi 21 novembre',lieu:'Calais',message:'',logo:'',organisateur:'Club'},im,im,im,[im,im],s=>s,{animation:{type:'diplome',id:'diplome:a',noms:['Une équipe avec un nom particulièrement long']}});
  assert.ok(drawn.some(a=>a[0]==='Tourneo'));assert.ok(drawn.some(a=>a[0]==='www.tourneo.org'));assert.ok(drawn.some(a=>a[0]==='Disponible sur Android'));assert.ok(drawn.every(a=>a[2]>=0&&a[2]<=H));assert.ok(images.every(a=>a[2]>=0&&a[2]+a[4]<=H));
 }}
+
+const {destinationCommunication}=load('lib/raccourcis-affiche.ts');
+const ciblePack=destinationCommunication('/tournoi/abc/affiche?modele=inscriptions#pack-communication','abc');
+assert.equal(ciblePack.destination,'affiche');assert.equal(ciblePack.pack,true);assert.equal(ciblePack.parametres.get('retour'),'affiches');
+assert.equal(destinationCommunication('/tournoi/abc/affiches/resultats','abc').destination,'affiches/resultats');
+for(const lien of ['https://outside.test/tournoi/abc/affiche','/tournoi/autre/affiche','/tournoi/abc/supprimer','/tournoi/abc/inscriptions#pack-communication','/tournoi/abc/affiche#autre'])assert.equal(destinationCommunication(lien,'abc'),null);
+assert.ok(organisateur.includes("surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())}"));
+assert.ok(organisateur.includes('verrouSupport.current=true'));
+assert.ok(organisateur.includes('destinationCommunication(href,tournoiId)'));
+assert.ok(packUI.includes('annule.current||!vivant.current||configurationRef.current!==configuration'));
+assert.ok(packUI.includes('Annuler la préparation'));
+const inscriptionUI=fs.readFileSync('app/tournoi/[id]/inscriptions/page.tsx','utf8');
+assert.ok(inscriptionUI.includes("a.download='tourneo-qr-inscription.svg'"));
+assert.ok(inscriptionUI.includes('marginSize={4}'));
+assert.ok(inscriptionUI.includes('URL.revokeObjectURL(url)'));

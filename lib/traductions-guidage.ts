@@ -457,4 +457,9 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Web push": {"en":"Web push","nl":"Webpush","de":"Web-Push"},
   "Données non actualisées": {"en":"Data not refreshed","nl":"Gegevens niet vernieuwd","de":"Daten nicht aktualisiert"},
   "Connexion perdue. Les dernières données reçues restent affichées.": {"en":"Connection lost. The last received data remains visible.","nl":"Verbinding verbroken. De laatst ontvangen gegevens blijven zichtbaar.","de":"Verbindung verloren. Zuletzt empfangene Daten bleiben sichtbar."},
+  "Enregistrement ou synchronisation nécessaire avant d’ouvrir un support.": {"en":"Saving or synchronization required before opening a support.","nl":"Opslaan of synchroniseren vereist voordat u materiaal opent.","de":"Speicherung oder Synchronisierung vor dem Öffnen erforderlich."},
+  "Annulation du pack en cours…": {"en":"Cancelling pack preparation…","nl":"Pakket wordt geannuleerd…","de":"Paketvorbereitung wird abgebrochen…"},
+  "Annuler la préparation": {"en":"Cancel preparation","nl":"Voorbereiding annuleren","de":"Vorbereitung abbrechen"},
+  "Télécharger le QR code": {"en":"Download the QR code","nl":"Download de QR-code","de":"QR-Code herunterladen"},
+  "QR code téléchargé.": {"en":"QR code downloaded.","nl":"QR-code gedownload.","de":"QR-Code heruntergeladen."},
 };
