@@ -25,3 +25,9 @@ Branche : tourneo-growth-2026-12-02. Ne pas fusionner ni publier avant validatio
 - Les candidatures ambassadeurs utilisent le formulaire de contact existant, pas de recrutement ni de publication automatique.
 - Les 20 nouveaux guides de référencement sont en français ; l'indexation et le trafic ne sont pas garantis.
 - Ne pas annoncer une campagne publiée : le compte Metricool connecté ne correspond pas à Tourneo.
+
+## Revue finale en cours
+- Les liens d’événements des exports et boutons Growth utilisent l’origine publique autorisée du déploiement ; ne pas partager une préversion comme une URL de production.
+- Les traductions Growth complètent le catalogue sans écraser les traductions existantes. Les tests i18n incluent ce catalogue et les champs textuels des cartes.
+- Les résultats Explore précèdent les réglages de favoris et alertes.
+- Pas de fusion de la PR #4 ni de build Vercel supplémentaire avant validation. La production sera livrée en un seul lot après contrôle complet.
