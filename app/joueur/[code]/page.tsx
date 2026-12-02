@@ -7,6 +7,7 @@ import {supabase} from "@/lib/supabase";
 import PhotoPrivee from "@/components/PhotoPrivee";
 import TourneoBrand from "@/components/TourneoBrand";
 import CarteViraleTourneo from "@/components/CarteViraleTourneo";
+import {ORIGINE_PUBLIQUE_V2} from "@/lib/url-publique";
 import BilanAnnuelGrowth from "@/components/BilanAnnuelGrowth";
 import {LIEN_ANDROID_TOURNEO} from "@/lib/marque-tourneo";
 import {libelleSport} from "@/lib/libelles-sports";
@@ -82,7 +83,7 @@ export default function JoueurPublic(){
     {courant.statut==="chargement"?<p role="status">{tr("Chargement…")}</p>:courant.erreurResultats?<><p role="alert">{tr("Le profil est disponible, mais les résultats n’ont pas pu être chargés.")}</p><button type="button" className="tourneo-explicit-action" onClick={actualiser}>{tr("Réessayer")}</button></>:<>
     {sports.length>1&&<label className="tourneo-scanned-filter">{tr("Discipline")}<select value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{sports.map(s=><option key={s} value={s}>{tr(libelleSport(s))}</option>)}</select></label>}
     <div className="tourneo-scanned-stats">{[[tr("Points"),points],[tr("Victoires"),victoires],[tr("Résultats"),resultats.length]].map(([label,valeur])=><div key={label}><strong>{valeur}</strong><span>{label}</span></div>)}</div>
-    {proprietaire===profil.id&&resultats.length>0&&<CarteViraleTourneo titre={tr("Mon palmarès")} nom={profil.display_name||tr("Joueur")} sousTitre={discipline?tr(libelleSport(discipline)):tr("Toutes les disciplines")} chiffres={[{label:tr("Points"),valeur:String(points)},{label:tr("Victoires"),valeur:String(victoires)},{label:tr("Résultats"),valeur:String(resultats.length)}]} lien={"https://www.tourneo.org/joueur/"+encodeURIComponent(identifiant)}/>}
+    {proprietaire===profil.id&&resultats.length>0&&<CarteViraleTourneo titre={tr("Mon palmarès")} nom={profil.display_name||tr("Joueur")} sousTitre={discipline?tr(libelleSport(discipline)):tr("Toutes les disciplines")} chiffres={[{label:tr("Points"),valeur:String(points)},{label:tr("Victoires"),valeur:String(victoires)},{label:tr("Résultats"),valeur:String(resultats.length)}]} lien={ORIGINE_PUBLIQUE_V2+"/joueur/"+encodeURIComponent(identifiant)}/>}
     {resultats.length?resultats.map(r=><article key={r.id} className="tourneo-scanned-result"><div><strong>{r.tournament_name}</strong><small>{tr(libelleSport(r.sport))}{Number.isFinite(Date.parse(r.created_at))?" · "+new Date(r.created_at).toLocaleDateString(localeFormat()):""}</small></div><div><strong>#{r.placement}</strong><small>{trModele("{0} points",r.points)}</small></div></article>):<p>{tr("Aucun tournoi identifié pour le moment.")}</p>}
     </>}
    </section>
