@@ -371,4 +371,8 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "DATE ET HEURE": {"en":"DATE AND TIME","nl":"DATUM EN TIJD","de":"DATUM UND UHRZEIT"},
   "LIEU": {"en":"VENUE","nl":"LOCATIE","de":"ORT"},
   "TOURNOI OUVERT AUX INSCRIPTIONS": {"en":"TOURNAMENT REGISTRATION","nl":"TOERNOOI-INSCHRIJVING","de":"TURNIERANMELDUNG"},
+  "Apparence de l’affiche": {"en":"Poster appearance","nl":"Uiterlijk van de poster","de":"Plakatdarstellung"},
+  "Clair · économie d’encre": {"en":"Light · ink saving","nl":"Licht · inkt besparen","de":"Hell · tintensparend"},
+  "Sombre · digital": {"en":"Dark · digital","nl":"Donker · digitaal","de":"Dunkel · digital"},
+  "Disponible sur Android": {"en":"Available on Android","nl":"Beschikbaar op Android","de":"Verfügbar für Android"},
 };

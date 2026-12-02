@@ -83,3 +83,5 @@ assert.match(editeur,/URL\.revokeObjectURL\(image\)/,'Canceled renders release m
 assert.match(editeur,/rendu\.id===id&&rendu\.signature===signature/,'An export cannot reuse the previous tournament');
 
 const simple=fs.readFileSync('app/tournoi/[id]/affiche/page.tsx','utf8');assert.ok(simple.indexOf('className="tourneo-poster-preview-area"')<simple.indexOf('id="poster-personnalisation"'),'Preview comes before optional controls');assert.match(simple,/setPersonnalisation\(false\)/);assert.match(simple,/function modeleStandard\(\)/);assert.match(simple,/verifierPartageAffiche\(id\)/);assert.match(fs.readFileSync('lib/partage-affiche.ts','utf8'),/fetch\('\/api\/partage\?id='/);assert.match(fs.readFileSync('lib/affiche.ts','utf8'),/peindreAnnonceImprimable\(c,H/);
+
+const {themeSelonFormat}=load('lib/affiche-arena.ts');assert.equal(themeSelonFormat('A4'),'clair');assert.equal(themeSelonFormat('flyersA6'),'clair');assert.equal(themeSelonFormat('social'),'sombre');assert.equal(themeSelonFormat('story','clair'),'clair');assert.equal(themeSelonFormat('A3','sombre'),'sombre');

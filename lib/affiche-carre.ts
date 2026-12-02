@@ -1,18 +1,18 @@
 import type {Classement} from '@/types';
 import type {ContexteAffiche,ModeleAffiche,TexteAffiche} from '@/lib/affiche';
 import {chiffresBilan} from '@/lib/bilan-affiche';
-import {accentArena,blocArena,normaliserStyleAffiche,peindreMarqueTourneo} from '@/lib/affiche-arena';
+import {accentArena,blocArena,normaliserStyleAffiche,peindreMarqueTourneo ,accentImprimable,encreAffiche,estClairAffiche,appliquerThemeAffiche,themeSelonFormat} from '@/lib/affiche-arena';
 import {illustrationSport} from '@/lib/illustration-sport';
 import {peindreVisuelAffiche} from '@/lib/visuel-affiche';
 /** A separate composition for 1080 x 1080, rather than cropping a vertical poster. */
 export function peindreCarre(c:CanvasRenderingContext2D,t:TexteAffiche,modele:ModeleAffiche,classement:Classement[],officiel:boolean,marque:HTMLImageElement,logo:HTMLImageElement|null,qr:HTMLImageElement|null,sponsors:HTMLImageElement[],tr:(s:string)=>string,ctx?:ContexteAffiche,photo?:HTMLImageElement|null){
- const accent=accentArena(modele,normaliserStyleAffiche(ctx?.style),ctx?.accentClub),a=ctx?.animation,celebration=(officiel||ctx?.celebration==='bilan')&&modele==='resultats'?ctx?.celebration:'standard';
+ const accent=accentImprimable(c,accentArena(modele,normaliserStyleAffiche(ctx?.style),ctx?.accentClub)),a=ctx?.animation,celebration=(officiel||ctx?.celebration==='bilan')&&modele==='resultats'?ctx?.celebration:'standard';
  function texte(s:string,x:number,y:number,w:number,size:number,color='#fff',max=1){
-  c.font='bold '+size+'px Arial';c.fillStyle=color;let line='';const lines:string[]=[];
+  c.font='bold '+size+'px Arial';c.fillStyle=encreAffiche(c,color);let line='';const lines:string[]=[];
   for(const word of s.trim().split(/\s+/)){if(line&&c.measureText(line+' '+word).width>w){lines.push(line);line=word;}else line=line?line+' '+word:word;}if(line)lines.push(line);
   lines.slice(0,max).forEach((l,i)=>{if(i===max-1&&lines.length>max)l+='…';while(l.length>1&&c.measureText(l).width>w)l=l.slice(0,-2)+'…';c.fillText(l,x,y+i*(size+9));});
  }
- peindreMarqueTourneo(c,marque,55,42,780,116,tr('Créez. Jouez. Gagnez.'));
+ peindreMarqueTourneo(c,marque,55,42,780,116,tr('Créez. Jouez. Gagnez.'),tr);
  if(logo){const r=Math.min(155/logo.width,94/logo.height);c.fillStyle='#fff';c.fillRect(1000,45,180,112);c.drawImage(logo,1090-logo.width*r/2,101-logo.height*r/2,logo.width*r,logo.height*r);}
  const label=modele==='animation'?tr(a?.type==='diplome'?'DIPLÔME DE PARTICIPATION':a?.type==='score'?'SCORE VALIDÉ':a?.type==='rencontre'?'PROCHAINE RENCONTRE':'PRÉSENTATION PARTICIPANT'):modele==='partenaires'?tr('NOS PARTENAIRES'):modele==='pronostics'?tr('PRONOSTICS · PUBLIC'):modele==='inscriptions'?(ctx?.campagne||tr('TOURNOI · INSCRIPTIONS')):celebration==='bilan'?tr(officiel?'BILAN DU TOURNOI':'BILAN PROVISOIRE'):celebration==='champion'?tr('CHAMPION'):celebration==='podium'?tr(ctx?.finalistes?'FINALISTES':'PODIUM'):celebration==='merci'?tr('MERCI À TOUS !'):tr(officiel?'TOURNOI · RÉSULTATS':'Classement provisoire');
  blocArena(c,55,178,1130,48,'#ffffff14',accent,4);texte(label,75,211,1080,25,accent);

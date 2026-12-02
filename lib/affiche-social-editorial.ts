@@ -1,36 +1,34 @@
 import type {Classement} from '@/types';
 import type {ContexteAffiche,ModeleAffiche,TexteAffiche} from '@/lib/affiche';
-import {accentArena,normaliserStyleAffiche,peindreMarqueTourneo,STYLES_AFFICHE,CHARTE_AFFICHE_TOURNEO} from '@/lib/affiche-arena';
+import {accentArena,normaliserStyleAffiche,peindreMarqueTourneo,STYLES_AFFICHE,CHARTE_AFFICHE_TOURNEO ,accentImprimable,encreAffiche,estClairAffiche,appliquerThemeAffiche,themeSelonFormat} from '@/lib/affiche-arena';
 import {chiffresBilan} from '@/lib/bilan-affiche';
 import {illustrationSport} from '@/lib/illustration-sport';
 import {peindreVisuelAffiche} from '@/lib/visuel-affiche';
 
 /** Sports editorial system: one dominant message, a quiet brand signature and a compact action strip. */
 export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:TexteAffiche,modele:ModeleAffiche,classement:Classement[],officiel:boolean,marque:HTMLImageElement,logo:HTMLImageElement|null,qr:HTMLImageElement|null,sponsors:HTMLImageElement[],tr:(s:string)=>string,ctx?:ContexteAffiche,photo?:HTMLImageElement|null){
- const accent=accentArena(modele,normaliserStyleAffiche(ctx?.style),ctx?.accentClub),a=ctx?.animation;
+ const accent=accentImprimable(c,accentArena(modele,normaliserStyleAffiche(ctx?.style),ctx?.accentClub)),a=ctx?.animation;
  const celebr=modele==='resultats'&&(officiel||ctx?.celebration==='bilan')?ctx?.celebration:'standard';
  const x=66,w=1108;
  const palette=STYLES_AFFICHE[normaliserStyleAffiche(ctx?.style)].fond;
- const background=c.createLinearGradient(0,0,1240,H);background.addColorStop(0,palette[0]);background.addColorStop(.55,palette[1]);background.addColorStop(1,palette[2]);c.fillStyle=background;c.fillRect(0,0,1240,H);
- c.save();c.beginPath();c.rect(0,0,1240,H);c.clip();const streak=c.createLinearGradient(200,0,1240,H);streak.addColorStop(0,accent+'00');streak.addColorStop(.45,accent+'15');streak.addColorStop(1,accent+'04');c.fillStyle=streak;c.beginPath();c.moveTo(950,0);c.lineTo(1240,0);c.lineTo(1240,H*.48);c.lineTo(510,H);c.lineTo(310,H);c.closePath();c.fill();
- c.strokeStyle=accent+'22';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.moveTo(1000+i*26,0);c.lineTo(320+i*26,H);c.stroke();}c.restore();
+ if(estClairAffiche(c)){c.fillStyle='#fff';c.fillRect(0,0,1240,H);}else{const background=c.createLinearGradient(0,0,1240,H);background.addColorStop(0,palette[0]);background.addColorStop(1,palette[2]);c.fillStyle=background;c.fillRect(0,0,1240,H);}
  const strip=c.createLinearGradient(0,0,1240,0);strip.addColorStop(0,CHARTE_AFFICHE_TOURNEO.bleu);strip.addColorStop(1,CHARTE_AFFICHE_TOURNEO.turquoise);c.fillStyle=strip;c.fillRect(0,0,1240,7);
  const font=(size:number,weight=700,italic=false)=>{c.font=(italic?'italic ':'')+weight+' '+size+'px Arial, sans-serif';};
  function fit(s:string,width:number,size:number,min=18,weight=800,italic=false){font(size,weight,italic);while(size>min&&c.measureText(s).width>width){size-=2;font(size,weight,italic);}return size;}
- function line(s:string,px:number,py:number,width:number,size:number,color='#fff',weight=700,align:CanvasTextAlign='left',italic=false){if(!s)return;fit(s,width,size,17,weight,italic);c.fillStyle=color;c.textAlign=align;c.fillText(s,px,py,width);c.textAlign='left';}
+ function line(s:string,px:number,py:number,width:number,size:number,color='#fff',weight=700,align:CanvasTextAlign='left',italic=false){if(!s)return;fit(s,width,size,17,weight,italic);c.fillStyle=encreAffiche(c,color);c.textAlign=align;c.fillText(s,px,py,width);c.textAlign='left';}
  function block(s:string,px:number,py:number,width:number,size:number,min:number,max:number,color='#fff',weight=900,italic=false,align:CanvasTextAlign='left'){
   if(!s)return 0;let lines:string[]=[];function wrap(){const result:string[]=[];let current='';for(const word of s.trim().split(/\s+/)){const next=current?current+' '+word:word;if(current&&c.measureText(next).width>width){result.push(current);current=word;}else current=next;}if(current)result.push(current);return result;}
   for(;;){font(size,weight,italic);lines=wrap();if(lines.length<=max&&lines.every(l=>c.measureText(l).width<=width)||size<=min)break;size-=2;}
-  c.fillStyle=color;c.textAlign=align;const step=size*1.03;
+  c.fillStyle=encreAffiche(c,color);c.textAlign=align;const step=size*1.03;
   lines.slice(0,max).forEach((l,i)=>{if(i===max-1&&lines.length>max)l+='…';while(l.length>1&&c.measureText(l).width>width)l=l.slice(0,-2)+'…';c.fillText(l,px,py+i*step,width);});c.textAlign='left';
   return Math.min(max,lines.length)*step;
  }
- function rule(y:number,color='#ffffff35'){c.fillStyle=color;c.fillRect(x,y,w,2);}
- function diagonal(y:number,h:number){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();const g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,accent+'07');g.addColorStop(1,accent+'28');c.fillStyle=g;c.beginPath();c.moveTo(x+w*.6,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h);c.lineTo(x+w*.22,y+h);c.closePath();c.fill();c.strokeStyle=accent+'38';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();c.moveTo(x+w*.6+i*30,y);c.lineTo(x+w*.22+i*30,y+h);c.stroke();}c.restore();}
+ function rule(y:number,color='#ffffff35'){c.fillStyle=encreAffiche(c,color);c.fillRect(x,y,w,2);}
+ function diagonal(y:number,h:number){if(h<=0)return;c.fillStyle=estClairAffiche(c)?'#f2f6f9':'#ffffff08';c.fillRect(x,y,w,h);}
  function imageZone(y:number,h:number){if(h<75||ctx?.illustration===false)return;if(photo){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();peindreVisuelAffiche(c,photo,x,y,w,h);c.restore();}else{diagonal(y,h);illustrationSport(c,ctx?.sport||'autre',x-w*.1,y,w*1.2,h);}}
  function action(){return modele==='inscriptions'?(qr||ctx?.liens?.principal?'Inscrivez-vous en ligne':'Inscriptions sur place'):modele==='pronostics'?(qr?'Scannez pour participer':'À vous de pronostiquer !'):modele==='partenaires'?'Merci à nos partenaires':qr||ctx?.liens?.principal?'Suivre le tournoi':'Créez. Jouez. Gagnez.';}
  // Mark remains distinct from the optional club mark.
- peindreMarqueTourneo(c,marque,x,24,860,134,tr('Créez. Jouez. Gagnez.'));
+ peindreMarqueTourneo(c,marque,x,24,860,134,tr('Créez. Jouez. Gagnez.'),tr);
  if(logo){const r=Math.min(118/logo.width,80/logo.height);c.fillStyle='#fff';c.fillRect(1018,50,154,96);c.drawImage(logo,1095-logo.width*r/2,98-logo.height*r/2,logo.width*r,logo.height*r);}
  rule(170);
  const sponsorBand=sponsors.length>0&&modele!=='partenaires',footer=H-(sponsorBand?345:235);
@@ -72,7 +70,7 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
   }else if(celebr==='champion'&&classement[0]){
    const size=Math.min(138,Math.max(52,h*.28));const n=block(classement[0].equipe.nom,x,y+size,w,size,38,2,'#fff',900,true);const art=Math.max(0,h-n-18);if(art>100){diagonal(y+n+8,art);illustrationSport(c,'autre',x-w*.05,y+n+8,w*1.10,art);}
   }else if(celebr==='bilan'&&ctx?.bilan){
-   const ch=h/2;chiffresBilan(ctx.bilan,tr).forEach(([v,l],i)=>{const xx=x+i%2*(w/2+12),yy=y+Math.floor(i/2)*ch;line(v,xx,yy+ch*.52,w/2-32,Math.min(142,ch*.56),accent,900,'left',true);line(l,xx,yy+ch*.81,w/2-32,34,'#fff',700);c.fillStyle='#ffffff35';c.fillRect(xx,yy+ch-8,w/2-24,2);});
+   const ch=h/2;chiffresBilan(ctx.bilan,tr).forEach(([v,l],i)=>{const xx=x+i%2*(w/2+12),yy=y+Math.floor(i/2)*ch;line(v,xx,yy+ch*.52,w/2-32,Math.min(142,ch*.56),accent,900,'left',true);line(l,xx,yy+ch*.81,w/2-32,34,'#fff',700);c.fillStyle=estClairAffiche(c)?'#dce5eb':'#ffffff35';c.fillRect(xx,yy+ch-8,w/2-24,2);});
   }else if(celebr==='merci'){
    line(tr('MERCI À TOUS !'),x,y+Math.min(112,h*.4),w,Math.min(104,h*.35),accent,900,'left',true);if(ctx?.effectif)line(String(ctx.effectif)+' '+tr('participants'),x,y+h*.68,w,44,'#fff');if(t.message)line(t.message,x,bodyEnd-10,w,27,'#d7e6f4');
   }else{
@@ -82,7 +80,7 @@ export function peindreSocialEditorial(c:CanvasRenderingContext2D,H:number,t:Tex
   }
  }
  // The QR and event information occupy one compact action strip.
- c.fillStyle='#081526';c.fillRect(0,footer,1240,H-footer);c.fillStyle=accent;c.fillRect(x,footer,w,3);
+ c.fillStyle=estClairAffiche(c)?'#f2f6f9':'#081526';c.fillRect(0,footer,1240,H-footer);c.fillStyle=accent;c.fillRect(x,footer,w,3);
  const qrSize=176,fw=qr?w-qrSize-42:w;
  line(tr(action()),x,footer+43,fw,32,accent,900);
  line(t.date,x,footer+84,fw,25,'#fff',700);line(t.lieu,x,footer+117,fw,25,'#fff',700);
