@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import {guidesCroissance,lienGuideCroissance} from '@/lib/guides-croissance';
 
 const origine = 'https://www.tourneo.org';
-const pagesPubliques = ['/', '/guides', '/guides/generateur-tournoi', '/decouvrir', '/formats-tournoi', '/aide', '/contact', '/guides/organiser-tournoi', '/guides/nombre-matchs', '/guides/duree-tournoi', '/guides/egalites-classement', '/guides/tournoi-foot', '/guides/tournoi-petanque', '/guides/tournoi-flechettes', '/guides/tournoi-tennis-table', '/guides/tournoi-gaming', '/guides/outils-et-olympiades', '/guides/tournoi-badminton', '/guides/tournoi-badminton/en', '/guides/tournoi-badminton/de'] as const;
+const pagesPubliques = ['/', '/guides', '/guides/generateur-tournoi', '/decouvrir', '/clubs', '/ambassadeurs', '/formats-tournoi', '/aide', '/contact', '/guides/organiser-tournoi', '/guides/nombre-matchs', '/guides/duree-tournoi', '/guides/egalites-classement', '/guides/tournoi-foot', '/guides/tournoi-petanque', '/guides/tournoi-flechettes', '/guides/tournoi-tennis-table', '/guides/tournoi-gaming', '/guides/outils-et-olympiades', '/guides/tournoi-badminton', '/guides/tournoi-badminton/en', '/guides/tournoi-badminton/de'] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   if (process.env.VERCEL_ENV !== 'production') {
