@@ -10,6 +10,7 @@ import ChampMotDePasse from "@/components/ChampMotDePasse";
 import SelecteurLangue from '@/components/SelecteurLangue';
 import TourneoBrand from "@/components/TourneoBrand";
 import Link from "next/link";
+import {sourcesDecouverte,sourceDecouverte} from "@/lib/source-decouverte";
 export default function LoginPage() {
     useLangue();
     const [mode, setMode] = useState<"connexion" | "inscription">("connexion");
@@ -20,6 +21,7 @@ export default function LoginPage() {
     const [pseudo, setPseudo] = useState("");
     const [ville, setVille] = useState("");
     const [structure,setStructure]=useState('');
+    const [decouverte,setDecouverte]=useState('');
     const [message, setMessage] = useState("");
     const [chargement, setChargement] = useState(false);
     const [googleDisponible, setGoogleDisponible] = useState<boolean|null>(null);
@@ -109,6 +111,7 @@ export default function LoginPage() {
                 const { data, error } = await supabase.auth.signUp({ email: email.trim(), password,
                     options: { emailRedirectTo: `${window.location.origin}${retourPronostics(window.location.search)}`, data: {
                             first_name: prenom.trim(), last_name: nom.trim(), display_name: pseudo.trim() || `${prenom.trim()} ${nom.trim()}`, city: ville.trim(),structure:structure.trim()||undefined,
+                            tourneo_source_decouverte:sourceDecouverte(decouverte),
                         } },
                 });
                 if (error) {
@@ -228,6 +231,7 @@ export default function LoginPage() {
             </label>
             <input style={s.input} value={ville} onChange={(e) => setVille(e.target.value)} autoComplete="address-level2" placeholder={tr("Ex. Calais")}/>
             <label style={s.label}>{tr('Nom de la structure')}<input style={s.input} value={structure} maxLength={150} onChange={e=>setStructure(e.target.value)} autoComplete="organization"/></label><p style={s.optional}>{tr('Ces champs sont facultatifs. Tourneo V2 reste gratuit, y compris le mode Expert.')}</p></details>
+            <details className="tourneo-optional-panel"><summary>{tr("Comment avez-vous connu Tourneo ? (facultatif)")}</summary><label htmlFor="auth-decouverte" style={s.label}>{tr("Votre réponse aide Tourneo à comprendre quels canaux sont utiles.")}</label><select id="auth-decouverte" style={s.input} value={decouverte} onChange={e=>setDecouverte(e.target.value)}><option value="">{tr("Je préfère ne pas répondre")}</option>{sourcesDecouverte.map(([id,label])=><option key={id} value={id}>{tr(label)}</option>)}</select><p style={s.optional}>{tr("Cette réponse facultative est enregistrée avec votre compte pour établir des statistiques de découverte.")} <Link href="/confidentialite" style={{color:"#72E7FF"}}>{tr("Confidentialité")}</Link></p></details>
           </>)}
 
         <label htmlFor="auth-email" style={s.label}>{tr("E-mail")}</label>
