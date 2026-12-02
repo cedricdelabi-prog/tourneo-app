@@ -10,7 +10,8 @@ export function statistiquesTournois(tournois: TournoiStat[]) {
   for (const t of tournois) {
     const d = t.donnees || {};
     const es = Array.isArray(d.equipes) ? d.equipes : [], ms = Array.isArray(d.matchs) ? d.matchs : [];
-    const joues = ms.filter(m => matchTermine(m) && (!Array.isArray(d.matchsValides) || d.matchsValides.includes(m.id))).length;
+    const confirmations=Array.isArray(d.matchsValides)?new Set(d.matchsValides):null;
+    const joues = ms.filter(m => matchTermine(m) && (!confirmations || confirmations.has(m.id))).length;
     participations += es.length; matchs += ms.length; valides += joues;
     for (const e of es) if (e.profilId) profils.add(e.profilId);
     if (!d.cree && !ms.length) brouillons++;

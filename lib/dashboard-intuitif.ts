@@ -38,3 +38,12 @@ export const TAILLE_PAGE_DASHBOARD=24;
 export function limiterTournoisDashboard<T extends {id:string}>(liste:readonly T[],limite:number){
  return liste.slice(0,Math.max(0,limite));
 }
+
+/** Favorites are local to an authenticated account, never shared across accounts. */
+export function normaliserFavorisDashboard(v:unknown):string[]{
+ return Array.isArray(v)?[...new Set(v.filter((id):id is string=>typeof id==='string'&&id.length>0&&id.length<=128))].slice(0,1000):[];
+}
+export function basculerFavoriDashboard(ids:readonly string[],id:string):string[]{
+ return normaliserFavorisDashboard(ids.includes(id)?ids.filter(v=>v!==id):[id,...ids]);
+}
+export function cleFavorisDashboard(compte:string){return 'tourneo-dashboard-favoris:'+compte;}

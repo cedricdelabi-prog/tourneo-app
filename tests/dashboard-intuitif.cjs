@@ -77,3 +77,11 @@ assert.match(dash,/indexRecherche.get\(t.id\)/,'Search index is memoized across 
 assert.match(dash,/\(!discipline\|\|\(t.sport\?\?"multisport"\)===discipline\)/,'Discipline filter combines with search and status');
 assert.match(dash,/pageResultats.length<resultats.length\?trModele/,'Count distinguishes displayed cards from all matches');
 assert.match(dash,/setRecherche\(""\);setFiltre\("tous"\);setDiscipline\(""\)/,'Reset clears all search filters');
+
+const {normaliserFavorisDashboard,basculerFavoriDashboard,cleFavorisDashboard}=mod.exports;
+assert.deepEqual(normaliserFavorisDashboard(['a','a',null,42,'b']),['a','b']);
+assert.deepEqual(basculerFavoriDashboard(['a'],'b'),['b','a']);
+assert.deepEqual(basculerFavoriDashboard(['a','b'],'a'),['b']);
+assert.notEqual(cleFavorisDashboard('compte-a'),cleFavorisDashboard('compte-b'));
+assert.match(dash,/aria-pressed=\{favorisSet.has\(t.id\)\}/);
+assert.match(dash,/!seulementFavoris\|\|favorisSet.has\(t.id\)/);

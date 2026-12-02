@@ -21,6 +21,8 @@ export default function Statistiques() {
     const [avisDisponibles,setAvisDisponibles]=useState(false);
     const [actualiseA,setActualiseA]=useState<number|null>(null);
     const [limiteAvis,setLimiteAvis]=useState(12);
+    const [editionA,setEditionA]=useState("");
+    const [editionB,setEditionB]=useState("");
     const verrou=useRef(false);
     useEffect(() => {
         let actif = true;verrou.current=true;
@@ -84,6 +86,12 @@ export default function Statistiques() {
     const periodeInvalide = Boolean(du && au && du > au);
     const retenus = useMemo(() => tournois.filter(t => !periodeInvalide && (!sport || t.sport === sport) && (!du || Date.parse(t.created_at) >= Date.parse(`${du}T00:00:00`)) && (!au || Date.parse(t.created_at) <= Date.parse(`${au}T23:59:59.999`))), [tournois, sport, du, au, periodeInvalide]);
     const stats = useMemo(() => statistiquesTournois(retenus), [retenus]);
+    const editions=useMemo(()=>[...retenus].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)||a.id.localeCompare(b.id)),[retenus]);
+    const comparaison=useMemo(()=>{
+      if(!editionA||!editionB||editionA===editionB)return null;
+      const a=editions.find(t=>t.id===editionA),b=editions.find(t=>t.id===editionB);
+      return a&&b?[statistiquesTournois([a]),statistiquesTournois([b])]:null;
+    },[editions,editionA,editionB]);
     const nomsTournois=useMemo(()=>new Map(retenus.map(t=>[t.id,t.nom])),[retenus]);
     const evaluations=useMemo(()=>avisStatistiques(avis,new Set(nomsTournois.keys())),[avis,nomsTournois]);
     useEffect(()=>setLimiteAvis(12),[du,au,sport,revision]);
@@ -137,6 +145,10 @@ export default function Statistiques() {
       {indicateurs.map(i => <article key={i.label} className={`stats-metric stats-accent-${i.accent}`}><span className="stats-metric-label">{tr(i.label)}</span><strong className="stats-metric-value">{donneesDisponibles ? i.valeur : '—'}</strong><span className="stats-metric-detail">{tr(i.detail)}</span>{donneesDisponibles&&i.label === 'Progression' && <div className="stats-progress" role="progressbar" aria-label={tr("Matchs validés")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stats.tauxValidation}><span style={{ width: `${stats.tauxValidation}%` }}/></div>}</article>)}
     </section>
     <p className="stats-explanation">{tr("Une participation correspond \u00E0 une place dans un tournoi. Une \u00E9quipe compte pour une place.")}</p>
+    {donneesDisponibles&&editions.length>=2&&<section className="v2-card" aria-labelledby="stats-comparaison"><h2 id="stats-comparaison">{tr("Comparer deux éditions")}</h2><p>{tr("Choisissez deux tournois de la sélection pour comparer leurs chiffres.")}</p><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:12}}>
+      <label>{tr("Première édition")}<select value={editions.some(t=>t.id===editionA)?editionA:""} onChange={e=>setEditionA(e.target.value)}><option value="">{tr("Choisir un tournoi")}</option>{editions.map(t=><option disabled={t.id===editionB} key={t.id} value={t.id}>{t.nom} · {new Date(t.created_at).toLocaleDateString(localeFormat())}</option>)}</select></label>
+      <label>{tr("Deuxième édition")}<select value={editions.some(t=>t.id===editionB)?editionB:""} onChange={e=>setEditionB(e.target.value)}><option value="">{tr("Choisir un tournoi")}</option>{editions.map(t=><option disabled={t.id===editionA} key={t.id} value={t.id}>{t.nom} · {new Date(t.created_at).toLocaleDateString(localeFormat())}</option>)}</select></label>
+      </div>{comparaison&&<div style={{overflowX:"auto"}}><table className="stats-table"><thead><tr><th scope="col">{tr("Indicateurs")}</th><th scope="col">{tr("Première édition")}</th><th scope="col">{tr("Deuxième édition")}</th></tr></thead><tbody>{([["Participations","participations"],["Matchs programmés","matchs"],["Matchs validés","valides"],["Progression","tauxValidation"]] as const).map(([label,cle])=><tr key={cle}><th scope="row">{tr(label)}</th>{comparaison.map((v,i)=><td key={i}>{v[cle]}{cle==="tauxValidation"?" %":""}</td>)}</tr>)}</tbody></table></div>}</section>}
     <section className="v2-card stats-discipline"><div className="stats-section-heading"><div><h2>{tr("Par discipline")}</h2><p>{tr("Comparez l\u2019activit\u00E9 de vos diff\u00E9rents sports.")}</p></div><span className="stats-count">{donneesDisponibles?stats.sports.length:'—'}{tr(" discipline(s)")}</span></div>
       {!donneesDisponibles||!stats.sports.length ? <div className="stats-empty">{donneesDisponibles ? tr('Aucun tournoi pour ces filtres.') : tr('Vos disciplines apparaîtront ici.')}</div> : <><div className="stats-sport-cards">{stats.sports.map(s=><article key={s.sport} className="stats-sport-card"><h3>{tr(libelleSport(s.sport))}</h3><dl><div><dt>{tr("Tournois")}</dt><dd>{s.tournois}</dd></div><div><dt>{tr("Participations")}</dt><dd>{s.participations}</dd></div><div><dt>{tr("Matchs validés")}</dt><dd>{s.valides} / {s.matchs}</dd></div></dl><div className="stats-sport-progress"><span>{tr("Avancement")}</span><strong>{s.matchs?Math.round(s.valides/s.matchs*100):0} %</strong></div><progress max={Math.max(1,s.matchs)} value={s.valides} aria-label={tr("Matchs validés")}/></article>)}</div><div className="stats-table-scroll"><table className="stats-table"><caption className="stats-sr-only">{tr("Tournois, participations et matchs valid\u00E9s par discipline")}</caption><thead><tr><th scope="col">{tr("Discipline")}</th><th scope="col">{tr("Tournois")}</th><th scope="col">{tr("Participations")}</th><th scope="col">{tr("Matchs valid\u00E9s")}</th><th scope="col">{tr("Avancement")}</th></tr></thead><tbody>{stats.sports.map(s => <tr key={s.sport}><th scope="row"><span className="stats-sport-dot"/>{tr(libelleSport(s.sport))}</th><td>{s.tournois}</td><td>{s.participations}</td><td><strong>{s.valides}</strong><span className="stats-table-muted"> / {s.matchs}</span></td><td><div className="stats-table-progress"><span style={{ width: `${s.matchs ? Math.round(s.valides / s.matchs * 100) : 0}%` }}/></div><small>{s.matchs ? Math.round(s.valides / s.matchs * 100) : 0} %</small></td></tr>)}</tbody></table></div></>}
     </section>

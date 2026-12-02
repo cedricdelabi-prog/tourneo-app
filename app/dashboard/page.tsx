@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
 import ProchaineEdition from "@/components/ProchaineEdition";
 import Link from "next/link";
-import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard,correspondFiltreDashboard,trierTournoisDashboard,type FiltreDashboard,type TriDashboard,TAILLE_PAGE_DASHBOARD,limiterTournoisDashboard} from "@/lib/dashboard-intuitif";
+import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard,correspondFiltreDashboard,trierTournoisDashboard,type FiltreDashboard,type TriDashboard,TAILLE_PAGE_DASHBOARD,limiterTournoisDashboard,normaliserFavorisDashboard,basculerFavoriDashboard,cleFavorisDashboard} from "@/lib/dashboard-intuitif";
 import { tournoiEstTermine } from "@/lib/resultats";
 import { normaliserOptionsV2, type OptionsV2 } from "@/lib/options-v2";
 import type { Equipe, Match as MatchTournoi } from "@/types";
@@ -44,6 +44,9 @@ export default function DashboardPage() {
     const [filtre, setFiltre] = useState<FiltreDashboard>("tous");
     const [tri,setTri]=useState<TriDashboard>("recent");
     const [discipline,setDiscipline]=useState("");
+    const [favoris,setFavoris]=useState<string[]>([]);
+    const [seulementFavoris,setSeulementFavoris]=useState(false);
+    const favorisSet=useMemo(()=>new Set(favoris),[favoris]);
     const [limite,setLimite]=useState(TAILLE_PAGE_DASHBOARD);
     const [listeConnue,setListeConnue]=useState(false);
     const [actualiseA,setActualiseA]=useState<number|null>(null);
@@ -91,6 +94,10 @@ export default function DashboardPage() {
             window.location.href = "/login";
             return;
         }
+        if(compteActif.current!==user.id){
+            setSeulementFavoris(false);setFavoris([]);
+            try{setFavoris(normaliserFavorisDashboard(JSON.parse(localStorage.getItem(cleFavorisDashboard(user.id))||'[]')));}catch{}
+        }
         compteActif.current=user.id;
         const cacheKey = `tourneo_dashboard_cache:${user.id}`;
         setCacheCompte(cacheKey);
@@ -124,6 +131,12 @@ export default function DashboardPage() {
         } finally {
             setChargement(false);setActualisation(false);verrou.current=false;
         }
+    }
+    function changerFavori(id:string){
+        const compte=compteActif.current;if(!compte)return;
+        const suivants=basculerFavoriDashboard(favoris,id);
+        setFavoris(suivants);
+        try{localStorage.setItem(cleFavorisDashboard(compte),JSON.stringify(suivants));}catch{}
     }
     function etat(t: Tournoi) {
         const matchs = t.donnees?.matchs ?? [];
@@ -209,10 +222,10 @@ export default function DashboardPage() {
             const index=indexRecherche.get(t.id)??"";
             const rechercheOk=mots.every(mot=>index.includes(mot));
             const filtreOk = correspondFiltreDashboard(e.statut,filtre);
-            return rechercheOk && filtreOk && (!discipline||(t.sport??"multisport")===discipline);
+            return rechercheOk && filtreOk && (!discipline||(t.sport??"multisport")===discipline) && (!seulementFavoris||favorisSet.has(t.id));
         });
-    }, [tournoisTries, recherche, filtre, etats, indexRecherche, discipline]);
-    useEffect(()=>{setLimite(TAILLE_PAGE_DASHBOARD);setMenuOuvert(null);},[recherche,filtre,tri,discipline]);
+    }, [tournoisTries, recherche, filtre, etats, indexRecherche, discipline,seulementFavoris,favorisSet]);
+    useEffect(()=>{setLimite(TAILLE_PAGE_DASHBOARD);setMenuOuvert(null);},[recherche,filtre,tri,discipline,seulementFavoris]);
     const pageResultats=useMemo(()=>limiterTournoisDashboard(resultats,limite),[resultats,limite]);
     const idsVisibles=useMemo(()=>new Set(pageResultats.map(t=>t.id)),[pageResultats]);
     const premierTournoi=listeConnue&&!actualisation&&!erreurChargement&&tournois.length===0;
@@ -357,10 +370,11 @@ export default function DashboardPage() {
           <input type="search" aria-label={tr("Rechercher un tournoi")} style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
           {disciplines.length>1&&<label className="dashboard-sort">{tr("Discipline")}<select aria-label={tr("Discipline")} value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{disciplines.map(s=><option key={s} value={s}>{tr(SPORT[s]??s)}</option>)}</select></label>}
           <label className="dashboard-sort">{tr("Trier les tournois")}<select value={tri} onChange={e=>setTri(e.target.value as TriDashboard)}><option value="recent">{tr("Les plus récents")}</option><option value="ancien">{tr("Les plus anciens")}</option><option value="nom">{tr("Nom A–Z")}</option></select></label>
+          <button type="button" aria-pressed={seulementFavoris} className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>setSeulementFavoris(v=>!v)}><span aria-hidden="true">{seulementFavoris?'★':'☆'}</span> {tr("Mes favoris")} ({tournois.filter(t=>favorisSet.has(t.id)).length})</button>
           <button type="button" className="dashboard-refresh tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button>
         </section>
 
-        <div className="dashboard-results-summary"><p role="status">{listeConnue?(pageResultats.length<resultats.length?trModele("{0} sur {1} tournois affichés",pageResultats.length,resultats.length):trModele("{0} tournoi(s) affiché(s)",resultats.length)):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>}{(recherche||filtre!=="tous"||discipline)&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");}}>{tr("Effacer les filtres")}</button>}</div>
+        <div className="dashboard-results-summary"><p role="status">{listeConnue?(pageResultats.length<resultats.length?trModele("{0} sur {1} tournois affichés",pageResultats.length,resultats.length):trModele("{0} tournoi(s) affiché(s)",resultats.length)):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>}{(recherche||filtre!=="tous"||discipline||seulementFavoris)&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");setSeulementFavoris(false);}}>{tr("Effacer les filtres")}</button>}</div>
         <section style={s.grid} className="dashboard-grid">
           {tournoisTries.filter(t=>idsVisibles.has(t.id)||copiesPreparees.includes(t.id)).map((t) => {
             const e = etats.get(t.id)!;
@@ -381,7 +395,10 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <h2 style={s.cardTitle}>{t.nom}</h2>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:8,minWidth:0}}>
+                  <h2 style={{...s.cardTitle,overflowWrap:"anywhere",minWidth:0}}>{t.nom}</h2>
+                  <button type="button" aria-pressed={favorisSet.has(t.id)} aria-label={tr(favorisSet.has(t.id)?"Retirer des favoris":"Ajouter aux favoris")+" : "+t.nom} title={tr(favorisSet.has(t.id)?"Retirer des favoris":"Ajouter aux favoris")} onClick={()=>changerFavori(t.id)} style={{flexShrink:0,minWidth:44,minHeight:44,fontSize:23,color:"#F6CB68",border:"1px solid #64748b",borderRadius:10,background:"transparent"}}>{favorisSet.has(t.id)?"★":"☆"}</button>
+                </div>
                 <p style={s.date}>{tr("Cr\u00E9\u00E9 le ")}{new Date(t.created_at).toLocaleDateString(localeFormat())}</p>
 
                 <div style={s.cardStats}>
@@ -405,7 +422,7 @@ export default function DashboardPage() {
         {!actualisation&&!erreurChargement&&resultats.length===0&&<div style={s.empty}>
           {tournois.length===0
             ? <><p>{tr("Vous n’avez pas encore de tournoi. Commencez par choisir un sport, puis ajoutez les participants.")}</p><Link href="/tournoi/nouveau" style={s.emptyLink}>{tr("Créer mon premier tournoi")}</Link></>
-            : <><p>{tr("Aucun tournoi dans cette sélection.")}</p><button type="button" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");}} style={s.emptyReset}>{tr("Voir tous mes tournois")}</button></>}
+            : <><p>{tr("Aucun tournoi dans cette sélection.")}</p><button type="button" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");setSeulementFavoris(false);}} style={s.emptyReset}>{tr("Voir tous mes tournois")}</button></>}
         </div>}
       </div>
     </main>);

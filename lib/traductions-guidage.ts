@@ -305,4 +305,13 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Progression des résultats validés": {"en":"Confirmed results progress","nl":"Voortgang bevestigde resultaten","de":"Fortschritt bestätigter Ergebnisse"},
   "{0} résultat(s) à confirmer avant mise à jour du classement.": {"en":"{0} result(s) to confirm before updating standings.","nl":"{0} resultaat/resultaten te bevestigen voordat het klassement wordt bijgewerkt.","de":"{0} Ergebnis(se) vor Aktualisierung der Rangliste bestätigen."},
   "Le classement tient compte uniquement des résultats validés.": {"en":"Standings only include confirmed results.","nl":"Het klassement bevat alleen bevestigde resultaten.","de":"Die Rangliste berücksichtigt nur bestätigte Ergebnisse."},
+  "Mes favoris": {"en":"My favorites","nl":"Mijn favorieten","de":"Meine Favoriten"},
+  "Ajouter aux favoris": {"en":"Add to favorites","nl":"Toevoegen aan favorieten","de":"Zu Favoriten hinzufügen"},
+  "Retirer des favoris": {"en":"Remove from favorites","nl":"Verwijderen uit favorieten","de":"Aus Favoriten entfernen"},
+  "Comparer deux éditions": {"en":"Compare two editions","nl":"Twee edities vergelijken","de":"Zwei Ausgaben vergleichen"},
+  "Choisissez deux tournois de la sélection pour comparer leurs chiffres.": {"en":"Choose two tournaments from the selection to compare their figures.","nl":"Kies twee toernooien uit de selectie om hun cijfers te vergelijken.","de":"Wählen Sie zwei Turniere aus der Auswahl, um ihre Kennzahlen zu vergleichen."},
+  "Première édition": {"en":"First edition","nl":"Eerste editie","de":"Erste Ausgabe"},
+  "Deuxième édition": {"en":"Second edition","nl":"Tweede editie","de":"Zweite Ausgabe"},
+  "Choisir un tournoi": {"en":"Choose a tournament","nl":"Kies een toernooi","de":"Turnier auswählen"},
+  "Indicateurs": {"en":"Metrics","nl":"Kengetallen","de":"Kennzahlen"},
 };

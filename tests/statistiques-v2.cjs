@@ -18,3 +18,8 @@ console.log('Statistiques V2 : périodes locales, CSV protégé, notes valides e
 assert.match(page,/aria-pressed=\{periodeActive==="mois"\}/,'Active period is announced');
 assert.match(page,/stats-sport-cards/,'Mobile discipline cards');
 assert.match(page,/aria-pressed=\{triAvis===filtre\}/,'Review filters have accessible state');
+
+assert.match(source,/new Set\(d.matchsValides\)/,'Validation lookup is constant-time per match');
+assert.match(page,/editionA===editionB/,'Cannot compare an edition to itself');
+assert.match(page,/statistiquesTournois\(\[a\]\),statistiquesTournois\(\[b\]\)/,'Comparison uses the same validated metrics as the dashboard');
+assert.match(page,/stats-comparaison/);
