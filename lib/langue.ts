@@ -21,7 +21,7 @@ const catalogueBase = {...traductionsCorrections,...base, ...traductionsAlertes,
 export type Langue='fr'|'en'|'nl'|'de';
 const traductions:Record<string,Partial<Record<Exclude<Langue,'fr'>,string>>> = {...catalogueBase};
 for(const [fr,de] of Object.entries(traductionsAllemand))traductions[fr]={...traductions[fr],de};
-for(const [fr,versions] of Object.entries(traductionsGrowth))traductions[fr]={...traductions[fr],...versions};
+for(const [fr,versions] of Object.entries(traductionsGrowth))traductions[fr]={...versions,...traductions[fr]};
 let langue:Langue='fr';
 const ecouteurs=new Set<()=>void>();
 export function useLangue(){return useSyncExternalStore(ecouterLangue,lireLangue,()=> "fr" as const);}
