@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import TourneoBrand from '@/components/TourneoBrand';
 import CroissanceTourneo from '@/components/CroissanceTourneo';
+import WidgetTourneo from '@/components/WidgetTourneo';
 import {QRCodeSVG} from 'qrcode.react';
 import {codePointage} from '@/lib/pointage-qr';
 import { erreurInscriptions, STATUTS_INSCRIPTION, type Inscription } from '@/lib/inscriptions';
@@ -123,5 +124,5 @@ export default function InscriptionPublique() {
       <button disabled={occupe || !jeton || !accord || !lectureInitiale || !nom.trim()} type="submit">{occupe ? tr('Envoi…') : infos.places_restantes ? tr('Demander mon inscription') : tr('Rejoindre la liste d’attente')}</button>
     </form> : infos && <p>{tr("Les inscriptions sont ferm\u00E9es. Contactez l\u2019organisateur.")}</p>}
     <p><a href={`/partage/${id}`}>{tr("Voir le tournoi et les r\u00E9sultats")}</a></p>
-  </section>{infos&&<CroissanceTourneo source="inscription" nom={infos.nom} lienPublic={"/inscriptions/"+encodeURIComponent(id)}/>}</div></main>;
+  </section>{infos&&!erreur&&<WidgetTourneo type="inscriptions" id={id}/>}{infos&&<CroissanceTourneo source="inscription" nom={infos.nom} lienPublic={"/inscriptions/"+encodeURIComponent(id)}/>}</div></main>;
 }
