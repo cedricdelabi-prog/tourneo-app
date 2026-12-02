@@ -36,5 +36,10 @@ assert.deepEqual(ex.lireRecherchesExplore(JSON.stringify([{lieu:" Lille ",sport:
 assert.equal(ex.lireRecherchesExplore("{invalide",sport).length,0);
 assert.equal(ex.lireRecherchesExplore(JSON.stringify(Array.from({length:15},(_,i)=>({lieu:String(i),sport:""}))),sport).length,10);
 assert.equal(ex.lienRechercheExplore({lieu:"",sport:""}),"/decouvrir?lieu=&sport=");
-const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,94);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
+const traductions=load("lib/traductions-growth.ts").traductionsGrowth;assert.equal(Object.keys(traductions).length,98);for(const v of Object.values(traductions))assert.ok(v.en&&v.nl&&v.de);
 console.log("Growth : calculateur, recherches favorites, traductions");
+
+const {construireCalendrierTournoi}=load("lib/explore-calendrier.ts");
+const evt={id:"12345678-1234-1234-1234-123456789abc",nom:"Coupe, été; 2027\nBEGIN:VEVENT",sport:"basket",ville:"Lille",code_postal:"59000",date_tournoi:"2027-12-31"};
+const ics=construireCalendrierTournoi(evt,new Date("2026-12-02T12:30:00Z"));assert.ok(ics.includes("DTSTART;VALUE=DATE:20271231\r\nDTEND;VALUE=DATE:20280101"));assert.equal(ics.split("\r\n").filter(l=>l==="BEGIN:VEVENT").length,1);assert.ok(ics.includes("DTSTAMP:20261202T123000Z"));assert.equal(construireCalendrierTournoi({...evt,date_tournoi:"2027-02-29"}),null);
+console.log("Explore : dates, passage d’année et échappement calendrier");
