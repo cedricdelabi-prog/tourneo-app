@@ -50,6 +50,8 @@ export default function ConfidentialitePage() {
           <h2 style={s.heading}>{tr("3. Cr\u00E9ation et gestion d\u2019un compte")}</h2>
 
           <p style={s.text}>{tr("La création d’un compte Tourneo utilise une adresse e-mail, un mot de passe et un pseudo affiché. Le prénom, le nom, la ville et la structure sont facultatifs.")}</p>
+          <p style={s.text}>{tr("Les fiches de club sont facultatives. Si vous choisissez de publier une fiche, son nom, sa ville, sa discipline et sa présentation sont visibles dans l’annuaire. Votre identifiant de compte n’est pas affiché. Vous pouvez retirer la publication ou supprimer la fiche depuis votre profil. Ne publiez pas de données de mineurs ou de coordonnées personnelles.")}</p>
+          <p style={s.text}>{tr("Lors de l’inscription par e-mail ou dans votre profil, vous pouvez indiquer volontairement comment vous avez découvert Tourneo. Cette réponse facultative est utilisée pour produire des statistiques agrégées, reste liée au compte jusqu’à son effacement et peut être retirée à tout moment depuis votre profil ou via Contact, sans effet sur votre accès. Aucun cookie publicitaire ni identifiant de suivi n’est créé pour cette question.")}</p>
 
           <p style={s.text}>{tr("Les informations d\u2019authentification sont g\u00E9r\u00E9es \u00E0 l\u2019aide du service Supabase Authentication.")}</p>
         </section>
@@ -96,6 +98,9 @@ export default function ConfidentialitePage() {
         </section>
         <section style={s.card} id="stockage-local">
           <h2 style={s.heading}>{tr('Stockage local et messagerie')}</h2>
+          <p style={s.text}>{tr("Si vous utilisez la sauvegarde Explore, vos clubs et recherches favoris sont enregistrés dans votre compte jusqu’à suppression de la sauvegarde ou du compte. Les alertes de nouveaux tournois sur le compte sont facultatives et supprimables dans Explore. Elles utilisent vos réglages de notifications sportives et de livraison.")}</p>
+          <p style={s.text}>{tr("Le parrainage facultatif associe deux comptes à votre demande. Le parrain ne voit que des nombres agrégés, sans nom ni e-mail des filleuls. Vous pouvez retirer l’attribution depuis la page Parrainage. La suppression de l’un des comptes supprime l’association.")}</p>
+          <p style={s.text}>{tr("Sans sauvegarde dans votre compte, les recherches favorites, clubs favoris et suivis locaux Explore sont conservés uniquement sur votre appareil lorsque vous les activez. Les suivis comparent les identifiants de résultats publics déjà vus lors de l’ouverture de la page ou sur demande. Ils peuvent être supprimés à tout moment. Aucun e-mail ni notification push n’est envoyé pour ces suivis locaux.")}</p>
           <p style={s.text}>{tr('Le navigateur conserve des éléments nécessaires aux fonctions demandées : session de connexion, langue, préférences de son, participation invitée et copies locales des tournois ou affiches. Effacer les données du navigateur retire ces copies et peut empêcher de retrouver une participation invitée. Les données déjà enregistrées sur le serveur ne sont pas supprimées par cette action.')}</p>
           <p style={s.text}>{tr('Les informations sur le service et les messages promotionnels sont distincts dans la messagerie Tourneo. Les promotions ne sont déposées que pour les comptes ayant autorisé les communications correspondantes. Les rappels de tournoi dépendent du réglage de l’organisateur et de vos préférences de notification.')}</p>
         </section>

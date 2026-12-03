@@ -10,7 +10,7 @@ import AccesMessagesTourneo from '@/components/AccesMessagesTourneo';
 import SelecteurEspace from '@/components/SelecteurEspace';
 import {liensEspace, type Espace} from '@/lib/espace';
 const sections = [
-    ["/dashboard", "Mes tournois"], ["/evenements", "Événements"], ["/decouvrir","Découvrir les tournois"],
+    ["/dashboard", "Mes tournois"], ["/evenements", "Événements"], ["/decouvrir","Découvrir les tournois"], ["/clubs","Clubs et associations"], ["/parrainage","Parrainage"],
     ["/groupes", "Groupes"], ["/activite", "Activité"],
     ["/outils", "Outils"], ["/regles", "Règles des jeux"], ["/olympiades", "Olympiades"], ["/arbitrage", "Arbitrage"], ["/statistiques", "Statistiques"], ["/profil", "Mon profil"],
 ] as const;
@@ -90,8 +90,11 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
         {principaux.filter(([href])=>href!=="/profil"&&href!==accueil[0]&&href!==actionMobile).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
         <Link href="/regles" onClick={()=>setMoreOpen(false)} aria-current={selected("/regles")?"page":undefined}>{tr("Règles des jeux")}</Link>
       </>}
-      <div className="tourneo-mobile-more-heading">{tr("Aide")}</div>
+      <div className="tourneo-mobile-more-heading">{tr("Tourneo Explore")}</div>
+      <Link href="/clubs" onClick={()=>setMoreOpen(false)} aria-current={selected("/clubs")?"page":undefined}>{tr("Clubs et associations")}</Link>
       <Link href="/decouvrir" onClick={()=>setMoreOpen(false)} aria-current={selected("/decouvrir")?"page":undefined}>{tr("Découvrir les tournois")}</Link>
+      <Link href="/parrainage" onClick={()=>setMoreOpen(false)}>{tr("Parrainage")}</Link>
+      <div className="tourneo-mobile-more-heading">{tr("Aide")}</div>
       <Link href="/aide" onClick={() => setMoreOpen(false)}>{tr("Comment ça marche ?")}</Link>
       <Link href="/contact" onClick={() => setMoreOpen(false)}>{tr("Contact")}</Link>
 

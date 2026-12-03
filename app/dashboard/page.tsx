@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
+import DemarrageGrowth from "@/components/DemarrageGrowth";
+import AssociationClubGrowth from "@/components/AssociationClubGrowth";
 import ProchaineEdition from "@/components/ProchaineEdition";
 import Link from "next/link";
 import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard,correspondFiltreDashboard,trierTournoisDashboard,type FiltreDashboard,type TriDashboard,TAILLE_PAGE_DASHBOARD,limiterTournoisDashboard,normaliserFavorisDashboard,basculerFavoriDashboard,cleFavorisDashboard} from "@/lib/dashboard-intuitif";
@@ -358,6 +360,8 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        {listeConnue&&!actualisation&&!erreurChargement&&<DemarrageGrowth premier={premierTournoi}/>}
+        {listeConnue&&!actualisation&&!erreurChargement&&tournois.length>0&&<AssociationClubGrowth tournois={tournois}/>}
         {actualisation&&!chargement&&<p role="status" style={s.muted}>{tr("Chargement de vos tournois\u2026")}</p>}
         {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" disabled={actualisation} onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 

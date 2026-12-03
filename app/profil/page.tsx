@@ -14,6 +14,9 @@ import SecuriteCompte from '@/components/SecuriteCompte';
 import AlertesExternes from '@/components/AlertesExternes';
 import PreferencesCompte from "@/components/PreferencesCompte";
 import TourneoNav from "@/components/TourneoNav";
+import Link from "next/link";
+import MonClubGrowth from "@/components/MonClubGrowth";
+import SourceDecouverteProfil from "@/components/SourceDecouverteProfil";
 type Profil = {
     id: string;
     display_name: string;
@@ -59,7 +62,7 @@ export default function ProfilPage() {
         const user = sessionData.session?.user;
         if(sessionError)throw sessionError;
         if (!user) {
-            window.location.href = "/login";
+            window.location.href = new URLSearchParams(window.location.search).get("onglet")==="club"?"/login?mode=inscription&retour=%2Fprofil%3Fonglet%3Dclub":"/login";
             return;
         }
         const { data, error } = await supabase
@@ -279,6 +282,7 @@ export default function ProfilPage() {
               <button type="button" className="tourneo-explicit-action" onClick={async()=>{try{await navigator.clipboard.writeText(profil.player_code);setMessageCarte("Code joueur copié ✓");}catch{setMessageCarte("Copie indisponible. Sélectionnez votre code joueur pour le copier.");}}}>{tr("Copier mon code")}</button>
               <button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={partageEnCours} onClick={()=>void partagerCarteJoueur()}>{tr("Partager mon code")}</button>
               <button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={telechargerCarteJoueur}>{tr("Télécharger mon QR code")} (PNG)</button>
+              <Link className="tourneo-explicit-action tourneo-action-secondary" href={"/joueur/"+encodeURIComponent(profil.player_code)}>{tr("Mon palmarès et ma carte de performance")}</Link>
               {messageCarte&&<p role="status">{tr(messageCarte)}</p>}
             </div>
           </div>:<><p role={chargement?"status":"alert"}>{tr(chargement?"Chargement du profil…":message||"Votre profil n’est pas encore prêt. Réessayez dans quelques instants.")}</p>{!chargement&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>void charger()}>{tr("Réessayer")}</button>}</>}
@@ -347,6 +351,8 @@ export default function ProfilPage() {
         <AlertesExternes />
         <SecuriteCompte />
         <CompteUsage />
+        {profil&&<MonClubGrowth key={profil.id}/>}
+        {profil&&<SourceDecouverteProfil key={"source-"+profil.id}/>}
         <ModelesAffiche />
       </div>
     </main>);

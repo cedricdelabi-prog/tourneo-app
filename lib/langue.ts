@@ -16,10 +16,12 @@ import {traductionsErgonomie} from '@/lib/traductions-ergonomie';
 import {traductionsAffiches} from '@/lib/traductions-affiches';
 import {traductionsEspaces} from '@/lib/traductions-espaces';
 import {traductionsConflits} from '@/lib/traductions-conflits';
+import {traductionsGrowth} from '@/lib/traductions-growth';
 const catalogueBase = {...traductionsCorrections,...base, ...traductionsAlertes, ...traductionsEspaces, ...traductionsAffiches, ...traductionsErgonomie,...traductionsPronostics,...traductionsReprise,...traductionsRegles,...traductionsParcours,...traductionsExperience,...traductionsDecouverte,...traductionsLivraison,...traductionsConflits,...traductionsSimplicite,...traductionsGuidage};
 export type Langue='fr'|'en'|'nl'|'de';
 const traductions:Record<string,Partial<Record<Exclude<Langue,'fr'>,string>>> = {...catalogueBase};
 for(const [fr,de] of Object.entries(traductionsAllemand))traductions[fr]={...traductions[fr],de};
+for(const [fr,versions] of Object.entries(traductionsGrowth))traductions[fr]={...versions,...traductions[fr]};
 let langue:Langue='fr';
 const ecouteurs=new Set<()=>void>();
 export function useLangue(){return useSyncExternalStore(ecouterLangue,lireLangue,()=> "fr" as const);}

@@ -1,0 +1,14 @@
+"use client";
+import {useEffect,useState} from "react";
+import {tr,useLangue} from "@/lib/langue";
+import {libellesSports} from "@/lib/catalogue-sports";
+import {CLE_RECHERCHES,LIMITE_RECHERCHES,cleRechercheExplore,lireRecherchesExplore,normaliserRechercheExplore,type RechercheExplore} from "@/lib/explore-recherches";
+const estSport=(s:string)=>Object.prototype.hasOwnProperty.call(libellesSports,s);
+export default function RecherchesExplore({courante,surOuvrir}:{courante:RechercheExplore;surOuvrir:(r:RechercheExplore)=>void}){
+ useLangue();
+ const [liste,setListe]=useState<RechercheExplore[]>([]),[message,setMessage]=useState(""),[pret,setPret]=useState(false);
+ useEffect(()=>{try{setListe(lireRecherchesExplore(localStorage.getItem(CLE_RECHERCHES),estSport));}catch{}setPret(true);},[]);
+ function modifier(fn:(v:RechercheExplore[])=>RechercheExplore[],succes:string){try{const actuelle=lireRecherchesExplore(localStorage.getItem(CLE_RECHERCHES),estSport),suivante=fn(actuelle);localStorage.setItem(CLE_RECHERCHES,JSON.stringify(suivante));setListe(suivante);setMessage(tr(succes));}catch{setMessage(tr("Impossible d’enregistrer sur cet appareil."));}}
+ function sauver(){const r=normaliserRechercheExplore(courante,estSport);if(!r)return;try{const actuelle=lireRecherchesExplore(localStorage.getItem(CLE_RECHERCHES),estSport);if(actuelle.some(x=>cleRechercheExplore(x)===cleRechercheExplore(r))){setListe(actuelle);setMessage(tr("Recherche enregistrée."));return;}if(actuelle.length>=LIMITE_RECHERCHES){setListe(actuelle);setMessage(tr("Limite de 10 recherches enregistrées atteinte."));return;}modifier(v=>[...v,r],"Recherche enregistrée.");}catch{setMessage(tr("Impossible d’enregistrer sur cet appareil."));}}
+ return <details className="v2-card" style={{margin:"12px 0"}}><summary style={{cursor:"pointer",fontWeight:750}}>{tr("Mes recherches enregistrées")} ({liste.length})</summary><p>{tr("Recherches enregistrées sur cet appareil uniquement.")}</p><button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={!pret||!normaliserRechercheExplore(courante,estSport)} onClick={sauver}>{tr("Enregistrer cette recherche")}</button>{pret&&!liste.length&&<p>{tr("Aucune recherche enregistrée.")}</p>}{liste.map(r=><article key={cleRechercheExplore(r)} className="v2-entry" style={{display:"flex",gap:12,alignItems:"center",justifyContent:"space-between",flexWrap:"wrap"}}><button type="button" className="tourneo-explicit-action" onClick={()=>{setMessage("");surOuvrir(r);}}>{r.lieu||tr("Toutes les villes")} · {r.sport?tr(libellesSports[r.sport]):tr("Toutes les disciplines")}</button><button type="button" className="tourneo-explicit-action tourneo-action-secondary" aria-label={tr("Supprimer cette recherche")+" : "+(r.lieu||r.sport)} onClick={()=>modifier(v=>v.filter(x=>cleRechercheExplore(x)!==cleRechercheExplore(r)),"")}>×</button></article>)}{message&&<p role="status">{message}</p>}</details>;
+}

@@ -8,7 +8,7 @@ const CATEGORIES = [
     "Signaler un problème",
     "Proposer une amélioration",
     "Club / association",
-    "Club / association",
+    "Programme ambassadeurs",
     "Autre demande",
 ];
 export default function ContactPage() {
@@ -20,7 +20,7 @@ export default function ContactPage() {
     const [retour, setRetour] = useState("");
     const [envoi, setEnvoi] = useState(false);
     const [succes, setSucces] = useState(false);
-    useEffect(()=>{const q=new URLSearchParams(window.location.search),tournoi=q.get('tournoi'),reference=q.get('message');const uuid=/^[a-f0-9-]{36}$/i;if(tournoi&&reference&&uuid.test(tournoi)&&uuid.test(reference))setMessage(`Tournoi : ${tournoi}\nMessage : ${reference}\n\n`);},[]);
+    useEffect(()=>{const q=new URLSearchParams(window.location.search),tournoi=q.get('tournoi'),reference=q.get('message');const uuid=/^[a-f0-9-]{36}$/i;const club=q.get('club');if(q.get('programme')==='ambassadeur'){setCategorie("Programme ambassadeurs");setMessage("Nom de la structure : \nSport / activité : \nVille : \nProchain tournoi (date, équipes) : \nBesoin d'accompagnement : \n");}else if(club&&uuid.test(club)){setCategorie("Signaler un problème");setMessage("Fiche club : "+club+"\n\n");}else if(tournoi&&reference&&uuid.test(tournoi)&&uuid.test(reference))setMessage(`Tournoi : ${tournoi}\nMessage : ${reference}\n\n`);},[]);
     async function preRemplirCompte() {
         const { data } = await supabase.auth.getSession();
         const user = data.session?.user;
