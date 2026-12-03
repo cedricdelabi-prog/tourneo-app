@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),ts=require("typescript");
-function load(path){const m={exports:{}};new Function("module","exports","require",ts.transpileModule(fs.readFileSync(path,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(m,m.exports,(id)=>{if(id==="@/lib/ressources-tournoi")return load("lib/ressources-tournoi.ts");if(id==="@/lib/marque-tourneo")return load("lib/marque-tourneo.ts");if(id==="@/lib/url-publique")return load("lib/url-publique.ts");throw new Error("Import non prévu : "+id);});return m.exports;}
+function load(path){const m={exports:{}};new Function("module","exports","require",ts.transpileModule(fs.readFileSync(path,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText)(m,m.exports,(id)=>{if(id==="@/lib/ressources-tournoi")return load("lib/ressources-tournoi.ts");if(id==="@/lib/marque-tourneo")return load("lib/marque-tourneo.ts");if(id==="@/lib/url-publique")return load("lib/url-publique.ts");throw new Error("Import non prévu : "+id);});return m.exports;}
 const {sourcesDecouverte,sourceDecouverte}=load("lib/source-decouverte.ts");
 assert.equal(new Set(sourcesDecouverte.map(([s])=>s)).size,sourcesDecouverte.length);
 for(const [s] of sourcesDecouverte)assert.equal(sourceDecouverte(s),s);
