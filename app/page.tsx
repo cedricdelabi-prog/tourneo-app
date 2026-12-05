@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Contenu from '@/components/DecouvrirTourneo';
 
 const origineOfficielle = 'https://www.tourneo.org';
-const title = 'Tourneo | Application pour organiser vos tournois sportifs';
-const description = 'Organisez vos tournois de pétanque, badminton, fléchettes et autres sports. Pilotez les matchs, inscriptions QR, scores en direct sur TV, pronostics gratuits et affiches personnalisables avec Tourneo.';
+const title = 'Tourneo – Logiciel gratuit de gestion de tournois sportifs';
+const description = 'Créez gratuitement vos tournois sportifs : poules, planning, inscriptions QR code, classements, scores en direct et affichage TV. Disponible sur web et Android.';
 const estProduction = process.env.VERCEL_ENV === 'production';
 
 export const metadata: Metadata = {
