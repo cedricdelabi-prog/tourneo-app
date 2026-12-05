@@ -218,6 +218,17 @@ export const guidesCroissance = [
       "Calculez les créneaux par tour en tenant compte des qualifiés disponibles. Les demi-finales ne peuvent pas précéder les quarts de finale correspondants.",
       "Si vous souhaitez garantir plusieurs rencontres à chaque participant, ajoutez une consolation ou privilégiez une formule en poules suivies d’une finale."
     ]
-  }
+  },
+  {
+  "slug": "logiciel-tournoi-gratuit",
+  "icone": "🏆",
+  "titre": "Logiciel gratuit de gestion de tournoi sportif",
+  "description": "Organisez un tournoi gratuitement avec Tourneo : inscriptions, poules, planning, scores et classements sur web et Android.",
+  "conseils": [
+    "Commencez par définir le nombre d’équipes, les terrains disponibles et le temps de jeu. Pour huit équipes en deux poules de quatre, comptez douze matchs de poule puis trois matchs pour une phase finale à quatre qualifiés.",
+    "Comparez les logiciels en vérifiant le coût réel de votre événement : nombre d’équipes autorisées, publication des résultats, inscriptions en ligne et éventuels abonnements. Tourneo propose gratuitement ses outils de gestion.",
+    "Créez votre tournoi dans Tourneo, partagez le QR code d’inscription, puis communiquez le planning et les résultats aux joueurs. Utilisez l’affichage TV pour permettre au public de suivre la compétition."
+  ]
+}
 ];
 export const lienGuideCroissance=(slug:string)=>'/guides/organiser/'+slug;
