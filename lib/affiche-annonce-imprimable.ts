@@ -43,11 +43,12 @@ export function peindreAnnonceImprimable(c:CanvasRenderingContext2D,H:number,t:T
  c.fillStyle=clair?'#f2f6f9':'#10283e';c.fillRect(x,actionY,w,306);
  c.fillStyle=accent;c.fillRect(x,actionY,7,306);
  const actionX=x+32,textWidth=qr?680:w-64;
- texte(tr(qr||ctx?.liens?.principal?'Inscrivez-vous en ligne':'Inscriptions sur place'),actionX,actionY+91,textWidth,60,36,2,ink,900);
+ if(ctx?.annulation){texte(ctx.annulation.nom,actionX,actionY+68,textWidth,54,30,2,ink,900);texte(ctx.annulation.motif,actionX,actionY+185,textWidth,34,22,4,ink,600);}else {texte(tr(qr||ctx?.liens?.principal?'Inscrivez-vous en ligne':'Inscriptions sur place'),actionX,actionY+91,textWidth,60,36,2,ink,900);
  if(qr){texte(tr('Scannez ce code'),actionX,actionY+218,textWidth,34,23,1,accent,700);const q=262,qx=x+w-q-22,qy=actionY+22;c.save();c.fillStyle='#fff';c.fillRect(qx-10,qy-10,q+20,q+20);c.imageSmoothingEnabled=false;c.drawImage(qr,qx,qy,q,q);c.restore();}
  else if(ctx?.liens?.principal)texte(ctx.liens.principal,actionX,actionY+208,textWidth,29,17,2,accent,600);
  else if(t.message!==tr('À vous de jouer !'))texte(tr('À vous de jouer !'),actionX,actionY+218,textWidth,34,23,1,accent,700);
+ }
  if(logos.length){ligne(sponsorY-15);texte(tr('Avec le soutien de'),x,sponsorY+10,w,21,18,1,muted,600);const width=w/logos.length;for(let i=0;i<logos.length;i++){const im=logos[i],ww=Math.min(170,width-12),hh=68,xx=x+width*i+(width-ww)/2,yy=sponsorY+24,r=Math.min((ww-12)/im.width,(hh-12)/im.height);c.fillStyle='#fff';c.fillRect(xx,yy,ww,hh);c.drawImage(im,xx+(ww-im.width*r)/2,yy+(hh-im.height*r)/2,im.width*r,im.height*r);}}
- ligne(footer);texte(tr('Créez. Jouez. Gagnez.'),x,H-27,w-100,21,17,1,muted,600);
+ ligne(footer);texte(ctx?.annulation?'Tourneo.org · Disponible sur Android':tr('Créez. Jouez. Gagnez.'),x,H-27,w-100,21,17,1,muted,600);
  c.fillStyle=CHARTE_AFFICHE_TOURNEO.bleu;c.fillRect(x+w-56,H-44,32,5);c.fillStyle=CHARTE_AFFICHE_TOURNEO.turquoise;c.fillRect(x+w-20,H-44,20,5);
 }
