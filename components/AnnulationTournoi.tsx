@@ -63,14 +63,17 @@ export function EtatAnnulation({children,organisateur=false}:{children:ReactNode
  return <ContenuAnnulation key={id} id={id} organisateur={organisateur}>{children}</ContenuAnnulation>;
 }
 function ContenuAnnulation({children,id,organisateur}:{children:ReactNode;id:string;organisateur:boolean}){
+ const [verification,setVerification]=useState(/^[a-f0-9-]{36}$/i.test(id));
  const [avis,setAvis]=useState<Avis|null>(null);
  useEffect(()=>{
   if(!/^[a-f0-9-]{36}$/i.test(id))return;
   let actif=true;
-  function verifier(){supabase.rpc("tourneo_etat_annulation",{p_id:id}).then(({data,error})=>{if(actif&&!error&&data)setAvis(data);});}
+  function verifier(){supabase.rpc("tourneo_etat_annulation",{p_id:id}).then(({data,error})=>{if(actif){if(!error&&data)setAvis(data);setVerification(false);}});}
+  const attente=setTimeout(()=>{if(actif)setVerification(false);},4000);
   verifier();const timer=setInterval(verifier,30000);window.addEventListener("focus",verifier);
-  return ()=>{actif=false;clearInterval(timer);window.removeEventListener("focus",verifier);};
+  return ()=>{actif=false;clearTimeout(attente);clearInterval(timer);window.removeEventListener("focus",verifier);};
  },[id]);
+ if(verification)return <main className="v2-page" aria-busy="true">Chargement du tournoi…</main>;
  if(!avis)return children;
  return <main className="v2-page"><article className="v2-card"><img width={72} alt="Tourneo" src="/tourneo-officiel.png"/><h1>Tournoi annulé</h1><h2>{avis.nom}</h2><p>{[dateAffiche(avis.date||""),avis.lieu].filter(Boolean).join(" · ")}</p>{avis.motif&&<p>{avis.motif}</p>}{organisateur&&<ExportAnnulation avis={avis} id={id}/>}<a href={organisateur?"/dashboard":"/"}>Retour à Tourneo</a></article></main>;
 }
