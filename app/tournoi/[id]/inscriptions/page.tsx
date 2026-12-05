@@ -1,4 +1,5 @@
 "use client";
+import {CommandeAnnulation} from "@/components/AnnulationTournoi";
 import {urlPubliqueTournoi} from '@/lib/url-publique';
 import ChampEntier from '@/components/ChampEntier';
 import ChampDate from '@/components/ChampDate';
@@ -164,5 +165,5 @@ export default function GestionInscriptions() {
       {!demarre && l.statut !== 'annule' && <><button disabled={occupe || l.statut === 'accepte'} onClick={() => traiter(l, 'accepte')}>{tr("Accepter")}</button><button disabled={occupe || l.statut === 'en_attente'} onClick={() => traiter(l, 'en_attente', false)}>{tr("Liste d\u2019attente")}</button><button disabled={occupe || l.statut === 'refuse'} onClick={() => traiter(l, 'refuse', false)}>{tr("Refuser")}</button></>}
       {l.statut === 'accepte' && <label className="v2-check"><input type="checkbox" checked={l.present} disabled={occupe} onChange={e => traiter(l, l.statut, e.target.checked)}/>{tr("Pr\u00E9sent")}</label>}
     </div></article>)}
-  </section></div></main>;
+  </section>{nom&&<CommandeAnnulation id={id} nom={nom}/>}</div></main>;
 }
