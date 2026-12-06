@@ -242,7 +242,7 @@ export const guidesCroissance = [
   {
     "slug": "logiciel-tournoi-gratuit",
     "icone": "🏆",
-    "titre": "Logiciel de gestion de tournoi gratuit : Tourneo",
+    "titre": "Logiciel de gestion de tournoi gratuit",
     "description": "Tourneo, application gratuite de gestion de tournois : inscriptions QR code, équipes, poules, planning, scores et classement. Sur le web et Android.",
     "conseils": [
       "Tourneo est actuellement gratuit, sans abonnement payant. Choisissez votre sport, créez votre tournoi et définissez vos participants ou équipes. Comparez les formats selon le nombre de matchs et le temps disponible, plutôt que selon un tarif.",
