@@ -34,8 +34,15 @@ assert.equal(tampered.premiere,base);assert.equal(tampered.visites,1);
 assert.equal(tampered.joursActifs.length,1,'Invalid and duplicate days cleaned');
 const ui=fs.readFileSync('components/DemandeAvisTourneo.tsx','utf8');
 assert.match(ui,/supabase\.auth\.getUser\(\)/,'Review keyed by authenticated account');
-assert.match(ui,/document\.visibilityState==='visible'/,'Do not interrupt an inactive tab');
+assert.match(ui,/document\.visibilityState!=='visible'/,'Do not interrupt an inactive tab');
 assert.match(ui,/Ne plus me demander/,'Permanent opt-out available');
 assert.doesNotMatch(ui,/play\.google\.com\/store\/apps\/details\?id=com\.cedricdelabi\.tourneo/,'Do not send V2 users to a V1 app store');
 assert.match(ui,/n’est pas envoyée automatiquement/,'Explain that a selected rating alone is not transmitted');
 console.log('Avis Tourneo V2 : par compte, usage sur plusieurs jours, dashboard seul, report, refus définitif et aucun lien V1 : OK');
+
+assert.match(ui,/Capacitor\.isPluginAvailable\('TourneoReview'\)/,'Old Android shells are safe');
+assert.match(ui,/review\.requestReview\(\)/,'Native flow requested automatically');
+const native=fs.readFileSync('android/app/src/main/java/com/cedricdelabi/tourneo/TourneoReviewPlugin.java','utf8');
+assert.match(native,/manager\.launchReviewFlow/);
+assert.match(native,/"com\.cedricdelabi\.tourneo"\.equals/,'Do not solicit on the test package');
+assert.doesNotMatch(native,/getInt\("rating"/,'No preselected star rating');
