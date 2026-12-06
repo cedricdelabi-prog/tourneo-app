@@ -47,7 +47,7 @@ export const guidesCroissance = [
     "slug": "tennis",
     "icone": "🎾",
     "titre": "Organiser un tournoi de tennis",
-    "description": "Planifiez les simples ou doubles, les courts et les tours successifs.",
+    "description": "Organisez votre tournoi de tennis en simple ou double : planning des courts, tableaux, poules, rotations et suivi des résultats.",
     "conseils": [
       "Choisissez entre simples et doubles, et réservez les courts. Fixez le mode de jeu pour éviter des durées imprévisibles.",
       "Un tableau à élimination directe de seize participants comporte quinze rencontres. Les tours successifs imposent des dépendances entre matchs.",
@@ -113,40 +113,44 @@ export const guidesCroissance = [
     "slug": "16-equipes",
     "icone": "🔢",
     "titre": "Organiser un tournoi à 16 équipes",
-    "description": "Comparez élimination directe, championnat et quatre poules de quatre.",
+    "description": "Organisez un tournoi à 16 équipes : quatre poules de quatre, tableau final, 31 matchs et exemple de planning sur quatre terrains.",
     "conseils": [
       "En élimination directe, seize équipes donnent quinze matchs. Un championnat complet donne cent vingt matchs.",
       "Quatre poules de quatre donnent vingt-quatre rencontres. Si les deux premiers de chaque poule se qualifient, ajoutez sept matchs de phase finale, soit trente et un au total.",
-      "Sur quatre terrains, les poules demandent au minimum six créneaux. Ajoutez les dépendances des phases finales, les pauses et la rotation."
+      "Sur quatre terrains, les poules demandent au minimum six créneaux. Ajoutez les dépendances des phases finales, les pauses et la rotation.",
+      "Exemple sur quatre terrains : six créneaux de poules au minimum, puis quatre quarts simultanés, deux demi-finales et une finale. À raison de 15 minutes par créneau, cela donne 135 minutes de jeu et rotations, hors pauses et vérification des résultats.",
+      "Pour garantir au moins quatre rencontres aux équipes non qualifiées, ajoutez des matchs de classement selon le nombre de terrains et le temps disponible. Annoncez cette règle dès les inscriptions."
     ]
   },
   {
     "slug": "8-equipes",
     "icone": "🔢",
     "titre": "Organiser un tournoi à 8 équipes",
-    "description": "Choisissez une formule adaptée à huit équipes et calculez le nombre de matchs.",
+    "description": "Générez un tournoi à 8 équipes : deux poules de quatre, tableau final ou championnat, avec exemples de matchs et calcul des horaires.",
     "conseils": [
       "L'élimination directe comporte sept matchs. Un championnat complet comporte vingt-huit rencontres.",
       "Deux poules de quatre donnent douze matchs. Deux demi-finales et une finale donnent quinze matchs au total.",
-      "Comparez ces formats selon le temps disponible, les terrains et le nombre minimal de rencontres souhaité par équipe."
+      "Comparez ces formats selon le temps disponible, les terrains et le nombre minimal de rencontres souhaité par équipe.",
+      "Exemple de planning à deux terrains : avec des matchs de 12 minutes et 3 minutes de rotation, réservez six créneaux de poules, soit 90 minutes. Ajoutez deux créneaux pour les demi-finales et la finale, plus une pause pour vérifier le classement. Comptez au minimum deux heures hors accueil.",
+      "Pour les poules A et B, programmez d’abord A1–A2 et A3–A4, puis B1–B2 et B3–B4. Alternez les poules à chaque créneau en changeant les adversaires. Les demi-finales opposent ensuite A1er à B2e et B1er à A2e."
     ]
   },
   {
     "slug": "32-equipes",
     "icone": "🔢",
     "titre": "Organiser un tournoi à 32 équipes",
-    "description": "Estimez le planning d'un grand tournoi de trente-deux équipes.",
+    "description": "Préparez un tournoi à 32 équipes : tableau à élimination directe ou huit poules de quatre, nombre de rencontres et organisation des terrains.",
     "conseils": [
       "Un tableau à élimination directe comprend trente et un matchs. Un championnat complet comprend quatre cent quatre-vingt-seize rencontres.",
       "Huit poules de quatre donnent quarante-huit matchs. Une phase finale à seize qualifiés ajoute quinze matchs, soit soixante-trois au total.",
       "Préparez les terrains, les arbitres, l'accueil et les pauses. Vérifiez le planning réel avant de communiquer les horaires."
     ]
   },
-{
+  {
     "slug": "rugby",
     "icone": "🏉",
     "titre": "Organiser un tournoi de rugby",
-    "description": "Préparez vos poules, les terrains et les temps de récupération.",
+    "description": "Préparez un tournoi de rugby : répartition des équipes en poules, terrains, matchs, classement et temps de récupération.",
     "conseils": [
       "Choisissez une formule adaptée à la catégorie et aux règles de votre fédération ou de votre événement. Identifiez les arbitres et les personnes chargées de la sécurité.",
       "Pour huit équipes, deux poules de quatre donnent douze rencontres. La phase finale ajoute des matchs et nécessite des temps de récupération adaptés.",
@@ -157,7 +161,7 @@ export const guidesCroissance = [
     "slug": "echecs",
     "icone": "♟️",
     "titre": "Organiser un tournoi d’échecs",
-    "description": "Préparez vos rondes, les tables et le classement.",
+    "description": "Organisez un tournoi d’échecs : choix du format, nombre de rondes, répartition des tables, cadence et règles de classement.",
     "conseils": [
       "Fixez la cadence de jeu, les règles de départage et le nombre de rondes. Prévoyez une pendule par partie si votre format le nécessite.",
       "Avec douze joueurs en championnat, soixante-six parties sont nécessaires. Un format suisse en cinq rondes représente trente parties si les douze joueurs participent à chaque ronde.",
@@ -178,7 +182,7 @@ export const guidesCroissance = [
   {
     "slug": "affiche",
     "icone": "📣",
-    "titre": "Créer une affiche de tournoi avec QR code d’inscription",
+    "titre": "Affiche de tournoi avec QR code gratuit",
     "description": "Ouvrez les inscriptions de votre tournoi, préparez une affiche avec son QR code et partagez le lien aux équipes qui la consultent sur téléphone.",
     "conseils": [
       "Depuis votre tournoi, ouvrez les inscriptions publiques et récupérez le lien d’inscription et son QR code. Scannez le code avec un autre téléphone et vérifiez que le nom et la date du tournoi sont les bons.",
@@ -189,7 +193,7 @@ export const guidesCroissance = [
   {
     "slug": "classement-tournoi-ecran-tv",
     "icone": "📺",
-    "titre": "Afficher les matchs et le classement d’un tournoi sur une TV",
+    "titre": "Afficher les scores et le classement d’un tournoi sur TV",
     "description": "Préparez un écran public pour votre tournoi. Les bénévoles saisissent les scores sur leur téléphone et les équipes consultent le programme dans la salle.",
     "conseils": [
       "Avant l’arrivée des équipes, reliez un ordinateur à la télévision du gymnase, par exemple avec un câble HDMI. Depuis Tourneo, ouvrez l’affichage public du tournoi sur ce deuxième écran. Gardez les commandes de l’organisateur sur votre appareil.",
@@ -201,56 +205,61 @@ export const guidesCroissance = [
     "slug": "planning",
     "icone": "📅",
     "titre": "Créer un planning de tournoi",
-    "description": "Calculez les créneaux, la durée et les rotations des équipes.",
+    "description": "Créez un calendrier de tournoi sportif gratuit : calculez les créneaux, la durée des matchs, les rotations et les pauses entre rencontres.",
     "conseils": [
       "Listez les terrains et le temps de jeu, puis ajoutez une marge de rotation, les pauses et les indisponibilités.",
       "Vérifiez qu’aucun participant ne joue deux matchs en même temps. Les matchs de phase finale dépendent des résultats précédents.",
-      "Publiez le planning avec un lien de consultation et indiquez aux participants comment seront communiqués les changements."
+      "Publiez le planning avec un lien de consultation et indiquez aux participants comment seront communiqués les changements.",
+      "Exemple : 12 rencontres de 10 minutes, avec 5 minutes de rotation, sur deux terrains nécessitent au moins six créneaux, soit 90 minutes. Les indisponibilités et les temps de repos peuvent prolonger cette durée.",
+      "Prévoyez une marge entre les poules et les phases finales pour saisir les résultats et valider les qualifiés. Communiquez un seul lien de suivi afin que les participants consultent le programme mis à jour."
     ]
   },
   {
     "slug": "poules",
     "icone": "🧮",
-    "titre": "Créer des poules pour un tournoi",
-    "description": "Répartissez les équipes et estimez le nombre de rencontres.",
+    "titre": "Générateur de poules de tournoi gratuit",
+    "description": "Créez des poules équilibrées pour votre tournoi sportif, calculez le nombre de rencontres et préparez les qualifications avec Tourneo.",
     "conseils": [
       "Une poule de quatre équipes comprend six rencontres si chacune affronte les trois autres une fois.",
       "Pour douze équipes, trois poules de quatre donnent dix-huit rencontres. Les matchs de phase finale doivent être ajoutés séparément.",
-      "Annoncez le nombre de qualifiés et les règles de départage avant le début. Équilibrez les poules selon les critères retenus."
+      "Annoncez le nombre de qualifiés et les règles de départage avant le début. Équilibrez les poules selon les critères retenus.",
+      "Pour répartir dix équipes, deux groupes de cinq donnent vingt matchs de poules, contre douze pour deux groupes de quatre. Avec un nombre impair d’équipes dans une poule, prévoyez un exempt par ronde.",
+      "Pour départager les équipes, fixez le barème de points et l’ordre des critères : confrontation directe, différence de points ou autre règle adaptée à votre discipline. Dans Tourneo, préparez le format avant de partager le programme."
     ]
   },
   {
     "slug": "elimination-directe",
     "icone": "🏆",
     "titre": "Créer un tableau à élimination directe",
-    "description": "Préparez les tours successifs et les exemptions éventuelles.",
+    "description": "Préparez gratuitement un tableau de tournoi à élimination directe, calculez les tours, les matchs et les exemptions des participants.",
     "conseils": [
       "Avec seize participants, un tableau à élimination directe comporte quinze matchs. Un nombre différent d’une puissance de deux peut nécessiter des exemptions au premier tour.",
       "Calculez les créneaux par tour en tenant compte des qualifiés disponibles. Les demi-finales ne peuvent pas précéder les quarts de finale correspondants.",
-      "Si vous souhaitez garantir plusieurs rencontres à chaque participant, ajoutez une consolation ou privilégiez une formule en poules suivies d’une finale."
+      "Si vous souhaitez garantir plusieurs rencontres à chaque participant, ajoutez une consolation ou privilégiez une formule en poules suivies d’une finale.",
+      "Pour 10 équipes, un tableau de 16 places comporte six exemptions au premier tour : deux rencontres préliminaires, quatre quarts, deux demi-finales puis une finale, soit neuf matchs. Définissez à l’avance les critères d’attribution des exemptions."
     ]
   },
-{
-  "slug": "logiciel-tournoi-gratuit",
-  "icone": "🏆",
-  "titre": "Logiciel gratuit de gestion de tournoi sportif",
-  "description": "Organisez vos tournois sportifs gratuitement avec Tourneo : inscriptions par QR code, matchs, scores et classement, depuis le web ou Android.",
-  "conseils": [
-    "Tourneo est actuellement gratuit, sans abonnement payant. Choisissez votre sport, créez votre tournoi et définissez vos participants ou équipes. Comparez les formats selon le nombre de matchs et le temps disponible, plutôt que selon un tarif.",
-    "Pour un tournoi de 16 équipes, quatre poules de quatre donnent 24 matchs de poule. Avec huit équipes qualifiées pour la phase finale, ajoutez sept rencontres. Utilisez le calculateur gratuit pour estimer les créneaux nécessaires avant de créer le tournoi.",
-    "Partagez le QR code d’inscription, préparez vos affiches, saisissez les résultats sur téléphone et ouvrez le classement public sur un deuxième écran. Les participants peuvent consulter le suivi depuis leur navigateur."
-  ]
-},
-{
-  "slug": "4-equipes",
-  "icone": "🔢",
-  "titre": "Organiser un tournoi à 4 équipes gratuitement",
-  "description": "Calculez les matchs et choisissez un planning de tournoi à quatre équipes : championnat, élimination directe ou finale.",
-  "conseils": [
-    "Avec quatre équipes, un championnat aller simple comprend six matchs. Chaque équipe joue trois fois. Une élimination directe comprend trois matchs, ou quatre avec une petite finale.",
-    "Sur deux terrains, le championnat peut se jouer en trois créneaux : A-B et C-D, puis A-C et B-D, enfin A-D et B-C. Avec 15 minutes de jeu et 5 minutes de rotation, comptez 60 minutes hors pauses supplémentaires.",
-    "Si vous ajoutez une finale entre les deux premiers, réservez un créneau supplémentaire après la validation du classement. Préparez le tournoi gratuitement dans Tourneo et partagez les horaires aux participants."
-  ]
-}
+  {
+    "slug": "logiciel-tournoi-gratuit",
+    "icone": "🏆",
+    "titre": "Logiciel gratuit de gestion de tournoi sportif",
+    "description": "Organisez vos tournois sportifs gratuitement avec Tourneo : inscriptions par QR code, matchs, scores et classement, depuis le web ou Android.",
+    "conseils": [
+      "Tourneo est actuellement gratuit, sans abonnement payant. Choisissez votre sport, créez votre tournoi et définissez vos participants ou équipes. Comparez les formats selon le nombre de matchs et le temps disponible, plutôt que selon un tarif.",
+      "Pour un tournoi de 16 équipes, quatre poules de quatre donnent 24 matchs de poule. Avec huit équipes qualifiées pour la phase finale, ajoutez sept rencontres. Utilisez le calculateur gratuit pour estimer les créneaux nécessaires avant de créer le tournoi.",
+      "Partagez le QR code d’inscription, préparez vos affiches, saisissez les résultats sur téléphone et ouvrez le classement public sur un deuxième écran. Les participants peuvent consulter le suivi depuis leur navigateur."
+    ]
+  },
+  {
+    "slug": "4-equipes",
+    "icone": "🔢",
+    "titre": "Organiser un tournoi à 4 équipes gratuitement",
+    "description": "Calculez les matchs et choisissez un planning de tournoi à quatre équipes : championnat, élimination directe ou finale.",
+    "conseils": [
+      "Avec quatre équipes, un championnat aller simple comprend six matchs. Chaque équipe joue trois fois. Une élimination directe comprend trois matchs, ou quatre avec une petite finale.",
+      "Sur deux terrains, le championnat peut se jouer en trois créneaux : A-B et C-D, puis A-C et B-D, enfin A-D et B-C. Avec 15 minutes de jeu et 5 minutes de rotation, comptez 60 minutes hors pauses supplémentaires.",
+      "Si vous ajoutez une finale entre les deux premiers, réservez un créneau supplémentaire après la validation du classement. Préparez le tournoi gratuitement dans Tourneo et partagez les horaires aux participants."
+    ]
+  }
 ];
 export const lienGuideCroissance=(slug:string)=>'/guides/organiser/'+slug;
