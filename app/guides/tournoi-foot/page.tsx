@@ -1,3 +1,3 @@
 import Contenu from './page-content';
-export const metadata={title: "Organiser un tournoi de football gratuit | Tourneo",description: "Organisez un tournoi de football : poules, terrains, planning des matchs, scores et classement. Découvrez les outils gratuits de Tourneo."};
+export const metadata={title: "Organiser un tournoi de football gratuit | Tourneo",description: "Organisez un tournoi de football : poules, terrains, planning des matchs, scores et classement. Découvrez les outils gratuits de Tourneo.",alternates:{canonical:"https://www.tourneo.org/guides/tournoi-foot",languages:{fr:"https://www.tourneo.org/guides/tournoi-foot",en:"https://www.tourneo.org/guides/tournoi-foot/en",de:"https://www.tourneo.org/guides/tournoi-foot/de",nl:"https://www.tourneo.org/guides/tournoi-foot/nl","x-default":"https://www.tourneo.org/guides/tournoi-foot"}}};
 export default function Page(){return <Contenu/>;}
