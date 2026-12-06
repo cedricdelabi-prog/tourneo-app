@@ -4,7 +4,7 @@ import Contenu from '@/components/DecouvrirTourneo';
 
 const origineOfficielle = 'https://www.tourneo.org';
 const title = 'Créer un tournoi en ligne gratuitement | Tourneo';
-const description = 'Créez un tournoi, préparez les rencontres et ouvrez les inscriptions par QR code. Saisissez les scores sur téléphone et affichez le classement sur grand écran.';
+const description = 'Organisez gratuitement vos tournois sportifs : matchs, inscriptions par QR code, scores et classement en direct. Sur ordinateur, mobile et Android.';
 const estProduction = process.env.VERCEL_ENV === 'production';
 
 export const metadata: Metadata = {
@@ -50,6 +50,7 @@ const identite = {
       image: origineOfficielle + LOGO_OFFICIEL_TOURNEO,
       operatingSystem: 'Web, Android',
       applicationCategory: 'SportsApplication',
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
       sameAs: LIEN_ANDROID_TOURNEO,
     },
   ],
