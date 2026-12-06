@@ -5,12 +5,14 @@ assert.equal(new Set(sourcesDecouverte.map(([s])=>s)).size,sourcesDecouverte.len
 for(const [s] of sourcesDecouverte)assert.equal(sourceDecouverte(s),s);
 for(const x of ["",null,undefined,"https://evil.invalid","admin",{}])assert.equal(sourceDecouverte(x),undefined);
 const {guidesCroissance,lienGuideCroissance}=load("lib/guides-croissance.ts");
-assert.equal(guidesCroissance.length,20);
-assert.equal(new Set(guidesCroissance.map(g=>g.slug)).size,20);
-for(const g of guidesCroissance){assert.match(g.slug,/^[a-z0-9-]+$/);assert.equal(g.conseils.length,3);assert.ok(g.conseils.every(x=>x.length>40));assert.equal(lienGuideCroissance(g.slug),"/guides/organiser/"+g.slug);}
+const slugsGuides = new Set(guidesCroissance.map(g=>g.slug));
+assert.ok(guidesCroissance.length >= 26, "Les guides existants doivent rester disponibles");
+assert.equal(slugsGuides.size, guidesCroissance.length, "Chaque guide doit avoir un slug unique");
+for(const slug of ["basket","padel","volley","handball","tennis","camping","ecole","entreprise","association","amis","16-equipes","8-equipes","32-equipes","rugby","echecs","centre-loisirs","affiche","classement-tournoi-ecran-tv","planning","poules","elimination-directe","logiciel-tournoi-gratuit","4-equipes","6-equipes","10-equipes","12-equipes"]) assert.ok(slugsGuides.has(slug), "Guide manquant : "+slug);
+for(const g of guidesCroissance){assert.match(g.slug,/^[a-z0-9-]+$/);assert.ok(g.conseils.length>=3, "Au moins trois conseils par guide");assert.ok(g.conseils.every(x=>x.length>40));assert.equal(lienGuideCroissance(g.slug),"/guides/organiser/"+g.slug);}
 assert.ok(fs.readFileSync("app/sitemap.ts","utf8").includes("guidesCroissance.map"));
 assert.ok(fs.readFileSync("app/login/page.tsx","utf8").includes("tourneo_source_decouverte:sourceDecouverte(decouverte)"));
-console.log("Growth : sources bornées, vingt guides uniques et intégration du sitemap OK");
+console.log("Growth : sources bornées, guides uniques et complets et intégration du sitemap OK");
 
 const dashboard=fs.readFileSync("app/dashboard/page.tsx","utf8");assert.match(dashboard,/listeConnue&&!actualisation&&!erreurChargement&&<DemarrageGrowth/);
 const admin=fs.readFileSync("app/administration/page.tsx","utf8");assert.ok(admin.includes("role&&tab==='growth'&&<AdministrationGrowth/>"));
