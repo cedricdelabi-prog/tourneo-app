@@ -15,6 +15,7 @@ export default function Page() {
     <section><h2>Example: 16 singles players</h2><p>Four groups of four players produce six matches each, or 24 group matches. If the top two in each group advance, quarter-finals, semi-finals and the final add seven matches, for 31 in total.</p></section>
     <section><h2>Plan the schedule</h2><p>With four courts and 20-minute slots, group play takes at least six slots or two hours. Allow extra time for breaks and delays, plus three slots for the knockout rounds.</p></section>
     <section><h2>Track results</h2><p>Enter players, prepare fixtures and record results as the tournament progresses.</p></section>
+    <p><Link href="/ressources-tournoi/en" hrefLang="en">Download a free 8, 16 or 32-team bracket template</Link></p>
     <p><Link href="/login?mode=inscription">Create a badminton tournament</Link></p>
   </main>;
 }
