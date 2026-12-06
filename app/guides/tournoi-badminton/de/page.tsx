@@ -15,6 +15,7 @@ export default function Page() {
     <section><h2>Beispiel: 16 Einzelspieler</h2><p>Vier Gruppen mit je vier Personen ergeben sechs Spiele pro Gruppe, also 24 Gruppenspiele. Qualifizieren sich die jeweils besten zwei, kommen sieben Spiele im Viertelfinale, Halbfinale und Finale hinzu: insgesamt 31 Spiele.</p></section>
     <section><h2>Zeitplan vorbereiten</h2><p>Bei vier Feldern und 20 Minuten je Spielblock dauert die Gruppenphase mindestens sechs Blöcke, also zwei Stunden. Planen Sie Pausen und Verzögerungen sowie drei weitere Blöcke für die Finalrunde ein.</p></section>
     <section><h2>Ergebnisse erfassen</h2><p>Mit Tourneo tragen Sie Spieler und Ergebnisse ein, planen Begegnungen und verfolgen die Tabelle.</p></section>
+    <p><Link href="/ressources-tournoi/de" hrefLang="de">Kostenlose Turnierplan-Vorlagen für 8, 16 oder 32 Teams</Link></p>
     <p><Link href="/login?mode=inscription">Badmintonturnier erstellen</Link></p>
   </main>;
 }
