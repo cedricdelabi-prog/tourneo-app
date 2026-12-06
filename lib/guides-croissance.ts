@@ -178,12 +178,23 @@ export const guidesCroissance = [
   {
     "slug": "affiche",
     "icone": "📣",
-    "titre": "Créer une affiche de tournoi",
-    "description": "Préparez une affiche claire avec les inscriptions et le QR code.",
+    "titre": "Créer une affiche de tournoi avec QR code d’inscription",
+    "description": "Ouvrez les inscriptions de votre tournoi, préparez une affiche avec son QR code et partagez le lien aux équipes qui la consultent sur téléphone.",
     "conseils": [
-      "Indiquez le sport, le lieu, la date, l’heure, les conditions d’inscription et la capacité. Réservez suffisamment de place aux informations essentielles.",
-      "Si votre tournoi accepte les inscriptions publiques, ajoutez son QR code et testez-le avec un autre téléphone avant d’imprimer.",
-      "Préparez une version imprimée et une version verticale pour les réseaux. Utilisez uniquement des logos et images que vous êtes autorisé à diffuser."
+      "Depuis votre tournoi, ouvrez les inscriptions publiques et récupérez le lien d’inscription et son QR code. Scannez le code avec un autre téléphone et vérifiez que le nom et la date du tournoi sont les bons.",
+      "Générez l’affiche d’inscription. Faites ressortir le lieu, l’horaire et la date limite pour rejoindre le tournoi. Imprimez un exemplaire à sa taille définitive et testez le QR code à la distance où les joueurs le verront.",
+      "Pour les personnes qui reçoivent l’affiche sur leur téléphone, joignez aussi le lien cliquable au message. Elles pourront ainsi s’inscrire depuis l’appareil sur lequel elles lisent l’invitation."
+    ]
+  },
+  {
+    "slug": "classement-tournoi-ecran-tv",
+    "icone": "📺",
+    "titre": "Afficher les matchs et le classement d’un tournoi sur une TV",
+    "description": "Préparez un écran public pour votre tournoi. Les bénévoles saisissent les scores sur leur téléphone et les équipes consultent le programme dans la salle.",
+    "conseils": [
+      "Avant l’arrivée des équipes, reliez un ordinateur à la télévision du gymnase, par exemple avec un câble HDMI. Depuis Tourneo, ouvrez l’affichage public du tournoi sur ce deuxième écran. Gardez les commandes de l’organisateur sur votre appareil.",
+      "Faites un essai sur un tournoi de démonstration. Entrez le résultat d’un match depuis votre téléphone, puis regardez depuis le fond de la salle si le nouveau score et le classement sont lisibles sur la télévision.",
+      "Le jour du tournoi, placez l’écran près de la table de marque, visible sans gêner les bénévoles. Pendant une pause, utilisez le message de l’organisateur pour annoncer l’heure de reprise."
     ]
   },
   {
