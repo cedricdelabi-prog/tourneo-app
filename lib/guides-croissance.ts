@@ -229,6 +229,28 @@ export const guidesCroissance = [
       "Calculez les créneaux par tour en tenant compte des qualifiés disponibles. Les demi-finales ne peuvent pas précéder les quarts de finale correspondants.",
       "Si vous souhaitez garantir plusieurs rencontres à chaque participant, ajoutez une consolation ou privilégiez une formule en poules suivies d’une finale."
     ]
-  }
+  },
+{
+  "slug": "logiciel-tournoi-gratuit",
+  "icone": "🏆",
+  "titre": "Logiciel gratuit de gestion de tournoi sportif",
+  "description": "Organisez vos tournois sportifs gratuitement avec Tourneo : inscriptions par QR code, matchs, scores et classement, depuis le web ou Android.",
+  "conseils": [
+    "Tourneo est actuellement gratuit, sans abonnement payant. Choisissez votre sport, créez votre tournoi et définissez vos participants ou équipes. Comparez les formats selon le nombre de matchs et le temps disponible, plutôt que selon un tarif.",
+    "Pour un tournoi de 16 équipes, quatre poules de quatre donnent 24 matchs de poule. Avec huit équipes qualifiées pour la phase finale, ajoutez sept rencontres. Utilisez le calculateur gratuit pour estimer les créneaux nécessaires avant de créer le tournoi.",
+    "Partagez le QR code d’inscription, préparez vos affiches, saisissez les résultats sur téléphone et ouvrez le classement public sur un deuxième écran. Les participants peuvent consulter le suivi depuis leur navigateur."
+  ]
+},
+{
+  "slug": "4-equipes",
+  "icone": "🔢",
+  "titre": "Organiser un tournoi à 4 équipes gratuitement",
+  "description": "Calculez les matchs et choisissez un planning de tournoi à quatre équipes : championnat, élimination directe ou finale.",
+  "conseils": [
+    "Avec quatre équipes, un championnat aller simple comprend six matchs. Chaque équipe joue trois fois. Une élimination directe comprend trois matchs, ou quatre avec une petite finale.",
+    "Sur deux terrains, le championnat peut se jouer en trois créneaux : A-B et C-D, puis A-C et B-D, enfin A-D et B-C. Avec 15 minutes de jeu et 5 minutes de rotation, comptez 60 minutes hors pauses supplémentaires.",
+    "Si vous ajoutez une finale entre les deux premiers, réservez un créneau supplémentaire après la validation du classement. Préparez le tournoi gratuitement dans Tourneo et partagez les horaires aux participants."
+  ]
+}
 ];
 export const lienGuideCroissance=(slug:string)=>'/guides/organiser/'+slug;
