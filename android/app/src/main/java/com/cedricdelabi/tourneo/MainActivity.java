@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TourneoNativeConfigPlugin.class);
+        registerPlugin(TourneoReviewPlugin.class);
         super.onCreate(savedInstanceState);
     }
 
