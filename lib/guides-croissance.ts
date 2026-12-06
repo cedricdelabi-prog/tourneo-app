@@ -242,12 +242,15 @@ export const guidesCroissance = [
   {
     "slug": "logiciel-tournoi-gratuit",
     "icone": "🏆",
-    "titre": "Logiciel gratuit de gestion de tournoi sportif",
-    "description": "Organisez vos tournois sportifs gratuitement avec Tourneo : inscriptions par QR code, matchs, scores et classement, depuis le web ou Android.",
+    "titre": "Logiciel de gestion de tournoi gratuit",
+    "description": "Tourneo, application gratuite de gestion de tournois : inscriptions QR code, équipes, poules, planning, scores et classement. Sur le web et Android.",
     "conseils": [
       "Tourneo est actuellement gratuit, sans abonnement payant. Choisissez votre sport, créez votre tournoi et définissez vos participants ou équipes. Comparez les formats selon le nombre de matchs et le temps disponible, plutôt que selon un tarif.",
       "Pour un tournoi de 16 équipes, quatre poules de quatre donnent 24 matchs de poule. Avec huit équipes qualifiées pour la phase finale, ajoutez sept rencontres. Utilisez le calculateur gratuit pour estimer les créneaux nécessaires avant de créer le tournoi.",
-      "Partagez le QR code d’inscription, préparez vos affiches, saisissez les résultats sur téléphone et ouvrez le classement public sur un deuxième écran. Les participants peuvent consulter le suivi depuis leur navigateur."
+      "Partagez le QR code d’inscription, préparez vos affiches, saisissez les résultats sur téléphone et ouvrez le classement public sur un deuxième écran. Les participants peuvent consulter le suivi depuis leur navigateur.",
+      "Avant de choisir un logiciel de tournoi, vérifiez cinq points : les formats proposés, le nombre de participants, le partage du planning, la saisie des scores et les conditions tarifaires. Tourneo réunit ces étapes dans un espace accessible depuis un navigateur ou l’application Android.",
+      "Un tableur convient à une petite compétition préparée sur papier. Pour plusieurs terrains et des résultats qui évoluent pendant la journée, un outil centralisé évite de distribuer plusieurs versions du même classement. Les modèles Tourneo à imprimer et le calculateur sont utilisables sans créer de compte ; la gestion d’un tournoi dans l’application nécessite un compte organisateur.",
+      "Pour une association, un tournoi amical ou une animation sportive, commencez par définir le nombre de places et les règles. Préparez ensuite les inscriptions, les rencontres, le partage des horaires et le suivi des résultats. Pour une compétition officielle, vérifiez les exigences de la fédération et utilisez ses outils obligatoires."
     ]
   },
   {
