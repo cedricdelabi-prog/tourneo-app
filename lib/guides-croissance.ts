@@ -260,6 +260,39 @@ export const guidesCroissance = [
       "Sur deux terrains, le championnat peut se jouer en trois créneaux : A-B et C-D, puis A-C et B-D, enfin A-D et B-C. Avec 15 minutes de jeu et 5 minutes de rotation, comptez 60 minutes hors pauses supplémentaires.",
       "Si vous ajoutez une finale entre les deux premiers, réservez un créneau supplémentaire après la validation du classement. Préparez le tournoi gratuitement dans Tourneo et partagez les horaires aux participants."
     ]
+  },
+  {
+    "slug": "6-equipes",
+    "icone": "🔢",
+    "titre": "Tournoi à 6 équipes : matchs et planning gratuit",
+    "description": "Comparez championnat, deux poules de trois et phase finale pour six équipes. Calculez les matchs et les créneaux avant de créer votre tournoi.",
+    "conseils": [
+      "Un championnat de six équipes comporte 15 matchs répartis en cinq rondes. Avec trois terrains, chaque ronde peut se jouer simultanément. Pour 12 minutes de jeu et 3 minutes de rotation, comptez 75 minutes hors pauses.",
+      "Deux poules de trois équipes donnent six matchs de poules. Les deux premiers de chaque groupe peuvent disputer deux demi-finales puis une finale : neuf rencontres au total, dix avec petite finale.",
+      "Sur un seul terrain, alternez les groupes pour limiter les attentes et laissez au minimum le temps de récupération adapté à votre sport. Utilisez le calculateur Tourneo pour comparer les formats."
+    ]
+  },
+  {
+    "slug": "10-equipes",
+    "icone": "🔢",
+    "titre": "Tournoi à 10 équipes : poules et planning",
+    "description": "Préparez un tournoi à dix équipes : deux poules de cinq, tableau final ou championnat, avec estimation du nombre de rencontres.",
+    "conseils": [
+      "Un championnat de dix équipes demande 45 matchs. Deux poules de cinq donnent 20 matchs de poules, avec quatre rencontres par équipe et un exempt à chaque ronde.",
+      "Les deux premiers de chaque poule peuvent disputer deux demi-finales puis une finale : 23 rencontres au total. Avec petite finale, comptez 24.",
+      "Sur quatre terrains, la phase de poules peut être organisée en cinq créneaux de quatre matchs, sous réserve de récupération suffisante. Avec 20 minutes par créneau, prévoyez au moins 100 minutes, puis les phases finales et les pauses."
+    ]
+  },
+  {
+    "slug": "12-equipes",
+    "icone": "🔢",
+    "titre": "Tournoi à 12 équipes : tableau et poules gratuits",
+    "description": "Organisez douze équipes en trois poules de quatre, deux poules de six ou tableau à élimination directe. Comparez les formats et les durées.",
+    "conseils": [
+      "Trois poules de quatre donnent 18 matchs. En qualifiant les deux premiers de chaque groupe et les deux meilleurs troisièmes, les quarts, demi-finales et finale ajoutent sept matchs, soit 25 rencontres.",
+      "Deux poules de six donnent 30 matchs de poules. Un championnat unique compte 66 rencontres. Pour privilégier la durée de jeu de chacun, choisissez la formule adaptée au nombre de terrains.",
+      "Sur trois terrains, les 18 rencontres de poules nécessitent au moins six créneaux. Publiez le mode de comparaison des troisièmes avant le tournoi, notamment si les poules ne sont pas de taille identique."
+    ]
   }
 ];
 export const lienGuideCroissance=(slug:string)=>'/guides/organiser/'+slug;
