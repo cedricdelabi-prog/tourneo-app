@@ -118,3 +118,9 @@ assert.match(tvGate,/Retour au tournoi/);
 assert.match(menuOrganisateur,/tourneo-tv-shortcut tourneo-desktop-only/);
 assert.match(menuOrganisateur,/destination==='tv'\|\|pack/);
 console.log('Version ordinateur : TV, impression, exports CSV et génération en lot réservés aux grands écrans non mobiles.');
+
+assert.match(menuOrganisateur,/tourneo-desktop-only" style=\{styles.secondaryButton\} onClick=\{partagerTournoi\}/,'Direct sharing shortcut consolidated on mobile');
+assert.match(menuOrganisateur,/tourneo-compact-only" style=\{styles.secondaryButton\} onClick=\{\(\)=>void partagerTournoi\(\)\}/,'Sharing remains inside results QR dialog');
+const cockpitMobile=fs.readFileSync('components/ProchaineActionTournoi.tsx','utf8');
+assert.ok(cockpitMobile.indexOf('className="tourneo-cockpit-next"')<cockpitMobile.indexOf('className="tourneo-cockpit-metrics"'),'Next action comes before secondary counters in keyboard and visual order');
+assert.match(menuOrganisateur,/onglet==="matchs"&&cree&&tournoiId&&matchs.length>0\?" tourneo-desktop-only"/,'Only hide duplicate progress when the match cockpit exists');

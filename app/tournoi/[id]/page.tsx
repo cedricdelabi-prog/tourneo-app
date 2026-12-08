@@ -2499,7 +2499,7 @@ ${lienPartage}`,
 
           <div className="tourneo-header-actions tourneo-organizer-actions" style={styles.headerActions}>
             <button type="button" className="tourneo-tv-shortcut tourneo-desktop-only" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
-            <button style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager les résultats")}</button>
+            <button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager les résultats")}</button>
             <button type="button" style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR des résultats")}</button>
             <button type="button" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={()=>void preparerSupport('inscriptions')}>{tr("Inscriptions / pointage")}</button>
             <details className="tourneo-tournament-more" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}><summary>{tr("Gérer le tournoi")}</summary><div className="tourneo-management-panel">
@@ -2520,7 +2520,7 @@ ${lienPartage}`,
           </div>
         </section>
 
-        <section className="tourneo-progress-card" style={styles.progressCard}>
+        <section className={`tourneo-progress-card${onglet==="matchs"&&cree&&tournoiId&&matchs.length>0?" tourneo-desktop-only":""}`} style={styles.progressCard}>
           <div style={styles.progressTop}>
             <div>
               <span style={styles.eyebrow}>{tr("Progression")}</span>
@@ -2908,6 +2908,7 @@ ${lienPartage}`,
               <div style={styles.qrBox}><QRCodeSVG value={lienPartage} size={220}/></div>
               <p style={styles.shareLink}>{lienPartage}</p>
               <button autoFocus style={styles.primaryButton} onClick={copierLien}>{tr("Copier le lien")}</button>
+              <button type="button" className="tourneo-compact-only" style={styles.secondaryButton} onClick={()=>void partagerTournoi()}>{tr("Partager les résultats")}</button>
               <button style={styles.ghostWide} onClick={() => setQrOuvert(false)}>{tr("Fermer")}</button>
             </section>
           </div>)}

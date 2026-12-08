@@ -79,7 +79,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
   catch{setConfirmation('Enregistrement local indisponible : vérifiez le stockage du navigateur.');}
  }
  return <details className="tourneo-operations" aria-label={tr('Outils pour organiser la journée')}>
-  <summary><strong>{tr('Outils pour organiser la journée')}</strong><span>{tr('Planning, présences, joueurs, arbitres, notifications et bilan')}</span></summary>
+  <summary><strong>{tr('Outils pour organiser la journée')}</strong><span className="tourneo-desktop-only">{tr('Planning, présences, joueurs, arbitres, notifications et bilan')}</span></summary>
   <div className="tourneo-operations-grid">
    <section><h3>{tr('1 · Anticiper un retard')}</h3>
     <p>{tr('Simulation indicative : aucun match ni horaire enregistré n’est modifié.')}</p>
@@ -90,7 +90,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
     {!termine&&matchs.length>0&&<button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>}
     {terrainPossible&&terrainPossible.gainMinutes>0&&<p>{trModele('Avec un terrain disponible de plus : jusqu’à {0} minute(s) gagnée(s), selon le planning simulé.',terrainPossible.gainMinutes)} {tr('Vérifiez les ressources avant de modifier le planning.')}</p>}
    </section>
-   <section><h3>{tr('2 · Préparer les notifications')}</h3><p>{tr('Les rappels dépendent des préférences des joueurs, de leur abonnement et de la disponibilité du service.')}</p>
+   <section className="tourneo-desktop-only"><h3>{tr('2 · Préparer les notifications')}</h3><p>{tr('Les rappels dépendent des préférences des joueurs, de leur abonnement et de la disponibilité du service.')}</p>
     {prochainAnnonce&&<p>{trModele('{0} match(s) encore à organiser. Fin prévisionnelle : {1}.',prochainAnnonce.restants,heureCreneau(prochainAnnonce.fin,options.depart))}</p>}
     <p>{trModele('Rappel configuré : {0}',options.rappelAvant===30?tr('30 minutes avant'):options.rappelAvant===15?tr('15 minutes avant'):tr('Aucun rappel programmé'))}</p>
     <p>{tr('Les rappels ne sont pas envoyés par cette simulation. Vérifiez le planning et les abonnements des joueurs.')}</p>
@@ -104,8 +104,8 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
     {presentsVisibles.length===0&&<p role="status">{tr('Aucun participant ne correspond à la recherche.')}</p>}
     <button className="tourneo-desktop-only" type="button" disabled={!equipes.length} onClick={exporterPresences}>{tr('Exporter le pointage CSV')}</button>
     {confirmation&&<p role="status">{tr(confirmation)}</p>}
-    <div className="tourneo-operations-registration-qr"><QRCodeSVG value={inscriptionPublique} size={116} bgColor="#ffffff" fgColor="#102438"/><div><strong>{tr('QR code d’inscription')}</strong><p>{tr('Ce QR ouvre les inscriptions ; il ne valide pas une présence.')}</p><a href={inscriptionPublique} target="_blank" rel="noopener noreferrer">{tr('Ouvrir les inscriptions publiques')}</a></div></div>
-    <Link href={`/tournoi/${encodeURIComponent(id)}/inscriptions`}>{tr('Gérer les inscriptions et les QR codes')}</Link>
+    <div className="tourneo-operations-registration-qr tourneo-desktop-only"><QRCodeSVG value={inscriptionPublique} size={116} bgColor="#ffffff" fgColor="#102438"/><div><strong>{tr('QR code d’inscription')}</strong><p>{tr('Ce QR ouvre les inscriptions ; il ne valide pas une présence.')}</p><a href={inscriptionPublique} target="_blank" rel="noopener noreferrer">{tr('Ouvrir les inscriptions publiques')}</a></div></div>
+    <Link className="tourneo-desktop-only" href={`/tournoi/${encodeURIComponent(id)}/inscriptions`}>{tr('Gérer les inscriptions et les QR codes')}</Link>
    </section>
    <section><h3>{tr('4 · Prochain match d’un joueur')}</h3><label>{tr('Joueur ou équipe')}
     <select value={joueur} onChange={event=>setJoueur(event.target.value)}><option value="">{tr('Choisir un participant')}</option>{equipes.map(e=><option key={e.id} value={e.id}>{e.nom}</option>)}</select></label>
@@ -114,7 +114,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
    <section><h3>{tr('5 · Coordonner les arbitres')}</h3><p>{tr('Attribuez les droits dans l’espace arbitres. Les propositions de scores restent soumises à validation.')}</p><Link href={`/tournoi/${encodeURIComponent(id)}/arbitres`}>{tr('Ouvrir les arbitres')}</Link></section>
    <section><h3>{tr('6 · Sécuriser la synchronisation')}</h3><p role="status" className="tourneo-operations-network">{connexion?tr('Connexion réseau disponible'):tr('Connexion perdue : ne quittez pas la page.')}</p><p>{tr('En cas de coupure, conservez la page ouverte et vérifiez les données après reconnexion avant de changer d’appareil.')}</p><span className="tourneo-operations-note">{tr('Aucune synchronisation forcée depuis ce panneau. Connexion disponible ne signifie pas que les données sont synchronisées.')}</span></section>
    <section><h3>{tr('7 · Terminer et partager')}</h3><p>{tr(termine?'Votre tournoi est terminé. Préparez le bilan et l’affiche des résultats.':'L’affiche finale sera disponible lorsque les résultats auront été validés.')}</p><button type="button" disabled={!termine} onClick={surPartager}>{tr('Préparer le bilan et les résultats')}</button> <button type="button" onClick={()=>void copierResume()}>{tr('Copier un résumé à partager')}</button>{copie&&<p role="status">{tr(copie)}</p>}</section>
-   <section><h3>{tr('8 · Suivre les statistiques')}</h3><p>{trModele('{0} résultats validés sur {1} rencontres.',rapport.valides,rapport.matches)} {trModele('{0} participant(s) inscrits.',equipes.length)}</p><p>{tr('Retrouvez les statistiques de toutes vos éditions dans votre tableau de bord.')}</p><Link href="/statistiques">{tr('Voir mes statistiques')}</Link></section>
+   <section className="tourneo-desktop-only"><h3>{tr('8 · Suivre les statistiques')}</h3><p>{trModele('{0} résultats validés sur {1} rencontres.',rapport.valides,rapport.matches)} {trModele('{0} participant(s) inscrits.',equipes.length)}</p><p>{tr('Retrouvez les statistiques de toutes vos éditions dans votre tableau de bord.')}</p><Link href="/statistiques">{tr('Voir mes statistiques')}</Link></section>
   </div>
  </details>;
 }

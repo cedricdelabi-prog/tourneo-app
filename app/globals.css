@@ -1619,3 +1619,26 @@ body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid
 @media screen {
  html[data-tourneo-appareil="compact"] .tourneo-desktop-only{display:none!important}
 }
+
+/* Mobile field mode: one result-sharing entry, compact action-first cockpit.
+   Keep the same buttons, scores and tournament state on both device types. */
+.tourneo-compact-only{display:none!important}
+@media screen and (max-width:899px),screen and (hover:none) and (pointer:coarse){
+ .tourneo-compact-only{display:revert!important}
+ .tourneo-cockpit{padding:12px!important;margin:10px 0 14px!important}
+ .tourneo-cockpit .tourneo-cockpit-heading{gap:6px!important}
+ .tourneo-cockpit-heading h2{font-size:clamp(17px,4.7vw,22px)!important;margin:0}
+ .tourneo-cockpit .tourneo-cockpit-next{margin:8px 0 10px;padding:12px;gap:8px}
+ .tourneo-cockpit-next p{margin:4px 0;line-height:1.35}
+ .tourneo-cockpit .tourneo-cockpit-metrics{margin-bottom:8px!important;gap:6px!important}
+ .tourneo-cockpit .tourneo-cockpit-metrics>:is(div,button){padding:8px 5px!important;min-height:60px}
+ .tourneo-cockpit .tourneo-cockpit-tools{grid-template-columns:1fr;margin-top:8px}
+ .tourneo-cockpit .tourneo-operations{margin:10px 0 0;padding:9px}
+ .tourneo-operations>summary{min-height:44px}
+ .tourneo-affiches-hub h3{margin:0 0 3px!important;font-size:16px!important}
+ .tourneo-affiches-hub p{font-size:13px!important;line-height:1.35}
+}
+@media screen {
+ html[data-tourneo-appareil="compact"] .tourneo-compact-only{display:revert!important}
+ html[data-tourneo-appareil="compact"] .tourneo-cockpit .tourneo-cockpit-tools{grid-template-columns:1fr}
+}

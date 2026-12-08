@@ -78,19 +78,13 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
  }
  return <section className="tourneo-cockpit" aria-label={tr('Pilotage des matchs')}>
   <div className="tourneo-cockpit-heading">
-   <div><span className="v2-eyebrow">{tr('Poste de pilotage')}</span><h2>{tr('Suivi du tournoi en direct')}</h2>
-    <p>{tr('Retrouvez les résultats à valider, les scores incomplets et le prochain match sans chercher dans tout le planning.')}</p></div>
+   <div><span className="v2-eyebrow tourneo-desktop-only">{tr('Poste de pilotage')}</span><h2>{tr('Suivi du tournoi en direct')}</h2>
+    <p className="tourneo-desktop-only">{tr('Retrouvez les résultats à valider, les scores incomplets et le prochain match sans chercher dans tout le planning.')}</p></div>
    <div className="tourneo-cockpit-percent"><strong>{bilan.progression} %</strong><span>{tr('matchs validés')}</span></div>
   </div>
   <div className="tourneo-cockpit-track" role="progressbar" aria-label={tr('Avancement des rencontres validées')}
    aria-valuemin={0} aria-valuemax={100} aria-valuenow={bilan.progression}>
    <span style={{width:`${bilan.progression}%`}}/>
-  </div>
-  <div className="tourneo-cockpit-metrics">
-   <div><strong>{bilan.valides}</strong><span>{tr('Validés')}</span></div>
-   <button type="button" className="tourneo-cockpit-metric-action" data-urgent={bilan.aValider>0} disabled={!premierAValider} onClick={()=>{if(premierAValider)ouvrirMatch(premierAValider.match.id);}} aria-label={trModele('{0} résultat(s) à valider. Ouvrir le premier.',bilan.aValider)}><strong>{bilan.aValider}</strong><span>{tr('À valider')}</span></button>
-   <button type="button" className="tourneo-cockpit-metric-action" data-urgent={bilan.saisiesIncompletes>0} disabled={!premierIncomplet} onClick={()=>{if(premierIncomplet)ouvrirMatch(premierIncomplet.match.id);}} aria-label={trModele('{0} score(s) incomplet(s). Ouvrir le premier.',bilan.saisiesIncompletes)}><strong>{bilan.saisiesIncompletes}</strong><span>{tr('Scores incomplets')}</span></button>
-   <button type="button" className="tourneo-cockpit-metric-action" disabled={!prochain} onClick={()=>{if(prochain)ouvrirMatch(prochain.match.id);}} aria-label={trModele('{0} match(s) à jouer. Ouvrir le prochain.',bilan.aJouer)}><strong>{bilan.aJouer}</strong><span>{tr('À jouer')}</span></button>
   </div>
   <div className="tourneo-cockpit-next" role="status">
    <div>
@@ -104,6 +98,12 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
     {propositionsErreur&&<small>{tr('Propositions d’arbitre temporairement indisponibles. Les scores locaux restent affichés.')}</small>}
    </div>
    <button type="button" onClick={ouvrirPriorite}>{action}</button>
+  </div>
+  <div className="tourneo-cockpit-metrics">
+   <div><strong>{bilan.valides}</strong><span>{tr('Validés')}</span></div>
+   <button type="button" className="tourneo-cockpit-metric-action" data-urgent={bilan.aValider>0} disabled={!premierAValider} onClick={()=>{if(premierAValider)ouvrirMatch(premierAValider.match.id);}} aria-label={trModele('{0} résultat(s) à valider. Ouvrir le premier.',bilan.aValider)}><strong>{bilan.aValider}</strong><span>{tr('À valider')}</span></button>
+   <button type="button" className="tourneo-cockpit-metric-action" data-urgent={bilan.saisiesIncompletes>0} disabled={!premierIncomplet} onClick={()=>{if(premierIncomplet)ouvrirMatch(premierIncomplet.match.id);}} aria-label={trModele('{0} score(s) incomplet(s). Ouvrir le premier.',bilan.saisiesIncompletes)}><strong>{bilan.saisiesIncompletes}</strong><span>{tr('Scores incomplets')}</span></button>
+   <button type="button" className="tourneo-cockpit-metric-action" disabled={!prochain} onClick={()=>{if(prochain)ouvrirMatch(prochain.match.id);}} aria-label={trModele('{0} match(s) à jouer. Ouvrir le prochain.',bilan.aJouer)}><strong>{bilan.aJouer}</strong><span>{tr('À jouer')}</span></button>
   </div>
   {prochain && (arbitres || prioritaire?.match.id!==prochain.match.id) && !termine && <div className="tourneo-cockpit-upcoming">
    <div>

@@ -307,6 +307,8 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
  const compteurs=cockpit.locator('.tourneo-cockpit-metrics > :is(div,button)');
  assert.equal(await compteurs.count(),4,'organizer match dashboard has four distinct status counters');
  assert.deepEqual(await compteurs.locator('strong').allTextContents(),['1','0','0',String(matchs.length-1)],'all four counters reflect the fixture');
+ assert.ok(await cockpit.locator('.tourneo-cockpit-next').isVisible(),'Next match action remains available');
+ if(width<900){assert.ok(!(await page.locator('.tourneo-progress-card').isVisible()),'Only one progress display on mobile');assert.ok(await page.getByRole('button',{name:'QR des résultats',exact:true}).isVisible());assert.ok(await page.getByRole('button',{name:'Inscriptions / pointage',exact:true}).isVisible());}
  const raccourcis=cockpit.locator('.tourneo-cockpit-metrics > button');
  assert.equal(await raccourcis.count(),3);
  assert.ok(await raccourcis.nth(0).isDisabled(),'no complete result waiting');
