@@ -57,8 +57,8 @@ async function verifierDispositionTV(browser){
  tournoi.donnees={...original,equipes:noms.map((nom,i)=>({id:'j'+i,nom,emoji:'',couleur:'#12627a'})),matchs:noms.slice(1).map((_,i)=>({id:i+1,equipe1Id:'j0',equipe2Id:'j'+(i+1),journee:i+1,score1:'3',score2:'1'})),matchsValides:[1,2,3,4,5]};
  etat.reglages={afficherClassement:true,afficherMatchs:false,afficherProgression:false,afficherSponsors:false,defilement:false,pageManuelle:0,debutDefilement:Date.now(),pause:false,message:'',appel:null};etat.revision=100;
  const ctx=await contexte(browser,{width:1366,height:768});try{
-  const page=await ctx.newPage();await page.goto(root+'/tournoi/'+tid+'/tv?ecran=1',{waitUntil:'domcontentloaded'});
-  await page.locator('.tourneo-tv-ranking-row').first().waitFor({timeout:50000});
+  const page=await ctx.newPage();page.on('pageerror',e=>console.error('TV browser error:',e.message));const response=await page.goto(root+'/tournoi/'+tid+'/tv?ecran=1',{waitUntil:'domcontentloaded'});console.log('TV HTTP',response?.status());
+  try{await page.locator('.tourneo-tv-ranking-row').first().waitFor({timeout:50000});}catch(e){console.error('TV visible content:',(await page.locator('body').innerText()).slice(0,1200));throw e;}
   for(const [width,height] of [[1024,600],[1366,768],[1920,1080],[1280,720]]){
    await page.setViewportSize({width,height});
    await page.locator('.tourneo-tv-ranking-row').last().waitFor();
@@ -95,7 +95,7 @@ async function verifierDispositionTV(browser){
 }
 (async()=>{
  const env={...process.env,NEXT_PUBLIC_SUPABASE_URL:adresse,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_browser_fixture',NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED:'false',NEXT_TELEMETRY_DISABLED:'1'};
- const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3217'],{env,stdio:['ignore','pipe','pipe']});
+ const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3217'],{env,stdio:['ignore','pipe','pipe']});server.stderr.on('data',d=>process.stderr.write(String(d)));
  let browser,organisateur,publicTV;
  try{
   await new Promise((resolve,reject)=>{

@@ -31,6 +31,7 @@ on:
       - 'lib/saisie-score.ts'
       - 'tests/score-mobile.cjs'
       - 'tests/navigation-mobile.cjs'
+      - 'tests/disposition-appareils-browser.cjs'
       - 'app/globals.css'
       - 'app/aide/page-content.tsx'
       - 'tests/aide-demarrage.cjs'
@@ -228,6 +229,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install chromium
+      - name: Vérifier la géométrie CSS indépendamment de Next.js
+        run: node tests/disposition-appareils-browser.cjs
       - name: Vérifier les lignes et les rotations sans données réelles
         env:
           TEST_TV_LAYOUT_ONLY: '1'

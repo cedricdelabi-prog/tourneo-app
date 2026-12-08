@@ -148,6 +148,7 @@ function LogoTourneo({ compact = false }: {
 }
 export default function TournoiPage() {
     useLangue();
+    const partageEnCours=useRef(false);
     const params = useParams<{
         id: string;
     }>();
@@ -1533,15 +1534,23 @@ ${lienPartage}`,
         }
     }
     async function partagerTournoi() {
-        if (navigator.share) {
-            await navigator.share({
-                title: nomTournoi,
-                text: `Suis le tournoi ${nomTournoi} sur Tourneo`,
-                url: lienPartage,
-            });
+        if(!tournoiId||!lienPartage||lienPartage.endsWith('/nouveau')){
+            setMessageCloud("Enregistrez d’abord le tournoi pour obtenir son lien public.");
             return;
         }
-        await copierLien();
+        if(partageEnCours.current)return;
+        partageEnCours.current=true;
+        try{
+            if(navigator.share){
+                try{
+                    await navigator.share({title:nomTournoi,text:`Suis le tournoi ${nomTournoi} sur Tourneo`,url:lienPartage});
+                    return;
+                }catch(error){
+                    if(error instanceof Error&&error.name==='AbortError')return;
+                }
+            }
+            await copierLien();
+        }finally{partageEnCours.current=false;}
     }
     function copieExportable() {
         return { version: 2 as const, nomTournoi, sport, formatTournoi, equipes, matchs, matchsValides, optionsV2, poules, cree, modePoules, nombrePoules, taillePoules, qualifiesParPoule, matchsPhaseFinale, podiumPhotoUrl };

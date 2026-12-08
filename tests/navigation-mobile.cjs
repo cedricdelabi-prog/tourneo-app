@@ -124,3 +124,7 @@ assert.match(menuOrganisateur,/tourneo-compact-only" style=\{styles.secondaryBut
 const cockpitMobile=fs.readFileSync('components/ProchaineActionTournoi.tsx','utf8');
 assert.ok(cockpitMobile.indexOf('className="tourneo-cockpit-next"')<cockpitMobile.indexOf('className="tourneo-cockpit-metrics"'),'Next action comes before secondary counters in keyboard and visual order');
 assert.match(menuOrganisateur,/onglet==="matchs"&&cree&&tournoiId&&matchs.length>0\?" tourneo-desktop-only"/,'Only hide duplicate progress when the match cockpit exists');
+
+assert.match(menuOrganisateur,/if\(partageEnCours.current\)return/,'Repeated taps cannot launch multiple share sheets');
+assert.match(menuOrganisateur,/error\.name==='AbortError'\)return/,'Cancelled native share never opens a fallback prompt');
+assert.match(menuOrganisateur,/finally\{partageEnCours.current=false;\}/,'Sharing lock is always released');
