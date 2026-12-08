@@ -6,7 +6,12 @@ on:
       - tourneo-v2-dev
       - stabilisation-v2-2026-12-02
       - stabilisation-v2-tv-2026-12-08
+      - stabilisation-v2-mobile-2026-12-08
     paths:
+      - 'lib/appareil.ts'
+      - 'components/AppareilTourneo.tsx'
+      - 'components/EcranTVOrdinateur.tsx'
+      - 'app/layout.tsx'
       - 'app/page.tsx'
       - 'app/robots.ts'
       - 'app/manifest.ts'
@@ -392,7 +397,7 @@ jobs:
         run: node tests/experience-browser.cjs
       - name: Tester l’ouverture sécurisée et la reprise d'un tournoi
         env:
-          TEST_WIDTHS: '390'
+          TEST_WIDTHS: '390,1366'
           TEST_OPEN_ONLY: '1'
         run: node tests/experience-browser.cjs
 

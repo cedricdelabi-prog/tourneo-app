@@ -1611,3 +1611,11 @@ body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid
   .tourneo-tv .tourneo-tv-sponsors-bottom{height:38px!important}
  }
 }
+
+/* Desktop-only workstation tools: touch devices stay in field-use mode after rotation. */
+@media screen and (max-width:899px), screen and (hover:none) and (pointer:coarse){
+ .tourneo-desktop-only{display:none!important}
+}
+@media screen {
+ html[data-tourneo-appareil="compact"] .tourneo-desktop-only{display:none!important}
+}

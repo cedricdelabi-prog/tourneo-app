@@ -102,7 +102,7 @@ export default function CentreOperationsTournoi({id,equipes,matchs,valides,optio
     <label className="tourneo-operations-presence-search">{tr('Rechercher un participant')}<input type="search" value={recherchePresence} onChange={e=>setRecherchePresence(e.target.value)} placeholder={tr('Nom du joueur ou de l’équipe')}/></label>
     <div className="tourneo-operations-roster">{presentsVisibles.map(e=><label key={e.id}><input type="checkbox" checked={!!presences[e.id]} onChange={()=>pointer(e.id)}/><span>{e.nom}</span></label>)}</div>
     {presentsVisibles.length===0&&<p role="status">{tr('Aucun participant ne correspond à la recherche.')}</p>}
-    <button type="button" disabled={!equipes.length} onClick={exporterPresences}>{tr('Exporter le pointage CSV')}</button>
+    <button className="tourneo-desktop-only" type="button" disabled={!equipes.length} onClick={exporterPresences}>{tr('Exporter le pointage CSV')}</button>
     {confirmation&&<p role="status">{tr(confirmation)}</p>}
     <div className="tourneo-operations-registration-qr"><QRCodeSVG value={inscriptionPublique} size={116} bgColor="#ffffff" fgColor="#102438"/><div><strong>{tr('QR code d’inscription')}</strong><p>{tr('Ce QR ouvre les inscriptions ; il ne valide pas une présence.')}</p><a href={inscriptionPublique} target="_blank" rel="noopener noreferrer">{tr('Ouvrir les inscriptions publiques')}</a></div></div>
     <Link href={`/tournoi/${encodeURIComponent(id)}/inscriptions`}>{tr('Gérer les inscriptions et les QR codes')}</Link>

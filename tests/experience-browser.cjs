@@ -48,6 +48,7 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  const gestion=page.locator('.tourneo-tournament-more');await gestion.locator(':scope > summary').click();
  assert.equal(await gestion.locator('.tourneo-management-group').count(),4);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Expanded organizer menu fits viewport');
+ if(width>=900){
  const [csvClassement]=await Promise.all([page.waitForEvent('download'),gestion.getByRole('button',{name:'Classement CSV (résultats validés)',exact:true}).click()]);
  assert.equal(csvClassement.suggestedFilename(),'tourneo-classement-valide.csv');
  const lignes=fs.readFileSync(await csvClassement.path(),'utf8').split('\r\n').slice(1);
@@ -56,7 +57,9 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  assert.equal(csvRencontres.suggestedFilename(),'tourneo-rencontres.csv');
  const detail=fs.readFileSync(await csvRencontres.path(),'utf8');assert.equal(detail.split('\r\n').length,matchs.length+1);assert.match(detail,/"13";"7";"Validé"/);assert.match(detail,/"À jouer"/);
  assert.equal(ecrituresOuverture,0,'Downloads are read-only');
- await gestion.getByRole('button',{name:'Toutes les rencontres CSV',exact:true}).focus();await page.keyboard.press('Escape');
+ await gestion.getByRole('button',{name:'Toutes les rencontres CSV',exact:true}).focus();
+ }else{assert.ok(!(await gestion.getByText('Classement CSV (résultats validés)',{exact:true}).isVisible()));assert.ok(!(await gestion.getByText('Toutes les rencontres CSV',{exact:true}).isVisible()));await gestion.locator(':scope > summary').focus();}
+ await page.keyboard.press('Escape');
  assert.equal(await gestion.getAttribute('open'),null);assert.ok(await gestion.locator(':scope > summary').evaluate(el=>el===document.activeElement));
  assert.deepEqual(errors,[]);await ctx.close();console.log('Ouverture tournoi : absence, panne, copie étrangère ignorée, reprise sans écrasement : OK');continue;
 }
@@ -191,14 +194,14 @@ if(process.env.TEST_STATS_ONLY==='1'){
  assert.equal(await page.locator('.stats-review').count(),1);
  await page.getByRole('button',{name:'Tous les avis',exact:true}).click();
  assert.equal(await page.locator('.stats-review').count(),2);
- const [csv]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Exporter CSV',exact:true}).click()]);
+ if(width>=900){const [csv]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Exporter CSV',exact:true}).click()]);
  assert.equal(csv.suggestedFilename(),'tourneo-statistiques.csv');
- const texte=fs.readFileSync(await csv.path(),'utf8');assert.ok(texte.includes('"Total";"1";"8"')&&texte.includes('"Note moyenne";"3.5"'),'CSV matches loaded statistics');
+ const texte=fs.readFileSync(await csv.path(),'utf8');assert.ok(texte.includes('"Total";"1";"8"')&&texte.includes('"Note moyenne";"3.5"'),'CSV matches loaded statistics');}else assert.ok(!(await page.getByText('Exporter CSV',{exact:true}).isVisible()));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Statistics fit mobile viewport');
  avisErreur=true;await page.getByRole('button',{name:'Actualiser',exact:true}).click();await page.getByText('Les avis ne sont pas disponibles actuellement.',{exact:true}).waitFor();
  assert.equal(await page.locator('.stats-review').count(),0);
  assert.ok(!(await page.getByText('Pas encore de retour',{exact:true}).isVisible()),'Failed review loading is not mistaken for no reviews');
- assert.ok(await page.getByRole('button',{name:'Exporter CSV',exact:true}).isEnabled(),'Tournament statistics remain available');
+ assert.ok(await page.getByRole('heading',{name:'Mes statistiques',exact:true}).isVisible(),'Tournament statistics remain available');
  comparaisonActive=true;avisErreur=false;
  await page.getByRole('button',{name:'Actualiser',exact:true}).click();
  const comparateur=page.locator('section[aria-labelledby="stats-comparaison"]');
@@ -313,7 +316,7 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
  await page.locator('.tourneo-unified-match[data-cible="true"]:not(.is-validated)').waitFor({timeout:12000});
  assert.equal(db.donnees.matchs[0].score1,'13','shortcut does not change results');
  assert.equal(await cockpit.getByRole('progressbar').getAttribute('aria-valuenow'),String(Math.round(100/matchs.length)),'validated match progress is calculated accurately');
- assert.equal(await cockpit.getByRole('link',{name:'Piloter l’écran TV'}).getAttribute('href'),'/tournoi/'+tid+'/tv','TV link opens the right tournament');
+ if(width>=900)assert.equal(await cockpit.getByRole('link',{name:'Piloter l’écran TV'}).getAttribute('href'),'/tournoi/'+tid+'/tv','TV link opens the right tournament');else assert.ok(!(await cockpit.getByText('Piloter l’écran TV',{exact:true}).isVisible()),'TV absent on phone');
  const quick=page.getByRole('button',{name:'Voir les matchs à traiter',exact:true});
  await quick.click();
  assert.equal(await page.locator('.tourneo-unified-match').count(),matchs.length-1,'One-tap view hides the already confirmed result');
@@ -348,8 +351,7 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
  assert.equal(await incident.getAttribute('open'),'','cockpit opens the incident assistant');
  await incident.getByLabel('Autre retard (minutes)',{exact:true}).fill('15');await incident.getByLabel('Terrain 2',{exact:true}).check();await incident.getByRole('button',{name:'Comparer les plannings',exact:true}).click();await incident.getByRole('button',{name:'Confirmer le nouveau planning',exact:true}).waitFor();
  assert.equal(await incident.locator('.tourneo-imprevus-metrics>div').count(),4,'four impact indicators are visible');
- const [comparatif]=await Promise.all([page.waitForEvent('download'),incident.getByRole('button',{name:'Télécharger le comparatif CSV',exact:true}).click()]);
- assert.equal(comparatif.suggestedFilename(),'tourneo-comparatif-planning.csv');
+ if(width>=900){const [comparatif]=await Promise.all([page.waitForEvent('download'),incident.getByRole('button',{name:'Télécharger le comparatif CSV',exact:true}).click()]);assert.equal(comparatif.suggestedFilename(),'tourneo-comparatif-planning.csv');}else assert.ok(!(await incident.getByText('Télécharger le comparatif CSV',{exact:true}).isVisible()));
  assert.equal(db.donnees.optionsV2.adaptationPlanning,undefined,'preview and CSV export must not mutate cloud');await incident.getByRole('button',{name:'Confirmer le nouveau planning',exact:true}).click();await incident.getByText('Planning adapté. Les rencontres et leurs résultats sont conservés.',{exact:true}).waitFor();await page.waitForFunction(()=>JSON.stringify(localStorage).includes('adaptationPlanning'));assert.equal(await incident.getByRole('button',{name:'Annuler cette adaptation',exact:true}).count(),1);await incident.getByRole('button',{name:'Annuler cette adaptation',exact:true}).click();await incident.getByText('Le planning précédent est rétabli.',{exact:true}).waitFor();await incident.getByLabel('Terrain 2',{exact:true}).check();await incident.getByRole('button',{name:'Comparer les plannings',exact:true}).click();await incident.getByRole('button',{name:'Confirmer le nouveau planning',exact:true}).click();await page.waitForTimeout(1200);assert.equal(db.donnees.matchs[0].score1,'13');assert.deepEqual(db.donnees.optionsV2.adaptationPlanning.terrainsFermes,[2]);await page.screenshot({path:`tests/screenshots/imprevus-${width}.png`,fullPage:true});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'incident planner fits the mobile viewport');
  if(process.env.TEST_INCIDENT_ONLY==='1'){

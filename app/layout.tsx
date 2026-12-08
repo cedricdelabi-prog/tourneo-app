@@ -1,3 +1,4 @@
+import AppareilTourneo from "@/components/AppareilTourneo";
 import DemandeAvisTourneo from '@/components/DemandeAvisTourneo';
 import PiedLegalTourneo from '@/components/PiedLegalTourneo';
 import AlertesAndroidCompte from '@/components/AlertesAndroidCompte';
@@ -49,6 +50,7 @@ export default function RootLayout({
           }}
         />
 
+        <AppareilTourneo />
         <AccessibiliteCompte />
         <AccessibiliteUniverselle />
         <OfflineV2 />

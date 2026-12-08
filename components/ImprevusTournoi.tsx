@@ -102,7 +102,7 @@ export default function ImprevusTournoi({matchs,equipes,valides,options,onChange
    {!montrerTout&&pret.changements.length>8&&<button type="button" onClick={()=>setMontrerTout(true)}>{trModele('Voir les {0} modifications',pret.changements.length)}</button>}
    <div className="tourneo-imprevus-actions">
     <button type="button" disabled={!pret.changements.length&&!pret.bilan.disponibiliteModifiee} onClick={()=>appliquer(pret)}>{tr('Confirmer le nouveau planning')}</button>
-    <button type="button" onClick={()=>exporterCSV(pret)}>{tr('Télécharger le comparatif CSV')}</button>
+    <button className="tourneo-desktop-only" type="button" onClick={()=>exporterCSV(pret)}>{tr('Télécharger le comparatif CSV')}</button>
     <button type="button" onClick={()=>setApercu(null)}>{tr('Garder le planning actuel')}</button>
    </div>
   </section>}

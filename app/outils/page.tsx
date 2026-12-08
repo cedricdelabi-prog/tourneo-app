@@ -150,7 +150,7 @@ export default function Outils() {
                 catch {
                     setMessage('Copie indisponible : utilisez l’impression.');
                 }
-            }}>{tr("Copier les \u00E9quipes")}</button><button type="button" onClick={() => window.print()}>{tr("Imprimer")}</button><button type="button" onClick={() => ouvrir('/tournoi/nouveau?equipes=tirage')}>{tr("Cr\u00E9er un tournoi")}</button><button type="button" onClick={() => ouvrir('/olympiades?equipes=tirage')}>{tr("Cr\u00E9er des Olympiades")}</button></div></>}</section>
+            }}>{tr("Copier les \u00E9quipes")}</button><button className="tourneo-desktop-only" type="button" onClick={() => window.print()}>{tr("Imprimer")}</button><button type="button" onClick={() => ouvrir('/tournoi/nouveau?equipes=tirage')}>{tr("Cr\u00E9er un tournoi")}</button><button type="button" onClick={() => ouvrir('/olympiades?equipes=tirage')}>{tr("Cr\u00E9er des Olympiades")}</button></div></>}</section>
     <p className="tourneo-tool-note"><a href="/guides/outils-et-olympiades">{tr("Guide des outils et des Olympiades")}</a></p>
   </div></main>;
 }

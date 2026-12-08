@@ -1,4 +1,5 @@
 "use client";
+import {estOrdinateur} from "@/lib/appareil";
 import DiscussionsTournoi from "@/components/DiscussionsTournoi";
 import {fusionnerInscrits} from '@/lib/participants-inscrits';
 import ChampEntier from '@/components/ChampEntier';
@@ -931,6 +932,7 @@ export default function TournoiPage() {
     async function preparerSupport(destination: 'inscriptions' | 'affiche' | 'arbitres' | 'photos' | 'pronostics' | 'pronostics/affiche' | 'affiches' | 'affiches/resultats' | 'tv' = 'inscriptions', parametres?:URLSearchParams,pack=false) {
         if (operationTournoi||verrouSupport.current)
             return;
+        if((destination==='tv'||pack)&&!estOrdinateur())return;
         if(conflitCloud){alert(tr('Une autre version existe en ligne. Comparez les versions avant de continuer.'));return;}
         if (!cree&&!configurationComplete) {setCreationEtape("configuration");alert(tr(erreursCreation[0]));return;}
         if (destination.startsWith('pronostics')&&equipes.length<2){alert(tr('Ajoutez au moins deux participants avant de préparer les pronostics.'));return;}
@@ -2062,7 +2064,7 @@ ${lienPartage}`,
                 <p style={styles.muted}>{tr('Affiches, inscriptions, spectateurs et résultats : tous les supports sont réunis ici. Le tournoi peut rester en brouillon pendant les inscriptions.')}</p>
                 {retourPronostics&&<p role="status">{tr('Pronostics enregistrés. Votre affiche spectateurs est prête à partager.')}</p>}
                 <div className="tourneo-affiches-hub">
-                  <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}><h3>{tr('Écran TV')}</h3><p>{tr('Résultats, appels et pauses sur un deuxième écran.')}</p></button>
+                  <button type="button" className="tourneo-desktop-only" disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}><h3>{tr('Écran TV')}</h3><p>{tr('Résultats, appels et pauses sur un deuxième écran.')}</p></button>
                   <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('affiche')}><h3>{tr('Annoncer le tournoi')}</h3><p>{tr('Date, lieu et inscriptions')}</p></button>
                   <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('inscriptions')}><h3>{tr('Inscriptions en ligne')}</h3><p>{tr('Ouvrir les inscriptions et gérer les demandes')}</p></button>
                   <button type="button" disabled={operationTournoi||equipes.length<2} onClick={()=>void preparerSupport('pronostics')}><h3>{tr('Pronostics du public')}</h3><p>{tr('Préparez le jeu de pronostics, puis ouvrez son affiche avec QR pour le public.')}</p></button>
@@ -2496,7 +2498,7 @@ ${lienPartage}`,
           </section>}
 
           <div className="tourneo-header-actions tourneo-organizer-actions" style={styles.headerActions}>
-            <button type="button" className="tourneo-tv-shortcut" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
+            <button type="button" className="tourneo-tv-shortcut tourneo-desktop-only" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
             <button style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager les résultats")}</button>
             <button type="button" style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR des résultats")}</button>
             <button type="button" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={()=>void preparerSupport('inscriptions')}>{tr("Inscriptions / pointage")}</button>
@@ -2505,10 +2507,10 @@ ${lienPartage}`,
             </div></section>
 <section className="tourneo-management-group"><h3>{tr("Communication et partage")}</h3><div className="tourneo-management-grid">
             <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('affiche')}>{tr('Créer une affiche')}</button><button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('pronostics')}>{tr('Pronostics du public')}</button>
-            <a style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a></div></section>
-<section className="tourneo-management-group"><h3>{tr("Exports et sauvegardes")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>
-            <button style={styles.secondaryButton} onClick={exporterClassement}>{tr("Classement CSV (résultats validés)")}</button>
-            <button style={styles.secondaryButton} onClick={exporterRencontres}>{tr("Toutes les rencontres CSV")}</button>
+            <a className="tourneo-desktop-only" style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a></div></section>
+<section className="tourneo-management-group"><h3>{tr("Exports et sauvegardes")}</h3><div className="tourneo-management-grid"><button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>
+            <button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterClassement}>{tr("Classement CSV (résultats validés)")}</button>
+            <button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterRencontres}>{tr("Toutes les rencontres CSV")}</button>
             <button style={styles.secondaryButton} onClick={sauvegarderFichier}>{tr("Sauvegarder les r\u00E9sultats")}</button>
             <label style={styles.secondaryButton}>{tr("Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" disabled={operationTournoi||syncEnAttente||syncEnCours||!!conflitCloud} onChange={restaurerFichier} style={{ maxWidth: 180, display: "block", fontSize: 14, marginTop: 6 }}/></label></div></section>
 <section className="tourneo-management-group"><h3>{tr("Prochaine édition")}</h3><div className="tourneo-management-grid"><button style={styles.primarySmall} onClick={() => (window.location.href = "/tournoi/nouveau")}>{tr("Nouveau tournoi")}</button>

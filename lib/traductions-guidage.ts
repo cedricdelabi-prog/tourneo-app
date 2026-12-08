@@ -462,4 +462,6 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Annuler la préparation": {"en":"Cancel preparation","nl":"Voorbereiding annuleren","de":"Vorbereitung abbrechen"},
   "Télécharger le QR code": {"en":"Download the QR code","nl":"Download de QR-code","de":"QR-Code herunterladen"},
   "QR code téléchargé.": {"en":"QR code downloaded.","nl":"QR-code gedownload.","de":"QR-Code heruntergeladen."},
+  "Diffusion TV sur ordinateur": {"en":"TV display on a computer","nl":"TV-weergave op een computer","de":"TV-Anzeige am Computer"},
+  "La diffusion sur un deuxième écran est réservée à la version ordinateur. Sur votre téléphone, retrouvez directement les matchs et le classement dans votre tournoi.": {"en":"Second-screen broadcasting is reserved for computers. On your phone, find matches and rankings directly in your tournament.","nl":"Weergave op een tweede scherm is voor computers. Bekijk wedstrijden en klassementen op uw telefoon in uw toernooi.","de":"Die Übertragung auf einen zweiten Bildschirm ist Computern vorbehalten. Spiele und Ranglisten finden Sie auf dem Handy direkt im Turnier."},
 };

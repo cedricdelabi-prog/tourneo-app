@@ -134,7 +134,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
   <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage} surImprevu={surImprevu}/>
   <div className="tourneo-cockpit-tools">
    <button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>
-   <Link href={`/tournoi/${encodeURIComponent(id)}/tv`}>{tr('Piloter l’écran TV')}</Link>
+   <Link className="tourneo-desktop-only" href={`/tournoi/${encodeURIComponent(id)}/tv`}>{tr('Piloter l’écran TV')}</Link>
   </div>
  </section>;
 }

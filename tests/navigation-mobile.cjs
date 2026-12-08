@@ -102,3 +102,19 @@ for(const [action,suivante] of [['enregistrer','traiter'],['traiter','confirmerP
  assert.match(corps,/if\(verrouAction\.current\)/,'Double tap protected: '+action);
  assert.match(corps,/finally\{verrouAction\.current=false;setOccupe\(false\);\}/,'Pending state released: '+action);
 }
+
+const ts=require('typescript');
+const appareilSource=fs.readFileSync('lib/appareil.ts','utf8');
+const appareilModule={exports:{}};
+new Function('require','module','exports',ts.transpileModule(appareilSource,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(require,appareilModule,appareilModule.exports);
+const {appareilOrdinateur}=appareilModule.exports;
+for(const args of [[true,false,'Desktop',0],[false,true,'Desktop',0],[false,false,'iPhone',5],[false,false,'Android',5],[false,false,'Macintosh',5]])assert.equal(appareilOrdinateur(...args),false,'Compact/touch device even in landscape');
+assert.equal(appareilOrdinateur(false,false,'Windows NT',0),true);
+assert.equal(appareilOrdinateur(false,false,'Macintosh',0),true);
+assert.match(css,/html\[data-tourneo-appareil="compact"\] \.tourneo-desktop-only/);
+const tvGate=fs.readFileSync('components/EcranTVOrdinateur.tsx','utf8');
+assert.match(tvGate,/if\(ordinateur\)return <EcranTV/);
+assert.match(tvGate,/Retour au tournoi/);
+assert.match(menuOrganisateur,/tourneo-tv-shortcut tourneo-desktop-only/);
+assert.match(menuOrganisateur,/destination==='tv'\|\|pack/);
+console.log('Version ordinateur : TV, impression, exports CSV et génération en lot réservés aux grands écrans non mobiles.');

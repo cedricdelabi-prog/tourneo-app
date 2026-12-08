@@ -56,10 +56,10 @@ async function verifierDispositionTV(browser){
  const noms=['Jennifer','Cedric','Bastien','Maxime','Équipe des amis de la Côte d’Opale','Les campeurs'];
  tournoi.donnees={...original,equipes:noms.map((nom,i)=>({id:'j'+i,nom,emoji:'',couleur:'#12627a'})),matchs:noms.slice(1).map((_,i)=>({id:i+1,equipe1Id:'j0',equipe2Id:'j'+(i+1),journee:i+1,score1:'3',score2:'1'})),matchsValides:[1,2,3,4,5]};
  etat.reglages={afficherClassement:true,afficherMatchs:false,afficherProgression:false,afficherSponsors:false,defilement:false,pageManuelle:0,debutDefilement:Date.now(),pause:false,message:'',appel:null};etat.revision=100;
- const ctx=await contexte(browser,{width:390,height:844});try{
+ const ctx=await contexte(browser,{width:1366,height:768});try{
   const page=await ctx.newPage();await page.goto(root+'/tournoi/'+tid+'/tv?ecran=1',{waitUntil:'domcontentloaded'});
   await page.locator('.tourneo-tv-ranking-row').first().waitFor({timeout:50000});
-  for(const [width,height] of [[390,844],[844,390],[568,320],[1366,768],[1920,1080],[320,568],[390,844]]){
+  for(const [width,height] of [[1024,600],[1366,768],[1920,1080],[1280,720]]){
    await page.setViewportSize({width,height});
    await page.locator('.tourneo-tv-ranking-row').last().waitFor();
    const g=await page.evaluate(()=>{
@@ -80,10 +80,13 @@ async function verifierDispositionTV(browser){
    assert.ok(g.list.scroll<=g.list.height+3,'Six rows fit without scrolling '+width+'x'+height+' '+JSON.stringify(g.list));
    console.log('TV ranking geometry '+width+'x'+height+': OK');
   }
+  // The phone does not mount the public TV screen, including after rotation.
+  const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'fr-FR'});
+  try{const tel=await mobile.newPage();await tel.goto(root+'/tournoi/'+tid+'/tv?ecran=1');await tel.getByRole('heading',{name:'Diffusion TV sur ordinateur'}).waitFor();await tel.setViewportSize({width:932,height:430});await tel.getByRole('heading',{name:'Diffusion TV sur ordinateur'}).waitFor();assert.equal(await tel.locator('.tourneo-tv').count(),0);}finally{await mobile.close();}
   // Confirm the same layout still works on a match page, without changing the slide count remotely.
   etat.reglages={...etat.reglages,afficherClassement:false,afficherMatchs:true};etat.revision++;
   await page.locator('.tourneo-tv-matches article').first().waitFor({timeout:18000});
-  for(const [width,height] of [[844,390],[1366,768],[390,844]]){
+  for(const [width,height] of [[1024,600],[1366,768],[1920,1080]]){
    await page.setViewportSize({width,height});
    const ok=await page.evaluate(()=>[...document.querySelectorAll('.tourneo-tv-matches article')].every(e=>{const r=e.getBoundingClientRect();return [...e.children].every(c=>{const b=c.getBoundingClientRect();return b.top>=r.top-1&&b.bottom<=r.bottom+1&&b.left>=r.left-1&&b.right<=r.right+1})}));
    assert.ok(ok,'Match rows remain readable '+width+'x'+height);
@@ -102,7 +105,7 @@ async function verifierDispositionTV(browser){
   });
   browser=await chromium.launch({args:['--no-sandbox'],...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
   if(process.env.TEST_TV_LAYOUT_ONLY==='1'){await verifierDispositionTV(browser);return;}
-  organisateur=await contexte(browser,{width:420,height:900});
+  organisateur=await contexte(browser,{width:1366,height:900});
   publicTV=await contexte(browser,{width:1280,height:720});
   const pc=await organisateur.newPage(),tv=await publicTV.newPage(),erreurs=[];
   for(const page of [pc,tv])page.on('pageerror',e=>erreurs.push(e.message));
@@ -161,7 +164,7 @@ async function verifierDispositionTV(browser){
   await tv.getByText('Annonce ancienne à confirmer',{exact:true}).waitFor({timeout:18000});
   assert.equal(etat.patchs.some(p=>p.message==='Annonce ancienne à confirmer'),true,'manual retry remains available for old pending actions');
   assert.ok(!erreurs.length,'No React browser exceptions: '+erreurs.join('; '));
-  assert.ok(await pc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'organizer cockpit fits 420px');
+  assert.ok(await pc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'organizer cockpit fits desktop');
   assert.ok(await tv.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'public TV fits desktop width');
   console.log('V2 TV multi-context: remote heartbeat, announcement, pause/resume, player call, automatic recovery after reload, stale-command protection, manual fallback, draft privacy, responsive layout: OK');
   await verifierDispositionTV(browser);
