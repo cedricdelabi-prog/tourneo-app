@@ -5,6 +5,7 @@ on:
       - release-v2-preparation-2026-11-19
       - tourneo-v2-dev
       - stabilisation-v2-2026-12-02
+      - stabilisation-v2-tv-2026-12-08
     paths:
       - 'app/page.tsx'
       - 'app/robots.ts'
@@ -210,6 +211,22 @@ on:
 permissions:
   contents: read
 jobs:
+  tv_rotation:
+    name: TV - portrait, paysage et ordinateur
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install chromium
+      - name: Vérifier les lignes et les rotations sans données réelles
+        env:
+          TEST_TV_LAYOUT_ONLY: '1'
+        run: node tests/tv-multi-appareils-browser.cjs
   verifier:
     name: Types et tests TV
     runs-on: ubuntu-24.04

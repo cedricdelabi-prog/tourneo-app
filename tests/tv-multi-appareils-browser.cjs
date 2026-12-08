@@ -51,6 +51,45 @@ async function contexte(browser,viewport){
  });
  return ctx;
 }
+async function verifierDispositionTV(browser){
+ const original=structuredClone(tournoi.donnees),initial=structuredClone(etat);
+ const noms=['Jennifer','Cedric','Bastien','Maxime','Équipe des amis de la Côte d’Opale','Les campeurs'];
+ tournoi.donnees={...original,equipes:noms.map((nom,i)=>({id:'j'+i,nom,emoji:'',couleur:'#12627a'})),matchs:noms.slice(1).map((_,i)=>({id:i+1,equipe1Id:'j0',equipe2Id:'j'+(i+1),journee:i+1,score1:'3',score2:'1'})),matchsValides:[1,2,3,4,5]};
+ etat.reglages={afficherClassement:true,afficherMatchs:false,afficherProgression:false,afficherSponsors:false,defilement:false,pageManuelle:0,debutDefilement:Date.now(),pause:false,message:'',appel:null};etat.revision=100;
+ const ctx=await contexte(browser,{width:390,height:844});try{
+  const page=await ctx.newPage();await page.goto(root+'/tournoi/'+tid+'/tv?ecran=1',{waitUntil:'domcontentloaded'});
+  await page.locator('.tourneo-tv-ranking-row').first().waitFor({timeout:50000});
+  for(const [width,height] of [[390,844],[844,390],[568,320],[1366,768],[1920,1080],[320,568],[390,844]]){
+   await page.setViewportSize({width,height});
+   await page.locator('.tourneo-tv-ranking-row').last().waitFor();
+   const g=await page.evaluate(()=>{
+    const box=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+    const rows=[...document.querySelectorAll('.tourneo-tv-ranking-row')];const list=document.querySelector('.tourneo-tv-ranking');
+    return {rows:rows.map(e=>({row:box(e),cells:[...e.children].map(box),grid:getComputedStyle(e).display})),list:{height:list.clientHeight,scroll:list.scrollHeight},shell:box(document.querySelector('.tourneo-tv-shell')),footer:box(document.querySelector('.tourneo-tv-board footer')),width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth};
+   });
+   assert.equal(g.rows.length,6,'All six ranking rows retained after rotation '+width+'x'+height);
+   assert.ok(g.scrollWidth<=width+3,'No page overflow '+width+'x'+height);
+   assert.ok(g.shell.width>=width-40,'Use available screen width '+width+'x'+height);
+   assert.ok(g.footer.bottom<=height+2,'Footer stays visible '+width+'x'+height);
+   for(const {row,cells,grid} of g.rows){
+    assert.equal(grid,'grid','Rank / name / points must stay in three columns');
+    assert.ok(cells[0].right<=cells[1].left+1&&cells[1].right<=cells[2].left+1,'No horizontal cell collision '+width+'x'+height);
+    for(const c of cells)assert.ok(c.top>=row.top-1&&c.bottom<=row.bottom+1&&c.left>=row.left-1&&c.right<=row.right+1,'Content remains inside its row '+width+'x'+height);
+   }
+   for(let i=1;i<g.rows.length;i++)assert.ok(g.rows[i-1].row.bottom<=g.rows[i].row.top+1,'Rows never overlap '+width+'x'+height);
+   assert.ok(g.list.scroll<=g.list.height+3,'Six rows fit without scrolling '+width+'x'+height+' '+JSON.stringify(g.list));
+   console.log('TV ranking geometry '+width+'x'+height+': OK');
+  }
+  // Confirm the same layout still works on a match page, without changing the slide count remotely.
+  etat.reglages={...etat.reglages,afficherClassement:false,afficherMatchs:true};etat.revision++;
+  await page.locator('.tourneo-tv-matches article').first().waitFor({timeout:18000});
+  for(const [width,height] of [[844,390],[1366,768],[390,844]]){
+   await page.setViewportSize({width,height});
+   const ok=await page.evaluate(()=>[...document.querySelectorAll('.tourneo-tv-matches article')].every(e=>{const r=e.getBoundingClientRect();return [...e.children].every(c=>{const b=c.getBoundingClientRect();return b.top>=r.top-1&&b.bottom<=r.bottom+1&&b.left>=r.left-1&&b.right<=r.right+1})}));
+   assert.ok(ok,'Match rows remain readable '+width+'x'+height);
+  }
+ }finally{await ctx.close();tournoi.donnees=original;Object.assign(etat,initial);}
+}
 (async()=>{
  const env={...process.env,NEXT_PUBLIC_SUPABASE_URL:adresse,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_browser_fixture',NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED:'false',NEXT_TELEMETRY_DISABLED:'1'};
  const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3217'],{env,stdio:['ignore','pipe','pipe']});
@@ -62,6 +101,7 @@ async function contexte(browser,viewport){
    server.on('exit',code=>reject(Error('Next.js stopped: '+code)));
   });
   browser=await chromium.launch({args:['--no-sandbox'],...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});
+  if(process.env.TEST_TV_LAYOUT_ONLY==='1'){await verifierDispositionTV(browser);return;}
   organisateur=await contexte(browser,{width:420,height:900});
   publicTV=await contexte(browser,{width:1280,height:720});
   const pc=await organisateur.newPage(),tv=await publicTV.newPage(),erreurs=[];
@@ -124,6 +164,7 @@ async function contexte(browser,viewport){
   assert.ok(await pc.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'organizer cockpit fits 420px');
   assert.ok(await tv.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'public TV fits desktop width');
   console.log('V2 TV multi-context: remote heartbeat, announcement, pause/resume, player call, automatic recovery after reload, stale-command protection, manual fallback, draft privacy, responsive layout: OK');
+  await verifierDispositionTV(browser);
  }finally{
   if(organisateur)await organisateur.close();
   if(publicTV)await publicTV.close();
