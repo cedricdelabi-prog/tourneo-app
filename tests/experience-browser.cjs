@@ -315,7 +315,7 @@ await page.screenshot({path:`tests/screenshots/conseiller-${width}.png`,fullPage
   const partage=page.getByRole('dialog',{name:'QR des résultats',exact:true});
   await partage.getByRole('button',{name:'Partager les résultats',exact:true}).click();
   assert.equal(await page.evaluate(()=>window.__tourneoShared.length),1,'One mobile QR entry can share the tournament');
-  assert.match(await page.evaluate(()=>window.__tourneoShared[0].url),new RegExp('/partage/'+tid+'$'));
+  assert.match(await page.evaluate(()=>window.__tourneoShared[0].url),new RegExp('/t/'+tid+'$'));
   await partage.getByRole('button',{name:'Fermer',exact:true}).click();
  }
  const raccourcis=cockpit.locator('.tourneo-cockpit-metrics > button');
