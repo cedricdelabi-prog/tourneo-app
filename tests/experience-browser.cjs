@@ -66,7 +66,7 @@ if(process.env.TEST_OPEN_ONLY==='1'){
 if(process.env.TEST_SYNC_ONLY==='1'){
  await page.goto(root+'/tournoi/'+tid);await page.getByText('Matchs et planning',{exact:true}).waitFor({timeout:45000});
  const score=page.locator('.tourneo-unified-match:not(.is-validated)').first().locator('input[inputmode="numeric"]').first();
- const headerProgress=page.locator('.tourneo-progress-card').getByRole('progressbar');
+ const headerProgress=page.locator(width<900?'.tourneo-cockpit':'.tourneo-progress-card').getByRole('progressbar');
  const progressInitial=await headerProgress.getAttribute('aria-valuenow');
  pannesSync=1;await score.fill('8');
  await page.locator('.tourneo-unified-match:not(.is-validated)').first().locator('input[inputmode="numeric"]').nth(1).fill('3');
