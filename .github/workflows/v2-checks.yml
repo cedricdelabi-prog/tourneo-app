@@ -8,6 +8,9 @@ on:
       - stabilisation-v2-tv-2026-12-08
       - stabilisation-v2-mobile-2026-12-08
     paths:
+      - 'lib/etat-annulation.ts'
+      - 'components/AnnulationTournoi.tsx'
+      - 'tests/etat-annulation.cjs'
       - 'lib/appareil.ts'
       - 'components/AppareilTourneo.tsx'
       - 'components/EcranTVOrdinateur.tsx'
@@ -294,7 +297,7 @@ jobs:
       - name: Vérifier la saisie des scores mobiles
         run: node tests/score-mobile.cjs
       - name: Vérifier les raccourcis de navigation mobile
-        run: node tests/navigation-mobile.cjs
+        run: node tests/navigation-mobile.cjs && node tests/etat-annulation.cjs
       - name: Vérifier les trois étapes claires de création
         run: node tests/creation-simplifiee.cjs
       - name: Vérifier les nouveaux textes en quatre langues

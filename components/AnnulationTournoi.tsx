@@ -6,7 +6,7 @@ import {dateAffiche,dessinerAffiche} from "@/lib/affiche";
 import {normaliserIdentiteAffiche} from "@/lib/modeles-affiche";
 import {tr} from "@/lib/langue";
 
-type Avis={nom:string;date:string|null;lieu:string|null;motif:string};
+import {lireAvisAnnulation,type AvisAnnulation as Avis} from "@/lib/etat-annulation";
 
 export function CommandeAnnulation({id,nom}:{id:string;nom:string}){
  const [motif,saisir]=useState(""),[ouvert,ouvrir]=useState(false),[occupe,attendre]=useState(false),[erreur,signaler]=useState("");
@@ -68,7 +68,7 @@ function ContenuAnnulation({children,id,organisateur}:{children:ReactNode;id:str
  useEffect(()=>{
   if(!/^[a-f0-9-]{36}$/i.test(id))return;
   let actif=true;
-  function verifier(){supabase.rpc("tourneo_etat_annulation",{p_id:id}).then(({data,error})=>{if(actif){if(!error&&data)setAvis(data);setVerification(false);}});}
+  function verifier(){supabase.rpc("tourneo_etat_annulation",{p_id:id}).then(({data,error})=>{if(actif){const confirme=!error?lireAvisAnnulation(data):null;if(confirme)setAvis(confirme);setVerification(false);}}).catch(()=>{if(actif)setVerification(false);});}
   const attente=setTimeout(()=>{if(actif)setVerification(false);},4000);
   verifier();const timer=setInterval(verifier,30000);window.addEventListener("focus",verifier);
   return ()=>{actif=false;clearTimeout(attente);clearInterval(timer);window.removeEventListener("focus",verifier);};

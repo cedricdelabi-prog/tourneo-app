@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const mod={exports:{}};
+new Function('require','module','exports',ts.transpileModule(fs.readFileSync('lib/etat-annulation.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(require,mod,mod.exports);
+const {lireAvisAnnulation}=mod.exports;
+for(const valeur of [null,undefined,[],[{}],{},true,false,'annulé',{nom:'Tournoi'},{nom:'Tournoi',motif:'',date:4,lieu:null}])assert.equal(lireAvisAnnulation(valeur),null);
+const avis={nom:'Tournoi Camping',motif:'Pluie',date:'2026-12-08T14:00',lieu:'Calais'};
+assert.deepEqual(lireAvisAnnulation(avis),avis);
+assert.deepEqual(lireAvisAnnulation({nom:'Tournoi',motif:'',date:null,lieu:null}),{nom:'Tournoi',motif:'',date:null,lieu:null});
+const c=fs.readFileSync('components/AnnulationTournoi.tsx','utf8');
+assert.match(c,/if\(confirme\)setAvis\(confirme\)/,'Only valid cancellation payloads may block the tournament');
+assert.match(c,/if\(!avis\)return children/);
+console.log('Annulation : réponses invalides ignorées, annulation confirmée conservée.');

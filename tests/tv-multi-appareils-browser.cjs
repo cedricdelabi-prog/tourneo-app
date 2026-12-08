@@ -20,7 +20,7 @@ async function contexte(browser,viewport){
  await ctx.route(adresse+'/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   let data=[];
-  if(path.endsWith('/auth/v1/user'))data={id:uid,aud:'authenticated',email:'fixture@example.invalid',user_metadata:{}};
+  if(path.endsWith('/rpc/tourneo_etat_annulation'))data=null;else if(path.endsWith('/auth/v1/user'))data={id:uid,aud:'authenticated',email:'fixture@example.invalid',user_metadata:{}};
   else if(path.endsWith('/tournois'))data=tournoi;
   else if(path.endsWith('/tourneo_tv_pilotage')){
    data=etat.reglages===null?null:{reglages:etat.reglages,revision:etat.revision,derniere_tv_at:etat.presence};
