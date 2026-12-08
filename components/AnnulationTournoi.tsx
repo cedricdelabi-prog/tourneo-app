@@ -68,7 +68,7 @@ function ContenuAnnulation({children,id,organisateur}:{children:ReactNode;id:str
  useEffect(()=>{
   if(!/^[a-f0-9-]{36}$/i.test(id))return;
   let actif=true;
-  function verifier(){supabase.rpc("tourneo_etat_annulation",{p_id:id}).then(({data,error})=>{if(actif){const confirme=!error?lireAvisAnnulation(data):null;if(confirme)setAvis(confirme);setVerification(false);}}).catch(()=>{if(actif)setVerification(false);});}
+  async function verifier(){try{const {data,error}=await supabase.rpc("tourneo_etat_annulation",{p_id:id});if(actif){const confirme=!error?lireAvisAnnulation(data):null;if(confirme)setAvis(confirme);}}catch{/* A network failure cannot establish cancellation. */}finally{if(actif)setVerification(false);}}
   const attente=setTimeout(()=>{if(actif)setVerification(false);},4000);
   verifier();const timer=setInterval(verifier,30000);window.addEventListener("focus",verifier);
   return ()=>{actif=false;clearTimeout(attente);clearInterval(timer);window.removeEventListener("focus",verifier);};
