@@ -134,3 +134,7 @@ assert.match(dashboard,/aria-busy=\{actualisation\}/);
 assert.match(css,/dashboard-refresh\[aria-busy=true\] \.dashboard-action-icon\{animation:/);
 assert.match(css,/dashboard-compact \.dashboard-toolbar \.dashboard-secondary-filters\[data-open=true\]/);
 console.log('Tableau de bord : actions compactes, favoris, filtres dépliables et actualisation accessibles.');
+
+assert.match(css,/data-tourneo-appareil="compact"[^\n]*\.tourneo-organizer-actions>\.tourneo-organizer-quick/);
+assert.match(css,/data-tourneo-appareil="compact"[^\n]*\.tourneo-tabs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(css,/data-tourneo-appareil="compact"[^\n]*\.tourneo-communication-compact \.tourneo-affiches-hub/);

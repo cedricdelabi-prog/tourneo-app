@@ -1,5 +1,6 @@
 "use client";
 import {estOrdinateur} from "@/lib/appareil";
+import IconeActionCompacte from "@/components/IconeActionCompacte";
 import {useExperienceTourneo} from "@/components/ExperienceTourneo";
 import {formatVisible,optionActive,optionOnglet,optionSupport,type OptionExpert} from "@/lib/experience-tourneo";
 import dynamic from "next/dynamic";
@@ -2516,9 +2517,9 @@ ${lienPartage}`,
           <div className="tourneo-header-actions tourneo-organizer-actions" style={styles.headerActions}>
             {expert('tv')&&<button type="button" className="tourneo-tv-shortcut tourneo-desktop-only" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>}
             <button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager les résultats")}</button>
-            <button type="button" style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR des résultats")}</button>
-            <button type="button" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={()=>void preparerSupport('inscriptions')}>{tr("Inscriptions / pointage")}</button>
-            <details className="tourneo-tournament-more" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}><summary>{tr("Gérer le tournoi")}</summary><div className="tourneo-management-panel">
+            <button type="button" className="tourneo-organizer-quick" style={styles.secondaryButton} onClick={() => setQrOuvert(true)} aria-label={tr("QR des résultats")}><IconeActionCompacte nom="qr"/><span>{tr("QR des résultats")}</span></button>
+            <button type="button" className="tourneo-organizer-quick" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={()=>void preparerSupport('inscriptions')} aria-label={tr("Inscriptions / pointage")}><IconeActionCompacte nom="participants"/><span>{tr("Inscriptions / pointage")}</span></button>
+            <details className="tourneo-tournament-more" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}><summary><IconeActionCompacte nom="reglages"/><span>{tr("Gérer le tournoi")}</span></summary><div className="tourneo-management-panel">
 <section className="tourneo-management-group"><h3>{tr("Organisation")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={e => {e.currentTarget.closest("details")?.removeAttribute("open");setOnglet("participants");}}>{tr("Modifier les \u00E9quipes")}</button>{expert('arbitrage')&&<a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a>}
             </div></section>
 <section className="tourneo-management-group"><h3>{tr("Communication et partage")}</h3><div className="tourneo-management-grid">

@@ -15,6 +15,7 @@ on:
       - 'tests/etat-annulation.cjs'
       - 'lib/experience-tourneo.ts'
       - 'components/ExperienceTourneo.tsx'
+      - 'components/IconeActionCompacte.tsx'
       - 'components/ParametresExperience.tsx'
       - 'components/AccesOptionExpert.tsx'
       - 'tests/fixtures-experience.cjs'

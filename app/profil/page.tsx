@@ -297,7 +297,8 @@ export default function ProfilPage() {
           <a href="#alertes-appareils">{tr("Alertes sur mes appareils")} <span aria-hidden="true">↓</span></a>
           <a href="#securite-compte">{tr("Connexion et sécurité")} <span aria-hidden="true">↓</span></a>
           <a href="#compte-usage">{tr("Mon compte Tourneo")} <span aria-hidden="true">↓</span></a>
-          <a href="#modeles-affiche">{tr("Modèles d’affiche")} <span aria-hidden="true">↓</span></a>
+          <a href="#experience-tourneo">{tr("Mon expérience Tourneo")} <span aria-hidden="true">↓</span></a>
+          {affichesExpert&&<a href="#modeles-affiche">{tr("Modèles d’affiche")} <span aria-hidden="true">↓</span></a>}
         </nav>
         <section id="identite-profil" className="tourneo-profile-hero" style={s.hero}>
           <div className="tourneo-avatar-picker" style={s.avatarWrap}>
