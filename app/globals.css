@@ -1727,3 +1727,16 @@ html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-experience-cho
 html[data-tourneo-appareil="compact"] .tourneo-experience-options{gap:0!important}
 html[data-tourneo-appareil="compact"] .tourneo-experience-settings .tourneo-experience-presets button{border:0!important;border-bottom:1px solid #45678066!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:8px 4px!important}
 }
+
+
+/* Mobile creation: lighter hierarchy, preserve every control and validation. */
+@media screen and (max-width:600px){
+ body.tourneo-arena .tourneo-create-card{padding:16px!important;border-radius:16px!important;box-shadow:none!important}
+ body.tourneo-arena .tourneo-creation-steps{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+ body.tourneo-arena .tourneo-creation-steps>button{padding:8px 3px!important;min-height:44px!important;font-size:12px!important;text-align:center!important;line-height:1.25;overflow-wrap:anywhere;border-radius:6px!important;box-shadow:none!important}
+ body.tourneo-arena .tourneo-create-card .tourneo-optional-panel{background:transparent!important;border:0!important;border-bottom:1px solid #45678080!important;border-radius:0!important;padding:8px 0!important;margin:8px 0!important;box-shadow:none!important}
+ body.tourneo-arena .tourneo-create-card .tourneo-optional-panel>summary{min-height:44px;align-content:center;font-size:14px}
+ body.tourneo-arena .tourneo-creation-assistant>.tourneo-assistant{background:transparent!important;border:0!important;border-bottom:1px solid #45678080!important;border-radius:0!important;padding:8px 0!important}
+ body.tourneo-arena .tourneo-create-card :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-width:0;max-width:100%;font-size:16px!important}
+ body.tourneo-arena .tourneo-create-card :is(button,summary,input,select,textarea):focus-visible{outline:2px solid #7fe9e1;outline-offset:3px}
+}
