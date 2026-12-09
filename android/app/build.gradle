@@ -7,8 +7,8 @@ android {
         applicationId "com.cedricdelabi.tourneo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1"
+        versionCode (project.findProperty('TOURNEO_VERSION_CODE') ?: '3').toString().toInteger()
+        versionName (project.findProperty('TOURNEO_VERSION_NAME') ?: '1.2').toString()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
