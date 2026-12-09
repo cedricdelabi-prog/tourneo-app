@@ -106,3 +106,10 @@ body.tourneo-studio {
     body.tourneo-studio :is(.tourneo-explicit-action,.dashboard-big-create):not(:disabled):hover {filter:brightness(1.07)}
   }
 }
+
+/* Native high-contrast palette also applies to the shared inline style tokens. */
+html[data-tourneo-access-contrast="true"] body.tourneo-studio {
+ --tn-bg:#000;--tn-surface:#000;--tn-raised:#000;--tn-input:#000;
+ --tn-line:#fff;--tn-line-strong:#fff;--tn-text:#fff;--tn-muted:#fff;
+ --tn-primary:#ffdc42;--tn-primary-ink:#000;--tn-primary-soft:#000;
+}

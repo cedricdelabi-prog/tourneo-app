@@ -421,10 +421,10 @@ const s: Record<string, CSSProperties> = {
         padding: 14,
         border: 0,
         borderRadius: 14,
-        background: "linear-gradient(135deg,#7C5CFF,#3B82F6 55%,#22D3EE)",
-        color: "white",
+        background: "var(--tn-primary, #45d6cf)",
+        color: "var(--tn-primary-ink, #09262b)",
         fontSize: 16,
-        fontWeight: 900,
+        fontWeight: 700,
         cursor: "pointer",
     },
     link: {
