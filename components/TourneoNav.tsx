@@ -9,6 +9,7 @@ import MenuCompteTourneo from '@/components/MenuCompteTourneo';
 import {useExperienceTourneo} from '@/components/ExperienceTourneo';
 import {optionActive,optionNavigation} from '@/lib/experience-tourneo';
 import dynamic from 'next/dynamic';
+import IconeActionCompacte from '@/components/IconeActionCompacte';
 const AccesMessagesTourneo=dynamic(()=>import('@/components/AccesMessagesTourneo'));
 import SelecteurEspace from '@/components/SelecteurEspace';
 import {liensEspace, type Espace} from '@/lib/espace';
@@ -74,11 +75,11 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
       </nav></>}</div>
     </header>
     <nav className="tourneo-mobile-bottom-nav" aria-label={tr("Navigation mobile")}>
-      <Link href={accueil[0]} aria-current={selected(accueil[0]) ? "page" : undefined}><span aria-hidden="true">⌂</span><small>{tr(accueil[1])}</small></Link>
-      <Link href={actionMobile} aria-current={selected(actionMobile) ? "page" : undefined} aria-label={tr(lienTournoi ? "Revenir à mon tournoi" : espace === "organisateur" ? "Créer un tournoi" : espace === "arbitre" ? "Outils" : "Activité")}><span aria-hidden="true">{lienTournoi ? "▣" : espace === "organisateur" ? "＋" : espace === "arbitre" ? "⚒" : "◷"}</span><small>{tr(lienTournoi ? "Tournoi" : espace === "organisateur" ? "Créer" : espace === "arbitre" ? "Outils" : "Activité")}</small></Link>
-      <Link href="/profil#carte-joueur" className="tourneo-qr-mobile" aria-label={tr("Mon QR code joueur")} onClick={()=>{if(pathname==="/profil")document.getElementById("carte-joueur")?.scrollIntoView({block:"start",behavior:"instant"});}}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7z"/></svg><small>{tr("Mon QR")}</small></Link>
-      <Link href="/profil" aria-current={selected("/profil") ? "page" : undefined}><span aria-hidden="true">◎</span><small>{tr("Profil")}</small></Link>
-      <button type="button" ref={moreButton} aria-expanded={moreOpen} aria-controls={moreOpen?"tourneo-mobile-more":undefined} onClick={() => setMoreOpen(v => !v)}><span aria-hidden="true">•••</span><small>{tr("Plus")}</small></button>
+      <Link href={accueil[0]} aria-current={selected(accueil[0]) ? "page" : undefined}><IconeActionCompacte nom="accueil"/><small>{tr(accueil[1])}</small></Link>
+      <Link href={actionMobile} aria-current={selected(actionMobile) ? "page" : undefined} aria-label={tr(lienTournoi ? "Revenir à mon tournoi" : espace === "organisateur" ? "Créer un tournoi" : espace === "arbitre" ? "Outils" : "Activité")}><IconeActionCompacte nom={lienTournoi?"tournoi":espace==="organisateur"?"ajouter":espace==="arbitre"?"outils":"activite"}/><small>{tr(lienTournoi ? "Tournoi" : espace === "organisateur" ? "Créer" : espace === "arbitre" ? "Outils" : "Activité")}</small></Link>
+      <Link href="/profil#carte-joueur" className="tourneo-qr-mobile" aria-label={tr("Mon QR code joueur")} onClick={()=>{if(pathname==="/profil")document.getElementById("carte-joueur")?.scrollIntoView({block:"start",behavior:"instant"});}}><IconeActionCompacte nom="qr"/><small>{tr("Mon QR")}</small></Link>
+      <Link href="/profil" aria-current={selected("/profil") ? "page" : undefined}><IconeActionCompacte nom="profil"/><small>{tr("Profil")}</small></Link>
+      <button type="button" ref={moreButton} aria-expanded={moreOpen} aria-controls={moreOpen?"tourneo-mobile-more":undefined} onClick={() => setMoreOpen(v => !v)}><IconeActionCompacte nom="plus"/><small>{tr("Plus")}</small></button>
     </nav>
     {moreOpen && <div id="tourneo-mobile-more" ref={panel} className="tourneo-mobile-more" role="navigation" aria-label={tr("Autres rubriques")}>
       {espace==="organisateur"&&<>

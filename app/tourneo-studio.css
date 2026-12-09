@@ -1,0 +1,108 @@
+/* Tourneo Studio — shared visual system. Screen only. No scoring, print,
+   generated artwork or TV geometry changes. Keep accessibility overrides intact. */
+body.tourneo-studio {
+  --tn-bg: #0b1422;
+  --tn-surface: #121f30;
+  --tn-raised: #18283a;
+  --tn-input: #0d1928;
+  --tn-line: #2b3d51;
+  --tn-line-strong: #536981;
+  --tn-text: #f0f5fa;
+  --tn-muted: #a7b9cb;
+  --tn-primary: #45d6cf;
+  --tn-primary-ink: #09262b;
+  --tn-primary-soft: #163d44;
+  --tn-radius: 14px;
+  --tn-control-radius: 10px;
+  --tn-shadow: 0 8px 24px #02071125;
+  --tn-font: var(--font-geist-sans),system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@media screen {
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio {
+    color: var(--tn-text);
+    background: radial-gradient(ellipse at 82% 0%, #16383b65, transparent 40%),var(--tn-bg);
+    background-attachment: scroll;
+    font-family: var(--tn-font);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio::before {
+    opacity: .035!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.v2-page,main:has(.tourneo-top-nav)):not(.tourneo-tv):not(.tourneo-ecran-geant) {
+    font-family: var(--tn-font)!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.v2-card,.tourneo-auth-card,.tourneo-create-card,.tourneo-cockpit,.tourneo-profile-hero,.tourneo-player-quick-card,.tourneo-progress-card,.tourneo-poster-step,.dashboard-create-hero,.dashboard-grid article) {
+    background: var(--tn-surface)!important;
+    border-color: var(--tn-line)!important;
+    border-radius: var(--tn-radius)!important;
+    box-shadow: none!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.v2-card,.tourneo-create-card,.tourneo-auth-card) h1 {
+    font-weight: 720; letter-spacing: -.035em; line-height: 1.15;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.v2-card,.tourneo-create-card,.tourneo-auth-card) h2 {
+    font-weight: 680; letter-spacing: -.02em; line-height: 1.3;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.v2-card,.tourneo-create-card,.tourneo-auth-card) h3 { font-weight: 650; }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.v2-eyebrow,.tourneo-poster-preview-heading>span) {color:var(--tn-primary)}
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-top-nav {
+    background: transparent!important; border: 0!important; border-bottom: 1px solid var(--tn-line)!important;
+    border-radius: 0!important; box-shadow: none!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.tourneo-account-panel,.tourneo-mobile-more,.dashboard-card-menu) {
+    background: var(--tn-surface)!important; border-color:var(--tn-line)!important;
+    border-radius:var(--tn-radius)!important; box-shadow:0 12px 32px #0005!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.tourneo-explicit-action:not(.tourneo-action-secondary),.dashboard-big-create,.tourneo-header-create,.tourneo-creation-next,.tourneo-add-player-main) {
+    background:var(--tn-primary)!important; border-color:var(--tn-primary)!important;
+    border-radius:var(--tn-control-radius)!important;color:var(--tn-primary-ink)!important;
+    font-weight:700!important;box-shadow:none!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-explicit-action.tourneo-action-secondary {
+    background:var(--tn-raised)!important; border-color:var(--tn-line-strong)!important;
+    color:var(--tn-text)!important;border-radius:var(--tn-control-radius)!important;font-weight:650!important;box-shadow:none!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .dashboard-compact .dashboard-toolbar :is(.dashboard-favoris,.dashboard-filter-toggle,.dashboard-refresh) {
+    background:transparent!important; border-color:var(--tn-line-strong)!important; color:var(--tn-text)!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .dashboard-compact .dashboard-toolbar :is(.dashboard-favoris[aria-pressed=true],.dashboard-filter-toggle[aria-expanded=true]) {
+    background:var(--tn-primary-soft)!important; border-color:var(--tn-primary)!important;color:var(--tn-primary)!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.v2-card,.tourneo-create-card,.tourneo-auth-card,.dashboard-toolbar,.tourneo-poster-controls) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea) {
+    background: var(--tn-input)!important; color:var(--tn-text)!important; border-color:var(--tn-line-strong)!important;
+    border-radius:var(--tn-control-radius)!important;color-scheme:dark;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.tourneo-top-nav,.v2-card,.tourneo-create-card,.dashboard-grid,.dashboard-toolbar,.tourneo-poster-controls,.tourneo-mobile-bottom-nav) :is(button,a,summary,input,select,textarea):focus-visible {
+    outline:2px solid var(--tn-primary)!important;outline-offset:3px!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-mobile-bottom-nav {
+    background:#101e2df5!important; border:1px solid var(--tn-line)!important;
+    border-radius:18px!important;box-shadow:0 8px 24px #0004!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-mobile-bottom-nav :is(a,button) {
+    color:var(--tn-muted);background:transparent!important;border:0!important;border-radius:10px!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-mobile-bottom-nav :is([aria-current=page],[aria-expanded=true]) {
+    color:var(--tn-primary)!important;background:var(--tn-primary-soft)!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-mobile-bottom-nav .tourneo-qr-mobile {color:var(--tn-primary)!important;}
+  .tourneo-studio .tourneo-mobile-bottom-nav .tourneo-compact-icon { width:22px;height:22px;display:block; }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.tourneo-creation-flow-nav,.tourneo-tabs)>button:is([aria-current=step],[aria-pressed=true]) {
+    background:var(--tn-primary-soft)!important;border-bottom-color:var(--tn-primary)!important;color:var(--tn-primary)!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .dashboard-compact .dashboard-metrics>button[aria-pressed=true] {
+    background:var(--tn-primary-soft)!important;border-bottom-color:var(--tn-primary)!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio :is(.dashboard-compact .tourneo-dashboard-shortcuts .dashboard-action-icon,.tourneo-creation-settings>summary .tourneo-compact-icon,.tourneo-organizer-quick .tourneo-compact-icon) {color:var(--tn-primary)}
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-poster-quick .tourneo-poster-export>button:first-child {
+    background:var(--tn-primary)!important;color:var(--tn-primary-ink)!important;border-color:var(--tn-primary)!important;
+  }
+  html:not([data-tourneo-access-contrast="true"]) body.tourneo-studio .tourneo-poster-quick .tourneo-poster-export>button:not(:first-child) {
+    background:var(--tn-raised)!important;color:var(--tn-text)!important;border-color:var(--tn-line-strong)!important;
+  }
+  /* Decorative polish only: no forced animations, no new fonts or image dependencies. */
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    body.tourneo-studio :is(.tourneo-explicit-action,.dashboard-big-create,.tourneo-mobile-bottom-nav a) {transition:background-color .15s ease,filter .15s ease}
+    body.tourneo-studio :is(.tourneo-explicit-action,.dashboard-big-create):not(:disabled):hover {filter:brightness(1.07)}
+  }
+}

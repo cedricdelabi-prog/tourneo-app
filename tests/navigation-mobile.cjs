@@ -138,3 +138,11 @@ console.log('Tableau de bord : actions compactes, favoris, filtres dépliables e
 assert.match(css,/data-tourneo-appareil="compact"[^\n]*\.tourneo-organizer-actions>\.tourneo-organizer-quick/);
 assert.match(css,/data-tourneo-appareil="compact"[^\n]*\.tourneo-tabs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
 assert.match(css,/data-tourneo-appareil="compact"[^\n]*\.tourneo-communication-compact \.tourneo-affiches-hub/);
+
+const studio=fs.readFileSync('app/tourneo-studio.css','utf8');
+assert.match(studio,/--tn-primary: #45d6cf/);
+assert.match(studio,/@media screen/);
+assert.match(studio,/html:not\(\[data-tourneo-access-contrast="true"\]\)/);
+assert.match(nav,/<IconeActionCompacte nom="profil"\/>/);
+assert.match(fs.readFileSync('app/layout.tsx','utf8'),/import "\.\/tourneo-studio.css"/);
+console.log('Tourneo Studio : système visuel partagé, icônes SVG et contraste accessible.');

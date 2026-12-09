@@ -148,6 +148,8 @@ if(process.env.TEST_DASHBOARD_ONLY==='1'){
   assert.equal(await page.getByLabel('Discipline',{exact:true}).isVisible(),false);
   assert.ok(await page.locator('.dashboard-toolbar').getByRole('button',{name:'Actualiser',exact:true}).isVisible());
   const geometry=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {bar:box('.dashboard-search-actions').height,metrics:box('.dashboard-metrics').height,shortcuts:box('.tourneo-dashboard-shortcuts').height,width:document.documentElement.scrollWidth,viewport:innerWidth};});
+  const studio=await page.evaluate(()=>({brand:document.body.classList.contains('tourneo-studio'),primary:getComputedStyle(document.body).getPropertyValue('--tn-primary').trim(),hero:getComputedStyle(document.querySelector('.dashboard-create-hero')).backgroundColor,navIcons:document.querySelectorAll('.tourneo-mobile-bottom-nav svg.tourneo-compact-icon').length}));
+  assert.equal(studio.brand,true);assert.equal(studio.primary,'#45d6cf');assert.equal(studio.hero,'rgb(18, 31, 48)');assert.equal(studio.navIcons,5);
   assert.ok(geometry.bar<=64&&geometry.metrics<=76&&geometry.shortcuts<=76,'Mobile command controls remain compact: '+JSON.stringify(geometry));
   assert.ok(geometry.width<=geometry.viewport+2,'No horizontal overflow');
   await filtres.click();
