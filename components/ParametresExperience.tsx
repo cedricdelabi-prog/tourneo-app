@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useExperienceTourneo} from '@/components/ExperienceTourneo';
 import {OPTIONS_EXPERT,PROFILS_EXPERIENCE,experienceProfil,normaliserExperience,type ExperienceTourneo,type OptionExpert} from '@/lib/experience-tourneo';
 import {tr,useLangue} from '@/lib/langue';
@@ -8,10 +8,11 @@ export default function ParametresExperience(){
  const {experience,pret,connecte,erreur,enregistrer,recharger}=useExperienceTourneo();
  const [choix,setChoix]=useState<ExperienceTourneo>(experience),[occupe,setOccupe]=useState(false),[message,setMessage]=useState('');
  const [modifie,setModifie]=useState(false);
+ const verrou=useRef(false);
  useEffect(()=>{if(!modifie)setChoix(experience);},[experience,modifie]);
  function changer(v:ExperienceTourneo){setModifie(true);setChoix(normaliserExperience(v));setMessage('');}
  function cocher(id:OptionExpert,actif:boolean){changer({...choix,options:actif?[...choix.options,id]:choix.options.filter(o=>o!==id)});}
- async function sauver(){if(occupe||!pret||!connecte||erreur)return;setOccupe(true);setMessage('');try{await enregistrer(choix);setModifie(false);setMessage('Expérience enregistrée.');}catch{setMessage('Enregistrement impossible. Réessayez.');}finally{setOccupe(false);}}
+ async function sauver(){if(verrou.current||occupe||!pret||!connecte||erreur)return;verrou.current=true;setOccupe(true);setMessage('');try{await enregistrer(choix);setModifie(false);setMessage('Expérience enregistrée.');}catch{setMessage('Enregistrement impossible. Réessayez.');}finally{verrou.current=false;setOccupe(false);}}
  return <section id="experience-tourneo" className="v2-card tourneo-experience-settings" aria-busy={!pret||occupe}>
  <span className="v2-eyebrow">Tourneo</span><h2>{tr('Mon expérience Tourneo')}</h2><p>{tr('Choisissez les outils qui vous sont utiles. Les deux modes sont gratuits actuellement.')}</p>
  <fieldset disabled={!pret||!connecte||erreur||occupe} className="tourneo-experience-choices"><legend>{tr('Mode d’utilisation')}</legend>

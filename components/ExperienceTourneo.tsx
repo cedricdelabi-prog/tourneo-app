@@ -40,7 +40,7 @@ export function FournisseurExperience({children}:{children:ReactNode}){
    const choix=normaliserExperience(v);
    const {data,error}=await supabase.auth.updateUser({data:{[CLE_EXPERIENCE]:choix}});
    if(error||data.user?.id!==id||compte.current!==id)throw Error('Enregistrement impossible');
-   if(actif.current){setExperience(normaliserExperience(data.user.user_metadata[CLE_EXPERIENCE]));setErreur(false);}
+   if(actif.current){setExperience(normaliserExperience(data.user.user_metadata?.[CLE_EXPERIENCE]));setErreur(false);}
   }finally{ecriture.current=false;}
  },[]);
  return <Contexte.Provider value={{experience,pret,connecte,erreur,enregistrer,recharger}}>{children}</Contexte.Provider>;

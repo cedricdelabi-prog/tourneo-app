@@ -29,6 +29,7 @@ const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind
 new Function('require', 'module', 'exports', js)(id => {
   if (id === '@/lib/langue') return {useLangue:()=> 'fr',tr:v=>v,trModele:(s,...vs)=>vs.reduce((r,v,i)=>r.replaceAll('{'+i+'}',String(v)),s)};
   if (id === 'react') return react;
+  if (id === '@/components/ExperienceTourneo') return {useOptionExpert:()=>false};
   if (id === 'react/jsx-runtime') return { jsx, jsxs: jsx };
   if (id === '@/lib/supabase') return { supabase };
   if (id === '@/lib/media-prive') return { referencePhoto: value => `media-prive:${value}` };

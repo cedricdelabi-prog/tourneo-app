@@ -377,6 +377,11 @@ jobs:
           TEST_WIDTHS: '320,390'
           TEST_CREATION_ONLY: '1'
         run: node tests/experience-browser.cjs
+      - name: Tester les préférences et la réactivation des modules
+        env:
+          TEST_WIDTHS: '390'
+          TEST_MODE_SWITCH: '1'
+        run: node tests/experience-browser.cjs
       - name: Vérifier le tournoi en mode Simple
         env:
           TEST_WIDTHS: '390,1366'
