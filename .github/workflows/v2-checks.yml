@@ -8,6 +8,7 @@ on:
       - stabilisation-v2-tv-2026-12-08
       - stabilisation-v2-mobile-2026-12-08
       - stabilisation-v2-experience-2026-12-09
+      - stabilisation-v2-interface-compacte-2026-12-09
     paths:
       - 'lib/etat-annulation.ts'
       - 'components/AnnulationTournoi.tsx'
@@ -398,9 +399,9 @@ jobs:
           TEST_WIDTHS: '320,390'
           TEST_STATS_ONLY: '1'
         run: node tests/experience-browser.cjs
-      - name: Tester les filtres du tableau de bord sur mobile
+      - name: Tester les filtres du tableau de bord sur mobile et PC
         env:
-          TEST_WIDTHS: '320,390'
+          TEST_WIDTHS: '320,390,1366'
           TEST_DASHBOARD_ONLY: '1'
         run: node tests/experience-browser.cjs
       - name: Tester la recherche et les rencontres joueur sur mobile

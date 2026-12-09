@@ -128,3 +128,9 @@ assert.match(menuOrganisateur,/onglet==="matchs"&&cree&&tournoiId&&matchs.length
 assert.match(menuOrganisateur,/if\(partageEnCours.current\)return/,'Repeated taps cannot launch multiple share sheets');
 assert.match(menuOrganisateur,/error\.name==='AbortError'\)return/,'Cancelled native share never opens a fallback prompt');
 assert.match(menuOrganisateur,/finally\{partageEnCours.current=false;\}/,'Sharing lock is always released');
+
+assert.match(dashboard,/aria-controls="dashboard-secondary-filters"/);
+assert.match(dashboard,/aria-busy=\{actualisation\}/);
+assert.match(css,/dashboard-refresh\[aria-busy=true\] \.dashboard-action-icon\{animation:/);
+assert.match(css,/dashboard-compact \.dashboard-toolbar \.dashboard-secondary-filters\[data-open=true\]/);
+console.log('Tableau de bord : actions compactes, favoris, filtres dépliables et actualisation accessibles.');

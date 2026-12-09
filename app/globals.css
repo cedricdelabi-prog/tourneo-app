@@ -1658,3 +1658,40 @@ body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid
 @media(max-width:600px){.tourneo-experience-choices,.tourneo-experience-options{grid-template-columns:1fr}}
 
 .tourneo-experience-presets,.tourneo-dashboard-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0}.tourneo-experience-presets button,.tourneo-dashboard-shortcuts a{border:1px solid #456780;border-radius:12px;min-height:44px;padding:12px;display:grid;gap:4px;text-align:left}.tourneo-experience-presets small{font-weight:400;font-size:13px}.tourneo-dashboard-shortcuts a{text-align:center;text-decoration:none}
+
+/* Dashboard mobile: one compact command bar, not a card for every action. */
+.dashboard-action-icon{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
+.dashboard-compact-label,.dashboard-filter-toggle{display:none!important}
+.dashboard-search-actions,.dashboard-secondary-filters{display:contents}
+.tourneo-dashboard-shortcuts .dashboard-action-icon{margin:auto}
+.dashboard-toolbar .dashboard-favoris,.dashboard-toolbar .dashboard-refresh{display:inline-flex!important;align-items:center;justify-content:center;gap:7px}
+.dashboard-refresh[aria-busy=true] .dashboard-action-icon{animation:dashboard-refresh-spin .8s linear infinite}
+@keyframes dashboard-refresh-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.dashboard-refresh[aria-busy=true] .dashboard-action-icon{animation:none}}
+body.tourneo-arena .dashboard-compact .dashboard-wide-label{display:none!important}
+body.tourneo-arena .dashboard-compact .dashboard-compact-label{display:inline!important}
+body.tourneo-arena .dashboard-compact .tourneo-dashboard-shortcuts{display:flex!important;align-items:stretch;justify-content:space-around;gap:4px;margin:6px 0 10px}
+body.tourneo-arena .dashboard-compact .tourneo-dashboard-shortcuts a{display:flex!important;flex:1;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:0;min-height:44px!important;padding:4px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;line-height:1.2;color:inherit!important}
+body.tourneo-arena .dashboard-compact .tourneo-dashboard-shortcuts .dashboard-action-icon{color:#65c9f3;margin:0}
+body.tourneo-arena .dashboard-compact .dashboard-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin:6px 0 8px!important}
+body.tourneo-arena .dashboard-compact .dashboard-metrics>button{display:flex!important;flex-direction:column-reverse;align-items:center!important;justify-content:center!important;gap:2px!important;min-height:48px!important;padding:4px 2px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:6px!important;background:transparent!important;box-shadow:none!important;line-height:1.15!important;text-align:center!important;overflow-wrap:anywhere}
+body.tourneo-arena .dashboard-compact .dashboard-metrics>button[aria-pressed=true]{border:0!important;border-bottom:2px solid #65c9f3!important;background:rgba(7,94,170,.23)!important}
+body.tourneo-arena .dashboard-compact .dashboard-metrics>button span{font-size:11px!important;color:inherit!important}
+body.tourneo-arena .dashboard-compact .dashboard-metrics>button strong{font-size:16px!important;line-height:1.15!important}
+body.tourneo-arena .dashboard-compact .dashboard-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin:8px 0!important}
+body.tourneo-arena .dashboard-compact .dashboard-toolbar .dashboard-search-actions{display:grid!important;grid-template-columns:minmax(0,1fr) repeat(3,44px)!important;gap:5px!important;width:100%!important;align-items:center}
+body.tourneo-arena .dashboard-compact .dashboard-search-actions input{min-width:0;width:100%!important;min-height:44px!important;padding:8px!important;margin:0!important;border-radius:9px!important;font-size:16px!important}
+body.tourneo-arena .dashboard-compact .dashboard-toolbar :is(.dashboard-favoris,.dashboard-filter-toggle,.dashboard-refresh){position:relative;display:grid!important;place-items:center;min-width:44px!important;width:44px!important;min-height:44px!important;height:44px!important;padding:0!important;margin:0!important;border:1px solid #456780!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
+body.tourneo-arena .dashboard-compact .dashboard-favoris[aria-pressed=true],body.tourneo-arena .dashboard-compact .dashboard-filter-toggle[aria-expanded=true]{background:#075eaa!important;border-color:#65c9f3!important;color:white!important}
+.dashboard-favoris[aria-pressed=true] .dashboard-action-icon{fill:#F6CB68;stroke:#F6CB68}
+body.tourneo-arena .dashboard-compact .dashboard-filter-toggle[data-active=true]::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#39d5d6}
+body.tourneo-arena .dashboard-compact .dashboard-toolbar .dashboard-secondary-filters{display:none!important}
+body.tourneo-arena .dashboard-compact .dashboard-toolbar .dashboard-secondary-filters[data-open=true]{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))!important;gap:8px!important;padding:8px 0!important}
+body.tourneo-arena .dashboard-compact .dashboard-secondary-filters select{max-width:100%;width:100%;min-height:44px}
+body.tourneo-arena .dashboard-compact .dashboard-results-summary{font-size:12px;gap:4px;margin:4px 0 8px}
+body.tourneo-arena .dashboard-compact .dashboard-results-summary small{display:none}
+body.tourneo-arena .dashboard-compact .dashboard-mobile-invitation{margin-top:8px}
+body.tourneo-arena .dashboard-compact .dashboard-mobile-invitation>details{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0!important}
+body.tourneo-arena .dashboard-compact .dashboard-mobile-invitation>details>summary{min-height:44px;display:flex;align-items:center;gap:6px}
+body.tourneo-arena .dashboard-compact .dashboard-mobile-invitation>details>summary::before{content:"›";font-size:18px}
+body.tourneo-arena .dashboard-compact .dashboard-mobile-invitation>details[open]>summary::before{content:"⌄"}

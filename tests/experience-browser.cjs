@@ -140,6 +140,18 @@ if(process.env.TEST_DASHBOARD_ONLY==='1'){
  await page.getByText('Aucun tournoi dans cette sélection.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Voir tous mes tournois'}).click();
  assert.equal(await page.locator('.dashboard-grid article:visible').count(),2);
+ const compact=width<900;
+ const filtres=page.getByRole('button',{name:'Filtres',exact:true});
+ if(compact){
+  assert.ok(await filtres.isVisible());
+  assert.equal(await filtres.getAttribute('aria-expanded'),'false');
+  assert.equal(await page.getByLabel('Discipline',{exact:true}).isVisible(),false);
+  assert.ok(await page.locator('.dashboard-toolbar').getByRole('button',{name:'Actualiser',exact:true}).isVisible());
+  const geometry=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {bar:box('.dashboard-search-actions').height,metrics:box('.dashboard-metrics').height,shortcuts:box('.tourneo-dashboard-shortcuts').height,width:document.documentElement.scrollWidth,viewport:innerWidth};});
+  assert.ok(geometry.bar<=64&&geometry.metrics<=76&&geometry.shortcuts<=76,'Mobile command controls remain compact: '+JSON.stringify(geometry));
+  assert.ok(geometry.width<=geometry.viewport+2,'No horizontal overflow');
+  await filtres.click();
+ }else assert.equal(await filtres.isVisible(),false);
  await page.getByLabel('Discipline',{exact:true}).selectOption('basket');
  assert.equal(await page.locator('.dashboard-grid article:visible').count(),1);
  await page.getByRole('heading',{name:'Brouillon basket',exact:true}).waitFor();
@@ -158,7 +170,9 @@ if(process.env.TEST_DASHBOARD_ONLY==='1'){
  await page.getByText('Aucun tournoi dans cette sélection.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Voir tous mes tournois'}).click();
  assert.equal(await page.locator('.dashboard-grid article:visible').count(),2);
+ if(compact&&await filtres.getAttribute('aria-expanded')==='false')await filtres.click();
  await page.getByLabel('Trier les tournois').selectOption('ancien');
+ if(compact){await filtres.click();assert.equal(await page.getByLabel('Trier les tournois').isVisible(),false);assert.equal(await filtres.getAttribute('data-active'),'true');}
  assert.deepEqual(await page.locator('.dashboard-grid article:visible h2').allTextContents(),['Tournoi convivial','Brouillon basket']);
  await page.getByLabel('Rechercher un tournoi').fill('basket brouillon');
  assert.equal(await page.locator('.dashboard-grid article:visible').count(),1);

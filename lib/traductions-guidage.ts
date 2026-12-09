@@ -493,4 +493,8 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Partager Tourneo":{"en":"Share Tourneo","nl":"Tourneo delen","de":"Tourneo teilen"},
   "Formats avancés":{"en":"Advanced formats","nl":"Geavanceerde formaten","de":"Erweiterte Formate"},
   "Gestion des clubs":{"en":"Club management","nl":"Clubbeheer","de":"Vereinsverwaltung"},
+  "Découvrir":{"en":"Discover","nl":"Ontdekken","de":"Entdecken"},
+  "Options":{"en":"Options","nl":"Opties","de":"Optionen"},
+  "Filtres":{"en":"Filters","nl":"Filters","de":"Filter"},
+  "Tous":{"en":"All","nl":"Alle","de":"Alle"},
 };

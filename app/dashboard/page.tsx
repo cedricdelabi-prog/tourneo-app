@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
 import {useOptionExpert} from "@/components/ExperienceTourneo";
+import {useOrdinateur} from "@/lib/appareil";
 import dynamic from "next/dynamic";
 import DemarrageGrowth from "@/components/DemarrageGrowth";
 const AssociationClubGrowth=dynamic(()=>import("@/components/AssociationClubGrowth"));
@@ -41,9 +42,22 @@ const SPORT: Record<string, string> = {
     babyfoot: "Baby-foot", cornhole: "Cornhole", palets: "Palets", molkky: "Mölkky", spikeball: "Roundnet", esport: "E-sport",
     echecs: "Échecs", dames: "Jeu de dames", cartes: "Jeux de cartes", jeuxsociete: "Jeux de société", autre: "Autre"
 };
+function IconeDashboard({nom}:{nom:'boussole'|'partager'|'reglages'|'favoris'|'actualiser'|'filtres'}){
+ const formes={
+  boussole:<><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></>,
+  partager:<><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></>,
+  reglages:<><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></>,
+  favoris:<path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1.1 6.2-5.7-3-5.7 3 1.1-6.2-4.5-4.4 6.3-.9L12 3Z"/>,
+  actualiser:<><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.7 8.2A7.5 7.5 0 0 1 19 9.5L20 12M4 12l1 2.5a7.5 7.5 0 0 0 13.3 1.3"/></>,
+  filtres:<><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#17334b"/><circle cx="15" cy="17" r="2.5" fill="#17334b"/></>
+ };
+ return <svg className="dashboard-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{formes[nom]}</svg>;
+}
 export default function DashboardPage() {
     const langue=useLangue();
     const clubsExpert=useOptionExpert('clubs');
+    const ordinateur=useOrdinateur();
+    const [filtresOuverts,setFiltresOuverts]=useState(false);
     const [tournois, setTournois] = useState<Tournoi[]>([]);
     const [recherche, setRecherche] = useState("");
     const [filtre, setFiltre] = useState<FiltreDashboard>("tous");
@@ -236,7 +250,7 @@ export default function DashboardPage() {
     const premierTournoi=listeConnue&&!actualisation&&!erreurChargement&&tournois.length===0;
     if (chargement)
         return <main style={s.page}><div style={s.loader}>{tr("Chargement de vos tournois\u2026")}</div></main>;
-    return (<main style={s.page} onClick={() => menuOuvert && setMenuOuvert(null)}>
+    return (<main className={ordinateur===false?"dashboard-compact":"dashboard-large"} style={s.page} onClick={() => menuOuvert && setMenuOuvert(null)}>
       <div style={s.shell}>
         <style jsx global>{`
           @media (max-width: 760px) {
@@ -363,23 +377,32 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <nav className="tourneo-dashboard-shortcuts" aria-label={tr('Accès rapides')}><Link href="/decouvrir">{tr('Découvrir les tournois')}</Link><Link href="/parrainage">{tr('Partager Tourneo')}</Link><Link href="/profil#experience-tourneo">{tr('Mon expérience Tourneo')}</Link></nav>
-        {listeConnue&&!actualisation&&!erreurChargement&&<DemarrageGrowth premier={premierTournoi}/>}
-        {clubsExpert&&listeConnue&&!actualisation&&!erreurChargement&&tournois.length>0&&<AssociationClubGrowth tournois={tournois}/>}
+        <nav className="tourneo-dashboard-shortcuts" aria-label={tr('Accès rapides')}>
+          <Link href="/decouvrir" aria-label={tr('Découvrir les tournois')}><IconeDashboard nom="boussole"/><span className="dashboard-wide-label">{tr('Découvrir les tournois')}</span><span className="dashboard-compact-label" aria-hidden="true">{tr('Découvrir')}</span></Link>
+          <Link href="/parrainage" aria-label={tr('Partager Tourneo')}><IconeDashboard nom="partager"/><span className="dashboard-wide-label">{tr('Partager Tourneo')}</span><span className="dashboard-compact-label" aria-hidden="true">{tr('Partager')}</span></Link>
+          <Link href="/profil#experience-tourneo" aria-label={tr('Mon expérience Tourneo')}><IconeDashboard nom="reglages"/><span className="dashboard-wide-label">{tr('Mon expérience Tourneo')}</span><span className="dashboard-compact-label" aria-hidden="true">{tr('Options')}</span></Link>
+        </nav>
+        {ordinateur!==false&&listeConnue&&!actualisation&&!erreurChargement&&<DemarrageGrowth premier={premierTournoi}/>}
+        {ordinateur!==false&&clubsExpert&&listeConnue&&!actualisation&&!erreurChargement&&tournois.length>0&&<AssociationClubGrowth tournois={tournois}/>}
         {actualisation&&!chargement&&<p role="status" style={s.muted}>{tr("Chargement de vos tournois\u2026")}</p>}
         {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" disabled={actualisation} onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 
         {messageAction&&<div role="alert" style={s.loadWarning}><span>{tr(messageAction)}</span><button className="tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button></div>}
         <section style={s.metrics} className="dashboard-metrics" aria-label={tr("Filtrer mes tournois")}>
-          {([["tous","Tous les tournois",tournois.length],["brouillons","À préparer",stats.brouillons],["encours","En cours",stats.encours],["termines","Terminés",stats.termines]] as const).map(([f,label,n])=><button type="button" key={f} aria-pressed={filtre===f} onClick={()=>setFiltre(f)}><span>{tr(label)}</span><strong>{listeConnue?n:"—"}</strong></button>)}
+          {([["tous","Tous les tournois",tournois.length],["brouillons","À préparer",stats.brouillons],["encours","En cours",stats.encours],["termines","Terminés",stats.termines]] as const).map(([f,label,n])=><button type="button" key={f} aria-pressed={filtre===f} aria-label={tr(label)+" "+(listeConnue?n:"—")} onClick={()=>setFiltre(f)}><span className={f==="tous"?"dashboard-wide-label":undefined}>{tr(label)}</span>{f==="tous"&&<span className="dashboard-compact-label" aria-hidden="true">{tr('Tous')}</span>}<strong>{listeConnue?n:"—"}</strong></button>)}
         </section>
 
         <section style={s.toolbar} className="dashboard-toolbar">
-          <input type="search" aria-label={tr("Rechercher un tournoi")} style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
+          <div className="dashboard-search-actions">
+            <input type="search" aria-label={tr("Rechercher un tournoi")} style={s.search} value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder={tr("Rechercher un tournoi")}/>
+            <button type="button" aria-pressed={seulementFavoris} aria-label={tr("Mes favoris")+" ("+tournois.filter(t=>favorisSet.has(t.id)).length+")"} title={tr("Mes favoris")} className="dashboard-favoris tourneo-explicit-action tourneo-action-secondary" onClick={()=>setSeulementFavoris(v=>!v)}><IconeDashboard nom="favoris"/><span className="dashboard-wide-label">{tr("Mes favoris")} ({tournois.filter(t=>favorisSet.has(t.id)).length})</span></button>
+            <button type="button" className="dashboard-filter-toggle" aria-label={tr("Filtres")} title={tr("Filtres")} aria-controls="dashboard-secondary-filters" aria-expanded={filtresOuverts} data-active={!!discipline||tri!=="recent"} onClick={()=>setFiltresOuverts(v=>!v)}><IconeDashboard nom="filtres"/></button>
+            <button type="button" className="dashboard-refresh tourneo-explicit-action tourneo-action-secondary" aria-label={tr("Actualiser")} title={tr("Actualiser")} aria-busy={actualisation} disabled={actualisation||actionEnCours} onClick={()=>void charger()}><IconeDashboard nom="actualiser"/><span className="dashboard-wide-label">{tr("Actualiser")}</span></button>
+          </div>
+          <div id="dashboard-secondary-filters" className="dashboard-secondary-filters" data-open={filtresOuverts}>
           {disciplines.length>1&&<label className="dashboard-sort">{tr("Discipline")}<select aria-label={tr("Discipline")} value={discipline} onChange={e=>setDiscipline(e.target.value)}><option value="">{tr("Toutes les disciplines")}</option>{disciplines.map(s=><option key={s} value={s}>{tr(SPORT[s]??s)}</option>)}</select></label>}
           <label className="dashboard-sort">{tr("Trier les tournois")}<select value={tri} onChange={e=>setTri(e.target.value as TriDashboard)}><option value="recent">{tr("Les plus récents")}</option><option value="ancien">{tr("Les plus anciens")}</option><option value="nom">{tr("Nom A–Z")}</option></select></label>
-          <button type="button" aria-pressed={seulementFavoris} className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>setSeulementFavoris(v=>!v)}><span aria-hidden="true">{seulementFavoris?'★':'☆'}</span> {tr("Mes favoris")} ({tournois.filter(t=>favorisSet.has(t.id)).length})</button>
-          <button type="button" className="dashboard-refresh tourneo-explicit-action tourneo-action-secondary" disabled={actualisation||actionEnCours} onClick={()=>void charger()}>{tr("Actualiser")}</button>
+          </div>
         </section>
 
         <div className="dashboard-results-summary"><p role="status">{listeConnue?(pageResultats.length<resultats.length?trModele("{0} sur {1} tournois affichés",pageResultats.length,resultats.length):trModele("{0} tournoi(s) affiché(s)",resultats.length)):tr("État non vérifié")}</p>{actualiseA!==null&&<small>{trModele("Dernière actualisation : {0}",new Date(actualiseA).toLocaleTimeString(localeFormat(),{hour:"2-digit",minute:"2-digit"}))}</small>}{(recherche||filtre!=="tous"||discipline||seulementFavoris)&&<button type="button" className="dashboard-reset-filter" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");setSeulementFavoris(false);}}>{tr("Effacer les filtres")}</button>}</div>
@@ -432,6 +455,7 @@ export default function DashboardPage() {
             ? <><p>{tr("Vous n’avez pas encore de tournoi. Commencez par choisir un sport, puis ajoutez les participants.")}</p><Link href="/tournoi/nouveau" style={s.emptyLink}>{tr("Créer mon premier tournoi")}</Link></>
             : <><p>{tr("Aucun tournoi dans cette sélection.")}</p><button type="button" onClick={()=>{setRecherche("");setFiltre("tous");setDiscipline("");setSeulementFavoris(false);}} style={s.emptyReset}>{tr("Voir tous mes tournois")}</button></>}
         </div>}
+        {ordinateur===false&&listeConnue&&!actualisation&&!erreurChargement&&<div className="dashboard-mobile-invitation"><DemarrageGrowth premier={premierTournoi}/>{clubsExpert&&tournois.length>0&&<AssociationClubGrowth tournois={tournois}/>}</div>}
       </div>
     </main>);
 }
