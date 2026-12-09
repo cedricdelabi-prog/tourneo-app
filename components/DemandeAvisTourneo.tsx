@@ -2,10 +2,12 @@
 import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 import {supabase} from '@/lib/supabase';
-import {Capacitor} from '@capacitor/core';
+import {Capacitor,registerPlugin} from '@capacitor/core';
 import {LIEN_ANDROID_TOURNEO} from '@/lib/marque-tourneo';
 import FormulaireAvisTourneo from '@/components/FormulaireAvisTourneo';
 import {cleAvisUtilisateur,demandeAvisPossible,miseAJourAvis,reporterAvis,type EtatAvis} from '@/lib/avis-tourneo';
+
+const review=registerPlugin<{requestReview():Promise<{attempted:boolean}>}>('TourneoReview');
 
 export default function DemandeAvisTourneo(){
  const chemin=usePathname();
@@ -35,7 +37,14 @@ export default function DemandeAvisTourneo(){
     if(!demandeAvisPossible(etat,chemin,maintenant))return;
     // A tournament must never be interrupted: the invite is dashboard-only.
     timer=setTimeout(()=>{
-      if(present&&cleCompte.current===cle&&document.visibilityState==='visible')setVisible(true);
+      if(!(present&&cleCompte.current===cle&&document.visibilityState==='visible'))return;
+      // Do not display a custom rating question before Google's native review card.
+      if(window.location.hostname==='www.tourneo.org'&&Capacitor.getPlatform()==='android'&&Capacitor.isPluginAvailable('TourneoReview')){
+        try{localStorage.setItem(cle,JSON.stringify(reporterAvis(etat,Date.now(),false)));}catch{}
+        void review.requestReview().catch(()=>{});
+        return;
+      }
+      setVisible(true);
     },8000);
    }catch{/* Review prompts are optional, never block tournament workflows. */}
   }

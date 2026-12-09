@@ -43,4 +43,6 @@ assert.match(form,/\.upsert\(/,'Explicit submission persists the rating');
 assert.match(form,/onConflict:'user_id'/,'One rating per account');
 assert.match(form,/if\(r\.error\)throw r\.error/,'No false confirmation on API failure');
 assert.match(form,/distinct des avis Google Play/,'Clearly label private feedback');
+assert.match(ui,/Capacitor\.isPluginAvailable\('TourneoReview'\)/,'Use native review only if installed');
+assert.match(ui,/void review\.requestReview\(\)/,'Request the official review flow directly');
 console.log('Avis Tourneo V2 : par compte, usage sur plusieurs jours, dashboard seul, report, refus définitif et aucun lien V1 : OK');
