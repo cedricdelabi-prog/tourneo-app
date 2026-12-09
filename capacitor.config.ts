@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   webDir: "public",
 
   server: {
-    url: "https://tourneo-app.vercel.app",
+    url: "https://www.tourneo.org",
     cleartext: false,
   },
 };
