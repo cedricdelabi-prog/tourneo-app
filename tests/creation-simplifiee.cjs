@@ -40,3 +40,12 @@ assert.match(source,/ref=\{repereEtapeCreation\} tabIndex=\{-1\}/,'The stage gui
 assert.match(source,/requestAnimationFrame\(\(\)=>\{\s*repereEtapeCreation\.current\?\.focus\(\{preventScroll:true\}\);\s*window\.scrollTo\(\{top:0,left:0,behavior:"instant"\}\);/,'Scroll resets after render and without animation');
 assert.match(source,/\[pret,cree,params\.id,creationEtape\]/,'All three creation stages share the same scroll reset');
 assert.match(source,/if\(derniereEtapeAffichee\.current===cle\)return/,'Ordinary edits do not move the page');
+
+const css=fs.readFileSync('app/globals.css','utf8');
+assert.match(source,/tourneo-creation-format-note/);
+assert.match(source,/tourneo-creation-check-icon/);
+assert.match(source,/tourneo-creation-next" style=\{styles.primaryButton\} disabled=\{!configurationComplete\}/);
+assert.match(source,/tourneo-creation-registration-actions/);
+assert.match(css,/tourneo-creation-format-note>strong\{display:none!important\}/);
+assert.match(css,/tourneo-creation-flow-nav\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+console.log('Création mobile : format sans doublon, contrôles obligatoires compacts, partage conservé.');

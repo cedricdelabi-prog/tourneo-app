@@ -1931,17 +1931,17 @@ ${lienPartage}`,
         <div style={styles.shell}>
           <TourneoNav active="tournoi" onLogout={seDeconnecter} primaryLabel={tr("Mes tournois")} primaryHref="/dashboard"/>
 
-          <section className="tourneo-create-card" style={{ ...styles.formCard, maxWidth: 900, margin: "0 auto" }}>
+          <section className="tourneo-create-card" data-creation-etape={creationEtape} style={{ ...styles.formCard, maxWidth: 900, margin: "0 auto" }}>
             <div style={styles.formHeader}>
               <div>
                 <span style={styles.eyebrow}>{tr("Nouveau tournoi")}</span>
                 <h1 style={{ ...styles.heroTitle, marginBottom: 8 }}>{tr("Cr\u00E9er votre tournoi")}</h1>
-                <p style={styles.heroText}>{tr("Trois étapes simples : choisir le sport, ajouter les participants, puis partager ou lancer le tournoi.")}</p>
+                <p className="tourneo-creation-intro" style={styles.heroText}>{tr("Trois étapes simples : choisir le sport, ajouter les participants, puis partager ou lancer le tournoi.")}</p>
               </div>
-              <span style={styles.pill}>{equipes.length}{tr(" participant(s)")}</span>
+              <span className="tourneo-creation-effectif" style={styles.pill}>{equipes.length}{tr(" participant(s)")}</span>
             </div>
 
-            <nav aria-label={tr("Étapes de création")} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, padding: 6, borderRadius: 16, background: "#090E17", margin: "18px 0" }}>
+            <nav className="tourneo-creation-flow-nav" aria-label={tr("Étapes de création")} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, padding: 6, borderRadius: 16, background: "#090E17", margin: "18px 0" }}>
               <button type="button" aria-current={creationEtape==="configuration"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "configuration" ? styles.tabActive : {}) }} onClick={() => choisirEtapeCreation("configuration")}>{tr("1 · Sport")}</button>
               <button type="button" aria-current={creationEtape==="participants"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "participants" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={continuerCreation}>{tr("2 · Participants")}</button>
               <button type="button" aria-current={creationEtape==="communication"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "communication" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={() => choisirEtapeCreation("communication")}>{tr("3 · Partager")}</button>
@@ -1955,7 +1955,7 @@ ${lienPartage}`,
             </p>
 
             {creationEtape === "configuration" ? (<>
-                <details className="tourneo-optional-panel"><summary>{tr("Partir d’un modèle")}</summary><ModelesAffiche onChoisir={m=>{changerSport(m.sport);setNomTournoi(m.titre);setOptionsV2(o=>({...o,lieu:m.lieu,organisateur:m.organisateur,identiteAffiche:copierIdentiteAffiche(m.identite)}));}}/></details>
+                {expert('affiches')&&<details className="tourneo-optional-panel"><summary>{tr("Partir d’un modèle")}</summary><ModelesAffiche onChoisir={m=>{changerSport(m.sport);setNomTournoi(m.titre);setOptionsV2(o=>({...o,lieu:m.lieu,organisateur:m.organisateur,identiteAffiche:copierIdentiteAffiche(m.identite)}));}}/></details>}
 
                 <div className="tourneo-field-label"><label htmlFor="tournoi-nom" style={styles.label}>{tr("Nom du tournoi")}</label><AideInfo titre="Nom du tournoi">{"Le titre visible par les participants. Il est repris sur les affiches et les pages de résultats."}</AideInfo></div>
                 <input required maxLength={150} id="tournoi-nom" style={styles.input} value={nomTournoi} onChange={(event) => setNomTournoi(capitaliserNom(event.target.value))} placeholder={tr("Ex. Tournoi été 2026")}/>
@@ -1970,16 +1970,16 @@ ${lienPartage}`,
                     <select id="tournoi-format" style={styles.input} value={formatTournoi} disabled={cree && !modificationParticipantsAutorisee} onChange={(event) => setFormatTournoi(event.target.value as FormatTournoi)}>
                       {Object.entries(LIBELLES_FORMAT).filter(([value])=>formatVisible(value,formatTournoi,expert('formats'))).map(([value, label]) => (<option value={value} key={value}>{tr(label)}</option>))}
                     </select>
-                    <div style={styles.formatExplanation}>
+                    <div className="tourneo-creation-format-note" style={styles.formatExplanation}>
                       <strong>{tr(LIBELLES_FORMAT[formatTournoi])}</strong>
                       <span>{tr(EXPLICATIONS_FORMAT[formatTournoi])}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="tourneo-creation-assistant" aria-label={tr("Choisir une formule avec Tourneo")}>
+                {expert('planning')&&expert('formats')&&<div className="tourneo-creation-assistant" aria-label={tr("Choisir une formule avec Tourneo")}>
                   {expert('planning')&&expert('formats')&&<ConseillerTournoi effectif={equipes.length||optionsV2.participantsPrevus||0} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>}
-                </div>
+                </div>}
                 {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && (<div style={styles.configBox}>
                     <div className="tourneo-field-label"><label htmlFor="tournoi-mode-poules" style={styles.label}>{tr("Organisation des poules")}</label><AideInfo titre="Organisation des poules">{"Répartissez les participants soit par nombre de poules, soit par taille de poule. Exemple : 12 joueurs dans 3 poules donnent 4 joueurs par poule."}</AideInfo></div>
                     <select id="tournoi-mode-poules" style={styles.input} value={modePoules} onChange={(event) => setModePoules(event.target.value as ModePoules)}>
@@ -2001,15 +2001,15 @@ ${lienPartage}`,
                     </div>
                   </div>)}
 
-                <details className="tourneo-optional-panel">
-                  <summary>{tr("Personnaliser la date, le lieu, le planning et les règles")}</summary>
+                <details className="tourneo-optional-panel tourneo-creation-settings">
+                  <summary><IconeActionCompacte nom="reglages"/><span className="tourneo-desktop-only">{tr("Personnaliser la date, le lieu, le planning et les règles")}</span><span className="tourneo-compact-only">{tr("Date, lieu et réglages")}</span></summary>
                   <p style={styles.muted}>{tr("Facultatif : vous pouvez garder les réglages proposés et passer directement aux participants.")}</p>
                   <OptionsTournoiV2 format={formatTournoi} value={optionsV2} onChange={setOptionsV2}/>
                 </details>
-                {!configurationComplete&&<div role="status" className="tourneo-creation-check"><strong>{tr('À compléter avant les participants')}</strong><ul>{erreursCreation.map(e=><li key={e}>{tr(e)}</li>)}</ul></div>}
-                <p style={styles.muted}>{tr('Vous n’avez pas besoin de remplir tous les réglages. Si vous hésitez, gardez les valeurs proposées.')}</p>
+                {!configurationComplete&&<div role="status" className="tourneo-creation-check"><strong>{tr('À compléter avant les participants')}</strong><ul>{erreursCreation.map(e=><li key={e}><span className="tourneo-creation-check-icon" aria-hidden="true">○</span><span className="tourneo-desktop-only">{tr(e)}</span><span className="tourneo-compact-only">{tr(e==='Ajoutez un nom de tournoi (150 caractères maximum).'?'Nom du tournoi':e==='Choisissez un sport ou une activité.'?'Sport / activité':e)}</span></li>)}</ul></div>}
+                <p className="tourneo-desktop-only" style={styles.muted}>{tr('Vous n’avez pas besoin de remplir tous les réglages. Si vous hésitez, gardez les valeurs proposées.')}</p>
 
-                <button style={styles.primaryButton} disabled={!configurationComplete} onClick={continuerCreation}>{tr("Continuer vers les participants \u2192")}</button>
+                <button className="tourneo-creation-next" style={styles.primaryButton} disabled={!configurationComplete} onClick={continuerCreation}>{tr("Continuer vers les participants \u2192")}</button>
               </>) : creationEtape === "participants" ? (<>
                 <div className="tourneo-participants-header-mobile" style={styles.participantsHeader}>
                   <div>
@@ -2018,14 +2018,15 @@ ${lienPartage}`,
                   </div>
                 </div>
 
-                <p style={styles.muted}>{tr('Ajoutez les participants vous-même, ou ouvrez les inscriptions en ligne.')}</p>
-                <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => void preparerSupport('inscriptions')}>{tr('Préparer les inscriptions par lien / QR')}</button>
-                {tournoiId&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void recupererInscrits()}>{tr('Récupérer les inscriptions acceptées')}</button>}
-
+                <p className="tourneo-creation-participants-note" style={styles.muted}>{tr('Ajoutez les participants vous-même, ou ouvrez les inscriptions en ligne.')}</p>
                 <button className="tourneo-add-player-main" style={styles.primaryButton} onClick={() => {
                     setEquipeAModifier(null);
                     setModalOuvert(true);
                 }}>{tr("+ Ajouter un joueur sans profil")}</button>
+                <div className="tourneo-creation-registration-actions">
+                <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => void preparerSupport('inscriptions')}><IconeActionCompacte nom="qr"/>{tr('Préparer les inscriptions par lien / QR')}</button>
+                {tournoiId&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void recupererInscrits()}>{tr('Récupérer les inscriptions acceptées')}</button>}
+                </div>
 
                 <details className="tourneo-optional-panel"><summary>{tr("Importer une liste de participants")}</summary>
                 <label style={{ ...styles.secondaryButton, display: "block", cursor: "pointer" }}>{tr("Importer des participants (Excel / CSV / texte)")}<input type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" disabled={importEnCours} onChange={importerParticipants} style={{ display: "block", marginTop: 8 }}/>
@@ -2047,7 +2048,7 @@ ${lienPartage}`,
                   </button>
                 </div>
 
-                <details className="tourneo-optional-panel" open><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
+                <details className="tourneo-optional-panel tourneo-creation-player-profile" open><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
                   <div style={{ display: "grid", gap: 5 }}>
                     
                     <span style={styles.muted}>{tr("Saisissez son code joueur ou scannez directement le QR affich\u00E9 sur son profil.")}</span>
@@ -2063,8 +2064,8 @@ ${lienPartage}`,
                   {tr(messageCodeJoueur) && <span role="status" style={styles.statusLine}>{tr(messageCodeJoueur)}</span>}
                 </div></details>
 
-                <div style={styles.teamList}>
-                  {equipes.length === 0 ? (<div style={styles.emptyState}>{tr("Ajoutez au moins deux participants pour commencer.")}</div>) : (equipes.map((equipe) => (<TeamCard key={equipe.id} equipe={equipe} onModifier={() => {
+                <div className="tourneo-creation-team-list" style={styles.teamList}>
+                  {equipes.length === 0 ? (<div className="tourneo-creation-empty" style={styles.emptyState}>{tr("Ajoutez au moins deux participants pour commencer.")}</div>) : (equipes.map((equipe) => (<TeamCard key={equipe.id} equipe={equipe} onModifier={() => {
                         setEquipeAModifier(equipe);
                         setModalOuvert(true);
                     }} onSupprimer={() => setEquipes((actuelles) => actuelles.filter((item) => item.id !== equipe.id))}/>)))}
@@ -2078,14 +2079,14 @@ ${lienPartage}`,
                 {tr(messageCloud) && <div style={styles.statusLine}>{tr(messageCloud)}</div>}
               </>) : (<>
                 <h2 style={styles.sectionTitle}>{tr('Communication du tournoi')}</h2>
-                <p style={styles.muted}>{tr('Affiches, inscriptions, spectateurs et résultats : tous les supports sont réunis ici. Le tournoi peut rester en brouillon pendant les inscriptions.')}</p>
+                <p className="tourneo-creation-communication-note" style={styles.muted}>{tr('Affiches, inscriptions, spectateurs et résultats : tous les supports sont réunis ici. Le tournoi peut rester en brouillon pendant les inscriptions.')}</p>
                 {retourPronostics&&<p role="status">{tr('Pronostics enregistrés. Votre affiche spectateurs est prête à partager.')}</p>}
-                <div className="tourneo-affiches-hub">
+                <div className="tourneo-affiches-hub tourneo-creation-communication">
                   {expert('tv')&&<button type="button" className="tourneo-desktop-only" disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}><h3>{tr('Écran TV')}</h3><p>{tr('Résultats, appels et pauses sur un deuxième écran.')}</p></button>}
-                  <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('affiche')}><h3>{tr('Annoncer le tournoi')}</h3><p>{tr('Date, lieu et inscriptions')}</p></button>
-                  <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('inscriptions')}><h3>{tr('Inscriptions en ligne')}</h3><p>{tr('Ouvrir les inscriptions et gérer les demandes')}</p></button>
+                  <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('affiche')}><IconeActionCompacte nom="image"/><h3>{tr('Annoncer le tournoi')}</h3><p>{tr('Date, lieu et inscriptions')}</p></button>
+                  <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('inscriptions')}><IconeActionCompacte nom="qr"/><h3>{tr('Inscriptions en ligne')}</h3><p>{tr('Ouvrir les inscriptions et gérer les demandes')}</p></button>
                   {expert('pronostics')&&<button type="button" disabled={operationTournoi||equipes.length<2} onClick={()=>void preparerSupport('pronostics')}><h3>{tr('Pronostics du public')}</h3><p>{tr('Préparez le jeu de pronostics, puis ouvrez son affiche avec QR pour le public.')}</p></button>}
-                  <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('affiches')}><h3>{tr('Mes affiches')}</h3><p>{tr('Retrouvez ici tous les supports pour vos joueurs, vos spectateurs et votre club.')}</p></button>
+                  <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('affiches')}><IconeActionCompacte nom="image"/><h3>{tr('Mes affiches')}</h3><p>{tr('Retrouvez ici tous les supports pour vos joueurs, vos spectateurs et votre club.')}</p></button>
                 </div>
                 {(expert('arbitrage')||expert('photos'))&&<details className="tourneo-optional-panel"><summary>{tr('Préparer les arbitres et les photos')}</summary>
                   {expert('arbitrage')&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('arbitres')}>{tr('Désigner les arbitres')}</button>}

@@ -1727,3 +1727,43 @@ html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-experience-cho
 html[data-tourneo-appareil="compact"] .tourneo-experience-options{gap:0!important}
 html[data-tourneo-appareil="compact"] .tourneo-experience-settings .tourneo-experience-presets button{border:0!important;border-bottom:1px solid #45678066!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:8px 4px!important}
 }
+
+/* Creation: use the same compact, understated mobile language as the dashboard. */
+.tourneo-creation-check-icon{display:none}
+.tourneo-creation-registration-actions{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.tourneo-creation-registration-actions>button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+@media screen{
+html:not([data-tourneo-appareil="compact"]) .tourneo-creation-settings>summary>.tourneo-compact-icon,html:not([data-tourneo-appareil="compact"]) .tourneo-creation-communication .tourneo-compact-icon{display:none}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-create-card{padding:14px!important;border-radius:16px!important;box-shadow:none!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-create-card h1{font-size:clamp(23px,6.6vw,30px)!important;letter-spacing:-.025em;margin:4px 0!important;line-height:1.15!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-intro,html[data-tourneo-appareil="compact"] .tourneo-create-card[data-creation-etape="configuration"] .tourneo-creation-effectif{display:none!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-flow-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important;margin:10px 0!important;padding:0!important;background:transparent!important;border-radius:0!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-flow-nav>button{min-height:44px!important;padding:4px 2px!important;font-size:12px!important;line-height:1.2!important;border:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;background:transparent!important;border-radius:4px!important;min-width:0!important;overflow-wrap:anywhere}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-flow-nav>button[aria-current="step"]{border-bottom-color:#65c9f3!important;color:#fff!important;background:#075eaa33!important}
+html[data-tourneo-appareil="compact"] .tourneo-create-card .tourneo-step-guidance{font-size:12px!important;line-height:1.4!important;margin:0 0 10px!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-format-note{display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px 0!important;margin:4px 0 0!important;color:#b5c8dc!important;font-size:12px!important;line-height:1.45!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-format-note>strong{display:none!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-format-note>span{display:inline!important;color:inherit!important;font-size:inherit!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-create-card>.tourneo-optional-panel{background:transparent!important;border:0!important;border-bottom:1px solid #45678066!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:6px 0!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-create-card>.tourneo-optional-panel>summary{display:flex!important;align-items:center;gap:8px;min-height:44px!important;padding:5px 0!important;font-size:13px!important;line-height:1.35!important;list-style:none}
+html[data-tourneo-appareil="compact"] .tourneo-create-card>.tourneo-optional-panel>summary::-webkit-details-marker{display:none}
+html[data-tourneo-appareil="compact"] .tourneo-create-card>.tourneo-optional-panel>summary::after{content:"⌄";margin-left:auto;color:#8bcfe8}
+html[data-tourneo-appareil="compact"] .tourneo-create-card>.tourneo-optional-panel[open]>summary::after{content:"⌃"}
+html[data-tourneo-appareil="compact"] .tourneo-creation-settings>summary .tourneo-compact-icon{color:#65c9f3}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-check{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0!important;margin:6px 0!important;color:#ffdda1!important;font-size:12px!important;line-height:1.35!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-check>strong{font-weight:650;font-size:12px}
+html[data-tourneo-appareil="compact"] .tourneo-creation-check ul{display:flex;flex-wrap:wrap;list-style:none;gap:4px 14px;padding:0!important;margin:4px 0!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-check li{display:flex;gap:5px;align-items:baseline;font-size:12px;line-height:1.4}
+html[data-tourneo-appareil="compact"] .tourneo-creation-check-icon{display:inline;color:#ffdda1}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-create-card .tourneo-creation-next{min-height:48px!important;margin-top:8px!important;font-size:14px!important;padding:10px!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-assistant:empty{display:none}
+html[data-tourneo-appareil="compact"] .tourneo-create-card .tourneo-creation-assistant{margin:8px 0!important}
+html[data-tourneo-appareil="compact"] .tourneo-create-card .tourneo-creation-assistant>.tourneo-assistant:not([open]){background:transparent!important;border:0!important;border-bottom:1px solid #45678066!important;border-radius:0!important;padding:6px 0!important;margin:0!important;box-shadow:none!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-participants-note,html[data-tourneo-appareil="compact"] .tourneo-creation-communication-note{font-size:12px!important;line-height:1.4!important;margin:4px 0 8px!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-registration-actions>button{background:transparent!important;border:0!important;border-bottom:1px solid #45678066!important;box-shadow:none!important;padding:5px 4px!important;min-height:44px!important;font-size:12px!important;border-radius:0!important;flex:1}
+html[data-tourneo-appareil="compact"] .tourneo-create-card .tourneo-creation-empty{padding:8px 4px!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:13px!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-communication{gap:4px!important}
+html[data-tourneo-appareil="compact"] body.tourneo-arena .tourneo-creation-communication>button:not(.tourneo-desktop-only){display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;text-align:left!important;min-height:48px!important;padding:7px 4px!important;border:0!important;border-bottom:1px solid #45678066!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-communication h3{margin:0!important;font-size:14px!important}
+html[data-tourneo-appareil="compact"] .tourneo-creation-communication p{font-size:11px!important;line-height:1.3!important;margin:0 0 0 auto!important;max-width:48%}
+}

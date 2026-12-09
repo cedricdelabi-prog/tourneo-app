@@ -497,4 +497,6 @@ export const traductionsGuidage:Record<string,{en:string;nl:string;de:string}> =
   "Options":{"en":"Options","nl":"Opties","de":"Optionen"},
   "Filtres":{"en":"Filters","nl":"Filters","de":"Filter"},
   "Tous":{"en":"All","nl":"Alle","de":"Alle"},
+  "Date, lieu et réglages":{"en":"Date, venue and settings","nl":"Datum, locatie en instellingen","de":"Datum, Ort und Einstellungen"},
+  "Sport / activité":{"en":"Sport / activity","nl":"Sport / activiteit","de":"Sport / Aktivität"},
 };
