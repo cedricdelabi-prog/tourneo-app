@@ -92,6 +92,7 @@ export default function ConfidentialitePage() {
 
 
         <section style={s.card} id="bases-legales">
+          <p style={s.text}>{tr('Vous pouvez transmettre une note et un commentaire facultatifs sur Tourneo. Cet avis privé, associé à votre compte et au type d’appareil, est accessible aux administrateurs autorisés pour améliorer le service. Il n’est pas publié sur Google Play. Vous pouvez le modifier ou le supprimer dans Mon compte, rubrique Donner mon avis ; il est également supprimé avec votre compte. Évitez les informations personnelles ou sensibles dans le commentaire.')}</p>
           <h2 style={s.heading}>{tr('Bases légales et données obligatoires')}</h2>
           <p style={s.text}>{tr('Le compte, les tournois et les résultats demandés reposent sur l’exécution du service. La sécurité et la prévention des abus reposent sur l’intérêt légitime de protéger les utilisateurs. Les communications promotionnelles reposent sur votre consentement facultatif, modifiable dans Mon profil sans fermer votre compte.')}</p>
           <p style={s.text}>{tr('L’e-mail, le mot de passe et un pseudo sont nécessaires au compte par e-mail. Le nom civil, la ville et la structure sont facultatifs. Sans compte, certaines inscriptions et certains pronostics restent accessibles avec un pseudo. La ville n’est affichée avec le pseudo que si vous activez ce choix dans votre profil.')}</p>
