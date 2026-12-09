@@ -1,8 +1,9 @@
 "use client";
 import {estOrdinateur} from "@/lib/appareil";
 import {useExperienceTourneo} from "@/components/ExperienceTourneo";
-import {optionActive,optionOnglet,optionSupport,type OptionExpert} from "@/lib/experience-tourneo";
-import DiscussionsTournoi from "@/components/DiscussionsTournoi";
+import {formatVisible,optionActive,optionOnglet,optionSupport,type OptionExpert} from "@/lib/experience-tourneo";
+import dynamic from "next/dynamic";
+const DiscussionsTournoi=dynamic(()=>import("@/components/DiscussionsTournoi"));
 import {fusionnerInscrits} from '@/lib/participants-inscrits';
 import ChampEntier from '@/components/ChampEntier';
 import RouletteParticipants from "@/components/RouletteParticipants";
@@ -10,22 +11,22 @@ import AffichesTournoi from "@/components/AffichesTournoi";
 import {supportsAnimation,type SupportAnimationAffiche} from "@/lib/affiche-animation";
 import {recompensesAffiche} from "@/lib/celebration-affiche";
 import {destinationCommunication,parametresSupportAffiche,parametresResultatsAffiche} from "@/lib/raccourcis-affiche";
-import ProchaineEdition from '@/components/ProchaineEdition';
+const ProchaineEdition=dynamic(()=>import("@/components/ProchaineEdition"));
 import {nomAvecVille} from "@/lib/identite-joueur";
 import {erreursConfigurationCreation} from "@/lib/configuration-creation";
 import AideInfo from '@/components/AideInfo';
-import PublicationPronostics from '@/components/PublicationPronostics';
+const PublicationPronostics=dynamic(()=>import("@/components/PublicationPronostics"));
 import ProchaineActionTournoi from '@/components/ProchaineActionTournoi';
-import BilanFinTournoi from '@/components/BilanFinTournoi';
+const BilanFinTournoi=dynamic(()=>import("@/components/BilanFinTournoi"));
 import {urlPubliqueTournoi} from '@/lib/url-publique';
 import ReglesSport from '@/components/ReglesSport';
 import ChoixSport from '@/components/ChoixSport';
 import {libellesSports as LIBELLES_SPORT} from '@/lib/catalogue-sports';
-import AlbumTournoi from '@/components/AlbumTournoi';
+const AlbumTournoi=dynamic(()=>import("@/components/AlbumTournoi"));
 import {deconnecterTourneo} from "@/lib/push-client";
 import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
-import ModelesAffiche from '@/components/ModelesAffiche';
-import IdentiteVisuelleTournoi from '@/components/IdentiteVisuelleTournoi';
+const ModelesAffiche=dynamic(()=>import("@/components/ModelesAffiche"));
+const IdentiteVisuelleTournoi=dynamic(()=>import("@/components/IdentiteVisuelleTournoi"));
 import {copierIdentiteAffiche} from '@/lib/modeles-affiche';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ChangeEvent } from "react";
@@ -45,13 +46,13 @@ import { genererPartenairesTournants, nomParticipant } from "@/lib/rotation";
 import { lireSauvegarde, telechargerSauvegarde } from "@/lib/sauvegarde";
 import { reglesPourSport, erreurScoreSport } from "@/lib/sports";
 import { repartirPoules, ordreElimination } from "@/lib/tirages";
-import ArbitresTournoi from "@/components/ArbitresTournoi";
+const ArbitresTournoi=dynamic(()=>import("@/components/ArbitresTournoi"));
 import TourneoRetour from "@/components/TourneoRetour";
 import RepereParticipant from "@/components/RepereParticipant";
 import PlanningTournoi from "@/components/PlanningTournoi";
-import ConseillerTournoi from '@/components/ConseillerTournoi';
+const ConseillerTournoi=dynamic(()=>import("@/components/ConseillerTournoi"));
 import RepereJournee from '@/components/RepereJournee';
-import ImprevusTournoi from '@/components/ImprevusTournoi';
+const ImprevusTournoi=dynamic(()=>import("@/components/ImprevusTournoi"));
 import {verifierPreparation} from '@/lib/conseiller-tournoi';
 import OptionsTournoiV2 from "@/components/OptionsTournoiV2";
 import SaisieManches from "@/components/SaisieManches";
@@ -1966,7 +1967,7 @@ ${lienPartage}`,
                   <div>
                     <div className="tourneo-field-label"><label htmlFor="tournoi-format" style={styles.label}>{tr("Format")}</label><AideInfo titre="Format">{"Championnat : chacun rencontre les autres. Élimination : une défaite élimine. Poules puis finale : petits groupes suivis d’une phase finale. Suisse : adversaires selon les résultats. Choisissez Championnat si vous hésitez."}</AideInfo></div>
                     <select id="tournoi-format" style={styles.input} value={formatTournoi} disabled={cree && !modificationParticipantsAutorisee} onChange={(event) => setFormatTournoi(event.target.value as FormatTournoi)}>
-                      {Object.entries(LIBELLES_FORMAT).map(([value, label]) => (<option value={value} key={value}>{tr(label)}</option>))}
+                      {Object.entries(LIBELLES_FORMAT).filter(([value])=>formatVisible(value,formatTournoi,expert('formats'))).map(([value, label]) => (<option value={value} key={value}>{tr(label)}</option>))}
                     </select>
                     <div style={styles.formatExplanation}>
                       <strong>{tr(LIBELLES_FORMAT[formatTournoi])}</strong>
@@ -1976,7 +1977,7 @@ ${lienPartage}`,
                 </div>
 
                 <div className="tourneo-creation-assistant" aria-label={tr("Choisir une formule avec Tourneo")}>
-                  <ConseillerTournoi effectif={equipes.length||optionsV2.participantsPrevus||0} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>
+                  {expert('planning')&&expert('formats')&&<ConseillerTournoi effectif={equipes.length||optionsV2.participantsPrevus||0} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>}
                 </div>
                 {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && (<div style={styles.configBox}>
                     <div className="tourneo-field-label"><label htmlFor="tournoi-mode-poules" style={styles.label}>{tr("Organisation des poules")}</label><AideInfo titre="Organisation des poules">{"Répartissez les participants soit par nombre de poules, soit par taille de poule. Exemple : 12 joueurs dans 3 poules donnent 4 joueurs par poule."}</AideInfo></div>
@@ -2070,7 +2071,7 @@ ${lienPartage}`,
 
                 <RouletteParticipants participants={equipes} onAppliquer={setEquipes}/>
                 <button style={styles.primaryButton} disabled={operationTournoi} onClick={() => choisirEtapeCreation('communication')}>{tr('Continuer vers la communication →')}</button>
-                {equipes.length>=2&&equipes.length<=128&&<ConseillerTournoi etapeParticipants effectif={equipes.length} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>}
+                {expert('planning')&&expert('formats')&&equipes.length>=2&&equipes.length<=128&&<ConseillerTournoi etapeParticipants effectif={equipes.length} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>}
 
                 <div style={{ marginTop: 12 }}><TourneoRetour onClick={() => choisirEtapeCreation("configuration")}>{tr("Configuration du tournoi")}</TourneoRetour></div>
                 {tr(messageCloud) && <div style={styles.statusLine}>{tr(messageCloud)}</div>}
@@ -2586,7 +2587,7 @@ ${lienPartage}`,
                 setMatchs([]);
                 setPoules([]);
             }}>
-                  {Object.entries(LIBELLES_FORMAT).map(([value, label]) => (<option key={value} value={value}>{tr(label)}</option>))}
+                  {Object.entries(LIBELLES_FORMAT).filter(([value])=>formatVisible(value,formatTournoi,expert('formats'))).map(([value, label]) => (<option key={value} value={value}>{tr(label)}</option>))}
                 </select>
               </div>
 

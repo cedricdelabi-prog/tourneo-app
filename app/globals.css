@@ -1656,3 +1656,5 @@ body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid
 .tourneo-experience-options{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .tourneo-experience-note{font-size:14px;line-height:1.5}
 @media(max-width:600px){.tourneo-experience-choices,.tourneo-experience-options{grid-template-columns:1fr}}
+
+.tourneo-experience-presets,.tourneo-dashboard-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0}.tourneo-experience-presets button,.tourneo-dashboard-shortcuts a{border:1px solid #456780;border-radius:12px;min-height:44px;padding:12px;display:grid;gap:4px;text-align:left}.tourneo-experience-presets small{font-weight:400;font-size:13px}.tourneo-dashboard-shortcuts a{text-align:center;text-decoration:none}

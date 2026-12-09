@@ -113,7 +113,7 @@ assert.equal(appareilOrdinateur(false,false,'Windows NT',0),true);
 assert.equal(appareilOrdinateur(false,false,'Macintosh',0),true);
 assert.match(css,/html\[data-tourneo-appareil="compact"\] \.tourneo-desktop-only/);
 const tvGate=fs.readFileSync('components/EcranTVOrdinateur.tsx','utf8');
-assert.match(tvGate,/if\(ordinateur\)return <EcranTV/);
+assert.match(tvGate,/if\(ordinateur\)return <AccesOptionExpert option="tv"[^>]*><EcranTV/);
 assert.match(tvGate,/Retour au tournoi/);
 assert.match(menuOrganisateur,/tourneo-tv-shortcut tourneo-desktop-only/);
 assert.match(menuOrganisateur,/destination==='tv'\|\|pack/);

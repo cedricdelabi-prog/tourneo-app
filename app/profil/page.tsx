@@ -31,7 +31,7 @@ type Profil = {
     ville_publique?:boolean;
 };
 export default function ProfilPage() {
-    const affichesExpert=useOptionExpert('affiches');
+    const affichesExpert=useOptionExpert('affiches'),clubsExpert=useOptionExpert('clubs');
     useLangue();
     const [profil, setProfil] = useState<Profil | null>(null);
     const [nom, setNom] = useState("");
@@ -355,7 +355,7 @@ export default function ProfilPage() {
         <AlertesExternes />
         <SecuriteCompte />
         <CompteUsage />
-        {profil&&<MonClubGrowth key={profil.id}/>}
+        {clubsExpert&&profil&&<MonClubGrowth key={profil.id}/>}
         {profil&&<SourceDecouverteProfil key={"source-"+profil.id}/>}
         {affichesExpert&&<ModelesAffiche />}
       </div>

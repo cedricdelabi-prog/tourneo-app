@@ -11,6 +11,7 @@ import SelecteurLangue from '@/components/SelecteurLangue';
 import TourneoBrand from "@/components/TourneoBrand";
 import Link from "next/link";
 import {sourcesDecouverte,sourceDecouverte} from "@/lib/source-decouverte";
+import {CLE_EXPERIENCE,PROFILS_EXPERIENCE,experienceProfil} from "@/lib/experience-tourneo";
 export default function LoginPage() {
     useLangue();
     const [mode, setMode] = useState<"connexion" | "inscription">("connexion");
@@ -22,6 +23,7 @@ export default function LoginPage() {
     const [ville, setVille] = useState("");
     const [structure,setStructure]=useState('');
     const [decouverte,setDecouverte]=useState('');
+    const [usage,setUsage]=useState('');
     const [message, setMessage] = useState("");
     const [chargement, setChargement] = useState(false);
     const [googleDisponible, setGoogleDisponible] = useState<boolean|null>(null);
@@ -118,6 +120,7 @@ export default function LoginPage() {
                     options: { emailRedirectTo: `${window.location.origin}${retourPronostics(window.location.search)}`, data: {
                             first_name: prenom.trim(), last_name: nom.trim(), display_name: pseudo.trim() || `${prenom.trim()} ${nom.trim()}`, city: ville.trim(),structure:structure.trim()||undefined,
                             tourneo_source_decouverte:sourceDecouverte(decouverte),
+                            [CLE_EXPERIENCE]:experienceProfil(usage),
                         } },
                 });
                 if (error) {
@@ -220,6 +223,10 @@ export default function LoginPage() {
             <label htmlFor="auth-pseudo" style={s.label}>{tr('Pseudo Tourneo')}</label>
             <input id="auth-pseudo" style={s.input} value={pseudo} minLength={2} maxLength={100} onChange={e=>setPseudo(e.target.value)} autoComplete="nickname" placeholder={tr('Ex. Cedric62')}/>
             <p style={s.optional}>{tr('Ce nom sera visible dans les classements et les pronostics. Votre prénom, votre nom et votre structure sont facultatifs.')}</p>
+            <label htmlFor="auth-usage" style={s.label}>{tr('Pour quel usage ? (facultatif)')}</label>
+            <select id="auth-usage" style={s.input} value={usage} onChange={e=>setUsage(e.target.value)}><option value="">{tr('Commencer en mode Simple')}</option>{PROFILS_EXPERIENCE.map(([id,titre])=><option key={id} value={id}>{tr(titre)}</option>)}</select>
+            <p style={s.optional}>{tr('Nous adaptons les modules à votre usage. Vous pourrez tout modifier dans votre compte. Le partage reste disponible pour tous.')}</p>
+            {usage&&experienceProfil(usage).mode==='expert'&&<p style={s.optional}>{tr('Mode Expert préconfiguré, gratuit actuellement.')}</p>}
             <details className="tourneo-optional-panel"><summary>{tr('Informations facultatives')}</summary>
             <div style={s.two}>
               <div>

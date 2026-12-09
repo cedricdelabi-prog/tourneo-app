@@ -8,7 +8,8 @@ import TourneoBrand from "@/components/TourneoBrand";
 import MenuCompteTourneo from '@/components/MenuCompteTourneo';
 import {useExperienceTourneo} from '@/components/ExperienceTourneo';
 import {optionActive,optionNavigation} from '@/lib/experience-tourneo';
-import AccesMessagesTourneo from '@/components/AccesMessagesTourneo';
+import dynamic from 'next/dynamic';
+const AccesMessagesTourneo=dynamic(()=>import('@/components/AccesMessagesTourneo'));
 import SelecteurEspace from '@/components/SelecteurEspace';
 import {liensEspace, type Espace} from '@/lib/espace';
 const sections = [
@@ -64,7 +65,7 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
     <header className="tourneo-top-nav">
       <div className="tourneo-nav-heading">
         <Link href={accueil[0]} className="tourneo-brand-link" aria-label={`Tourneo — ${tr(accueil[1])}`}><TourneoBrand compact/></Link>
-        <div className="tourneo-header-actions"><Link href="/profil#carte-joueur" className="tourneo-qr-shortcut" aria-label={tr("Mon QR code joueur")} title={tr("Mon QR code joueur")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7z"/></svg><span>{tr("Mon QR")}</span></Link><AccesMessagesTourneo/><MenuCompteTourneo onLogout={onLogout}/>{primaryLabel&&primaryHref&&<Link className="tourneo-header-create" href={primaryHref}>{tr(primaryLabel)}</Link>}</div>
+        <div className="tourneo-header-actions"><Link href="/profil#carte-joueur" className="tourneo-qr-shortcut" aria-label={tr("Mon QR code joueur")} title={tr("Mon QR code joueur")}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7z"/></svg><span>{tr("Mon QR")}</span></Link>{optionActive(experience,'discussions')&&<AccesMessagesTourneo/>}<MenuCompteTourneo onLogout={onLogout}/>{primaryLabel&&primaryHref&&<Link className="tourneo-header-create" href={primaryHref}>{tr(primaryLabel)}</Link>}</div>
       </div>
 
       <div className="tourneo-navigation-row">{showBack && <div className="tourneo-context-bar"><TourneoRetour href={backHref}>{tr(backLabel)}</TourneoRetour>{tr(contextLabel) && <span className="tourneo-context-label">{tr(contextLabel)}</span>}</div>}{active!=='tournoi'&&<><SelecteurEspace onEspace={setEspace}/><nav className="tourneo-desktop-nav" aria-label={tr("Navigation principale")}>
@@ -95,7 +96,7 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
         <Link href="/regles" onClick={()=>setMoreOpen(false)} aria-current={selected("/regles")?"page":undefined}>{tr("Règles des jeux")}</Link>
       </>}
       <div className="tourneo-mobile-more-heading">{tr("Tourneo Explore")}</div>
-      <Link href="/clubs" onClick={()=>setMoreOpen(false)} aria-current={selected("/clubs")?"page":undefined}>{tr("Clubs et associations")}</Link>
+      {visible('/clubs')&&<Link href="/clubs" onClick={()=>setMoreOpen(false)} aria-current={selected("/clubs")?"page":undefined}>{tr("Clubs et associations")}</Link>}
       <Link href="/decouvrir" onClick={()=>setMoreOpen(false)} aria-current={selected("/decouvrir")?"page":undefined}>{tr("Découvrir les tournois")}</Link>
       <Link href="/parrainage" onClick={()=>setMoreOpen(false)}>{tr("Parrainage")}</Link>
       <div className="tourneo-mobile-more-heading">{tr("Aide")}</div>

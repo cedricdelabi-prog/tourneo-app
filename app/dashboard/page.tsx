@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
+import {useOptionExpert} from "@/components/ExperienceTourneo";
+import dynamic from "next/dynamic";
 import DemarrageGrowth from "@/components/DemarrageGrowth";
-import AssociationClubGrowth from "@/components/AssociationClubGrowth";
-import ProchaineEdition from "@/components/ProchaineEdition";
+const AssociationClubGrowth=dynamic(()=>import("@/components/AssociationClubGrowth"));
+const ProchaineEdition=dynamic(()=>import("@/components/ProchaineEdition"));
 import Link from "next/link";
 import {actionTournoiDashboard,choisirTournoiAReprendre,statutTournoiDashboard,correspondFiltreDashboard,trierTournoisDashboard,type FiltreDashboard,type TriDashboard,TAILLE_PAGE_DASHBOARD,limiterTournoisDashboard,normaliserFavorisDashboard,basculerFavoriDashboard,cleFavorisDashboard} from "@/lib/dashboard-intuitif";
 import { tournoiEstTermine } from "@/lib/resultats";
@@ -41,6 +43,7 @@ const SPORT: Record<string, string> = {
 };
 export default function DashboardPage() {
     const langue=useLangue();
+    const clubsExpert=useOptionExpert('clubs');
     const [tournois, setTournois] = useState<Tournoi[]>([]);
     const [recherche, setRecherche] = useState("");
     const [filtre, setFiltre] = useState<FiltreDashboard>("tous");
@@ -360,8 +363,9 @@ export default function DashboardPage() {
           </div>
         </section>
 
+        <nav className="tourneo-dashboard-shortcuts" aria-label={tr('Accès rapides')}><Link href="/decouvrir">{tr('Découvrir les tournois')}</Link><Link href="/parrainage">{tr('Partager Tourneo')}</Link><Link href="/profil#experience-tourneo">{tr('Mon expérience Tourneo')}</Link></nav>
         {listeConnue&&!actualisation&&!erreurChargement&&<DemarrageGrowth premier={premierTournoi}/>}
-        {listeConnue&&!actualisation&&!erreurChargement&&tournois.length>0&&<AssociationClubGrowth tournois={tournois}/>}
+        {clubsExpert&&listeConnue&&!actualisation&&!erreurChargement&&tournois.length>0&&<AssociationClubGrowth tournois={tournois}/>}
         {actualisation&&!chargement&&<p role="status" style={s.muted}>{tr("Chargement de vos tournois\u2026")}</p>}
         {erreurChargement&&<div role="alert" style={s.loadWarning}><span>{tr(erreurChargement)}</span><button type="button" disabled={actualisation} onClick={()=>void charger()}>{tr("Réessayer")}</button></div>}
 
