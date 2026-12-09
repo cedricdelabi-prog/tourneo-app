@@ -1,5 +1,7 @@
 "use client";
 import {estOrdinateur} from "@/lib/appareil";
+import {useExperienceTourneo} from "@/components/ExperienceTourneo";
+import {optionActive,optionOnglet,optionSupport,type OptionExpert} from "@/lib/experience-tourneo";
 import DiscussionsTournoi from "@/components/DiscussionsTournoi";
 import {fusionnerInscrits} from '@/lib/participants-inscrits';
 import ChampEntier from '@/components/ChampEntier';
@@ -147,6 +149,8 @@ function LogoTourneo({ compact = false }: {
     return <TourneoBrand compact={compact}/>;
 }
 export default function TournoiPage() {
+    const {experience}=useExperienceTourneo();
+    const expert=(id:OptionExpert)=>optionActive(experience,id);
     useLangue();
     const partageEnCours=useRef(false);
     const params = useParams<{
@@ -204,6 +208,7 @@ export default function TournoiPage() {
     const [modalOuvert, setModalOuvert] = useState(false);
     const [equipeAModifier, setEquipeAModifier] = useState<Equipe | null>(null);
     const [onglet, setOnglet] = useState<Onglet>("matchs");
+    useEffect(()=>{const option=optionOnglet(onglet);if(option&&!optionActive(experience,option))setOnglet("matchs");},[onglet,experience]);
     const [lienPartage, setLienPartage] = useState("");
     const [qrOuvert, setQrOuvert] = useState(false);
     const [userId, setUserId] = useState("");
@@ -934,6 +939,7 @@ export default function TournoiPage() {
         if (operationTournoi||verrouSupport.current)
             return;
         if((destination==='tv'||pack)&&!estOrdinateur())return;
+        const option=optionSupport(destination,pack);if(option&&!expert(option))return;
         if(conflitCloud){alert(tr('Une autre version existe en ligne. Comparez les versions avant de continuer.'));return;}
         if (!cree&&!configurationComplete) {setCreationEtape("configuration");alert(tr(erreursCreation[0]));return;}
         if (destination.startsWith('pronostics')&&equipes.length<2){alert(tr('Ajoutez au moins deux participants avant de préparer les pronostics.'));return;}
@@ -984,11 +990,11 @@ export default function TournoiPage() {
     }
     function raccourciEquipeAffiche(id:string){
         const support=supportsCommunication.get('equipe:'+id);
-        if(!support)return null;
+        if(!expert('affiches')||!support)return null;
         return <button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresSupportAffiche(support,'classement'))}>{tr("Affiche équipe")}</button>;
     }
     function raccourciMatchAffiche(support:SupportAnimationAffiche|undefined){
-        if(!support||support.type!=='score'&&support.type!=='rencontre')return null;
+        if(!expert('affiches')||!support||support.type!=='score'&&support.type!=='rencontre')return null;
         return <button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresSupportAffiche(support,'matchs'))}>{tr(support.type==='score'?'Créer l’affiche du score':'Créer l’affiche de la rencontre')}</button>;
     }
     async function recupererInscrits(){
@@ -2073,16 +2079,16 @@ ${lienPartage}`,
                 <p style={styles.muted}>{tr('Affiches, inscriptions, spectateurs et résultats : tous les supports sont réunis ici. Le tournoi peut rester en brouillon pendant les inscriptions.')}</p>
                 {retourPronostics&&<p role="status">{tr('Pronostics enregistrés. Votre affiche spectateurs est prête à partager.')}</p>}
                 <div className="tourneo-affiches-hub">
-                  <button type="button" className="tourneo-desktop-only" disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}><h3>{tr('Écran TV')}</h3><p>{tr('Résultats, appels et pauses sur un deuxième écran.')}</p></button>
+                  {expert('tv')&&<button type="button" className="tourneo-desktop-only" disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}><h3>{tr('Écran TV')}</h3><p>{tr('Résultats, appels et pauses sur un deuxième écran.')}</p></button>}
                   <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('affiche')}><h3>{tr('Annoncer le tournoi')}</h3><p>{tr('Date, lieu et inscriptions')}</p></button>
                   <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('inscriptions')}><h3>{tr('Inscriptions en ligne')}</h3><p>{tr('Ouvrir les inscriptions et gérer les demandes')}</p></button>
-                  <button type="button" disabled={operationTournoi||equipes.length<2} onClick={()=>void preparerSupport('pronostics')}><h3>{tr('Pronostics du public')}</h3><p>{tr('Préparez le jeu de pronostics, puis ouvrez son affiche avec QR pour le public.')}</p></button>
+                  {expert('pronostics')&&<button type="button" disabled={operationTournoi||equipes.length<2} onClick={()=>void preparerSupport('pronostics')}><h3>{tr('Pronostics du public')}</h3><p>{tr('Préparez le jeu de pronostics, puis ouvrez son affiche avec QR pour le public.')}</p></button>}
                   <button type="button" disabled={operationTournoi} onClick={()=>void preparerSupport('affiches')}><h3>{tr('Mes affiches')}</h3><p>{tr('Retrouvez ici tous les supports pour vos joueurs, vos spectateurs et votre club.')}</p></button>
                 </div>
-                <details className="tourneo-optional-panel"><summary>{tr('Préparer les arbitres et les photos')}</summary>
-                  <button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('arbitres')}>{tr('Désigner les arbitres')}</button>
-                  <button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('photos')}>{tr('Préparer les photos')}</button>
-                </details>
+                {(expert('arbitrage')||expert('photos'))&&<details className="tourneo-optional-panel"><summary>{tr('Préparer les arbitres et les photos')}</summary>
+                  {expert('arbitrage')&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('arbitres')}>{tr('Désigner les arbitres')}</button>}
+                  {expert('photos')&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('photos')}>{tr('Préparer les photos')}</button>}
+                </details>}
                 <section className="tourneo-preflight" aria-label={tr('Vérification avant lancement')}><strong>{tr('Prêt à jouer ?')}</strong>{validerConfiguration(equipes)&&<p role="status">{tr(validerConfiguration(equipes))}</p>}{verifierPreparation(equipes,[],optionsV2).length?<ul>{verifierPreparation(equipes,[],optionsV2).map((a,i)=><li key={i}>{tr(a.texte)}</li>)}</ul>:<p>{tr('La liste des participants et les réglages sont prêts.')}</p>}{optionsV2.participantsPrevus&&optionsV2.participantsPrevus!==equipes.length&&<p>{trModele('La simulation prévoyait {0} participants ; vous en avez ajouté {1}. Vérifiez la durée avec cet effectif.',optionsV2.participantsPrevus,equipes.length)}</p>}</section>
                 <button style={styles.primaryButton} disabled={operationTournoi||(!tournoiId&&(!!validerConfiguration(equipes)||verifierPreparation(equipes,[],optionsV2).some(a=>a.niveau==='bloquant')))} onClick={lancerTournoi}>{operationTournoi ? tr("Enregistrement…") : tr("Démarrer le tournoi")}</button>
                 <TourneoRetour onClick={()=>choisirEtapeCreation('participants')}>{tr('Participants')}</TourneoRetour>
@@ -2507,19 +2513,19 @@ ${lienPartage}`,
           </section>}
 
           <div className="tourneo-header-actions tourneo-organizer-actions" style={styles.headerActions}>
-            <button type="button" className="tourneo-tv-shortcut tourneo-desktop-only" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>
+            {expert('tv')&&<button type="button" className="tourneo-tv-shortcut tourneo-desktop-only" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('tv')}>{tr("Écran TV")}</button>}
             <button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={partagerTournoi}>{tr("Partager les résultats")}</button>
             <button type="button" style={styles.secondaryButton} onClick={() => setQrOuvert(true)}>{tr("QR des résultats")}</button>
             <button type="button" style={styles.secondaryButton} disabled={!tournoiId||operationTournoi} onClick={()=>void preparerSupport('inscriptions')}>{tr("Inscriptions / pointage")}</button>
             <details className="tourneo-tournament-more" onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();}}}><summary>{tr("Gérer le tournoi")}</summary><div className="tourneo-management-panel">
-<section className="tourneo-management-group"><h3>{tr("Organisation")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={e => {e.currentTarget.closest("details")?.removeAttribute("open");setOnglet("participants");}}>{tr("Modifier les \u00E9quipes")}</button><a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a>
+<section className="tourneo-management-group"><h3>{tr("Organisation")}</h3><div className="tourneo-management-grid"><button style={styles.secondaryButton} onClick={e => {e.currentTarget.closest("details")?.removeAttribute("open");setOnglet("participants");}}>{tr("Modifier les \u00E9quipes")}</button>{expert('arbitrage')&&<a className="tourneo-header-tool-link" href="/outils">{tr("Outils arbitre")}</a>}
             </div></section>
 <section className="tourneo-management-group"><h3>{tr("Communication et partage")}</h3><div className="tourneo-management-grid">
-            <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('affiche')}>{tr('Créer une affiche')}</button><button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('pronostics')}>{tr('Pronostics du public')}</button>
-            <a className="tourneo-desktop-only" style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a></div></section>
-<section className="tourneo-management-group"><h3>{tr("Exports et sauvegardes")}</h3><div className="tourneo-management-grid"><button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>
-            <button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterClassement}>{tr("Classement CSV (résultats validés)")}</button>
-            <button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterRencontres}>{tr("Toutes les rencontres CSV")}</button>
+            <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('affiche')}>{tr('Créer une affiche')}</button>{expert('pronostics')&&<button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => preparerSupport('pronostics')}>{tr('Pronostics du public')}</button>}
+            {expert('exports')&&<a className="tourneo-desktop-only" style={styles.secondaryButton} href={`/tournoi/${tournoiId}/imprimer?kit=1`}>{tr('Dossier prêt pour le jour J')}</a>}</div></section>
+<section className="tourneo-management-group"><h3>{tr("Exports et sauvegardes")}</h3><div className="tourneo-management-grid">{expert('exports')&&<button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterPDF}>{tr("Imprimer / PDF")}</button>}
+            {expert('exports')&&<button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterClassement}>{tr("Classement CSV (résultats validés)")}</button>}
+            {expert('exports')&&<button className="tourneo-desktop-only" style={styles.secondaryButton} onClick={exporterRencontres}>{tr("Toutes les rencontres CSV")}</button>}
             <button style={styles.secondaryButton} onClick={sauvegarderFichier}>{tr("Sauvegarder les r\u00E9sultats")}</button>
             <label style={styles.secondaryButton}>{tr("Restaurer une sauvegarde")}<input type="file" accept=".json,application/json" disabled={operationTournoi||syncEnAttente||syncEnCours||!!conflitCloud} onChange={restaurerFichier} style={{ maxWidth: 180, display: "block", fontSize: 14, marginTop: 6 }}/></label></div></section>
 <section className="tourneo-management-group"><h3>{tr("Prochaine édition")}</h3><div className="tourneo-management-grid"><button style={styles.primarySmall} onClick={() => (window.location.href = "/tournoi/nouveau")}>{tr("Nouveau tournoi")}</button>
@@ -2545,21 +2551,21 @@ ${lienPartage}`,
 
         <nav className="tourneo-tabs" aria-label={tr('Vues du tournoi')}>
           {([['matchs','Matchs'],['classement','Classement'],['affiches','Communication']] as [Onglet,string][]).map(([value,label])=><button key={value} type="button" aria-pressed={onglet===value} onClick={()=>setOnglet(value)}>{tr(label)}</button>)}
-          <details className="tourneo-other-views" key={onglet}><summary>{tr(({'statistiques':'Statistiques','arbitrage':'Arbitrage','photos':'Photos','discussions':'Échanges du tournoi'} as Record<string,string>)[onglet]||'Autres vues')}</summary><div>
-            {([['statistiques','Statistiques'],['arbitrage','Arbitrage'],['photos','Photos'],['discussions','Échanges du tournoi']] as [Onglet,string][]).map(([value,label])=><button key={value} type="button" aria-pressed={onglet===value} onClick={()=>setOnglet(value)}>{tr(label)}</button>)}
-          </div></details>
+          {(['statistiques','arbitrage','photos','discussions'] as OptionExpert[]).some(expert)&&<details className="tourneo-other-views" key={onglet}><summary>{tr(({'statistiques':'Statistiques','arbitrage':'Arbitrage','photos':'Photos','discussions':'Échanges du tournoi'} as Record<string,string>)[onglet]||'Autres vues')}</summary><div>
+            {([['statistiques','Statistiques'],['arbitrage','Arbitrage'],['photos','Photos'],['discussions','Échanges du tournoi']] as [Onglet,string][]).filter(([value])=>{const o=optionOnglet(value);return !o||expert(o);}).map(([value,label])=><button key={value} type="button" aria-pressed={onglet===value} onClick={()=>setOnglet(value)}>{tr(label)}</button>)}
+          </div></details>}
         </nav>
 
-        {onglet === "discussions" && cree && tournoiId && <DiscussionsTournoi tournoiId={tournoiId}/>}
-        {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId} occupe={operationTournoi||!!conflitCloud} surOuvrir={href=>{const cible=destinationCommunication(href,tournoiId);if(cible)void preparerSupport(cible.destination,cible.parametres,cible.pack);}}/><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}
+        {expert('discussions')&&onglet === "discussions" && cree && tournoiId && <DiscussionsTournoi tournoiId={tournoiId}/>}
+        {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId} occupe={operationTournoi||!!conflitCloud} surOuvrir={href=>{const cible=destinationCommunication(href,tournoiId);if(cible)void preparerSupport(cible.destination,cible.parametres,cible.pack);}}/>{expert('sponsors')&&<><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}</>}
         {onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())} surImprevu={()=>{
           const aides=document.querySelector('.tourneo-organisation-aides') as HTMLDetailsElement|null;
           if(aides)aides.open=true;
           const assistant=aides?.querySelector('.tourneo-imprevus') as HTMLDetailsElement|null;
           if(assistant){assistant.open=true;window.setTimeout(()=>assistant.scrollIntoView({behavior:'smooth',block:'center'}),80);}
         }}/>}
-        {onglet === "affiches" && cree && tournoiId && userId && <PublicationPronostics id={tournoiId} revision={revisionCloud.current} format={formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} options={optionsV2}/>}
-        {(onglet === "classement" || onglet === "affiches") && cree && tournoiId && userId && <BilanFinTournoi id={tournoiId} userId={userId} nom={nomTournoi} sport={sport} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} options={optionsV2} revision={revisionCloud.current}/>}
+        {expert('pronostics')&&onglet === "affiches" && cree && tournoiId && userId && <PublicationPronostics id={tournoiId} revision={revisionCloud.current} format={formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} options={optionsV2}/>}
+        {expert('statistiques')&&(onglet === "classement" || onglet === "affiches") && cree && tournoiId && userId && <BilanFinTournoi id={tournoiId} userId={userId} nom={nomTournoi} sport={sport} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} options={optionsV2} revision={revisionCloud.current}/>}
         {onglet === "participants" && (<section style={styles.card}>
             <div style={styles.formHeader}>
               <div>
@@ -2679,7 +2685,7 @@ ${lienPartage}`,
             </div>
           </section>)}
 
-        {onglet === "matchs" && <details className="tourneo-organisation-aides"><summary>{tr('Organisation et aides')}</summary><p>{tr('Règles, annonces de la journée et ajustements du planning.')}</p><ReglesSport key={sport} sport={sport}/><RepereJournee matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} format={formatTournoi}/><ImprevusTournoi matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} onChange={setOptionsV2}/></details>}
+        {onglet === "matchs" && <details className="tourneo-organisation-aides"><summary>{tr('Organisation et aides')}</summary><p>{tr('Règles, annonces de la journée et ajustements du planning.')}</p><ReglesSport key={sport} sport={sport}/><RepereJournee matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} format={formatTournoi}/>{expert('planning')&&<ImprevusTournoi matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} onChange={setOptionsV2}/>}</details>}
         {onglet === "matchs" && <PlanningTournoi tournoiId={tournoiId} equipes={equipes} matchs={matchs} options={optionsV2} onChange={setMatchs} valides={matchsValides} titreTour={titreJournee} detailsTour={journee => optionsV2.exemptions.filter(e => e.ronde === journee).map(e => <p key={e.id} style={styles.muted}>{tr("Exempt : ")}{trouverEquipe(e.id)?.nom} (+{optionsV2.pointsVictoire}{tr(" pts)")}</p>)} renderMatch={(match, reperes) => {
                 const equipe1 = trouverEquipe(match.equipe1Id);
                 const equipe2 = trouverEquipe(match.equipe2Id);
@@ -2739,8 +2745,8 @@ ${lienPartage}`,
             <p style={styles.muted}>{tr("Le classement tient compte uniquement des résultats validés.")}</p>
             <div className="tourneo-classement-affiches" aria-label={tr("Affiches du classement")}>
               <button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud||!matchsConfirmes.length} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche())}>{tr('Créer l’affiche des résultats')}</button>
-              {recompensesCommunication.champion&&<button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche('champion'))}>{tr('Affiche champion')}</button>}
-              {(recompensesCommunication.podium.length>0||recompensesCommunication.finalistes.length>0)&&<button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche('podium'))}>{tr(recompensesCommunication.finalistes.length?'Affiche des finalistes':'Affiche podium')}</button>}
+              {expert('affiches')&&recompensesCommunication.champion&&<button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche('champion'))}>{tr('Affiche champion')}</button>}
+              {expert('affiches')&&(recompensesCommunication.podium.length>0||recompensesCommunication.finalistes.length>0)&&<button type="button" className="tourneo-affiche-contextuelle" disabled={operationTournoi||!!conflitCloud} onClick={()=>void preparerSupport('affiche',parametresResultatsAffiche('podium'))}>{tr(recompensesCommunication.finalistes.length?'Affiche des finalistes':'Affiche podium')}</button>}
             </div>
             {(formatTournoi === "complet" || formatTournoi === "allerRetour" || formatTournoi === "suisse" || formatTournoi === "rotation" || Boolean(formatParcours)) && (<>
                 {podium.length >= 3 && (<section style={styles.card}>
@@ -2783,7 +2789,7 @@ ${lienPartage}`,
                           </div>);
                     })}
                     </div>
-                    <button style={{ ...styles.secondaryButton, marginTop: 16 }} onClick={() => setSouvenirOuvert(true)}>{tr("Cr\u00E9er l\u2019affiche souvenir")}</button>
+                    {expert('photos')&&<button style={{ ...styles.secondaryButton, marginTop: 16 }} onClick={() => setSouvenirOuvert(true)}>{tr("Cr\u00E9er l\u2019affiche souvenir")}</button>}
                   </section>)}
 
                 <section style={styles.card}>
@@ -2829,11 +2835,11 @@ ${lienPartage}`,
               </>)}
           </>)}
 
-        {onglet === "arbitrage" && <ArbitresTournoi id={tournoiId} equipes={equipes} matchs={matchs} valides={matchsValides} onImporter={(id, score1, score2, manches) => { setMatchs(actuels => actuels.map(m => m.id === id && !matchsValides.includes(id) ? { ...m, score1, score2, manches } : m)); setOnglet("matchs"); setTimeout(() => document.getElementById(`match-${id}`)?.scrollIntoView({behavior:"smooth",block:"center"}),100); }}/>}
+        {expert('arbitrage')&&onglet === "arbitrage" && <ArbitresTournoi id={tournoiId} equipes={equipes} matchs={matchs} valides={matchsValides} onImporter={(id, score1, score2, manches) => { setMatchs(actuels => actuels.map(m => m.id === id && !matchsValides.includes(id) ? { ...m, score1, score2, manches } : m)); setOnglet("matchs"); setTimeout(() => document.getElementById(`match-${id}`)?.scrollIntoView({behavior:"smooth",block:"center"}),100); }}/>}
 
-        {onglet === "photos" && <AlbumTournoi id={tournoiId} userId={userId || ""} nom={nomTournoi} date={optionsV2.depart} organisateur={optionsV2.organisateur}/>}
+        {expert('photos')&&onglet === "photos" && <AlbumTournoi id={tournoiId} userId={userId || ""} nom={nomTournoi} date={optionsV2.depart} organisateur={optionsV2.organisateur}/>}
 
-        {onglet === "statistiques" && (<>
+        {expert('statistiques')&&onglet === "statistiques" && (<>
             <section style={styles.statsGrid}>
               <article style={styles.metricCard}>
                 <span style={styles.metricLabel}>{tr("Participants")}</span>

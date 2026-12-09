@@ -1642,3 +1642,17 @@ body .tourneo-management-grid button:focus-visible,body .tourneo-management-grid
  html[data-tourneo-appareil="compact"] .tourneo-compact-only{display:revert!important}
  html[data-tourneo-appareil="compact"] .tourneo-cockpit .tourneo-cockpit-tools{grid-template-columns:1fr}
 }
+
+/* Account experience: accessible, native controls, no new dependencies. */
+.tourneo-experience-settings fieldset{margin:12px 0;border:0;padding:0;min-width:0}
+.tourneo-experience-settings legend{font-weight:700;margin-bottom:8px}
+.tourneo-experience-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tourneo-experience-choices legend{grid-column:1/-1}
+.tourneo-experience-choice,.tourneo-experience-options>label{display:flex!important;align-items:flex-start!important;gap:12px;padding:12px;border:1px solid #456780;border-radius:12px;min-height:44px}
+.tourneo-experience-choice:has(input:checked){border-color:#39d5d6;background:#17394b;color:#eaf7fb}
+.tourneo-experience-settings input:is([type=radio],[type=checkbox]){width:20px!important;height:20px!important;flex:0 0 20px;accent-color:#159d92;margin:3px 0 0}
+.tourneo-experience-settings label span{display:grid;gap:4px;min-width:0}
+.tourneo-experience-settings label small{font-size:13px;font-weight:400;line-height:1.35}
+.tourneo-experience-options{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.tourneo-experience-note{font-size:14px;line-height:1.5}
+@media(max-width:600px){.tourneo-experience-choices,.tourneo-experience-options{grid-template-columns:1fr}}

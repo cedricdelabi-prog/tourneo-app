@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
+import {useOptionExpert} from '@/components/ExperienceTourneo';
 import type {Equipe,Match} from '@/types';
 import type {OptionsV2} from '@/lib/options-v2';
 import {tr,trModele,useLangue} from '@/lib/langue';
@@ -16,6 +17,7 @@ type Props={
 };
 export default function ProchaineActionTournoi({id,matchs,equipes,valides,options,termine,surOnglet,surPartage,surImprevu}:Props){
  useLangue();
+ const arbitrageExpert=useOptionExpert('arbitrage'),tvExpert=useOptionExpert('tv'),planningExpert=useOptionExpert('planning');
  const [propositions,setPropositions]=useState<number|null>(null),[propositionsErreur,setPropositionsErreur]=useState(false);
  const [fileComplete,setFileComplete]=useState(false);
  const [typeUrgence,setTypeUrgence]=useState<'tous'|'aValider'|'saisieIncomplet'>('tous');
@@ -23,6 +25,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
  useEffect(()=>{
   let present=true;
   setPropositions(null);setPropositionsErreur(false);
+  if(!arbitrageExpert)return;
   async function lire(){
    try{
     const r=await supabase.from('tourneo_scores_proposes').select('match_id',{head:true,count:'exact'}).eq('tournoi_id',id).eq('statut','propose');
@@ -33,7 +36,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
   }
   void lire();const timer=setInterval(()=>void lire(),30000);
   return()=>{present=false;clearInterval(timer);};
- },[id]);
+ },[id,arbitrageExpert]);
  const bilan=useMemo(()=>bilanCockpitTournoi(matchs,valides,options),[matchs,valides,options]);
  // When another device validates the last score in a selected category, never strand
  // the organizer in an empty filter. This only changes local display state.
@@ -59,7 +62,7 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
   surOnglet('matchs');
   window.dispatchEvent(new CustomEvent('tourneo:voir-match',{detail:{id}}));
  }
- const arbitres=typeof propositions==='number'&&propositions>0;
+ const arbitres=arbitrageExpert&&typeof propositions==='number'&&propositions>0;
  const statut=arbitres?'arbitrage':prioritaire?.statut==='aValider'?'validation':prioritaire?.statut==='saisieIncomplet'?'saisie':prioritaire?'prochain':termine?'bilan':'attente';
  const phrase=arbitres?trModele('{0} proposition(s) d’arbitre à examiner',propositions):
   statut==='validation'?trModele('{0} résultat(s) à vérifier et valider',bilan.aValider):
@@ -133,8 +136,8 @@ export default function ProchaineActionTournoi({id,matchs,equipes,valides,option
   </details>}
   <CentreOperationsTournoi id={id} equipes={equipes} matchs={matchs} valides={valides} options={options} termine={termine} surPartager={surPartage} surImprevu={surImprevu}/>
   <div className="tourneo-cockpit-tools">
-   <button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>
-   <Link className="tourneo-desktop-only" href={`/tournoi/${encodeURIComponent(id)}/tv`}>{tr('Piloter l’écran TV')}</Link>
+   {planningExpert&&<button type="button" onClick={surImprevu}>{tr('Gérer un imprévu')}</button>}
+   {tvExpert&&<Link className="tourneo-desktop-only" href={`/tournoi/${encodeURIComponent(id)}/tv`}>{tr('Piloter l’écran TV')}</Link>}
   </div>
  </section>;
 }

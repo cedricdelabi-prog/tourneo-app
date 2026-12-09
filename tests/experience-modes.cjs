@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+const mod={exports:{}};new Function('require','module','exports',ts.transpileModule(fs.readFileSync('lib/experience-tourneo.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(require,mod,mod.exports);
+const {OPTIONS_EXPERT,normaliserExperience,optionActive,optionSupport,optionOnglet}=mod.exports;
+for(const value of [undefined,null,[],{},true,'expert',{mode:'inconnu',options:['photos']}])assert.equal(normaliserExperience(value).mode,'simple');
+const choix=normaliserExperience({mode:'expert',options:['photos','photos','inconnu','tv']});assert.deepEqual(choix.options,['photos','tv']);assert.ok(optionActive(choix,'photos'));assert.equal(optionActive(choix,'affiches'),false);
+const simple=normaliserExperience({...choix,mode:'simple'});assert.deepEqual(simple.options,choix.options);for(const [id] of OPTIONS_EXPERT)assert.equal(optionActive(simple,id),false);
+assert.ok(optionActive(normaliserExperience({...simple,mode:'expert'}),'photos'));
+for(const route of ['inscriptions','affiche','affiches'])assert.equal(optionSupport(route),undefined);
+assert.equal(optionSupport('tv'),'tv');assert.equal(optionSupport('affiche',true),'affiches');assert.equal(optionOnglet('matchs'),undefined);
+const p=fs.readFileSync('app/tournoi/[id]/affiche/page.tsx','utf8');assert.match(p,/if\(!pret\|\|!personnalisable\)return;const timer/);assert.match(p,/!personnalisable\?'social'/);assert.match(p,/Partager l’affiche/);
+console.log('Simple par défaut, options indépendantes, partage toujours accessible, paramètres conservés et affiche standard : OK');

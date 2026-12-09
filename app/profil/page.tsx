@@ -12,6 +12,8 @@ import ModelesAffiche from '@/components/ModelesAffiche';
 import CompteUsage from '@/components/CompteUsage';
 import SecuriteCompte from '@/components/SecuriteCompte';
 import AlertesExternes from '@/components/AlertesExternes';
+import ParametresExperience from "@/components/ParametresExperience";
+import {useOptionExpert} from "@/components/ExperienceTourneo";
 import PreferencesCompte from "@/components/PreferencesCompte";
 import TourneoNav from "@/components/TourneoNav";
 import Link from "next/link";
@@ -29,6 +31,7 @@ type Profil = {
     ville_publique?:boolean;
 };
 export default function ProfilPage() {
+    const affichesExpert=useOptionExpert('affiches');
     useLangue();
     const [profil, setProfil] = useState<Profil | null>(null);
     const [nom, setNom] = useState("");
@@ -347,13 +350,14 @@ export default function ProfilPage() {
 
 
         </section>
+        <ParametresExperience />
         <PreferencesCompte />
         <AlertesExternes />
         <SecuriteCompte />
         <CompteUsage />
         {profil&&<MonClubGrowth key={profil.id}/>}
         {profil&&<SourceDecouverteProfil key={"source-"+profil.id}/>}
-        <ModelesAffiche />
+        {affichesExpert&&<ModelesAffiche />}
       </div>
     </main>);
 }

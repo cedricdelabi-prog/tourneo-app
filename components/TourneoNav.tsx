@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import TourneoRetour from "@/components/TourneoRetour";
 import TourneoBrand from "@/components/TourneoBrand";
 import MenuCompteTourneo from '@/components/MenuCompteTourneo';
+import {useExperienceTourneo} from '@/components/ExperienceTourneo';
+import {optionActive,optionNavigation} from '@/lib/experience-tourneo';
 import AccesMessagesTourneo from '@/components/AccesMessagesTourneo';
 import SelecteurEspace from '@/components/SelecteurEspace';
 import {liensEspace, type Espace} from '@/lib/espace';
@@ -27,6 +29,8 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
 }) {
     useLangue();
     const pathname = usePathname();
+    const {experience}=useExperienceTourneo();
+    const visible=(href:string)=>{const o=optionNavigation(href);return !o||optionActive(experience,o);};
     const [espace,setEspace]=useState<Espace>('organisateur');
     const principaux=liensEspace(espace);
     const accueil=principaux[0];
@@ -65,7 +69,7 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
 
       <div className="tourneo-navigation-row">{showBack && <div className="tourneo-context-bar"><TourneoRetour href={backHref}>{tr(backLabel)}</TourneoRetour>{tr(contextLabel) && <span className="tourneo-context-label">{tr(contextLabel)}</span>}</div>}{active!=='tournoi'&&<><SelecteurEspace onEspace={setEspace}/><nav className="tourneo-desktop-nav" aria-label={tr("Navigation principale")}>
         {principaux.filter(([href])=>!["/activite","/profil"].includes(href)).map(([href, label]) => <Link key={href} href={href} aria-current={selected(href) ? "page" : undefined}>{tr(label)}</Link>)}
-        {espace !== 'admin' && <details ref={desktopMore} className="tourneo-desktop-more"><summary>{tr("Plus d’outils")}</summary><div>{sections.filter(([href]) => !["/dashboard", "/outils", "/activite", "/profil"].includes(href) && !principaux.some(([principal])=>principal===href)).map(([href, label]) => <Link key={href} href={href} aria-current={selected(href) ? "page" : undefined}>{tr(label)}</Link>)}</div></details>}
+        {espace !== 'admin' && <details ref={desktopMore} className="tourneo-desktop-more"><summary>{tr("Plus d’outils")}</summary><div>{sections.filter(([href]) => visible(href)&&!["/dashboard", "/outils", "/activite", "/profil"].includes(href) && !principaux.some(([principal])=>principal===href)).map(([href, label]) => <Link key={href} href={href} aria-current={selected(href) ? "page" : undefined}>{tr(label)}</Link>)}</div></details>}
       </nav></>}</div>
     </header>
     <nav className="tourneo-mobile-bottom-nav" aria-label={tr("Navigation mobile")}>
@@ -80,11 +84,11 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
         <div className="tourneo-mobile-more-heading">{tr("Organiser")}</div>
         <Link href="/dashboard" onClick={()=>setMoreOpen(false)} aria-current={selected("/dashboard")?"page":undefined}>{tr("Mes tournois")}</Link>
         <Link href="/tournoi/nouveau" onClick={()=>setMoreOpen(false)} aria-current={selected("/tournoi/nouveau")?"page":undefined}>{tr("Créer un tournoi")}</Link>
-        <Link href="/evenements" onClick={()=>setMoreOpen(false)} aria-current={selected("/evenements")?"page":undefined}>{tr("Événements")}</Link>
-        <Link href="/groupes" onClick={()=>setMoreOpen(false)} aria-current={selected("/groupes")?"page":undefined}>{tr("Groupes")}</Link>
+        {visible('/evenements')&&<Link href="/evenements" onClick={()=>setMoreOpen(false)} aria-current={selected("/evenements")?"page":undefined}>{tr("Événements")}</Link>}
+        {visible('/groupes')&&<Link href="/groupes" onClick={()=>setMoreOpen(false)} aria-current={selected("/groupes")?"page":undefined}>{tr("Groupes")}</Link>}
         <Link href="/activite" onClick={()=>setMoreOpen(false)} aria-current={selected("/activite")?"page":undefined}>{tr("Activité")}</Link>
         <div className="tourneo-mobile-more-heading">{tr("Outils")}</div>
-        {sections.filter(([href])=>["/outils","/regles","/olympiades","/arbitrage","/statistiques"].includes(href)).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
+        {sections.filter(([href])=>visible(href)&&["/outils","/regles","/olympiades","/arbitrage","/statistiques"].includes(href)).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}
       </>}
       {espace!=="organisateur"&&<>
         {principaux.filter(([href])=>href!=="/profil"&&href!==accueil[0]&&href!==actionMobile).map(([href,label])=><Link key={href} href={href} onClick={()=>setMoreOpen(false)} aria-current={selected(href)?"page":undefined}>{tr(label)}</Link>)}

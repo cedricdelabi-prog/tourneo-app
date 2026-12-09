@@ -1,3 +1,4 @@
+import {FournisseurExperience} from "@/components/ExperienceTourneo";
 import AppareilTourneo from "@/components/AppareilTourneo";
 import DemandeAvisTourneo from '@/components/DemandeAvisTourneo';
 import PiedLegalTourneo from '@/components/PiedLegalTourneo';
@@ -50,6 +51,7 @@ export default function RootLayout({
           }}
         />
 
+        <FournisseurExperience>
         <AppareilTourneo />
         <AccessibiliteCompte />
         <AccessibiliteUniverselle />
@@ -58,6 +60,7 @@ export default function RootLayout({
         {children}
         <DemandeAvisTourneo />
         <PiedLegalTourneo />
+        </FournisseurExperience>
       </body>
     </html>
   );
