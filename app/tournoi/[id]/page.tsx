@@ -62,7 +62,7 @@ import { prochaineRondeSuisse, resultatSerie } from "@/lib/formats-avances";
 import {classementValideCSV,rencontresCSV,telechargerCsvTournoi} from "@/lib/export-tournoi";
 import type { Equipe, Match } from "@/types";
 import { supabase } from "@/lib/supabase";
-import { modifierEquipeEnCours } from "@/lib/modification-equipe";
+import { modifierEquipeEnCours, modificationAffecteTirage, actualiserEquipesPoules } from "@/lib/modification-equipe";
 import { nomsPourTirage, type EquipeTiree } from "@/lib/outils-arbitre";
 import { synchroniserTournoi, lireRevision, delaiRelanceSynchronisation, cleCacheTournoi, lireCopieLocaleTournoi, supprimerVersionTournoi, type VersionTournoi } from "@/lib/synchronisation";
 import { lireValidationsHistoriques } from "@/lib/compatibilite-v1";
@@ -341,7 +341,7 @@ export default function TournoiPage() {
                     setNombrePoules(data.nombrePoules ?? 2);
                     setTaillePoules(data.taillePoules ?? 4);
                     setQualifiesParPoule(data.qualifiesParPoule ?? 2);
-                    setPoules(data.poules ?? []);
+                    setPoules(actualiserEquipesPoules(data.poules ?? [],data.equipes ?? []));
                     setMatchsPhaseFinale(data.matchsPhaseFinale ?? []);
                     setMatchsValides(lireValidationsHistoriques(data));
                     setPhotosExpirentAt(data.photosExpirentAt || "");
@@ -456,7 +456,7 @@ export default function TournoiPage() {
                     setNombrePoules(donnees.nombrePoules ?? 2);
                     setTaillePoules(donnees.taillePoules ?? 4);
                     setQualifiesParPoule(donnees.qualifiesParPoule ?? 2);
-                    setPoules(donnees.poules ?? []);
+                    setPoules(actualiserEquipesPoules(donnees.poules ?? [],donnees.equipes ?? []));
                     setMatchsPhaseFinale(donnees.matchsPhaseFinale ?? []);
                     setMatchsValides(lireValidationsHistoriques(donnees));
                     setPodiumPhotoUrl(tournoiCloud.photos_expirent_at && Date.parse(tournoiCloud.photos_expirent_at) <= Date.now() ? "" : donnees.podiumPhotoUrl ?? "");
@@ -859,15 +859,25 @@ export default function TournoiPage() {
             alert(tr("Un participant porte déjà ce nom."));
             return;
         }
-        const nouvellesEquipes = equipeAModifier
-            ? equipes.map((item) => item.id === equipeAModifier.id ? (cree && !modificationParticipantsAutorisee ? modifierEquipeEnCours(item, equipe) : { ...item, ...equipe, id: equipeAModifier.id }) : item)
-            : [...equipes, equipe];
+        const ancienne = equipeAModifier ? equipes.find(item=>item.id===equipeAModifier.id) : undefined;
+        if(equipeAModifier&&!ancienne)return;
+        const structureChange = !ancienne || modificationAffecteTirage(ancienne,equipe);
+        let nouvellesEquipes:Equipe[];
+        try{
+            const nouvelle=ancienne ? modifierEquipeEnCours(ancienne,equipe) : equipe;
+            if(ancienne&&modificationParticipantsAutorisee&&structureChange){
+                nouvelle.niveau=equipe.niveau;
+                nouvelle.position=equipe.position;
+                nouvelle.poule=equipe.poule;
+            }
+            nouvellesEquipes=ancienne ? equipes.map(item=>item.id===ancienne.id?nouvelle:item) : [...equipes,nouvelle];
+        }catch(e){alert(tr(e instanceof Error?e.message:"Participant invalide."));return;}
         setEquipes(nouvellesEquipes);
-        if (cree && !modificationParticipantsAutorisee) {
-            setPoules(p => p.map(g => ({ ...g, equipes: g.equipes.map(e => nouvellesEquipes.find(n => n.id === e.id) || e) })));
+        if (cree && (!modificationParticipantsAutorisee || !structureChange)) {
+            setPoules(p => actualiserEquipesPoules(p,nouvellesEquipes));
             setMessageCloud("Équipe modifiée · résultats et planning conservés");
         }
-        if (cree && modificationParticipantsAutorisee) {
+        if (cree && modificationParticipantsAutorisee && structureChange) {
             setMatchs([]);
             setPoules([]);
             setMessageCloud("Participants modifiés · recalcule le tournoi pour appliquer la nouvelle structure");
@@ -1616,7 +1626,7 @@ ${lienPartage}`,
             setNombrePoules(d.nombrePoules ?? 2);
             setTaillePoules(d.taillePoules ?? 4);
             setQualifiesParPoule(d.qualifiesParPoule ?? 2);
-            setPoules(d.poules ?? []);
+            setPoules(actualiserEquipesPoules(d.poules ?? [],d.equipes ?? []));
             setMatchsPhaseFinale(d.matchsPhaseFinale ?? []);
             setCree(d.cree ?? d.matchs.length>0);
             setPodiumPhotoUrl(photosExpirentAt&&Date.parse(photosExpirentAt)<=Date.now()?"":d.podiumPhotoUrl??"");
@@ -2651,7 +2661,8 @@ ${lienPartage}`,
                 }}/>))}
             </div>
 
-            <button disabled={!modificationParticipantsAutorisee} style={styles.primaryButton} onClick={recalculerTournoi}>{tr("Enregistrer et recalculer")}</button>
+            {matchs.length>0&&<button type="button" style={styles.primaryButton} onClick={()=>setOnglet("matchs")}>{tr("Conserver le tirage et revenir aux matchs")}</button>}
+            <button type="button" disabled={!modificationParticipantsAutorisee} style={matchs.length?styles.secondaryButton:styles.primaryButton} onClick={()=>{if(matchs.length>0&&!window.confirm(tr("Recalculer le tirage remplacera les poules et les rencontres actuelles. Continuer ?")))return;recalculerTournoi();}}>{tr(matchs.length?"Recalculer le tirage":"Enregistrer et recalculer")}</button>
             <button style={styles.dangerButton} disabled={operationTournoi||syncEnAttente||syncEnCours||!!conflitCloud||suppressionIncertaine} onClick={supprimerTournoi}>{tr("Supprimer ce tournoi")}</button>
             {syncEnAttente&&<p role="status">{tr("Synchronisez vos résultats avant de supprimer ce tournoi.")}</p>}
           </section>)}

@@ -241,3 +241,28 @@ assert.match(exportUi,/progressionValidation\(nombreValides,Math.max\(totalMatch
  assert.equal(tournoiEstTermine('poulesFinale',participants,[{...demi1,id:1},finale],undefined,[1,finale.id]),true,'Two qualified teams may play a single final');
  console.log('Validation des tableaux éliminatoires : OK');
 }
+
+{
+ const {modifierEquipeEnCours,modificationAffecteTirage,actualiserEquipesPoules}=charger('lib/modification-equipe');
+ const a={id:'a',nom:'Seb',emoji:'🎯',couleur:'#3B82F6'};
+ const b={id:'b',nom:'Yann',emoji:'🎯',couleur:'#3B82F6'};
+ const c={id:'c',nom:'Vero',emoji:'🎯',couleur:'#3B82F6'};
+ const mod={...a,photo:'data:image/jpeg;base64,AA==',niveau:1,position:1,poule:undefined,joueurs:[]};
+ assert.equal(modificationAffecteTirage(a,mod),false,'Photo and default placement must not recalculate');
+ assert.equal(modificationAffecteTirage(a,{...mod,niveau:3}),true,'Changed level can require new draw');
+ assert.equal(modificationAffecteTirage(a,{...mod,poule:2}),true,'Changed pool requires new draw');
+ assert.equal(modificationAffecteTirage(a,{...mod,position:4}),true,'Changed position requires new draw');
+ const nouveau=modifierEquipeEnCours(a,mod);
+ const poules=[{id:'p1',terrain:'Table 1',equipes:[a,b]},{id:'p2',terrain:'Table 2',equipes:[c]}];
+ const maj=actualiserEquipesPoules(poules,[nouveau,b,c]);
+ assert.deepEqual(maj.map(p=>p.equipes.map(e=>e.id)),[['a','b'],['c']]);
+ assert.equal(maj[0].terrain,'Table 1');assert.equal(maj[0].equipes[0].photo,mod.photo);
+ assert.equal(poules[0].equipes[0].photo,undefined,'Original snapshot unchanged');
+ const source=fs.readFileSync('app/tournoi/[id]/page.tsx','utf8');
+ assert.match(source,/modificationParticipantsAutorisee && structureChange/);
+ assert.match(source,/Conserver le tirage et revenir aux matchs/);
+ const modal=fs.readFileSync('components/TeamModal.tsx','utf8');
+ assert.match(modal,/PHOTO_MAX_DIMENSION = 320/);
+ assert.match(modal,/PHOTO_MAX_DATA_LENGTH = 80_000/);
+ console.log('Modification avatar : tirage stable, poules synchronisées, photo limitée : OK');
+}

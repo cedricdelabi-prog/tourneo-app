@@ -6,11 +6,13 @@ import {capitaineEquipe} from '@/lib/equipe-capitaine';
 import type { Equipe } from "@/types";
 const EMOJIS = ["⚽", "🏀", "🎾", "🏐", "🏓", "🎯", "⭐", "⚡", "👑", "🔥"];
 const COULEURS = ["#3B82F6", "#22D3EE", "#7C5CFF", "#16A34A", "#E11D48", "#F59E0B", "#14B8A6", "#F97316"];
-const PHOTO_MAX_DIMENSION = 800;
-const PHOTO_QUALITY = 0.76;
+const PHOTO_MAX_DIMENSION = 320;
+const PHOTO_MAX_DATA_LENGTH = 80_000;
+const PHOTO_QUALITY = 0.72;
 async function compresserPhoto(fichier: File): Promise<string> {
     if (!fichier.type.startsWith("image/"))
         throw new Error("Le fichier sélectionné n'est pas une image.");
+    if(fichier.size>30*1024*1024)throw new Error("Cette photo dépasse 30 Mo. Choisissez une photo moins volumineuse.");
     const url = URL.createObjectURL(fichier);
     try {
         const image = new Image();
@@ -24,19 +26,27 @@ async function compresserPhoto(fichier: File): Promise<string> {
         const hauteurOriginale = image.naturalHeight || image.height;
         if (!largeurOriginale || !hauteurOriginale)
             throw new Error("Impossible de lire les dimensions de la photo.");
-        const ratio = Math.min(1, PHOTO_MAX_DIMENSION / Math.max(largeurOriginale, hauteurOriginale));
-        const largeur = Math.max(1, Math.round(largeurOriginale * ratio));
-        const hauteur = Math.max(1, Math.round(hauteurOriginale * ratio));
         const canvas = document.createElement("canvas");
-        canvas.width = largeur;
-        canvas.height = hauteur;
-        const ctx = canvas.getContext("2d", { alpha: false });
-        if (!ctx)
-            throw new Error("Impossible de préparer la photo.");
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fillRect(0, 0, largeur, hauteur);
-        ctx.drawImage(image, 0, 0, largeur, hauteur);
-        return canvas.toDataURL("image/jpeg", PHOTO_QUALITY);
+        try {
+            for(const dimension of [PHOTO_MAX_DIMENSION,256,192]){
+                const ratio = Math.min(1,dimension/Math.max(largeurOriginale,hauteurOriginale));
+                canvas.width=Math.max(1,Math.round(largeurOriginale*ratio));
+                canvas.height=Math.max(1,Math.round(hauteurOriginale*ratio));
+                const ctx=canvas.getContext("2d",{alpha:false});
+                if(!ctx)throw new Error("Impossible de préparer la photo.");
+                ctx.fillStyle="#FFFFFF";
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                ctx.drawImage(image,0,0,canvas.width,canvas.height);
+                for(const qualite of [PHOTO_QUALITY,0.55]){
+                    const resultat=canvas.toDataURL("image/jpeg",qualite);
+                    if(resultat.startsWith("data:image/jpeg;")&&resultat.length<=PHOTO_MAX_DATA_LENGTH)return resultat;
+                }
+            }
+            throw new Error("Cette photo reste trop volumineuse. Choisissez une autre image.");
+        }finally{
+            canvas.width=0;
+            canvas.height=0;
+        }
     }
     finally {
         URL.revokeObjectURL(url);

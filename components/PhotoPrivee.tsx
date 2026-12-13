@@ -3,15 +3,20 @@ import {tr,trModele,useLangue} from "@/lib/langue";
 import { useEffect, useState, type ImgHTMLAttributes } from "react";
 import { supabase } from "@/lib/supabase";
 import { urlPhotoPrivee } from "@/lib/media-prive";
-export default function PhotoPrivee({ src, alt, ...props }: ImgHTMLAttributes<HTMLImageElement> & {
-    src: string;
-}) {
+type PhotoProps=ImgHTMLAttributes<HTMLImageElement>&{src:string};
+export default function PhotoPrivee(props:PhotoProps){
+    // Inline avatars are already local: no storage request, timer or auth subscription per match.
+    if(/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(props.src)||props.src.startsWith("blob:"))
+        return <img {...props} decoding={props.decoding??"async"} loading={props.loading??"lazy"} alt={props.alt||""}/>;
+    return <PhotoStockagePrivee {...props}/>;
+}
+function PhotoStockagePrivee({src,alt,...props}:PhotoProps){
     useLangue();
     const [photo, setPhoto] = useState({ reference: "", url: "" });
     useEffect(() => {
         let actif = true;
         const charger = async () => {
-            const url = await urlPhotoPrivee(src);
+            const url = await urlPhotoPrivee(src).catch(()=>"");
             if (actif)
                 setPhoto({ reference: src, url });
         };
