@@ -372,6 +372,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install chromium
+      - name: Tester l’accès aux avis Google Play depuis le contact
+        run: node tests/contact-avis-browser.cjs
       - name: Tester les trois scènes d’accueil et la proposition Android
         run: node tests/accueil-v2-browser.cjs
       - name: Tester les transitions, les raccourcis, les drapeaux et le scanner

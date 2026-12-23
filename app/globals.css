@@ -1798,3 +1798,9 @@ body:has(.tourneo-tv) .tourneo-contact-bubble,body:has(.tourneo-ecran-geant) .to
 
 /* Public Google Play review: compact and independent from the contact bubble. */
 .tourneo-google-play-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 8px;padding:4px 8px;color:inherit;font-size:.88rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;align-self:start}.tourneo-google-play-link>span{font-size:1.35rem;line-height:1}.tourneo-google-play-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}.tourneo-avis-invite{bottom:calc(86px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 112px - env(safe-area-inset-bottom,0px));}
+
+/* Avis Google Play : lien public autonome, jamais un champ de notation interne. */
+.tourneo-contact-play{display:grid;grid-template-columns:38px minmax(0,1fr) 16px;align-items:center;gap:10px;min-height:60px;padding:10px;border:1px solid #5895bf;background:#103653;color:#f1f8ff;text-decoration:none;border-radius:12px}
+.tourneo-contact-play-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#1a5079;color:#ffe29a;font-size:26px;line-height:1}
+.tourneo-contact-play strong,.tourneo-contact-play small{display:block;line-height:1.35}.tourneo-contact-play strong{font-size:14px;font-weight:750}.tourneo-contact-play small{color:#c6e0f3;font-size:12px;margin-top:3px}.tourneo-contact-play>b{color:#a7dcff;font-size:17px;font-weight:500}
+@media(max-width:760px){body:has(.tourneo-mobile-bottom-nav) .tourneo-avis-invite{bottom:calc(166px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 186px - env(safe-area-inset-bottom,0px));}}

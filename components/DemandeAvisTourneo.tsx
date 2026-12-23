@@ -46,6 +46,7 @@ export default function DemandeAvisTourneo({dashboardUsage}:{dashboardUsage?:boo
     // A tournament must never be interrupted: the invite is dashboard-only.
     timer=setTimeout(()=>{
       if(!(present&&cleCompte.current===cle&&document.visibilityState==='visible'))return;
+      if(document.querySelector('dialog[open]'))return; // Never interrupt a support conversation or another modal.
       // Re-read local state: clicking the manual link, opting out or another tab
       // may have changed eligibility while this timer was waiting.
       let actuel:EtatAvis;
