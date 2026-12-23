@@ -8,8 +8,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Set the next unused Play Console versionCode before production upload.
-        versionCode (project.findProperty("tourneoVersionCode") ?: "3").toString().toInteger()
-        versionName "1.2"
+        versionCode (project.findProperty("tourneoVersionCode") ?: "8").toString().toInteger()
+        versionName "1.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

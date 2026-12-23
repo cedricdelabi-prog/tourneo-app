@@ -12,7 +12,7 @@ on:
       versionCode:
         description: 'Code de version libre vérifié dans Play Console'
         required: true
-        default: '3'
+        default: '8'
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -31,12 +33,14 @@ jobs:
           java-version: '21'
       - run: npm ci --no-audit --no-fund
       - run: npx cap sync android
-      - name: Vérifier SDK Android 36
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Installer SDK Android 36
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - name: Tests et compilation Android
         working-directory: android
         env:
-          TOURNEO_VERSION_CODE: ${{ inputs.versionCode || '3' }}
+          TOURNEO_VERSION_CODE: ${{ inputs.versionCode || '8' }}
         run: |
           [[ "$TOURNEO_VERSION_CODE" =~ ^[0-9]+$ ]]
           bash gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease "-PtourneoVersionCode=$TOURNEO_VERSION_CODE"

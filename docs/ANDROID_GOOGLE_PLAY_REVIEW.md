@@ -8,11 +8,10 @@ l'application V2 de test. Aucune note n'est enregistrée par Tourneo.
 
 ## Préparer la mise à jour
 1. Dans Play Console, vérifier le plus grand code de version utilisé (tous canaux).
-   Choisir un code strictement supérieur. Le code 3 par défaut est une proposition,
-   pas une valeur confirmée par Play Console.
+   Choisir un code strictement supérieur. Le 23/12/2026, Play Console affichait le code 7 (1.6) en production et aucun code supérieur dans les derniers bundles. Le prochain code préparé est 8 (1.7) ; vérifier de nouveau au moment de publier.
 2. Compiler avec JDK 21, Node 24, SDK Android 36 :
    `npm ci`, `npx cap sync android`, puis dans android
-   `./gradlew bundleRelease -PtourneoVersionCode=3` (remplacer 3 si nécessaire).
+   `./gradlew bundleRelease -PtourneoVersionCode=8` (remplacer 8 si nécessaire).
    Sur Windows utiliser gradlew.bat. L'artefact de CI n'est PAS signé.
 3. Dans Android Studio, Build > Generate Signed Bundle / APK > Android App Bundle,
    choisir la clé d'importation déjà associée à Tourneo (ne jamais la déposer dans Git).
