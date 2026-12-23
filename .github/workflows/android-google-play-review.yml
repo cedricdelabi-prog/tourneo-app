@@ -1,0 +1,51 @@
+name: Tourneo - Android Google Play Review
+on:
+  push:
+    branches: [android-google-play-review]
+    paths:
+      - 'android/**'
+      - 'capacitor.config.ts'
+      - 'package*.json'
+      - '.github/workflows/android-google-play-review.yml'
+  workflow_dispatch:
+    inputs:
+      versionCode:
+        description: 'Code de version libre vérifié dans Play Console'
+        required: true
+        default: '3'
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci --no-audit --no-fund
+      - run: npx cap sync android
+      - name: Vérifier SDK Android 36
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Tests et compilation Android
+        working-directory: android
+        env:
+          TOURNEO_VERSION_CODE: ${{ inputs.versionCode || '3' }}
+        run: |
+          [[ "$TOURNEO_VERSION_CODE" =~ ^[0-9]+$ ]]
+          bash gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug :app:bundleRelease "-PtourneoVersionCode=$TOURNEO_VERSION_CODE"
+      - name: Conserver le bundle NON SIGNÉ et APK de test
+        uses: actions/upload-artifact@v4
+        with:
+          name: tourneo-android-review-non-signe
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
