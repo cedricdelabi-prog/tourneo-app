@@ -1795,3 +1795,6 @@ body:has(.tourneo-tv) .tourneo-contact-bubble,body:has(.tourneo-ecran-geant) .to
 @media(max-width:370px){body.tourneo-arena .tourneo-top-nav .tourneo-brand-link::after{width:72px}}
 @media(max-height:500px){.tourneo-contact-dialog{inset:10px 10px 10px auto;max-height:calc(100dvh - 20px)}}
 @media print{.tourneo-contact-bubble,.tourneo-contact-dialog,.tourneo-header-access{display:none!important}}
+
+/* Public Google Play review: compact and independent from the contact bubble. */
+.tourneo-google-play-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 8px;padding:4px 8px;color:inherit;font-size:.88rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;align-self:start}.tourneo-google-play-link>span{font-size:1.35rem;line-height:1}.tourneo-google-play-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}.tourneo-avis-invite{bottom:calc(86px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 112px - env(safe-area-inset-bottom,0px));}

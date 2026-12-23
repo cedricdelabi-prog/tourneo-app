@@ -28,8 +28,13 @@ export function miseAJourAvis(brut:unknown,chemin:string,maintenant:number):Etat
  if(estTournoi(chemin)&&!etat.joursActifs.includes(jour))etat.joursActifs=[...etat.joursActifs,jour].slice(-15);
  return etat;
 }
-export function demandeAvisPossible(etat:EtatAvis,chemin:string,maintenant:number):boolean{
- return chemin==='/dashboard'&&!etat.termine&&etat.visites>=3&&etat.joursActifs.length>=2
+export function demandeAvisPossible(etat:EtatAvis,chemin:string,maintenant:number,tournoiTermine=false):boolean{
+ if(chemin!=='/dashboard'||etat.termine)return false;
+ // A completed tournament is meaningful use even on the first day. Only the untouched
+ // initial waiting period may be bypassed; an explicit postponement always wins.
+ const attenteInitiale=etat.prochaine===etat.premiere+7*JOUR_AVIS;
+ if(tournoiTermine&&(attenteInitiale||maintenant>=etat.prochaine))return true;
+ return etat.visites>=3&&etat.joursActifs.length>=2
    &&maintenant>=etat.premiere+7*JOUR_AVIS&&maintenant>=etat.prochaine;
 }
 export function reporterAvis(etat:EtatAvis,maintenant:number,definitif:boolean):EtatAvis{

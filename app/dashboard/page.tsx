@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
+import DemandeAvisTourneo from "@/components/DemandeAvisTourneo";
 import {useOptionExpert} from "@/components/ExperienceTourneo";
 import {useOrdinateur} from "@/lib/appareil";
 import dynamic from "next/dynamic";
@@ -382,6 +383,7 @@ export default function DashboardPage() {
           <Link href="/parrainage" aria-label={tr('Partager Tourneo')}><IconeDashboard nom="partager"/><span className="dashboard-wide-label">{tr('Partager Tourneo')}</span><span className="dashboard-compact-label" aria-hidden="true">{tr('Partager')}</span></Link>
           <Link href="/profil#experience-tourneo" aria-label={tr('Mon expérience Tourneo')}><IconeDashboard nom="reglages"/><span className="dashboard-wide-label">{tr('Mon expérience Tourneo')}</span><span className="dashboard-compact-label" aria-hidden="true">{tr('Options')}</span></Link>
         </nav>
+        <DemandeAvisTourneo dashboardUsage={listeConnue&&!actualisation&&!erreurChargement?stats.termines>0:null}/>
         {ordinateur!==false&&listeConnue&&!actualisation&&!erreurChargement&&<DemarrageGrowth premier={premierTournoi}/>}
         {ordinateur!==false&&clubsExpert&&listeConnue&&!actualisation&&!erreurChargement&&tournois.length>0&&<AssociationClubGrowth tournois={tournois}/>}
         {actualisation&&!chargement&&<p role="status" style={s.muted}>{tr("Chargement de vos tournois\u2026")}</p>}
