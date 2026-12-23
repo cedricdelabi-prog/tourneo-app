@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Set the next unused Play Console versionCode before production upload.
-        versionCode (project.findProperty("tourneoVersionCode") ?: "8").toString().toInteger()
+        versionCode = (project.findProperty("tourneoVersionCode") ?: "8").toString().toInteger()
         versionName "1.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
