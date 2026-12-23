@@ -27,7 +27,9 @@ assert.match(code,/if\(!charge\)return/,"Persisted accessibility choices are not
 assert.match(code,/onKeyDown=\{appuiClavier\}/,"Dialog keyboard handling is present");
 assert.match(styles,/body:has\(\.tourneo-tv\)/,"Accessibility launcher must not overlap live TV signage");
 
-assert.match(styles,/tourneo-access-trigger\{[\s\S]*?bottom:calc\(126px \+ env\(safe-area-inset-bottom\)\)/,"Mobile accessibility entry stays above bottom navigation");
+assert.match(styles,/tourneo-access-trigger\{position:relative/,"Accessibility is in the top header, not a floating bottom control");
+assert.match(styles,/tourneo-header-access/,"A direct header entry is available");
+assert.match(styles,/tourneo-contact-bubble\{position:fixed/,"Support remains within reach");
 assert.match(styles,/tourneo-access-trigger span:last-child/,"Accessibility control uses a compact icon while retaining its spoken label");
 
 const menu=fs.readFileSync('components/MenuCompteTourneo.tsx','utf8');
@@ -36,3 +38,5 @@ assert.match(code,/addEventListener\('tourneo:ouvrir-accessibilite'/,'The accoun
 
 assert.match(code,/retourFocus\.current=document\.activeElement/,'Dialog restores focus to its actual entry point');
 assert.match(code,/cible\?\.isConnected/,'Removed triggers have a safe fallback');
+
+require("./contact-tourneo.cjs");

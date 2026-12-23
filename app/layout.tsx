@@ -6,6 +6,7 @@ import AlertesAndroidCompte from '@/components/AlertesAndroidCompte';
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import BulleContactTourneo from "@/components/BulleContactTourneo";
 import AccessibiliteCompte from "@/components/AccessibiliteCompte";
 import AccessibiliteUniverselle from "@/components/AccessibiliteUniverselle";
 import LangueCompte from "@/components/LangueCompte";
@@ -60,6 +61,7 @@ export default function RootLayout({
         {children}
         <DemandeAvisTourneo />
         <PiedLegalTourneo />
+        <BulleContactTourneo version={(process.env.VERCEL_GIT_COMMIT_SHA || "v2-2026-12-23").slice(0,40)} />
         </FournisseurExperience>
       </body>
     </html>

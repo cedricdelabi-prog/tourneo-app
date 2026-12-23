@@ -12,7 +12,7 @@ export default function ConfidentialitePage() {
         <header style={s.hero}>
           <span style={s.eyebrow}>{tr("Tourneo")}</span>
           <h1 style={s.title}>{tr("Politique de confidentialit\u00E9")}</h1>
-          <p style={s.subtitle}>{tr("Dernière mise à jour : 16 novembre 2026")}</p>
+          <p style={s.subtitle}>{tr("Dernière mise à jour : 23 décembre 2026")}</p>
         </header>
 
         <section style={s.card}>
@@ -98,12 +98,19 @@ export default function ConfidentialitePage() {
           <p style={s.text}>{tr('L’e-mail, le mot de passe et un pseudo sont nécessaires au compte par e-mail. Le nom civil, la ville et la structure sont facultatifs. Sans compte, certaines inscriptions et certains pronostics restent accessibles avec un pseudo. La ville n’est affichée avec le pseudo que si vous activez ce choix dans votre profil.')}</p>
         </section>
         <section style={s.card} id="stockage-local">
-          <h2 style={s.heading}>{tr('Stockage local et messagerie')}</h2>
+          <h2 style={s.heading}>{tr('Cookies, stockage local et messagerie')}</h2>
+          <p style={s.text}>{tr('Tourneo utilise le stockage du navigateur et des traceurs techniques pour la connexion, la sécurité, les préférences et les fonctions demandées. Aucun bandeau de consentement n’est nécessaire pour ces usages strictement nécessaires. Aucun traceur publicitaire n’est chargé par Tourneo. Si des traceurs non nécessaires sont ajoutés, un choix préalable sera proposé. Vous pouvez gérer ou effacer ces données dans les réglages de votre navigateur ; vérifiez d’abord que vos tournois sont synchronisés.')}</p>
           <p style={s.text}>{tr("Si vous utilisez la sauvegarde Explore, vos clubs et recherches favoris sont enregistrés dans votre compte jusqu’à suppression de la sauvegarde ou du compte. Les alertes de nouveaux tournois sur le compte sont facultatives et supprimables dans Explore. Elles utilisent vos réglages de notifications sportives et de livraison.")}</p>
           <p style={s.text}>{tr("Le parrainage facultatif associe deux comptes à votre demande. Le parrain ne voit que des nombres agrégés, sans nom ni e-mail des filleuls. Vous pouvez retirer l’attribution depuis la page Parrainage. La suppression de l’un des comptes supprime l’association.")}</p>
           <p style={s.text}>{tr("Sans sauvegarde dans votre compte, les recherches favorites, clubs favoris et suivis locaux Explore sont conservés uniquement sur votre appareil lorsque vous les activez. Les suivis comparent les identifiants de résultats publics déjà vus lors de l’ouverture de la page ou sur demande. Ils peuvent être supprimés à tout moment. Aucun e-mail ni notification push n’est envoyé pour ces suivis locaux.")}</p>
           <p style={s.text}>{tr('Le navigateur conserve des éléments nécessaires aux fonctions demandées : session de connexion, langue, préférences de son, participation invitée et copies locales des tournois ou affiches. Effacer les données du navigateur retire ces copies et peut empêcher de retrouver une participation invitée. Les données déjà enregistrées sur le serveur ne sont pas supprimées par cette action.')}</p>
           <p style={s.text}>{tr('Les informations sur le service et les messages promotionnels sont distincts dans la messagerie Tourneo. Les promotions ne sont déposées que pour les comptes ayant autorisé les communications correspondantes. Les rappels de tournoi dépendent du réglage de l’organisateur et de vos préférences de notification.')}</p>
+        </section>
+
+        <section style={s.card} id="contact-support">
+          <h2 style={s.heading}>{tr('Contact et assistance')}</h2>
+          <p style={s.text}>{tr('Lorsque vous envoyez un message au support, le contenu, l’adresse de réponse si renseignée, le pseudo du compte et les éventuelles pièces jointes choisies sont transmis à l’équipe Tourneo via notre prestataire d’envoi Resend. Si vous choisissez de joindre un diagnostic, il indique uniquement la rubrique, le type d’appareil, le navigateur et la version de Tourneo, sans identifiant de session ni adresse complète de la page. Les informations sont utilisées pour traiter votre demande ; n’envoyez pas de données sensibles et vérifiez les données visibles sur une capture. Vous pouvez demander leur suppression via Contact.')}</p>
+          <Link href="/contact" style={s.button}>{tr('Accéder à la page Contact')}</Link>
         </section>
 
         <section style={s.card} id="bilans">

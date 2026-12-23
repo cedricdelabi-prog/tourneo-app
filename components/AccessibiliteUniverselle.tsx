@@ -74,7 +74,7 @@ export default function AccessibiliteUniverselle(){
   return()=>window.removeEventListener('tourneo:ouvrir-accessibilite',depuisMenu);
  },[]);
  function fermer(){dialogue.current?.close();}
- function fermerEtat(){setOuvert(false);const cible=retourFocus.current;retourFocus.current=null;if(cible?.isConnected&&cible.getClientRects().length)cible.focus();else declencheur.current?.focus();}
+ function fermerEtat(){setOuvert(false);const cible=retourFocus.current;retourFocus.current=null;if(cible?.isConnected&&cible.getClientRects().length)cible.focus();else (document.querySelector<HTMLButtonElement>(".tourneo-header-access")||declencheur.current)?.focus();}
  function appuiClavier(event:KeyboardEvent<HTMLDialogElement>){
   if(event.key==="Escape"&&parle)stopper();
  }

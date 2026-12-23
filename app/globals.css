@@ -923,7 +923,7 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 @media print{.tourneo-filter-activebar{display:none!important}}
 
 /* User-controlled accessibility. Additive to existing account accessibility settings. */
-.tourneo-access-trigger{position:fixed;right:20px;bottom:92px;z-index:9000;display:flex;align-items:center;gap:9px;min-height:50px;padding:10px 16px;border:2px solid #e4f5ff;border-radius:999px;background:#082944;color:#fff;font:700 15px Arial,sans-serif;box-shadow:0 4px 18px #0008;cursor:pointer}
+.tourneo-access-trigger{position:relative;align-self:flex-end;margin:6px 12px 0 auto;display:flex;align-items:center;gap:7px;min-height:44px;padding:7px 12px;border:1px solid #47748f;border-radius:12px;background:#102840;color:#e5f7ff;font:700 13px Arial,sans-serif;cursor:pointer}
 .tourneo-access-trigger span:first-child{font-size:23px;line-height:1}
 .tourneo-access-trigger:focus-visible,.tourneo-access-dialog :focus-visible{outline:4px solid #ffd04a!important;outline-offset:3px}
 .tourneo-access-dialog{padding:0;margin:auto;position:fixed;inset:0;width:min(94vw,620px);max-height:min(90dvh,800px);overflow:auto;border:2px solid #fff;border-radius:20px;background:#0d2037;color:#fff;box-shadow:0 16px 70px #000b;z-index:9100;font:16px Arial,sans-serif}
@@ -945,7 +945,7 @@ body:has(.tourneo-tv)>.tourneo-legal-footer{display:none}
 .tourneo-access-actions{display:flex;flex-wrap:wrap;gap:9px}
 .tourneo-access-hint{font-size:13px!important;color:#d3ebff}
 .tourneo-access-done{width:100%}
-@media(max-width:600px){.tourneo-access-trigger{right:10px;bottom:85px;padding:10px 12px;min-height:48px;font-size:13px}.tourneo-access-dialog{max-height:90dvh}.tourneo-access-options{grid-template-columns:1fr}.tourneo-access-size button{padding:10px 3px}}
+@media(max-width:600px){.tourneo-access-trigger{padding:7px 10px;min-height:44px;font-size:13px}.tourneo-access-dialog{max-height:90dvh}.tourneo-access-options{grid-template-columns:1fr}.tourneo-access-size button{padding:10px 3px}}
 @media screen and (min-width:601px){
  html[data-tourneo-access-size="large"] body{zoom:1.25}
  html[data-tourneo-access-size="extra"] body{zoom:1.5}
@@ -1142,21 +1142,19 @@ body:has(.tourneo-tv) .tourneo-access-trigger,body:has(.tourneo-ecran-geant) .to
   body.tourneo-arena .tourneo-account-language{margin:3px 0!important;padding:8px 12px!important;gap:8px!important}
   body.tourneo-arena .tourneo-account-exit{margin-top:3px!important;padding-top:3px!important}
   body.tourneo-arena .tourneo-mobile-bottom-nav{z-index:500}
-  /* Visible accessible shortcut above the bottom tabs and iOS toolbar. */
+  /* Compact accessibility fallback at the top of pages without shared navigation. */
   body.tourneo-arena .tourneo-access-trigger{
-    position:fixed!important;
-    right:12px!important;
-    bottom:calc(126px + env(safe-area-inset-bottom))!important;
-    z-index:9000!important;
+    position:relative!important;
+    align-self:flex-end;
+    margin:6px 12px 0 auto;
     display:flex;
     align-items:center;
     justify-content:center;
-    min-height:48px!important;
-    width:48px!important;
-    height:48px!important;
+    min-height:44px!important;
+    width:44px!important;
+    height:44px!important;
     padding:7px!important;
-    border-radius:50%!important;
-    box-shadow:0 5px 22px #000a;
+    border-radius:12px!important;
   }
   body.tourneo-arena .tourneo-access-trigger span:first-child{font-size:26px!important}
   body.tourneo-arena .tourneo-access-trigger span:last-child{
@@ -1746,3 +1744,54 @@ body.tourneo-arena .tourneo-top-nav .tourneo-brand-link{display:flex!important;a
 
 /* Private app feedback, independent from Play Store ratings. */
 .tourneo-formulaire-avis{display:grid;gap:12px}.tourneo-avis-etoiles{display:flex;flex-wrap:wrap;gap:4px}.tourneo-avis-etoiles button,.tourneo-avis-invite .tourneo-avis-etoiles button{background:transparent!important;border:0!important;box-shadow:none!important;color:#df9400!important;font-size:clamp(28px,5vw,38px);min-width:40px;min-height:44px;padding:2px;cursor:pointer}.tourneo-avis-invite{max-height:calc(100dvh - 40px);overflow:auto}.tourneo-formulaire-avis textarea{width:100%;box-sizing:border-box;resize:vertical}.tourneo-admin-breakdown meter{width:35%;accent-color:#087db5}
+
+/* Direct support: bottom bubble, the accessibility entry lives in the header. */
+body.tourneo-arena:has(.tourneo-top-nav)>.tourneo-access-trigger{display:none!important}
+body.tourneo-arena .tourneo-header-actions .tourneo-header-access{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0!important;border:1px solid #325571;border-radius:12px;background:#10263b;color:#e2f5ff;box-shadow:none;cursor:pointer;font-size:21px!important;line-height:1}
+.tourneo-header-access:focus-visible,.tourneo-contact-bubble:focus-visible,.tourneo-contact-dialog :focus-visible{outline:3px solid #ffe36b!important;outline-offset:3px}
+.tourneo-contact-bubble{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:550;display:grid;place-items:center;width:54px;height:54px;min-width:54px;min-height:54px;border:1px solid #7fdcf9;border-radius:50%;background:linear-gradient(140deg,#086cdf,#08a5df);color:#fff;box-shadow:0 6px 22px #0007;cursor:pointer;padding:0;line-height:1}
+.tourneo-contact-dialog{position:fixed;inset:auto max(16px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) auto;margin:0;padding:0;box-sizing:border-box;width:min(390px,calc(100vw - 32px));max-width:100%;max-height:min(78dvh,680px);overflow:auto;overscroll-behavior:contain;color:#edf7ff;background:#0d1b2d;border:1px solid #41617e;border-radius:20px;box-shadow:0 20px 70px #0009;font-family:inherit}
+.tourneo-contact-dialog::backdrop{background:#030b16a3}
+.tourneo-contact-panel{padding:18px;display:grid;gap:14px;min-width:0}
+.tourneo-contact-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #34516a}
+.tourneo-contact-header strong{font-size:12px;color:#75d7ff;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.tourneo-contact-header h2{margin:4px 0 0;font-size:22px;line-height:1.15;font-weight:780;color:#f2f7ff}
+.tourneo-contact-close{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;border:1px solid #405b74;background:#152a42;color:#fff;font-size:25px;border-radius:12px;cursor:pointer}
+.tourneo-contact-intro{font-size:14px;color:#c5d5e7;line-height:1.45;margin:0}
+.tourneo-contact-categories{display:grid;gap:8px}
+.tourneo-contact-categories button{display:grid;grid-template-columns:30px minmax(0,1fr) 12px;align-items:center;text-align:left;gap:10px;min-height:52px;padding:9px 10px;border:1px solid #3c5974;background:#132840;color:#f1f8ff;border-radius:12px;cursor:pointer;font-size:14px;font-weight:650}
+.tourneo-contact-categories button>span{display:grid;place-items:center;width:30px;height:30px;background:#0a4f83;color:#d0f4ff;border-radius:9px;font-size:19px}
+.tourneo-contact-categories button>b{font-size:22px;font-weight:500;color:#a8c9e6}
+.tourneo-contact-form{display:grid;gap:11px;min-width:0}
+.tourneo-contact-form>strong{font-size:15px}
+.tourneo-contact-form label{display:grid;gap:5px;font-size:13px;font-weight:650;color:#d0e0ef}
+.tourneo-contact-form :is(input[type=email],textarea){width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid #476480;border-radius:10px;background:#071321;color:#f8fbff;font-family:inherit;font-size:16px;line-height:1.4;min-height:44px}
+.tourneo-contact-form textarea{resize:vertical;min-height:92px}
+.tourneo-contact-trap{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important;pointer-events:none}
+.tourneo-contact-file input{max-width:100%;font-size:13px;min-height:44px;color:#e7f2ff}
+.tourneo-contact-file input::file-selector-button{border:1px solid #466a87;min-height:40px;padding:6px 10px;background:#173650;color:#eef8ff;border-radius:9px;margin-right:8px}
+.tourneo-contact-form .tourneo-contact-diagnostic{display:flex;align-items:flex-start;gap:10px;font-weight:500;font-size:13px;line-height:1.45}
+.tourneo-contact-diagnostic input{width:20px;height:20px;flex:none;accent-color:#0f91ee;margin:0}
+.tourneo-contact-preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tourneo-contact-preview img{max-width:104px;max-height:80px;object-fit:contain;border:1px solid #456581;border-radius:6px}
+.tourneo-contact-preview button,.tourneo-contact-back{border:0;background:transparent;color:#85dfff;min-height:44px;text-align:left;cursor:pointer;font-size:14px;font-weight:650;padding:4px 0}
+.tourneo-contact-note{font-size:12px;color:#bed0e2;line-height:1.45;margin:0}
+.tourneo-contact-note a{color:#8bdfff;text-decoration:underline}
+.tourneo-contact-submit{width:100%;min-height:46px;padding:10px 12px;border:1px solid #72d3fa;background:#0876d8;border-radius:12px;color:#fff;font-size:15px;font-weight:750;cursor:pointer}
+.tourneo-contact-submit:disabled{opacity:.55;cursor:not-allowed}
+.tourneo-contact-error{color:#ffb5bd;font-size:13px;line-height:1.4}
+.tourneo-contact-success{display:grid;gap:10px;text-align:center;padding:8px 0}
+.tourneo-contact-success>span{justify-self:center;display:grid;place-items:center;background:#0c5a48;color:#c5ffde;width:48px;height:48px;border-radius:50%;font-size:25px}
+.tourneo-contact-success h3{font-size:20px;color:#fff}
+.tourneo-contact-success p{font-size:14px;color:#c6d9e8}
+.tourneo-contact-success .tourneo-contact-back{text-align:center}
+body:has(.tourneo-tv) .tourneo-contact-bubble,body:has(.tourneo-ecran-geant) .tourneo-contact-bubble,body:has(.tourneo-mobile-more) .tourneo-contact-bubble{display:none!important}
+@media(max-width:760px){
+ body.tourneo-arena .tourneo-top-nav .tourneo-brand-link::after{min-width:0;width:clamp(54px,25vw,140px)}
+ body:has(.tourneo-mobile-bottom-nav) .tourneo-contact-bubble{bottom:calc(102px + env(safe-area-inset-bottom))}
+ .tourneo-contact-bubble{width:52px;height:52px;min-width:52px;min-height:52px;right:max(12px,env(safe-area-inset-right))}
+ .tourneo-contact-dialog{inset:auto 10px max(12px,env(safe-area-inset-bottom)) 10px;width:auto;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:16px}
+}
+@media(max-width:370px){body.tourneo-arena .tourneo-top-nav .tourneo-brand-link::after{width:72px}}
+@media(max-height:500px){.tourneo-contact-dialog{inset:10px 10px 10px auto;max-height:calc(100dvh - 20px)}}
+@media print{.tourneo-contact-bubble,.tourneo-contact-dialog,.tourneo-header-access{display:none!important}}

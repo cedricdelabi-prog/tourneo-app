@@ -1,86 +1,58 @@
 import { NextResponse } from "next/server";
+import { createHash } from 'node:crypto';
+import {MAX_CONTACT_BYTES, validerContact, texteContact} from '@/lib/contact-tourneo';
 
 export const runtime = "nodejs";
-
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+const fenetre=10*60*1000;
+// Best-effort per-instance throttling; no durable identifier or new service.
+const quotas=new Map<string,{debut:number;nombre:number}>();
+function limiter(request:Request){
+ const heure=Date.now();
+ for(const [k,v] of quotas)if(heure-v.debut>=fenetre)quotas.delete(k);
+ const ip=(request.headers.get('x-vercel-forwarded-for')||request.headers.get('x-forwarded-for')||'inconnue').split(',')[0].trim();
+ const cle=createHash('sha256').update(ip.slice(0,128)).digest('hex');
+ const q=quotas.get(cle);
+ if(q){if(q.nombre>=5)return false;q.nombre++;return true;}
+ if(quotas.size>=2000)return false;
+ quotas.set(cle,{debut:heure,nombre:1});return true;
 }
-
-export async function POST(request: Request) {
-  try {
-    const apiKey = process.env.RESEND_API_KEY;
-    const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-
-    if (!apiKey || !contactEmail) {
-      return NextResponse.json(
-        { error: "Le service de contact n’est pas correctement configuré." },
-        { status: 500 }
-      );
-    }
-
-    const body = await request.json();
-    const categorie = typeof body?.categorie === "string" ? body.categorie.trim() : "";
-    const nom = typeof body?.nom === "string" ? body.nom.trim() : "";
-    const email = typeof body?.email === "string" ? body.email.trim() : "";
-    const message = typeof body?.message === "string" ? body.message.trim() : "";
-
-    if (!message || message.length < 3 || message.length > 5000) {
-      return NextResponse.json({ error: "Le message n’est pas valide." }, { status: 400 });
-    }
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ error: "L’adresse e-mail n’est pas valide." }, { status: 400 });
-    }
-
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: "Tourneo <onboarding@resend.dev>",
-        to: [contactEmail],
-        subject: `Tourneo - ${categorie || "Contact"}`,
-        html: `
-          <div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#111827">
-            <div style="padding:22px;border-radius:18px;background:#0B1220;color:#fff">
-              <div style="font-size:12px;font-weight:700;color:#72E7FF;text-transform:uppercase">Nouveau message Tourneo</div>
-              <h1 style="font-size:24px;margin:8px 0 0">${escapeHtml(categorie || "Contact")}</h1>
-            </div>
-            <div style="padding:22px">
-              <p><strong>Nom / pseudo :</strong> ${escapeHtml(nom || "Non renseigné")}</p>
-              <p><strong>E-mail :</strong> ${escapeHtml(email || "Non renseigné")}</p>
-              <p><strong>Catégorie :</strong> ${escapeHtml(categorie || "Non renseignée")}</p>
-              <div style="margin-top:24px;padding:18px;border-radius:14px;background:#F3F4F6;white-space:pre-wrap;line-height:1.6">${escapeHtml(message)}</div>
-            </div>
-          </div>`,
-        text: `Nouveau message Tourneo\n\nCatégorie : ${categorie || "Non renseignée"}\nNom / pseudo : ${nom || "Non renseigné"}\nE-mail : ${email || "Non renseigné"}\n\n${message}`,
-        ...(email ? { reply_to: email } : {}),
-      }),
-    });
-
-    const data = await response.json().catch(() => null);
-
-    if (!response.ok) {
-      console.error("Erreur Resend :", data);
-      return NextResponse.json(
-        { error: "L’envoi du message a échoué. Réessayez dans quelques instants." },
-        { status: 502 }
-      );
-    }
-
-    return NextResponse.json({ ok: true });
-  } catch (error) {
-    console.error("Erreur API contact :", error);
-    return NextResponse.json(
-      { error: "Une erreur est survenue pendant l’envoi." },
-      { status: 500 }
-    );
-  }
+async function lireCorps(request:Request){
+ const annonce=Number(request.headers.get('content-length')||0);
+ if(annonce>MAX_CONTACT_BYTES)throw new RangeError();
+ const reader=request.body?.getReader();
+ if(!reader)throw new SyntaxError();
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ let total=0,texte='';
+ try{
+  while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_CONTACT_BYTES){await reader.cancel();throw new RangeError();}texte+=decoder.decode(value,{stream:true});}
+  return JSON.parse(texte+decoder.decode());
+ }finally{reader.releaseLock();}
+}
+export async function POST(request:Request) {
+ const erreur=(message:string,status:number)=>NextResponse.json({error:message},{status});
+ const apiKey=process.env.RESEND_API_KEY,contactEmail=process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+ if(!apiKey||!contactEmail)return erreur('Le service de contact n’est pas correctement configuré.',503);
+ const origin=request.headers.get('origin');
+ // Reject cross-site form sends; keep compatibility with existing direct clients.
+ if(origin&&origin!==new URL(request.url).origin)return erreur('Origine non autorisée.',403);
+ if(!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))return erreur('Format non accepté.',415);
+ if(!limiter(request))return erreur('Trop de messages. Réessayez dans quelques minutes.',429);
+ let corps:unknown;
+ try{corps=await lireCorps(request);}catch(e){return erreur('Le message ou la capture est trop volumineux ou invalide.',e instanceof RangeError?413:400);}
+ const c=validerContact(corps);
+ if(!c)return erreur('Vérifiez les informations de votre message.',400);
+ if(c.capture){
+  const image=Buffer.from(c.capture,'base64');
+  if(image.toString('base64')!==c.capture||image.length<4||image[0]!==255||image[1]!==216||image[2]!==255||image[image.length-2]!==255||image[image.length-1]!==217)return erreur('La capture n’est pas une image JPEG valide.',400);
+ }
+ try{
+  const response=await fetch('https://api.resend.com/emails',{
+   method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},
+   body:JSON.stringify({from:'Tourneo <onboarding@resend.dev>',to:[contactEmail],subject:'Tourneo - '+c.categorie,text:texteContact(c),...(c.email?{reply_to:c.email}:{}),...(c.capture?{attachments:[{filename:'tourneo-capture.jpg',content:c.capture}]}:{})}),
+   signal:AbortSignal.timeout(15000)
+  });
+  const result=await response.json().catch(()=>null);
+  if(!response.ok||!result?.id){console.error('Contact Tourneo: envoi refusé',response.status);return erreur('L’envoi du message a échoué. Réessayez dans quelques instants.',502);}
+  return NextResponse.json({ok:true});
+ }catch{console.error('Contact Tourneo: indisponible');return erreur('L’envoi du message a échoué. Réessayez dans quelques instants.',502);}
 }
