@@ -18,9 +18,7 @@ l'application V2 de test. Aucune note n'est enregistrée par Tourneo.
    Vérifier le code de version avant génération du bundle signé.
 4. Mettre le bundle signé dans un test interne Google Play ; installer depuis Play Store
    avec un compte testeur n'ayant pas déjà évalué l'app.
-5. Avec un compte Tourneo qui remplit les critères existants (3 jours de visite, 2 jours
-   d'utilisation d'un tournoi, au moins 7 jours depuis la première utilisation suivie),
-   retourner au tableau de bord et patienter 8 secondes. Pour un test accéléré, utiliser
+5. Avec un compte Tourneo de test qui a terminé un tournoi, retourner au tableau de bord et patienter 8 secondes. L'autre parcours reste permis après 3 jours de visite, 2 jours d'utilisation d'un tournoi et au moins 7 jours depuis la première utilisation suivie. Un report de 90 jours et un refus définitif restent respectés. Pour un test accéléré, utiliser
    des données locales de test ou une version de développement uniquement, jamais modifier
    les données d'un vrai utilisateur. Vérifier la carte officielle et le retour normal
    même après fermeture. Vérifier aussi le lien manuel vers Google Play.
