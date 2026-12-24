@@ -266,3 +266,24 @@ assert.match(exportUi,/progressionValidation\(nombreValides,Math.max\(totalMatch
  assert.match(modal,/PHOTO_MAX_DATA_LENGTH = 80_000/);
  console.log('Modification avatar : tirage stable, poules synchronisées, photo limitée : OK');
 }
+{
+ const {actionChrono,temps,projection,adapter,objectif}=charger('lib/tempo');
+ const {normaliserOptionsV2}=charger('lib/options-v2');
+ const {planifierMatchs}=charger('lib/planning');
+ let c=actionChrono(undefined,'jouer',1000);
+ c=actionChrono(c,'pause',61000);
+ assert.equal(temps(c,100000),60000);
+ c=normaliserOptionsV2(JSON.parse(JSON.stringify({chrono:actionChrono(c,'jouer',101000)}))).chrono;
+ assert.equal(temps(c,111000),70000);
+ assert.equal(temps(actionChrono(c,'fin',121000),150000),80000);
+ const o=normaliserOptionsV2({duree:10,terrains:2,score:'sets',setsGagnants:3});
+ const ms=charger('lib/tournoi').genererMatchsElimination(Array.from({length:8},(_,id)=>({id:String(id)})));
+ assert.deepEqual(projection(ms,[],o,'elimination',8,0),{minutes:40,nombre:7});
+ ms[0].score1='0';ms[1].manches=[{score1:'1',score2:''}];
+ const avant=JSON.stringify(ms);
+ const n=normaliserOptionsV2(adapter(ms,[ms[0].id],o,{...o,terrains:1,duree:6,setsGagnants:1}));
+ assert.equal(objectif(ms[1],n),3);
+ assert.equal(objectif(ms[2],n),1);
+ assert.deepEqual(planifierMatchs(ms,n).slice(0,2),planifierMatchs(ms,o).slice(0,2));
+ assert.equal(JSON.stringify(ms),avant);
+}

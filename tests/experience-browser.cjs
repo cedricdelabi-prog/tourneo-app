@@ -99,6 +99,37 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  }else{assert.ok(!(await gestion.getByText('Classement CSV (résultats validés)',{exact:true}).isVisible()));assert.ok(!(await gestion.getByText('Toutes les rencontres CSV',{exact:true}).isVisible()));await gestion.locator(':scope > summary').focus();}
  await page.keyboard.press('Escape');
  assert.equal(await gestion.getAttribute('open'),null);assert.ok(await gestion.locator(':scope > summary').evaluate(el=>el===document.activeElement));
+
+ const tableau=load('lib/tournoi.ts').genererMatchsElimination(equipes);
+ tableau[0].score1='13';tableau[0].score2='7';
+ db={...db,revision:db.revision+1,donnees:{...db.donnees,formatTournoi:'elimination',matchs:tableau,matchsValides:[tableau[0].id]}};
+ await page.evaluate(tid=>{for(const k of Object.keys(localStorage))if(k.includes(tid))localStorage.removeItem(k)},tid);
+ await page.reload();
+ await page.locator('.tn-switch button').last().click();
+ assert.equal(await page.locator('.tn-node').count(),7);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ await page.locator('.tn-node').nth(1).click();
+ await page.getByText('Matchs et planning',{exact:true}).waitFor();
+ const chrono=page.locator('.tn-tempo');
+ await chrono.getByText('Démarrer',{exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.tn-tempo time')?.textContent!=='00:00:00');
+ await chrono.getByText('Pause',{exact:true}).click();
+ const mesure=await chrono.locator('time').innerText();
+ await chrono.locator('summary').click();
+ await chrono.getByLabel('Durée totale').fill('90');
+ await chrono.getByLabel('Minutes par match').fill('8');
+ page.once('dialog',d=>d.accept());
+ await chrono.getByText('Appliquer',{exact:true}).click();
+ await chrono.getByText('Réglages appliqués.').waitFor();
+ for(let i=0;i<60&&db.donnees.optionsV2.duree!==8;i++)await page.waitForTimeout(100);
+ assert.equal(db.donnees.optionsV2.duree,8);
+ assert.deepEqual(db.donnees.matchs,tableau);
+ await page.reload();
+ await chrono.getByText('Reprendre',{exact:true}).waitFor();
+ assert.equal(await chrono.locator('time').innerText(),mesure);
+ await chrono.getByText('Reprendre',{exact:true}).click();
+ await chrono.getByText('Arrêter',{exact:true}).click();
+ console.log('Arbre, chrono, reprise et planning',width,'OK');
  assert.deepEqual(errors,[]);await ctx.close();console.log('Ouverture tournoi : absence, panne, copie étrangère ignorée, reprise sans écrasement : OK');continue;
 }
 if(process.env.TEST_SYNC_ONLY==='1'){

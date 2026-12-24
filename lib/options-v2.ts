@@ -1,9 +1,19 @@
+export type Chrono={debut:number; reprise:number; cumul:number; fin:number};
+export function lireChrono(c?:Chrono){
+ if(!c||![c.debut,c.reprise,c.cumul,c.fin].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000)
+ ||!c.debut||c.reprise&&c.reprise<c.debut||c.fin&&(c.fin<c.debut||c.reprise))return undefined;
+ return {debut:c.debut,reprise:c.reprise,cumul:c.cumul,fin:c.fin};
+}
+
 import {normaliserIdentiteAffiche, type IdentiteAffiche} from '@/lib/modeles-affiche';
 export type OptionsV2 = {
   identiteAffiche?:IdentiteAffiche;
   rappelAvant?:0|15|30;
   fuseauHoraire?:string;
   budgetMinutes?:number;
+  chrono?:Chrono;
+  chronoManuel?:boolean;
+  manchesFixes?:Record<number,number>;
   participantsPrevus?:number;
   adaptationPlanning?:{debutMinimum:number;terrainsFermes:number[];fixes:{matchId:number;terrain:number;debut:number;fin:number}[]};
   tirage: 'aleatoire' | 'equilibre' | 'manuel';
@@ -33,6 +43,8 @@ export function normaliserOptionsV2(value: Partial<OptionsV2> | undefined): Opti
   const entier = (v: unknown, min:number,max:number,defaut:number) => typeof v==='number' && Number.isInteger(v)&&v>=min&&v<=max ? v : defaut;
   return {...OPTIONS_V2,
     identiteAffiche:source.identiteAffiche?normaliserIdentiteAffiche(source.identiteAffiche):undefined,
+    chrono:lireChrono(source.chrono),chronoManuel:source.chronoManuel===true||undefined,
+    manchesFixes:source.manchesFixes?Object.fromEntries(Object.entries(source.manchesFixes).filter(([id,n])=>Number.isSafeInteger(Number(id))&&entier(n,1,5,0)>0)):undefined,
     budgetMinutes:entier(source.budgetMinutes,5,1440,0)||undefined,participantsPrevus:entier(source.participantsPrevus,2,128,0)||undefined,
     rappelAvant:source.depart&&(source.rappelAvant===15||source.rappelAvant===30)?source.rappelAvant:0,
     fuseauHoraire:typeof source.fuseauHoraire==='string'&&source.fuseauHoraire.length<=100?source.fuseauHoraire:'Europe/Paris',

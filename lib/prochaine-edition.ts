@@ -19,6 +19,8 @@ export function preparerEdition(source: ModeleEdition, garderParticipants: boole
   optionsV2.rappelAvant = 0;
   optionsV2.exemptions = [];
   delete optionsV2.adaptationPlanning;
+  delete optionsV2.chrono;
+  delete optionsV2.manchesFixes;
   const equipes: Equipe[] = garderParticipants ? source.equipes.map(e => ({
     id: nouvelId(), nom: e.nom, emoji: e.emoji, couleur: e.couleur,
     profilId: e.profilId, niveau: e.niveau,

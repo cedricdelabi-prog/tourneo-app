@@ -50,6 +50,9 @@ import { repartirPoules, ordreElimination } from "@/lib/tirages";
 const ArbitresTournoi=dynamic(()=>import("@/components/ArbitresTournoi"));
 import TourneoRetour from "@/components/TourneoRetour";
 import RepereParticipant from "@/components/RepereParticipant";
+import TempoTournoi from "@/components/TempoTournoi";
+import ArbreTournoi from "@/components/ArbreTournoi";
+import {actionChrono,objectif} from "@/lib/tempo";
 import PlanningTournoi from "@/components/PlanningTournoi";
 const ConseillerTournoi=dynamic(()=>import("@/components/ConseillerTournoi"));
 import RepereJournee from '@/components/RepereJournee';
@@ -247,6 +250,14 @@ export default function TournoiPage() {
     const repereEtapeCreation=useRef<HTMLParagraphElement>(null);
     const derniereEtapeAffichee=useRef("");
     const [matchsValides, setMatchsValides] = useState<number[]>([]);
+    const [arbre,setArbre]=useState(false);
+    const arbreDisponible=!!formatParcours||formatTournoi==="elimination"||formatTournoi==="poulesFinale";
+    useEffect(()=>{
+        const liste=()=>setArbre(false);
+        liste();
+        window.addEventListener("tourneo:voir-match",liste);
+        return ()=>window.removeEventListener("tourneo:voir-match",liste);
+    },[params.id,formatTournoi]);
     const [matchApresValidation,setMatchApresValidation] = useState<number|null>(null);
     const navigationMatchs=useMemo(()=>bilanCockpitTournoi(matchs,matchsValides,optionsV2).liste,[matchs,matchsValides,optionsV2]);
     useEffect(()=>{
@@ -1046,6 +1057,8 @@ export default function TournoiPage() {
             const { nouvellesPoules, nouveauxMatchs } = construireStructure(participants);
             const blocage=verifierPreparation(participants,nouveauxMatchs,optionsV2).find(a=>a.niveau==='bloquant');if(blocage)throw new Error(blocage.texte);
             const optionsInitiales = formatTournoi === "suisse" ? { ...optionsV2, exemptions: participants.filter(e => !nouveauxMatchs.some(m => m.equipe1Id === e.id || m.equipe2Id === e.id)).map(e => ({ ronde: 1, id: e.id })) } : { ...optionsV2, exemptions: [] };
+            optionsInitiales.chrono=optionsV2.chronoManuel?undefined:actionChrono(undefined,'jouer',Date.now());
+            delete optionsInitiales.manchesFixes;
             const donnees = { sport, equipes: participants, matchs: nouveauxMatchs, cree: true, optionsV2: optionsInitiales, formatTournoi, modePoules, nombrePoules, taillePoules, qualifiesParPoule, poules: nouvellesPoules,
                 matchsPhaseFinale: nouveauxMatchs.filter((m) => m.id >= SEUIL_PHASE_FINALE), matchsValides: [], podiumPhotoUrl: "", termine: false, podiumFinal: [] };
             setMessageCloud("Création du tournoi…");
@@ -1113,7 +1126,7 @@ export default function TournoiPage() {
         setMessageCloud("Structure recalculée");
     }
     function changerManches(match: Match, manches: NonNullable<Match["manches"]>) {
-        const resultat = resultatSerie(manches, optionsV2.setsGagnants);
+        const resultat = resultatSerie(manches, objectif(match,optionsV2));
         const utilisables = manches.slice(0, resultat.victoires1 + resultat.victoires2);
         const fini = resultat.vainqueur !== null && utilisables.every(m => m.score1 !== "" && m.score2 !== "" && Number(m.score1) !== Number(m.score2));
         setMatchs(actuels => actuels.map(m => m.id === match.id ? { ...m, manches, score1: fini ? String(resultat.victoires1) : "", score2: fini ? String(resultat.victoires2) : "" } : m));
@@ -1199,7 +1212,7 @@ export default function TournoiPage() {
             alert(tr("Un vainqueur est nécessaire pour ce match."));
             return;
         }
-        const erreurSport = erreurScoreSport(sport, Number(match.score1), Number(match.score2), optionsV2, match.manches);
+        const erreurSport = erreurScoreSport(sport, Number(match.score1), Number(match.score2), {...optionsV2,setsGagnants:objectif(match,optionsV2)}, match.manches);
         if (erreurSport) {
             alert(erreurSport);
             return;
@@ -1208,6 +1221,10 @@ export default function TournoiPage() {
         const matchsApresValidation=avancerTournoiSiPossible(matchs,nouveauxValides);
         setMatchsValides(nouveauxValides);
         setMatchs(matchsApresValidation);
+        if(optionsV2.chrono&&!optionsV2.chrono.fin&&tournoiEstTermine(formatTournoi,equipes,matchsApresValidation,optionsV2,nouveauxValides)){
+            const fin=Date.now();
+            setOptionsV2(o=>({...o,chrono:actionChrono(o.chrono,"fin",fin)}));
+        }
         if(continuer){
             const prochain=prochainMatchApres(bilanCockpitTournoi(matchsApresValidation,nouveauxValides,optionsV2).liste,match.id);
             if(prochain){
@@ -2101,6 +2118,7 @@ ${lienPartage}`,
                   {expert('arbitrage')&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('arbitres')}>{tr('Désigner les arbitres')}</button>}
                   {expert('photos')&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('photos')}>{tr('Préparer les photos')}</button>}
                 </details>}
+                <label style={{display:"flex",alignItems:"center",gap:10,padding:"12px 0"}}><input type="checkbox" checked={!optionsV2.chronoManuel} onChange={e=>setOptionsV2({...optionsV2,chronoManuel:!e.target.checked})}/>Démarrer le chrono au lancement du tournoi</label>
                 <section className="tourneo-preflight" aria-label={tr('Vérification avant lancement')}><strong>{tr('Prêt à jouer ?')}</strong>{validerConfiguration(equipes)&&<p role="status">{tr(validerConfiguration(equipes))}</p>}{verifierPreparation(equipes,[],optionsV2).length?<ul>{verifierPreparation(equipes,[],optionsV2).map((a,i)=><li key={i}>{tr(a.texte)}</li>)}</ul>:<p>{tr('La liste des participants et les réglages sont prêts.')}</p>}{optionsV2.participantsPrevus&&optionsV2.participantsPrevus!==equipes.length&&<p>{trModele('La simulation prévoyait {0} participants ; vous en avez ajouté {1}. Vérifiez la durée avec cet effectif.',optionsV2.participantsPrevus,equipes.length)}</p>}</section>
                 <button style={styles.primaryButton} disabled={operationTournoi||(!tournoiId&&(!!validerConfiguration(equipes)||verifierPreparation(equipes,[],optionsV2).some(a=>a.niveau==='bloquant')))} onClick={lancerTournoi}>{operationTournoi ? tr("Enregistrement…") : tr("Démarrer le tournoi")}</button>
                 <TourneoRetour onClick={()=>choisirEtapeCreation('participants')}>{tr('Participants')}</TourneoRetour>
@@ -2561,6 +2579,13 @@ ${lienPartage}`,
           {nombreAConfirmer>0&&<p role="status" style={styles.muted}>{trModele("{0} résultat(s) à confirmer avant mise à jour du classement.",nombreAConfirmer)}</p>}
         </section>
 
+        {cree&&<TempoTournoi key={tournoiId} options={optionsV2} matchs={matchs} valides={matchsValides} effectif={equipes.length} format={formatTournoi} termine={termine}
+          bloque={operationTournoi||!!conflitCloud} poules={poules.length} maximum={Math.min(256,...poules.map(p=>p.equipes.length))} qualifies={qualifiesParPoule}
+          appliquer={(o,q,direct)=>{
+            setOptionsV2(o);
+            setQualifiesParPoule(q);
+            if(direct)setFormatTournoi("elimination");
+          }}/>}
         <nav className="tourneo-tabs" aria-label={tr('Vues du tournoi')}>
           {([['matchs','Matchs'],['classement','Classement'],['affiches','Communication']] as [Onglet,string][]).map(([value,label])=><button key={value} type="button" aria-pressed={onglet===value} onClick={()=>setOnglet(value)}>{tr(label)}</button>)}
           {(['statistiques','arbitrage','photos','discussions'] as OptionExpert[]).some(expert)&&<details className="tourneo-other-views" key={onglet}><summary>{tr(({'statistiques':'Statistiques','arbitrage':'Arbitrage','photos':'Photos','discussions':'Échanges du tournoi'} as Record<string,string>)[onglet]||'Autres vues')}</summary><div>
@@ -2699,6 +2724,14 @@ ${lienPartage}`,
           </section>)}
 
         {onglet === "matchs" && <details className="tourneo-organisation-aides"><summary>{tr('Organisation et aides')}</summary><p>{tr('Règles, annonces de la journée et ajustements du planning.')}</p><ReglesSport key={sport} sport={sport}/><RepereJournee matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} format={formatTournoi}/>{expert('planning')&&<ImprevusTournoi matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} onChange={setOptionsV2}/>}</details>}
+        {onglet==="matchs"&&arbreDisponible&&<>
+          <div className="tn-switch" role="group" aria-label="Présentation des matchs">
+            <button type="button" aria-pressed={!arbre} onClick={()=>setArbre(false)}>Liste</button>
+            <button type="button" aria-pressed={arbre} onClick={()=>setArbre(true)}>{formatTournoi==="poulesFinale"?"Arbre final":"Arbre"}</button>
+          </div>
+          {arbre&&<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={id=>{setArbre(false);setMatchApresValidation(id)}}/>}
+        </>}
+        <div hidden={arbreDisponible&&arbre}>
         {onglet === "matchs" && <PlanningTournoi tournoiId={tournoiId} equipes={equipes} matchs={matchs} options={optionsV2} onChange={setMatchs} valides={matchsValides} titreTour={titreJournee} detailsTour={journee => optionsV2.exemptions.filter(e => e.ronde === journee).map(e => <p key={e.id} style={styles.muted}>{tr("Exempt : ")}{trouverEquipe(e.id)?.nom} (+{optionsV2.pointsVictoire}{tr(" pts)")}</p>)} renderMatch={(match, reperes) => {
                 const equipe1 = trouverEquipe(match.equipe1Id);
                 const equipe2 = trouverEquipe(match.equipe2Id);
@@ -2735,7 +2768,7 @@ ${lienPartage}`,
                       </div>
 
                       {match.branche && <div style={styles.matchMeta}>{libelleBranche}</div>}
-                      {optionsV2.score === "sets" && <SaisieManches match={match} gagnantes={optionsV2.setsGagnants} disabled={!editable} onChange={manches => changerManches(match, manches)}/>}
+                      {optionsV2.score === "sets" && <SaisieManches match={match} gagnantes={objectif(match,optionsV2)} disabled={!editable} onChange={manches => changerManches(match, manches)}/>}
                       {nulInterdit && <div style={styles.inlineWarning}>{tr("Un vainqueur est requis pour poursuivre la phase finale.")}</div>}
                       {!matchsValides.includes(match.id) && <div className="tourneo-score-actions tourneo-score-validation-actions">
                           {prochainMatchApres(navigationMatchs,match.id)
@@ -2751,6 +2784,7 @@ ${lienPartage}`,
                       {raccourciMatchAffiche(supportsCommunication.get("match:"+match.id))}
             </>;
             }}/> }
+        </div>
 
         {formatParcours && <section style={styles.card}><h2 style={styles.sectionTitle}>{termine ? trModele("Vainqueur : {0}", classement[0]?.equipe.nom ?? "") : tr("Tournoi en cours")}</h2><p style={styles.muted}>{tr("Les tours suivants sont g\u00E9n\u00E9r\u00E9s apr\u00E8s validation de tous les matchs. Les exemptions avancent automatiquement. Le classement devient d\u00E9finitif \u00E0 la fin du tournoi.")}</p></section>}
 
