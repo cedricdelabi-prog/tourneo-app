@@ -1,4 +1,5 @@
 "use client";
+import {horloge} from "@/lib/tempo";
 import {deconnecterTourneo} from "@/lib/push-client";
 import {tr,trModele,useLangue,localeFormat} from "@/lib/langue";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -162,7 +163,9 @@ export default function DashboardPage() {
         const matchs = t.donnees?.matchs ?? [];
         const joues = matchs.filter((m) => m.score1 != null && m.score1 !== "" && m.score2 != null && m.score2 !== "").length;
         const termine = tournoiEstTermine(t.donnees?.formatTournoi || "complet", t.donnees?.equipes || [], matchs, normaliserOptionsV2(t.donnees?.optionsV2), t.donnees?.matchsValides);
-        return { matchs, joues, termine, statut:statutTournoiDashboard({cree:t.donnees?.cree,matchs:matchs.length,termine}), progression: matchs.length ? Math.round((joues / matchs.length) * 100) : 0 };
+        const chrono=termine?normaliserOptionsV2(t.donnees?.optionsV2).chrono:undefined;
+        const duree=chrono?.fin?horloge(chrono.fin-chrono.debut):"";
+        return { matchs, joues, termine, duree, statut:statutTournoiDashboard({cree:t.donnees?.cree,matchs:matchs.length,termine}), progression: matchs.length ? Math.round((joues / matchs.length) * 100) : 0 };
     }
     async function supprimerTournoi(id: string) {
         if (!compteActif.current || verrou.current || actualisation || erreurChargement || messageAction) return;
@@ -432,7 +435,7 @@ export default function DashboardPage() {
                   <h2 style={{...s.cardTitle,overflowWrap:"anywhere",minWidth:0}}>{t.nom}</h2>
                   <button type="button" aria-pressed={favorisSet.has(t.id)} aria-label={tr(favorisSet.has(t.id)?"Retirer des favoris":"Ajouter aux favoris")+" : "+t.nom} title={tr(favorisSet.has(t.id)?"Retirer des favoris":"Ajouter aux favoris")} onClick={()=>changerFavori(t.id)} style={{flexShrink:0,minWidth:44,minHeight:44,fontSize:23,color:"#F6CB68",border:"1px solid #64748b",borderRadius:10,background:"transparent"}}>{favorisSet.has(t.id)?"★":"☆"}</button>
                 </div>
-                <p style={s.date}>{tr("Cr\u00E9\u00E9 le ")}{new Date(t.created_at).toLocaleDateString(localeFormat())}</p>
+                <p style={s.date}>{tr("Cr\u00E9\u00E9 le ")}{new Date(t.created_at).toLocaleDateString(localeFormat())}{e.duree&&<> · Durée <b>{e.duree}</b></>}</p>
 
                 <div style={s.cardStats}>
                   <span><b>{t.donnees?.equipes?.length ?? 0}</b>{tr(" participants")}</span>

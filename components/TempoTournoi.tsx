@@ -13,10 +13,10 @@ export default function TempoTournoi({options:o,matchs,valides,effectif,format,t
  const [draft,setDraft]=useState<Partial<OptionsV2>>({}),[q,setQ]=useState(qualifies),[direct,setDirect]=useState(false);
  const [erreur,message]=useState('');
  useEffect(()=>{
-  if(!c?.reprise||termine)return;
+  if(!c||c.fin||termine)return;
   const timer=setInterval(()=>tick(Date.now()),1000);
   return ()=>clearInterval(timer);
- },[c?.reprise,termine]);
+ },[c,termine]);
  const tour=Math.max(1,...matchs.map(m=>m.journee));
  const possible=format==='doubleElimination'&&tour===1&&effectif>=2&&(effectif&(effectif-1))===0&&matchs.length*2===effectif;
  const choix=format==='poulesFinale'&&poules>0&&!matchs.some(m=>m.id>=100000);
@@ -34,8 +34,9 @@ export default function TempoTournoi({options:o,matchs,valides,effectif,format,t
  },[matchs,valides,o,format,effectif,poules,qualifies,draft,direct,possible,nb]);
  const actif=temps(c,now),total=c?Math.max(0,(c.fin||now)-c.debut):0;
  const budget=draft.budgetMinutes??o.budgetMinutes??0;
- const dispo=budget-Math.floor(total/60000);
+ const dispo=budget-Math.ceil(total/60000);
  const delta=dispo-(scenario?.apres.minutes??0);
+ const finPrevue=new Date(now+(scenario?.apres.minutes??0)*60000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  function commande(a:'jouer'|'pause'|'fin'){
   const date=Date.now();
   tick(date);
@@ -56,7 +57,7 @@ export default function TempoTournoi({options:o,matchs,valides,effectif,format,t
  {!termine&&<>
  {!!o.budgetMinutes&&<p>{total>o.budgetMinutes*60000?'Dépassement':'Temps restant'} · {horloge(Math.abs(o.budgetMinutes*60000-total))}</p>}
  <details><summary>Adapter le tournoi au temps disponible</summary>
- <form onSubmit={e=>{
+ <form onChange={()=>message('')} onSubmit={e=>{
   e.preventDefault();
   if(!scenario||bloque)return;
   if(!window.confirm('Appliquer ces réglages aux prochaines rencontres ?'+(direct&&possible?' Le repêchage sera supprimé.':'')+(nb!==qualifies?' Le nombre de qualifiés changera.':'')))return;
@@ -69,7 +70,7 @@ export default function TempoTournoi({options:o,matchs,valides,effectif,format,t
  {choix&&<label>Qualifiés par poule<select value={q} onChange={e=>setQ(Number(e.target.value))}>{Array.from({length:maximum},(_,i)=>i+1).filter(v=>v*poules>=2&&((v*poules)&(v*poules-1))===0).map(v=><option key={v}>{v}</option>)}</select></label>}
  {possible&&<label>Suite du premier tour<select value={direct?'direct':'double'} onChange={e=>setDirect(e.target.value==='direct')}><option value="double">Double KO</option><option value="direct">Élimination directe</option></select></label>}
  </div>
- {scenario?<><p>{scenario.apres.nombre} matchs restants · {scenario.avant.minutes} → <b>{scenario.apres.minutes} min estimées</b>{budget>0&&<strong style={{color:delta<0?'#ffb0ac':'#82eed0'}}> · {delta<0?'Retard':'Marge'} de {Math.abs(delta)} min</strong>}</p>
+ {scenario?<><p>{scenario.apres.nombre} matchs restants · {scenario.avant.minutes} → <b>{scenario.apres.minutes} min estimées</b>{c?.reprise?<> · Fin vers {finPrevue}</>:null}{budget>0&&<strong style={{color:delta<0?'#ffb0ac':'#82eed0'}}> · {delta<0?'Retard':'Marge'} de {Math.abs(delta)} min</strong>}</p>
  <p>Les matchs commencés comptent pour un créneau entier. Les tours futurs sont estimés{format==='doubleElimination'?' avec une seconde finale possible':''}. Ajustez les minutes par match selon les manches.</p></>:<p role="alert">Vérifiez les durées et gardez un terrain ouvert.</p>}
  <footer><button disabled={!scenario} type="submit">Appliquer</button><button type="button" onClick={()=>{setDraft({});setQ(qualifies);setDirect(false);message('')}}>Annuler</button><span role="status">{erreur}</span></footer>
  </form></details></>}

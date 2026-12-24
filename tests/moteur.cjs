@@ -287,3 +287,13 @@ assert.match(exportUi,/progressionValidation\(nombreValides,Math.max\(totalMatch
  assert.deepEqual(planifierMatchs(ms,n).slice(0,2),planifierMatchs(ms,o).slice(0,2));
  assert.equal(JSON.stringify(ms),avant);
 }
+{
+ const {projection}=charger('lib/tempo');
+ const {OPTIONS_V2}=charger('lib/options-v2');
+ const {prochainTourParcours}=charger('lib/parcours');
+ const eq=Array.from({length:8},(_,id)=>({id:String(id)}));
+ const tour=prochainTourParcours('doubleElimination',eq,[]);
+ const estimation=projection(tour,[],{...OPTIONS_V2,duree:10,terrains:4},'doubleElimination',8,0);
+ assert.equal(estimation.nombre,15);
+ assert.ok(estimation.minutes>=60);
+}

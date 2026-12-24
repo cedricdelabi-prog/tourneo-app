@@ -49,7 +49,22 @@ export function projection(ms:Match[],ids:number[],o:OptionsV2,format:string,eff
   let n=phase.length?phase.filter(m=>m.journee===dernier).length:qualifies;
   while(n>1){n=Math.floor(n/2);tour(n)}
  }
- if(format==='doubleElimination')tour(Math.max(0,2*effectif-1-ms.length));
+ if(format==='doubleElimination'){
+  // Count both paths after the scheduled round. Budget a reset if an unbeaten finalist remains.
+  let invaincus=effectif,rep=0;
+  for(const m of [...ms].sort((a,b)=>a.journee-b.journee)){
+   if(m.branche==='repechage')rep--;
+   else if(m.branche==='finale'){
+    if(invaincus){invaincus--;rep++}else rep--;
+   }else{invaincus--;rep++}
+  }
+  for(let i=0;i<effectif*2&&invaincus+rep>1;i++){
+   if(invaincus+rep===2){tour(1);if(invaincus===1)tour(1);break}
+   const hauts=Math.floor(invaincus/2),bas=Math.floor(rep/2);
+   if(hauts+bas<1)break;
+   tour(hauts+bas);invaincus-=hauts;rep+=hauts-bas;
+  }
+ }
  if(format==='consolante'){
   let n=ms.filter(m=>m.journee===dernier).length;
   if(dernier===1&&n>1)tour(n);
