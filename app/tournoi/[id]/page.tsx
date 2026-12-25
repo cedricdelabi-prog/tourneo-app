@@ -202,6 +202,8 @@ export default function TournoiPage() {
         window.addEventListener("beforeunload",avantQuitter);
         return () => {window.removeEventListener("online", reconnecter);window.removeEventListener("offline",deconnecter);window.removeEventListener("beforeunload",avantQuitter);};
     }, []);
+    const [repriseLocale,setRepriseLocale]=useState(false);
+    const [echecBrouillon,setEchecBrouillon]=useState(false);
     const [nomTournoi, setNomTournoi] = useState("");
     const [sport, setSport] = useState("multisport");
     const [sportChoisi,setSportChoisi]=useState(false);
@@ -307,7 +309,8 @@ export default function TournoiPage() {
             setSyncEnAttente(false);setSyncEnCours(false);setSyncLocaleFragile(false);
             setConflitCloud(null);
             if (params.id === "nouveau") {
-                // Never delete a legacy snapshot when opening a blank draft.
+                setRepriseLocale(false);
+                setEchecBrouillon(false);
                 setNomTournoi("");
                 setSport("multisport");
                 setSportChoisi(false);
@@ -383,7 +386,31 @@ export default function TournoiPage() {
                 setUserId(user.id);
                 localCharge=chargerLocal(user.id);
                 if (params.id === "nouveau") {
-                    if (new URLSearchParams(window.location.search).get('equipes') === 'tirage') {
+                    const source = new URLSearchParams(window.location.search);
+                    if(!source.has("groupe") && source.get("equipes")!=="tirage"){
+                        try {
+                            const d=JSON.parse(localStorage.getItem(cleCacheTournoi("nouveau",user.id))||"null");
+                            if(d?.proprietaireCache===user.id && d.cree===false && d.tournoiId==="" &&
+                              typeof d.nomTournoi==="string" && typeof d.sport==="string" &&
+                              Array.isArray(d.equipes) && d.equipes.every((e:Equipe)=>e&&typeof e.id==="string"&&typeof e.nom==="string") &&
+                              (d.nomTournoi.trim()||d.equipes.length||d.sportChoisi)){
+                                const options=normaliserOptionsV2(d.optionsV2);
+                                setNomTournoi(d.nomTournoi);
+                                setSport(d.sport);
+                                setSportChoisi(d.sportChoisi??!!d.equipes.length);
+                                setEquipes(d.equipes);
+                                setOptionsV2(options);
+                                setFormatTournoi(d.formatTournoi??"complet");
+                                setModePoules(d.modePoules??"nombrePoules");
+                                setNombrePoules(d.nombrePoules??2);
+                                setTaillePoules(d.taillePoules??4);
+                                setQualifiesParPoule(d.qualifiesParPoule??2);
+                                if(d.creationEtape==="participants"||d.creationEtape==="communication")setCreationEtape(d.creationEtape);
+                                setRepriseLocale(true);
+                            }
+                        } catch { setEchecBrouillon(true); }
+                    }
+                    if (source.get('equipes') === 'tirage') {
                         try {
                             const tirage = JSON.parse(localStorage.getItem('tourneo-tirage-equipes:v1') || 'null');
                             if (tirage?.version !== 1 || !Number.isFinite(tirage.date) || Date.now() - tirage.date > 86400000 || !Array.isArray(tirage.equipes) || tirage.equipes.length < 2 || tirage.equipes.length > 32)
@@ -514,6 +541,7 @@ export default function TournoiPage() {
         if (!pret||routeChargee!==params.id||!userId)
             return;
         const copie = {
+            ...(params.id==="nouveau"&&!tournoiId?{creationEtape,sportChoisi}:{}),
             proprietaireCache:userId,
             nomTournoi,
             sport,
@@ -541,9 +569,11 @@ export default function TournoiPage() {
         let copieLocale = true;
         try {
             localStorage.setItem(cacheKey, signature);
+            if(!tournoiId)setEchecBrouillon(false);
         }
         catch {
             copieLocale = false;
+            if(!tournoiId)setEchecBrouillon(true);
             setMessageCloud("Sauvegarde locale indisponible · espace de stockage insuffisant");
         }
         if (!tournoiId || !userId)
@@ -646,6 +676,7 @@ export default function TournoiPage() {
         return () => { annule = true; window.clearTimeout(minuterie);if(relance!==null)window.clearTimeout(relance); };
     }, [
         revisionConnexion,
+        creationEtape, sportChoisi,
         routeChargee,
         params.id,
         conflitCloud,
@@ -989,6 +1020,7 @@ export default function TournoiPage() {
                 if (error)
                     throw error;
                 id = data.id;
+                if(params.id==="nouveau")try{localStorage.removeItem(cacheKey);}catch{}
             }
             else {
                 const classementSupport = classementTournoi(formatTournoi, equipes, rencontresValidees(matchs,matchsValides), optionsV2);
@@ -1082,6 +1114,7 @@ export default function TournoiPage() {
                 if (error)
                     throw error;
                 id = data.id;
+                if(params.id==="nouveau")try{localStorage.removeItem(cacheKey);}catch{}
                 revisionCloud.current = lireRevision(data.revision);
             }
             try {
@@ -1959,6 +1992,14 @@ ${lienPartage}`,
         <div style={styles.shell}>
           <TourneoNav active="tournoi" onLogout={seDeconnecter} primaryLabel={tr("Mes tournois")} primaryHref="/dashboard"/>
 
+          <style>{`
+            @media(max-width:760px){
+              body .tourneo-mobile-bottom-nav{position:static!important;gap:6px!important;margin:0 0 22px;padding:6px!important}
+              body .tourneo-mobile-bottom-nav :is(a,button){min-height:54px!important}
+              body .tourneo-create-card button{scroll-margin-block:22px}
+              body .tourneo-create-card{margin-bottom:110px!important}
+            }
+          `}</style>
           <section className="tourneo-create-card" style={{ ...styles.formCard, maxWidth: 900, margin: "0 auto" }}>
             <div style={styles.formHeader}>
               <div>
@@ -1969,6 +2010,14 @@ ${lienPartage}`,
               <span style={styles.pill}>{equipes.length}{tr(" participant(s)")}</span>
             </div>
 
+            {echecBrouillon?<p role="alert">{tr("Sauvegarde locale indisponible. Gardez cette page ouverte.")}</p>:
+              repriseLocale&&<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:16}}>
+                <span role="status">{tr("Brouillon repris sur cet appareil")}</span>
+                <button type="button" style={styles.ghostButton} onClick={()=>{
+                    if(!confirm(tr("Effacer ce brouillon et recommencer un tournoi vide ?")))return;
+                    try{localStorage.removeItem(cacheKey);window.location.replace("/tournoi/nouveau");}catch{setEchecBrouillon(true);}
+                }}>{tr("Recommencer")}</button>
+              </div>}
             <nav aria-label={tr("Étapes de création")} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, padding: 6, borderRadius: 16, background: "#090E17", margin: "18px 0" }}>
               <button type="button" aria-current={creationEtape==="configuration"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "configuration" ? styles.tabActive : {}) }} onClick={() => choisirEtapeCreation("configuration")}>{tr("1 · Sport")}</button>
               <button type="button" aria-current={creationEtape==="participants"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "participants" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={continuerCreation}>{tr("2 · Participants")}</button>

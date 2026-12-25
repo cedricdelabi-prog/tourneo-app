@@ -402,6 +402,13 @@ await page.goto(root+'/tournoi/nouveau');await page.getByRole('heading',{name:'C
    await page.setViewportSize(taille);
    await page.getByText('Les Lions',{exact:true}).first().waitFor();
    console.log('Validation équipe accessible',width);
+   assert.equal(await page.locator('.tourneo-mobile-bottom-nav').evaluate(n=>getComputedStyle(n).position),'static');
+   await page.goto(root+'/aide');
+   await page.goto(root+'/tournoi/nouveau');
+   await page.getByText('Brouillon repris sur cet appareil',{exact:true}).waitFor({timeout:10000});
+   await page.getByText('Les Lions',{exact:true}).first().waitFor({timeout:5000});
+   assert.match(await page.locator('.tourneo-step-guidance').innerText(),/Étape 2 sur 3/);
+   console.log('Reprise du brouillon après navigation OK',width);
    const scan=page.getByRole('button',{name:/Scanner le QR du joueur/});
    const dialogue=page.getByRole('dialog',{name:'Scanner le QR joueur'});
    await page.evaluate(()=>{
