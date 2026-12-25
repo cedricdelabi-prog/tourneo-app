@@ -379,6 +379,29 @@ await page.goto(root+'/tournoi/nouveau');await page.getByRole('heading',{name:'C
  assert.equal(await page.locator('.tourneo-qr-mobile').count(),1,'QR shortcut available');
  assert.equal(new URL(page.url()).searchParams.get('etape'),'participants');
  if(width<=600&&process.env.TEST_CREATION_ONLY==='1'){
+   const equipe=page.getByRole('dialog',{name:'Participant',exact:true});
+   const ajouter=page.locator('.tourneo-add-player-main');
+   await ajouter.click();
+   const nomEquipe=equipe.getByRole('textbox',{name:'Nom',exact:true});
+   await nomEquipe.fill('Les Lions');
+   const valider=equipe.getByRole('button',{name:'Ajouter le participant',exact:true});
+   const taille=page.viewportSize();
+   const verifierBouton=()=>page.waitForFunction(()=>{
+     const bouton=document.querySelector('dialog[open] section > div:last-child button');
+     if(!bouton)return false;
+     const r=bouton.getBoundingClientRect();
+     return r.height>=44&&r.top>=0&&r.bottom<=window.visualViewport.height+1&&r.left>=0&&r.right<=innerWidth+1&&
+       [0.15,0.5,0.85].every(f=>bouton.contains(document.elementFromPoint(r.left+f*r.width,r.bottom-6)));
+   },null,{timeout:5000});
+   await verifierBouton();
+   await equipe.getByText('Photo et apparence de l’équipe',{exact:true}).click();
+   await page.setViewportSize({width,height:360});
+   await verifierBouton();
+   await valider.click();
+   await equipe.waitFor({state:'detached'});
+   await page.setViewportSize(taille);
+   await page.getByText('Les Lions',{exact:true}).first().waitFor();
+   console.log('Validation équipe accessible',width);
    const scan=page.getByRole('button',{name:/Scanner le QR du joueur/});
    const dialogue=page.getByRole('dialog',{name:'Scanner le QR joueur'});
    await page.evaluate(()=>{

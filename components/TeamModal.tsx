@@ -71,6 +71,28 @@ export default function TeamModal({ ouvert, equipeAModifier, onFermer, onAjouter
     const [photo, setPhoto] = useState("");
     const [traitementPhoto, setTraitementPhoto] = useState(false);
     const [erreurPhoto, setErreurPhoto] = useState("");
+    const dialogue = useRef<HTMLDialogElement>(null);
+    useEffect(() => {
+        const cadre = dialogue.current;
+        if (!ouvert || !cadre) return;
+        const vue = window.visualViewport;
+        function ajuster() {
+            if (!cadre) return;
+            cadre.style.height = (vue?.height ?? window.innerHeight) + "px";
+            cadre.style.top = (vue?.offsetTop ?? 0) + "px";
+        }
+        ajuster();
+        cadre.showModal();
+        vue?.addEventListener("resize", ajuster);
+        vue?.addEventListener("scroll", ajuster);
+        window.addEventListener("resize", ajuster);
+        return () => {
+            vue?.removeEventListener("resize", ajuster);
+            vue?.removeEventListener("scroll", ajuster);
+            window.removeEventListener("resize", ajuster);
+            cadre.close();
+        };
+    }, [ouvert]);
     const inputNom = useRef<HTMLInputElement>(null);
     const inputPhoto = useRef<HTMLInputElement>(null);
     useEffect(() => {
@@ -141,8 +163,9 @@ export default function TeamModal({ ouvert, equipeAModifier, onFermer, onAjouter
             joueurs: joueurs.split("\n").map(j => j.trim()).filter(Boolean).slice(0, 12),
         });
     }
-    return (<div style={s.backdrop} onMouseDown={(e) => e.currentTarget === e.target && onFermer()}>
-      <section style={s.modal} role="dialog" aria-modal="true" aria-label={tr("Participant")}>
+    return (<dialog ref={dialogue} style={s.backdrop} aria-label={tr("Participant")} onCancel={e=>{e.preventDefault();onFermer();}} onMouseDown={(e) => e.currentTarget === e.target && onFermer()}>
+      <section style={s.modal}>
+        <div style={s.champs}>
         <header style={s.header}>
           <div>
             <span style={s.eyebrow}>{tr("Participant")}</span>{enCours && <p>{tr("Cette \u00E9quipe conserve sa place et ses r\u00E9sultats. Vous pouvez corriger son nom, ses membres et son avatar.")}</p>}
@@ -152,7 +175,7 @@ export default function TeamModal({ ouvert, equipeAModifier, onFermer, onAjouter
         </header>
 
         <label style={s.label}>{tr("Nom")}</label>
-        <input ref={inputNom} style={s.input} maxLength={100} value={nom} onChange={(e) => setNom(e.target.value)} placeholder={tr("Ex. Les Lions ou Cédric")} onKeyDown={(e) => e.key === "Enter" && enregistrer()}/>
+        <input aria-label={tr("Nom")} enterKeyHint="done" ref={inputNom} style={s.input} maxLength={100} value={nom} onChange={(e) => setNom(e.target.value)} placeholder={tr("Ex. Les Lions ou Cédric")} onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && enregistrer()}/>
 
         <details className="tourneo-optional-panel"><summary>{tr("Niveau et placement avancés")}</summary>        <div style={s.two}><label style={s.label}>{tr("Niveau (1 d\u00E9butant, 5 confirm\u00E9)")}<input style={s.input} type="number" min={1} max={5} disabled={enCours} value={niveau} onChange={e => setNiveau(Math.max(1, Math.min(5, Number(e.target.value))))}/></label><label style={s.label}>{tr("Position dans le tirage manuel")}<AideInfo titre="Position dans le tirage manuel">{"Place attribuée uniquement si le tirage est manuel. En tirage aléatoire, ce numéro n’a pas d’effet."}</AideInfo><input style={s.input} type="number" min={1} max={256} disabled={enCours} value={position} onChange={e => setPosition(Math.max(1, Math.min(256, Number(e.target.value))))}/></label><label style={s.label}>{tr("Poule manuelle (0 = automatique)")}<AideInfo titre="Poule manuelle (0 = automatique)">{"Numéro de groupe souhaité en répartition manuelle. Laissez 0 pour une répartition automatique."}</AideInfo><input style={s.input} type="number" min={0} max={128} disabled={enCours} value={poule} onChange={e => setPoule(Math.max(0, Math.min(128, Number(e.target.value))))}/></label></div>
 </details>
@@ -187,22 +210,27 @@ export default function TeamModal({ ouvert, equipeAModifier, onFermer, onAjouter
           </>)}
 
 </details>
+        </div>
+        <div style={s.actions}>
         <button type="button" style={{ ...s.primary, opacity: traitementPhoto ? 0.6 : 1 }} disabled={traitementPhoto} onClick={enregistrer}>
           {traitementPhoto ? tr("Préparation de la photo…") : equipeAModifier ? tr("Enregistrer les modifications") : tr("Ajouter le participant")}
         </button>
+        </div>
       </section>
-    </div>);
+    </dialog>);
 }
 const s: Record<string, React.CSSProperties> = {
-    backdrop: { position: "fixed", inset: 0, zIndex: 200, display: "grid", placeItems: "center", padding: 16, background: "rgba(2,6,23,.82)", backdropFilter: "blur(12px)" },
-    modal: { width: "100%", maxWidth: 560, maxHeight: "92vh", overflowY: "auto", borderRadius: 26, padding: 22, color: "white", border: "1px solid rgba(148,163,184,.18)", background: "radial-gradient(circle at 10% 0%,rgba(124,92,255,.20),transparent 34%),#0B1323", boxShadow: "0 24px 70px rgba(0,0,0,.46)" },
+    backdrop: { position: "fixed", inset: "0 0 auto", margin: 0, border: 0, width: "100%", height: "100dvh", maxHeight: "none", maxWidth: "none", boxSizing: "border-box", overflow: "hidden", display: "flex", justifyContent: "center", alignItems: "center", padding: "max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left))", background: "rgba(2,6,23,.82)", backdropFilter: "blur(12px)" },
+    modal: { width: "100%", maxWidth: 560, maxHeight: "100%", minHeight: 0, minWidth: 0, display: "flex", flexDirection: "column", boxSizing: "border-box", overflow: "hidden", borderRadius: 22, color: "white", border: "1px solid rgba(148,163,184,.18)", background: "radial-gradient(circle at 10% 0%,rgba(124,92,255,.20),transparent 34%),#0B1323", boxShadow: "0 24px 70px rgba(0,0,0,.46)" },
+    champs: { minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "16px clamp(12px,4vw,22px)", overflowWrap: "anywhere" },
+    actions: { flexShrink: 0, padding: "10px clamp(12px,4vw,22px)", borderTop: "1px solid #29374e", background: "#0B1323" },
     header: { display: "flex", justifyContent: "space-between", alignItems: "start", gap: 14 },
     eyebrow: { color: "#72E7FF", fontSize: 10, fontWeight: 900, letterSpacing: 1.5, textTransform: "uppercase" },
     title: { margin: "6px 0 0", fontSize: 24 },
     close: { width: 40, height: 40, borderRadius: 13, border: "1px solid rgba(148,163,184,.16)", background: "rgba(255,255,255,.04)", color: "white", fontSize: 25, cursor: "pointer" },
     label: { display: "block", margin: "18px 0 7px", color: "#B7C2D2", fontWeight: 800, fontSize: 13 },
     input: { width: "100%", boxSizing: "border-box", padding: 14, borderRadius: 14, border: "1px solid rgba(148,163,184,.18)", background: "#07101E", color: "white", fontSize: 17, outline: "none" },
-    two: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 },
+    two: { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 12 },
     secondary: { width: "100%", padding: 12, borderRadius: 13, border: "1px solid rgba(114,231,255,.24)", background: "rgba(114,231,255,.06)", color: "#CFF9FF", fontWeight: 800, cursor: "pointer" },
     colors: { display: "flex", flexWrap: "wrap", gap: 8, minHeight: 42, alignItems: "center" },
     color: { width: 30, height: 30, borderRadius: "50%", border: "2px solid #0B1323", cursor: "pointer" },
@@ -212,5 +240,5 @@ const s: Record<string, React.CSSProperties> = {
     error: { marginTop: 12, padding: "10px 12px", borderRadius: 12, border: "1px solid rgba(251,113,133,.35)", background: "rgba(190,24,93,.12)", color: "#FECDD3", fontSize: 13 },
     emojis: { display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 8 },
     emoji: { minHeight: 46, borderRadius: 12, border: "1px solid rgba(148,163,184,.14)", background: "#07101E", fontSize: 23, cursor: "pointer" },
-    primary: { width: "100%", marginTop: 22, padding: 14, border: 0, borderRadius: 14, background: "linear-gradient(135deg,#7C5CFF,#3B82F6 55%,#22D3EE)", color: "white", fontWeight: 900, fontSize: 16, cursor: "pointer" },
+    primary: { width: "100%", minHeight: 48, padding: 14, border: 0, borderRadius: 14, background: "linear-gradient(135deg,#7C5CFF,#3B82F6 55%,#22D3EE)", color: "white", fontWeight: 900, fontSize: 16, cursor: "pointer" },
 };
