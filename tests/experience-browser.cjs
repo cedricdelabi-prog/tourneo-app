@@ -31,6 +31,21 @@ if(process.env.TEST_SIMPLE_ONLY==='1'){
  assert.ok(await page.getByRole('button',{name:'Inscriptions / pointage',exact:true}).isVisible());
  assert.equal(await page.locator('.tourneo-tv-shortcut').count(),0);
  assert.equal(await page.locator('.tourneo-other-views').count(),0);
+ await page.locator('.tn-simple-summary').waitFor();
+ assert.equal(await page.locator('.tourneo-match-quickbar').count(),0);
+ assert.equal(await page.locator('.tourneo-organisation-aides').getAttribute('open'),null);
+ await page.locator('.tn-switch').getByText('Arbre',{exact:true}).click();
+ if(width<900){
+   await page.locator('.tn-one-day').waitFor({timeout:5000});
+   assert.equal(await page.locator('.tn-day').count(),1);
+   await page.locator('.tn-one-day button').last().click();
+   assert.equal(await page.locator('.tn-one-day select').inputValue(),'1');
+   await page.locator('.tn-leaf button').first().click();
+   await page.locator('.tn-back').first().click();
+   assert.equal(await page.locator('.tn-one-day select').inputValue(),'1');
+ }
+ await page.locator('.tn-switch').getByText('Classique',{exact:true}).click();
+ console.log('Navigation simple OK',width);
  await page.getByRole('button',{name:'Communication',exact:true}).click();
  assert.ok(await page.getByRole('heading',{name:'Communication du tournoi',exact:true}).isVisible());
  assert.equal(await page.getByText('Affiche spectateurs',{exact:true}).count(),0);

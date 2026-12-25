@@ -52,7 +52,8 @@ async function compresserPhoto(fichier: File): Promise<string> {
         URL.revokeObjectURL(url);
     }
 }
-export default function TeamModal({ ouvert, equipeAModifier, onFermer, onAjouter, enCours = false }: {
+export default function TeamModal({ simple=false, ouvert, equipeAModifier, onFermer, onAjouter, enCours = false }: {
+    simple?: boolean;
     ouvert: boolean;
     enCours?: boolean;
     equipeAModifier?: Equipe | null;
@@ -163,6 +164,10 @@ export default function TeamModal({ ouvert, equipeAModifier, onFermer, onAjouter
             joueurs: joueurs.split("\n").map(j => j.trim()).filter(Boolean).slice(0, 12),
         });
     }
+    const membresEquipe=<>
+        <label style={s.label}>{tr("Joueurs de l\u2019\u00E9quipe (pseudos, un par ligne)")}<textarea style={s.input} rows={3} maxLength={1212} value={joueurs} onChange={e => setJoueurs(e.target.value)}/></label>
+        <label style={s.label}>{tr('Capitaine d’équipe (facultatif)')}<AideInfo titre="Capitaine d’équipe (facultatif)">{"Personne de contact de cette équipe. Son nom doit figurer parmi les joueurs de l’équipe. Ce rôle ne donne pas les droits d’organisateur."}</AideInfo><input style={s.input} list="tourneo-capitaines" value={capitaine} maxLength={100} onChange={e=>{setCapitaine(e.target.value);setErreurEquipe('');}} placeholder={tr('Nom ou pseudo du capitaine')}/></label><datalist id="tourneo-capitaines">{joueurs.split('\n').map(j=>j.trim()).filter(Boolean).slice(0,12).map((j,i)=><option key={i} value={j}/>)}</datalist>{erreurEquipe&&<p role="alert">{tr(erreurEquipe)}</p>}
+    </>;
     return (<dialog ref={dialogue} style={s.backdrop} aria-label={tr("Participant")} onCancel={e=>{e.preventDefault();onFermer();}} onMouseDown={(e) => e.currentTarget === e.target && onFermer()}>
       <section style={s.modal}>
         <div style={s.champs}>
@@ -179,8 +184,7 @@ export default function TeamModal({ ouvert, equipeAModifier, onFermer, onAjouter
 
         <details className="tourneo-optional-panel"><summary>{tr("Niveau et placement avancés")}</summary>        <div style={s.two}><label style={s.label}>{tr("Niveau (1 d\u00E9butant, 5 confirm\u00E9)")}<input style={s.input} type="number" min={1} max={5} disabled={enCours} value={niveau} onChange={e => setNiveau(Math.max(1, Math.min(5, Number(e.target.value))))}/></label><label style={s.label}>{tr("Position dans le tirage manuel")}<AideInfo titre="Position dans le tirage manuel">{"Place attribuée uniquement si le tirage est manuel. En tirage aléatoire, ce numéro n’a pas d’effet."}</AideInfo><input style={s.input} type="number" min={1} max={256} disabled={enCours} value={position} onChange={e => setPosition(Math.max(1, Math.min(256, Number(e.target.value))))}/></label><label style={s.label}>{tr("Poule manuelle (0 = automatique)")}<AideInfo titre="Poule manuelle (0 = automatique)">{"Numéro de groupe souhaité en répartition manuelle. Laissez 0 pour une répartition automatique."}</AideInfo><input style={s.input} type="number" min={0} max={128} disabled={enCours} value={poule} onChange={e => setPoule(Math.max(0, Math.min(128, Number(e.target.value))))}/></label></div>
 </details>
-        <label style={s.label}>{tr("Joueurs de l\u2019\u00E9quipe (pseudos, un par ligne)")}<textarea style={s.input} rows={3} maxLength={1212} value={joueurs} onChange={e => setJoueurs(e.target.value)}/></label>
-        <label style={s.label}>{tr('Capitaine d’équipe (facultatif)')}<AideInfo titre="Capitaine d’équipe (facultatif)">{"Personne de contact de cette équipe. Son nom doit figurer parmi les joueurs de l’équipe. Ce rôle ne donne pas les droits d’organisateur."}</AideInfo><input style={s.input} list="tourneo-capitaines" value={capitaine} maxLength={100} onChange={e=>{setCapitaine(e.target.value);setErreurEquipe('');}} placeholder={tr('Nom ou pseudo du capitaine')}/></label><datalist id="tourneo-capitaines">{joueurs.split('\n').map(j=>j.trim()).filter(Boolean).slice(0,12).map((j,i)=><option key={i} value={j}/>)}</datalist>{erreurEquipe&&<p role="alert">{tr(erreurEquipe)}</p>}
+        {simple?<details className="tourneo-optional-panel" open={!!equipeAModifier?.joueurs?.length||!!erreurEquipe}><summary>{tr("Membres et capitaine")}</summary>{membresEquipe}</details>:membresEquipe}
         <details className="tourneo-optional-panel"><summary>{tr("Photo et apparence de l’équipe")}</summary>        <div style={s.two}>
           <div>
             <label style={s.label}>{tr("Photo")}</label>

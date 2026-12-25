@@ -157,6 +157,7 @@ function LogoTourneo({ compact = false }: {
 }
 export default function TournoiPage() {
     const {experience}=useExperienceTourneo();
+    const simple=experience.mode==='simple';
     const expert=(id:OptionExpert)=>optionActive(experience,id);
     useLangue();
     const partageEnCours=useRef(false);
@@ -2102,7 +2103,7 @@ ${lienPartage}`,
                 <button className="tourneo-add-player-main" style={styles.primaryButton} onClick={() => {
                     setEquipeAModifier(null);
                     setModalOuvert(true);
-                }}>{tr("+ Ajouter un joueur sans profil")}</button>
+                }}>{tr(simple?"+ Ajouter un joueur ou une équipe":"+ Ajouter un joueur sans profil")}</button>
 
                 <details className="tourneo-optional-panel"><summary>{tr("Importer une liste de participants")}</summary>
                 <label style={{ ...styles.secondaryButton, display: "block", cursor: "pointer" }}>{tr("Importer des participants (Excel / CSV / texte)")}<input type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" disabled={importEnCours} onChange={importerParticipants} style={{ display: "block", marginTop: 8 }}/>
@@ -2124,7 +2125,7 @@ ${lienPartage}`,
                   </button>
                 </div>
 
-                <details className="tourneo-optional-panel" open><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
+                <details className="tourneo-optional-panel" open={!simple}><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
                   <div style={{ display: "grid", gap: 5 }}>
                     
                     <span style={styles.muted}>{tr("Saisissez son code joueur ou scannez directement le QR affich\u00E9 sur son profil.")}</span>
@@ -2147,7 +2148,7 @@ ${lienPartage}`,
                     }} onSupprimer={() => setEquipes((actuelles) => actuelles.filter((item) => item.id !== equipe.id))}/>)))}
                 </div>
 
-                <RouletteParticipants participants={equipes} onAppliquer={setEquipes}/>
+                {simple?<details className="tourneo-optional-panel"><summary>{tr("Tirage au sort")}</summary><RouletteParticipants participants={equipes} onAppliquer={setEquipes}/></details>:<RouletteParticipants participants={equipes} onAppliquer={setEquipes}/>}
                 <button style={styles.primaryButton} disabled={operationTournoi} onClick={() => choisirEtapeCreation('communication')}>{tr('Continuer vers la communication →')}</button>
                 {expert('planning')&&expert('formats')&&equipes.length>=2&&equipes.length<=128&&<ConseillerTournoi etapeParticipants effectif={equipes.length} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>}
 
@@ -2197,13 +2198,20 @@ ${lienPartage}`,
             </section>
           </div>)}
 
-        <TeamModal ouvert={modalOuvert} equipeAModifier={equipeAModifier} onFermer={() => {
+        <TeamModal simple={simple} ouvert={modalOuvert} equipeAModifier={equipeAModifier} onFermer={() => {
                 setModalOuvert(false);
                 setEquipeAModifier(null);
             }} onAjouter={enregistrerEquipe}/>
       </main>);
     }
-    const planningMatchs=onglet==="matchs" && <PlanningTournoi arbre={graphique} tournoiId={tournoiId} equipes={equipes} matchs={matchs} options={optionsV2} onChange={setMatchs} valides={matchsValides} titreTour={titreJournee} detailsTour={journee => optionsV2.exemptions.filter(e => e.ronde === journee).map(e => <p key={e.id} style={styles.muted}>{tr("Exempt : ")}{trouverEquipe(e.id)?.nom} (+{optionsV2.pointsVictoire}{tr(" pts)")}</p>)} renderMatch={(match, reperes) => {
+    const suiviDirect=onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())} surImprevu={()=>{
+          setGraphique(false);
+          const aides=document.querySelector('.tourneo-organisation-aides') as HTMLDetailsElement|null;
+          if(aides)aides.open=true;
+          const assistant=aides?.querySelector('.tourneo-imprevus') as HTMLDetailsElement|null;
+          if(assistant){assistant.open=true;window.setTimeout(()=>assistant.scrollIntoView({behavior:'smooth',block:'center'}),80);}
+        }}/>;
+    const planningMatchs=onglet==="matchs" && <PlanningTournoi simple={simple} arbre={graphique} tournoiId={tournoiId} equipes={equipes} matchs={matchs} options={optionsV2} onChange={setMatchs} valides={matchsValides} titreTour={titreJournee} detailsTour={journee => optionsV2.exemptions.filter(e => e.ronde === journee).map(e => <p key={e.id} style={styles.muted}>{tr("Exempt : ")}{trouverEquipe(e.id)?.nom} (+{optionsV2.pointsVictoire}{tr(" pts)")}</p>)} renderMatch={(match, reperes) => {
                 const equipe1 = trouverEquipe(match.equipe1Id);
                 const equipe2 = trouverEquipe(match.equipe2Id);
                 const pouleDuMatch = poules.find((poule) => poule.equipes.some((equipe) => equipe.id === match.equipe1Id) &&
@@ -2709,20 +2717,14 @@ ${lienPartage}`,
           </details>}
           {graphique&&<>
             {planningMatchs}
-            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<ArbreJournees options={optionsV2} key={tournoiId+formatTournoi} nom={nomTournoi} equipes={equipes} matchs={formatTournoi==="poulesFinale"?matchs.filter(m=>m.id<SEUIL_PHASE_FINALE):matchs} valides={matchsValides} format={formatTournoi==="poulesFinale"?"poules":formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
+            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<ArbreJournees simple={simple} options={optionsV2} key={tournoiId+formatTournoi} nom={nomTournoi} equipes={equipes} matchs={formatTournoi==="poulesFinale"?matchs.filter(m=>m.id<SEUIL_PHASE_FINALE):matchs} valides={matchsValides} format={formatTournoi==="poulesFinale"?"poules":formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
             {arbreDisponible&&<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={ouvrirDepuisTableau}/>}
           </>}
         </>}
 
         {expert('discussions')&&onglet === "discussions" && cree && tournoiId && <DiscussionsTournoi tournoiId={tournoiId}/>}
         {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId} occupe={operationTournoi||!!conflitCloud} surOuvrir={href=>{const cible=destinationCommunication(href,tournoiId);if(cible)void preparerSupport(cible.destination,cible.parametres,cible.pack);}}/>{expert('sponsors')&&<><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}</>}
-        {onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())} surImprevu={()=>{
-          setGraphique(false);
-          const aides=document.querySelector('.tourneo-organisation-aides') as HTMLDetailsElement|null;
-          if(aides)aides.open=true;
-          const assistant=aides?.querySelector('.tourneo-imprevus') as HTMLDetailsElement|null;
-          if(assistant){assistant.open=true;window.setTimeout(()=>assistant.scrollIntoView({behavior:'smooth',block:'center'}),80);}
-        }}/>}
+        {!simple&&suiviDirect}
         {expert('pronostics')&&onglet === "affiches" && cree && tournoiId && userId && <PublicationPronostics id={tournoiId} revision={revisionCloud.current} format={formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} options={optionsV2}/>}
         {expert('statistiques')&&(onglet === "classement" || onglet === "affiches") && cree && tournoiId && userId && <BilanFinTournoi id={tournoiId} userId={userId} nom={nomTournoi} sport={sport} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} options={optionsV2} revision={revisionCloud.current}/>}
         {onglet === "participants" && (<section style={styles.card}>
@@ -2783,7 +2785,7 @@ ${lienPartage}`,
             }}>{tr("Ajouter")}</button>
             </div>
 
-            <details className="tourneo-optional-panel" open><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
+            <details className="tourneo-optional-panel" open={!simple}><summary>{tr("Ajouter un joueur avec son profil Tourneo")}</summary><div className="tourneo-player-profile-box" style={styles.playerCodeBox}>
               
               <span style={styles.muted}>{tr("Par code joueur ou en scannant son QR personnel.")}</span>
               <div style={styles.playerCodeActions}>
@@ -2845,7 +2847,7 @@ ${lienPartage}`,
             </div>
           </section>)}
 
-        {onglet === "matchs" && <details className="tourneo-organisation-aides"><summary>{tr('Organisation et aides')}</summary><p>{tr('Règles, annonces de la journée et ajustements du planning.')}</p><ReglesSport key={sport} sport={sport}/><RepereJournee matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} format={formatTournoi}/>{expert('planning')&&<ImprevusTournoi matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} onChange={setOptionsV2}/>}</details>}
+        {onglet === "matchs" && <details className="tourneo-organisation-aides"><summary>{tr(simple?'Suivi et organisation':'Organisation et aides')}</summary>{simple&&suiviDirect}<p>{tr('Règles, annonces de la journée et ajustements du planning.')}</p><ReglesSport key={sport} sport={sport}/><RepereJournee matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} format={formatTournoi}/>{expert('planning')&&<ImprevusTournoi matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} onChange={setOptionsV2}/>}</details>}
         {!graphique && planningMatchs}
 
         {formatParcours && <section style={styles.card}><h2 style={styles.sectionTitle}>{termine ? trModele("Vainqueur : {0}", classement[0]?.equipe.nom ?? "") : tr("Tournoi en cours")}</h2><p style={styles.muted}>{tr("Les tours suivants sont g\u00E9n\u00E9r\u00E9s apr\u00E8s validation de tous les matchs. Les exemptions avancent automatiquement. Le classement devient d\u00E9finitif \u00E0 la fin du tournoi.")}</p></section>}
@@ -3136,7 +3138,7 @@ ${lienPartage}`,
           </section>
         </div>)}
 
-      <TeamModal enCours={cree && !modificationParticipantsAutorisee} ouvert={modalOuvert} equipeAModifier={equipeAModifier} onFermer={() => {
+      <TeamModal simple={simple} enCours={cree && !modificationParticipantsAutorisee} ouvert={modalOuvert} equipeAModifier={equipeAModifier} onFermer={() => {
             setModalOuvert(false);
             setEquipeAModifier(null);
         }} onAjouter={enregistrerEquipe}/>

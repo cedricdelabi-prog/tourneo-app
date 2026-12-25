@@ -10,7 +10,8 @@ import AttenteParticipants from "@/components/AttenteParticipants";
 import AppelTournoi from "@/components/AppelTournoi";
 import { supabase } from '@/lib/supabase';
 import {filtrerMatchsCockpit,statutMatchCockpit,prochainMatchPrioritaire,type FiltreMatchsCockpit} from '@/lib/cockpit-tournoi';
-export default function PlanningTournoi({ arbre=false, equipes, matchs, options, onChange, tournoiId, renderMatch, titreTour, detailsTour, valides = [] }: {
+export default function PlanningTournoi({ simple=false, arbre=false, equipes, matchs, options, onChange, tournoiId, renderMatch, titreTour, detailsTour, valides = [] }: {
+    simple?: boolean;
     arbre?: boolean;
     tournoiId?: string;
     equipes: Equipe[];
@@ -190,12 +191,19 @@ export default function PlanningTournoi({ arbre=false, equipes, matchs, options,
         });
     }
     if(arbre&&!cibleVisible)return null;
-    return <section className="v2-planning tourneo-match-workspace">
-    {arbre?<button type="button" className="tn-back" onClick={retourArbre}>{tr("Retour à l’arbre")}</button>:<>
-    <header className="tourneo-match-summary"><div><span className="v2-eyebrow">{tr("Vue compl\u00E8te")}</span><h2>{tr("Matchs et planning")}</h2><p>{tr("Scores, terrains et appels r\u00E9unis au m\u00EAme endroit.")}</p></div><div className="tourneo-workspace-totals"><span>{matchs.length}{tr(" rencontres")}</span><span>{options.terrains}{tr(" terrain(s)")}</span><span>{planning.reduce((fin, c) => Math.max(fin, c.fin), 0)}{tr(" min estim\u00E9es")}</span></div></header>
+    const aides=<>
     <details className="tourneo-workspace-help"><summary>{tr("Rep\u00E8res joueurs et fonctionnement des appels")}</summary><p>{tr("Un profil li\u00E9 ne garantit pas l\u2019installation de l\u2019application ni la r\u00E9ception d\u2019une alerte. \u00AB Annonce sur place \u00BB pr\u00E9pare un texte et permet un envoi distinct dans l\u2019activit\u00E9 Tourneo des profils \u00E9ligibles.")}</p><p>{tr("D\u00E9placez les rencontres dans un m\u00EAme tour avec les fl\u00E8ches ou la poign\u00E9e. Les temps de repos sont conserv\u00E9s. Le terrain se choisit dans la fiche ou en d\u00E9posant la poign\u00E9e sur une zone de terrain. Les matchs valid\u00E9s sont prot\u00E9g\u00E9s.")}</p><button type="button" disabled={verificationEnCours} onClick={() => setRevisionProfils(v => v + 1)}>{verificationEnCours ? tr('Vérification…') : tr('Vérifier les profils liés')}</button></details>
     <AttenteParticipants equipes={equipes} matchs={matchs} options={options} valides={valides}/>
+    </>;
+    return <section className="v2-planning tourneo-match-workspace">
+    {arbre?<button type="button" className="tn-back" onClick={retourArbre}>{tr("Retour à l’arbre")}</button>:<>
+    {simple?<div className="tn-simple-summary"><h2>{tr("Matchs et planning")}</h2>
+      {aTraiter>0?<button type="button" onClick={allerAuPremierMatchATraiter}>{tr("Prochain match")}</button>:matchs.length>0&&<span>{tr("Tous les matchs sont validés.")}</span>}</div>:<>
+    <header className="tourneo-match-summary"><div><span className="v2-eyebrow">{tr("Vue compl\u00E8te")}</span><h2>{tr("Matchs et planning")}</h2><p>{tr("Scores, terrains et appels r\u00E9unis au m\u00EAme endroit.")}</p></div><div className="tourneo-workspace-totals"><span>{matchs.length}{tr(" rencontres")}</span><span>{options.terrains}{tr(" terrain(s)")}</span><span>{planning.reduce((fin, c) => Math.max(fin, c.fin), 0)}{tr(" min estim\u00E9es")}</span></div></header>
+    </>}
+    {simple?<details className="tourneo-workspace-help"><summary>{tr("Participants et appels")}</summary>{aides}</details>:aides}
     {matchs.length>0&&<>
+      {!simple&&<>
       <div className="tourneo-match-quickbar" aria-label={tr('Affichage rapide des matchs')}>
         <div className="tourneo-match-progress">
           <span role="status" aria-live="polite">{tr('Matchs à traiter')} : <strong>{aTraiter} / {matchs.length}</strong></span>
@@ -221,6 +229,7 @@ export default function PlanningTournoi({ arbre=false, equipes, matchs, options,
             <strong>{nombre}</strong><span>{libelle}</span>
           </button>)}
       </div>
+      </>}
       {filtresActifs&&<div className="tourneo-filter-activebar">
         <span role="status" aria-live="polite">{trModele('{0} sur {1} rencontres affichées',visibles.length,matchs.length)}</span>
         <button type="button" onClick={reinitialiserFiltres}>{tr('Effacer les filtres')}</button>
