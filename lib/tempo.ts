@@ -70,5 +70,10 @@ export function projection(ms:Match[],ids:number[],o:OptionsV2,format:string,eff
   if(dernier===1&&n>1)tour(n);
   while(n>2){n=Math.floor(n/2);tour(n)}
  }
+ // The first 2(n−1) losses are mandatory. Only a defeat of the unbeaten
+ // finalist creates the last match, which then becomes mandatory too.
+ if(format==='doubleElimination'&&effectif>=2&&ms.length<=2*effectif-2&&nombre>1){
+  return {minutes,nombre,finalePossible:true};
+ }
  return {minutes,nombre};
 }

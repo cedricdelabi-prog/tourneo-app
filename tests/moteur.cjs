@@ -295,5 +295,26 @@ assert.match(exportUi,/progressionValidation\(nombreValides,Math.max\(totalMatch
  const tour=prochainTourParcours('doubleElimination',eq,[]);
  const estimation=projection(tour,[],{...OPTIONS_V2,duree:10,terrains:4},'doubleElimination',8,0);
  assert.equal(estimation.nombre,15);
+ assert.equal(estimation.finalePossible,true);
+ const finale=[{equipe1Id:'0',equipe2Id:'1',id:1,journee:1,branche:'principale'},{equipe1Id:'0',equipe2Id:'1',id:2,journee:2,branche:'finale'}];
+ assert.equal(projection(finale,[1],OPTIONS_V2,'doubleElimination',2,0).finalePossible,true);
+ const reset=projection([...finale,{equipe1Id:'0',equipe2Id:'1',id:3,journee:3,branche:'finale'}],[1,2],OPTIONS_V2,'doubleElimination',2,0);
+ assert.equal(reset.nombre,1);
+ assert.ok(!reset.finalePossible);
  assert.ok(estimation.minutes>=60);
+}
+
+for(let n=4;n<=32;n++){
+ const joueurs=Array.from({length:n},(_,i)=>({id:String(i)}));
+ const rencontres=genererPartenairesTournants(joueurs,32);
+ let avant=new Set();
+ const cycle=new Set();
+ for(let tour=1;tour<=32;tour++){
+  const paires=rencontres.filter(m=>m.journee===tour).flatMap(m=>[m.joueurs1Ids,m.joueurs2Ids]).map(d=>[...d].sort().join('|'));
+  for(const duo of paires){
+   assert.ok(!avant.has(duo),'Même duo deux fois de suite à '+n+' joueurs');
+   if(n%4<=1&&tour<=n-1+n%4){assert.ok(!cycle.has(duo));cycle.add(duo)}
+  }
+  avant=new Set(paires);
+ }
 }

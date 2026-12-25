@@ -53,6 +53,10 @@ async function verifierFormats(){
     const diagnostic=carte?[debord.length,carte.querySelector('small').innerText,carte.scrollHeight-carte.clientHeight,Math.round(carte.lastElementChild.getBoundingClientRect().bottom-carte.getBoundingClientRect().bottom),getComputedStyle(carte).overflow]:null;
     return {diagnostic,page:document.documentElement.scrollWidth-innerWidth,coupes:[...new Set(coupe.map(x=>x.className||x.textContent.slice(0,30)))].slice(0,3),noms:all('.tn-node>span>span').filter(x=>x.scrollWidth>x.clientWidth+1).length,eta:document.querySelector('.tn-eta span')?.innerText};
    });
+   assert.equal(bilan.page,0,format+' page '+w);
+   assert.equal(bilan.noms,0,format+' noms '+w);
+   assert.equal(bilan.diagnostic,null,format+' hauteur '+w);
+   if(format==='doubleElimination')assert.match(bilan.eta,/1 match restant .*1 finale éventuelle/);
    console.log('AUDIT',mode,format,w,JSON.stringify({...bilan,...(width===w?{classique}:{})}));
   }
   const id=await cartes.first().getAttribute('data-match');

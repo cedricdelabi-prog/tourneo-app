@@ -124,6 +124,11 @@ function pointsPourRang(rang: number) {
         return 30;
     return 10;
 }
+function lettrePoule(index:number){
+    let lettres="";
+    for(let n=index+1;n>0;n=Math.floor((n-1)/26))lettres=String.fromCharCode(65+(n-1)%26)+lettres;
+    return lettres;
+}
 function estPuissanceDeDeux(nombre: number) {
     return nombre >= 2 && (nombre & (nombre - 1)) === 0;
 }
@@ -740,7 +745,7 @@ export default function TournoiPage() {
             : Math.max(2, Math.ceil(melangees.length / Math.max(2, taillePoules)));
         const poulesGenerees: Poule[] = Array.from({ length: nbPoules }, (_, index) => ({
             id: `poule-${index + 1}`,
-            nom: `Poule ${String.fromCharCode(65 + index)}`,
+            nom: `Poule ${lettrePoule(index)}`,
             terrain: "",
             equipes: [],
         }));

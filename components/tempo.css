@@ -126,3 +126,10 @@
 .tn-compact .tn-root,.tn-compact .tn-day h3,.tn-compact .tn-day:before,.tn-compact .tn-day:after{display:none}
 .tn-day-tree.tn-compact .tn-day{padding:0;margin:0}
 .tn-day-tree.tn-compact .tn-leaf:first-child:before{top:50%}
+
+/* The bracket measures each card at its natural height before spacing the rounds. */
+.tn-tree .tn-node{height:auto;min-height:88px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:0;padding:0;overflow:hidden}
+.tn-tree .tn-node small{display:block;font-size:12px;line-height:17px;padding:4px 8px;white-space:normal;overflow-wrap:anywhere;background:#0f2239}
+.tn-tree .tn-node>span{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:0;line-height:19px;border-top:1px solid #34516e}
+.tn-tree .tn-node span span{white-space:normal;overflow-wrap:anywhere;overflow:visible;padding:6px 9px}
+.tn-tree .tn-node b{display:grid;place-items:center;min-width:36px;padding:0 6px;background:#1a3e60}
