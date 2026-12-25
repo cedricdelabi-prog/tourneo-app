@@ -1,4 +1,5 @@
 "use client";
+import toast from "react-hot-toast";
 import {estOrdinateur} from "@/lib/appareil";
 import IconeActionCompacte from "@/components/IconeActionCompacte";
 import {useExperienceTourneo} from "@/components/ExperienceTourneo";
@@ -299,6 +300,7 @@ export default function TournoiPage() {
         }
         async function initialiser() {
             const generation = ++generationSync.current;
+            lancement.current=false;verrouSupport.current=false;setAlerteDepart("");
             setPret(false);setErreurOuverture("");setRouteChargee("");setUserId("");setSuppressionIncertaine(false);verrouSuppression.current=false;
             let ouvertureAutorisee=false;
             // Read only the requested route, not a tournament ID from the previous render.
@@ -927,6 +929,7 @@ export default function TournoiPage() {
             setMessageCloud("Participants modifiés · recalcule le tournoi pour appliquer la nouvelle structure");
             setOnglet("participants");
         }
+        toast.success(tr(ancienne?"Participant modifié":"Participant ajouté"),{id:"participant",duration:1400});
         setModalOuvert(false);
         setEquipeAModifier(null);
     }
@@ -980,6 +983,8 @@ export default function TournoiPage() {
     },[pret,cree,params.id,creationEtape]);
 
     function choisirEtapeCreation(etape: "configuration" | "participants" | "communication") {
+        if(lancement.current||verrouSupport.current)return;
+        setAlerteDepart("");
         setCreationEtape(etape);
         const url = new URL(window.location.href);
         url.searchParams.set('etape', etape);
@@ -989,10 +994,18 @@ export default function TournoiPage() {
     function continuerCreation(){if(!configurationComplete){choisirEtapeCreation("configuration");return;}choisirEtapeCreation("participants");}
     const [operationTournoi, setOperationTournoi] = useState(false);
     const verrouSupport=useRef(false);
+    const lancement=useRef(false);
+    const [alerteDepart,setAlerteDepart]=useState("");
+    function echecAction(err:unknown){
+        if(!navigator.onLine)return tr("Vous êtes hors connexion. Reconnectez-vous avant de continuer.");
+        if(err&&typeof err==="object"&&"code" in err&&err.code==="42501")return tr("Votre compte ne peut pas effectuer cette action. Vérifiez le compte connecté.");
+        if(err instanceof Error && !("code" in err) && !/fetch|network|timeout|load failed|request|database|supabase|server|token|sql/i.test(err.message))return tr(err.message);
+        return tr("Enregistrement non confirmé. Vérifiez votre connexion et la liste de vos tournois avant de réessayer.");
+    }
     const verrouSuppression=useRef(false);
     const [suppressionIncertaine,setSuppressionIncertaine]=useState(false);
     async function preparerSupport(destination: 'inscriptions' | 'affiche' | 'arbitres' | 'photos' | 'pronostics' | 'pronostics/affiche' | 'affiches' | 'affiches/resultats' | 'tv' = 'inscriptions', parametres?:URLSearchParams,pack=false) {
-        if (operationTournoi||verrouSupport.current)
+        if (operationTournoi||lancement.current||verrouSupport.current)
             return;
         if((destination==='tv'||pack)&&!estOrdinateur())return;
         const option=optionSupport(destination,pack);if(option&&!expert(option))return;
@@ -1038,7 +1051,7 @@ export default function TournoiPage() {
             window.location.href = `/tournoi/${encodeURIComponent(id)}/${destination}${recherche}${pack&&destination==='affiche'?'#pack-communication':''}`;
         }
         catch (erreur) {
-            alert(erreur instanceof Error ? erreur.message : "Impossible d’enregistrer le tournoi avant de continuer.");
+            toast.error(echecAction(erreur));
             suspendreSync.current = false;
             setRevisionConnexion(v=>v+1);
             verrouSupport.current=false;
@@ -1063,7 +1076,7 @@ export default function TournoiPage() {
         finally{setOperationTournoi(false);}
     }
     async function lancerTournoi() {
-        if (operationTournoi)
+        if (operationTournoi||lancement.current||verrouSupport.current||cree)
             return;
         if (!configurationComplete&&!cree) {setCreationEtape("configuration");alert(tr(erreursCreation[0]));return;}
         if (!nomTournoi.trim()) {
@@ -1074,6 +1087,10 @@ export default function TournoiPage() {
             window.location.href = "/login";
             return;
         }
+        if(!navigator.onLine){setAlerteDepart(echecAction(null));return;}
+        if(conflitCloud){setAlerteDepart(tr("Une autre version existe en ligne. Comparez les versions avant de continuer."));return;}
+        lancement.current=true;
+        setAlerteDepart("");
         setOperationTournoi(true);
         suspendreSync.current = true;
         try {
@@ -1138,7 +1155,8 @@ export default function TournoiPage() {
             suspendreSync.current = false;
             setRevisionConnexion(v=>v+1);
             setMessageCloud("Démarrage interrompu");
-            alert(erreur && typeof erreur === "object" && "message" in erreur ? String(erreur.message) : "Impossible de démarrer le tournoi.");
+            lancement.current=false;
+            setAlerteDepart(echecAction(erreur));
         }
         finally {
             setOperationTournoi(false);
@@ -1256,6 +1274,7 @@ export default function TournoiPage() {
         const matchsApresValidation=avancerTournoiSiPossible(matchs,nouveauxValides);
         setMatchsValides(nouveauxValides);
         setMatchs(matchsApresValidation);
+        toast.success(tr("Résultat validé")+" · "+match.score1+" – "+match.score2,{id:"validation-score",duration:1600});
         if(optionsV2.chrono&&!optionsV2.chrono.fin&&tournoiEstTermine(formatTournoi,equipes,matchsApresValidation,optionsV2,nouveauxValides)){
             const fin=Date.now();
             setOptionsV2(o=>({...o,chrono:actionChrono(o.chrono,"fin",fin)}));
@@ -1982,7 +2001,7 @@ ${lienPartage}`,
     if(suppressionIncertaine&&routeChargee===params.id)return <main className="v2-page"><div className="v2-shell"><section className="v2-card"><h1>{tr("Suppression non confirmée")}</h1><p role="alert">{tr("Suppression non confirmée. Votre copie locale est conservée.")}</p><div className="tourneo-player-quick-links"><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={sauvegarderFichier}>{tr("Télécharger ma copie locale")}</button><a className="tourneo-explicit-action tourneo-action-secondary" href="/dashboard">{tr("Mes tournois")}</a><button type="button" className="tourneo-explicit-action tourneo-action-secondary" onClick={()=>window.location.reload()}>{tr("Actualiser")}</button></div></section></div></main>;
     if (!pret||routeChargee!==params.id) {
         return (<main style={styles.page}>
-        <div style={styles.loaderCard}>
+        <div style={styles.loaderCard} role="status" className="tn-loading">
           <LogoTourneo />
           <span style={styles.muted}>{tr("Chargement de votre tournoi\u2026")}</span>
         </div>
@@ -2001,14 +2020,14 @@ ${lienPartage}`,
               body .tourneo-create-card{margin-bottom:110px!important}
             }
           `}</style>
-          <section className="tourneo-create-card" style={{ ...styles.formCard, maxWidth: 900, margin: "0 auto" }}>
+          <section data-experience={experience.mode} data-stage={creationEtape} className="tourneo-create-card" style={{ ...styles.formCard, maxWidth: 900, margin: "0 auto" }}>
             <div style={styles.formHeader}>
               <div>
                 <span style={styles.eyebrow}>{tr("Nouveau tournoi")}</span>
                 <h1 style={{ ...styles.heroTitle, marginBottom: 8 }}>{tr("Cr\u00E9er votre tournoi")}</h1>
-                <p style={styles.heroText}>{tr("Trois étapes simples : choisir le sport, ajouter les participants, puis partager ou lancer le tournoi.")}</p>
+                {!simple&&<p style={styles.heroText}>{tr("Choisissez le sport, ajoutez les participants et lancez le tournoi.")}</p>}
               </div>
-              <span style={styles.pill}>{equipes.length}{tr(" participant(s)")}</span>
+              {equipes.length>0&&<span style={styles.pill}>{equipes.length}{tr(equipes.length===1?" participant":" participants")}</span>}
             </div>
 
             {echecBrouillon?<p role="alert">{tr("Sauvegarde locale indisponible. Gardez cette page ouverte.")}</p>:
@@ -2019,13 +2038,14 @@ ${lienPartage}`,
                     try{localStorage.removeItem(cacheKey);window.location.replace("/tournoi/nouveau");}catch{setEchecBrouillon(true);}
                 }}>{tr("Recommencer")}</button>
               </div>}
-            <nav aria-label={tr("Étapes de création")} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, padding: 6, borderRadius: 16, background: "#090E17", margin: "18px 0" }}>
+            {!tournoiId&&!echecBrouillon&&!repriseLocale&&(nomTournoi.trim()||sportChoisi||equipes.length>0)&&<small className="tn-saved">{tr("Brouillon enregistré sur cet appareil")}</small>}
+            <nav className="tn-steps" aria-label={tr("Étapes de création")} style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, padding: 6, borderRadius: 16, background: "#090E17", margin: "18px 0" }}>
               <button type="button" aria-current={creationEtape==="configuration"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "configuration" ? styles.tabActive : {}) }} onClick={() => choisirEtapeCreation("configuration")}>{tr("1 · Sport")}</button>
               <button type="button" aria-current={creationEtape==="participants"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "participants" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={continuerCreation}>{tr("2 · Participants")}</button>
-              <button type="button" aria-current={creationEtape==="communication"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "communication" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={() => choisirEtapeCreation("communication")}>{tr("3 · Partager")}</button>
+              <button type="button" aria-current={creationEtape==="communication"?"step":undefined} style={{ ...styles.ghostButton, ...(creationEtape === "communication" ? styles.tabActive : {}) }} disabled={!configurationComplete} onClick={() => choisirEtapeCreation("communication")}>{tr(simple?"3 · Lancer":"3 · Partager")}</button>
             </nav>
             <p ref={repereEtapeCreation} tabIndex={-1} role="status" className="tourneo-step-guidance" style={{...styles.muted,margin:"0 0 18px",fontSize:14}}>
-              {tr(creationEtape==="configuration"
+              {simple?tr(creationEtape==="configuration"?"Étape 1 sur 3 · Choisissez le sport et le format.":creationEtape==="participants"?"Étape 2 sur 3 · Ajoutez les joueurs ou les équipes.":"Étape 3 sur 3 · Vérifiez le tournoi avant de le lancer."):tr(creationEtape==="configuration"
                 ?"Étape 1 sur 3 — Donnez un nom à votre tournoi et choisissez le sport et le format. Les réglages conseillés sont déjà prêts."
                 :creationEtape==="participants"
                   ?"Étape 2 sur 3 — Ajoutez les joueurs ou les équipes. Vous pourrez ensuite préparer les inscriptions et les affiches."
@@ -2085,7 +2105,7 @@ ${lienPartage}`,
                   <OptionsTournoiV2 format={formatTournoi} value={optionsV2} onChange={setOptionsV2}/>
                 </details>
                 {!configurationComplete&&<div role="status" className="tourneo-creation-check"><strong>{tr('À compléter avant les participants')}</strong><ul>{erreursCreation.map(e=><li key={e}>{tr(e)}</li>)}</ul></div>}
-                <p style={styles.muted}>{tr('Vous n’avez pas besoin de remplir tous les réglages. Si vous hésitez, gardez les valeurs proposées.')}</p>
+                {!simple&&<p style={styles.muted}>{tr('Vous n’avez pas besoin de remplir tous les réglages. Si vous hésitez, gardez les valeurs proposées.')}</p>}
 
                 <button style={styles.primaryButton} disabled={!configurationComplete} onClick={continuerCreation}>{tr("Continuer vers les participants \u2192")}</button>
               </>) : creationEtape === "participants" ? (<>
@@ -2096,14 +2116,14 @@ ${lienPartage}`,
                   </div>
                 </div>
 
-                <p style={styles.muted}>{tr('Ajoutez les participants vous-même, ou ouvrez les inscriptions en ligne.')}</p>
-                <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => void preparerSupport('inscriptions')}>{tr('Préparer les inscriptions par lien / QR')}</button>
-                {tournoiId&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void recupererInscrits()}>{tr('Récupérer les inscriptions acceptées')}</button>}
-
+                {!simple&&<p style={styles.muted}>{tr('Ajoutez les participants vous-même, ou ouvrez les inscriptions en ligne.')}</p>}
                 <button className="tourneo-add-player-main" style={styles.primaryButton} onClick={() => {
                     setEquipeAModifier(null);
                     setModalOuvert(true);
                 }}>{tr(simple?"+ Ajouter un joueur ou une équipe":"+ Ajouter un joueur sans profil")}</button>
+
+                <button style={styles.secondaryButton} disabled={operationTournoi} onClick={() => void preparerSupport('inscriptions')}>{tr('Préparer les inscriptions par lien / QR')}</button>
+                {tournoiId&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void recupererInscrits()}>{tr('Récupérer les inscriptions acceptées')}</button>}
 
                 <details className="tourneo-optional-panel"><summary>{tr("Importer une liste de participants")}</summary>
                 <label style={{ ...styles.secondaryButton, display: "block", cursor: "pointer" }}>{tr("Importer des participants (Excel / CSV / texte)")}<input type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain" disabled={importEnCours} onChange={importerParticipants} style={{ display: "block", marginTop: 8 }}/>
@@ -2149,12 +2169,23 @@ ${lienPartage}`,
                 </div>
 
                 {simple?<details className="tourneo-optional-panel"><summary>{tr("Tirage au sort")}</summary><RouletteParticipants participants={equipes} onAppliquer={setEquipes}/></details>:<RouletteParticipants participants={equipes} onAppliquer={setEquipes}/>}
-                <button style={styles.primaryButton} disabled={operationTournoi} onClick={() => choisirEtapeCreation('communication')}>{tr('Continuer vers la communication →')}</button>
+                <button style={styles.primaryButton} disabled={operationTournoi} onClick={() => choisirEtapeCreation('communication')}>{tr(simple?'Vérifier et lancer →':'Continuer vers la communication →')}</button>
                 {expert('planning')&&expert('formats')&&equipes.length>=2&&equipes.length<=128&&<ConseillerTournoi etapeParticipants effectif={equipes.length} terrains={optionsV2.terrains} duree={optionsV2.duree} repos={optionsV2.repos} onAppliquer={(p,b)=>{setFormatTournoi(p.format);setOptionsV2(o=>({...o,terrains:b.terrains,duree:b.duree,repos:b.repos,rondes:p.format==='suisse'||p.format==='rotation'?p.rondes:o.rondes,budgetMinutes:b.minutes,participantsPrevus:b.participants}));}}/>}
 
                 <div style={{ marginTop: 12 }}><TourneoRetour onClick={() => choisirEtapeCreation("configuration")}>{tr("Configuration du tournoi")}</TourneoRetour></div>
                 {tr(messageCloud) && <div style={styles.statusLine}>{tr(messageCloud)}</div>}
               </>) : (<>
+                <div className="tn-recap">
+                  <h2>{nomTournoi}</h2>
+                  <p>{tr(LIBELLES_SPORT[sport])} · {tr(LIBELLES_FORMAT[formatTournoi])}</p>
+                  <dl>{[[tr("Participants"),equipes.length],[tr("Terrains"),optionsV2.terrains],[tr("Par match"),optionsV2.duree+" min"]].map(([label,v])=><div key={label}><dt>{label}</dt><dd>{v}</dd></div>)}</dl>
+                </div>
+                <label style={{display:"flex",alignItems:"center",gap:10,padding:"12px 0"}}><input type="checkbox" checked={!optionsV2.chronoManuel} onChange={e=>setOptionsV2({...optionsV2,chronoManuel:!e.target.checked})}/>Démarrer le chrono au lancement du tournoi</label>
+                <section className="tourneo-preflight" aria-label={tr('Vérification avant lancement')}><strong>{tr('Prêt à jouer ?')}</strong>{validerConfiguration(equipes)&&<p role="status">{tr(validerConfiguration(equipes))}</p>}{verifierPreparation(equipes,[],optionsV2).length?<ul>{verifierPreparation(equipes,[],optionsV2).map((a,i)=><li key={i}>{tr(a.texte)}</li>)}</ul>:!validerConfiguration(equipes)&&<p>{tr('La liste des participants et les réglages sont prêts.')}</p>}{optionsV2.participantsPrevus&&optionsV2.participantsPrevus!==equipes.length&&<p>{trModele('La simulation prévoyait {0} participants ; vous en avez ajouté {1}. Vérifiez la durée avec cet effectif.',optionsV2.participantsPrevus,equipes.length)}</p>}</section>
+                <button style={styles.primaryButton} disabled={operationTournoi||(!tournoiId&&(!!validerConfiguration(equipes)||verifierPreparation(equipes,[],optionsV2).some(a=>a.niveau==='bloquant')))} onClick={lancerTournoi}>{operationTournoi ? tr("Enregistrement…") : tr("Démarrer le tournoi")}</button>
+                {alerteDepart&&<p className="tn-start-error" role="alert">{alerteDepart}</p>}
+                <details className="tourneo-optional-panel tn-share" open={!simple||retourPronostics}>
+                  <summary>{tr("Inscriptions, affiches et partage")}</summary>
                 <h2 style={styles.sectionTitle}>{tr('Communication du tournoi')}</h2>
                 <p style={styles.muted}>{tr('Affiches, inscriptions, spectateurs et résultats : tous les supports sont réunis ici. Le tournoi peut rester en brouillon pendant les inscriptions.')}</p>
                 {retourPronostics&&<p role="status">{tr('Pronostics enregistrés. Votre affiche spectateurs est prête à partager.')}</p>}
@@ -2169,9 +2200,7 @@ ${lienPartage}`,
                   {expert('arbitrage')&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('arbitres')}>{tr('Désigner les arbitres')}</button>}
                   {expert('photos')&&<button type="button" style={styles.secondaryButton} disabled={operationTournoi} onClick={()=>void preparerSupport('photos')}>{tr('Préparer les photos')}</button>}
                 </details>}
-                <label style={{display:"flex",alignItems:"center",gap:10,padding:"12px 0"}}><input type="checkbox" checked={!optionsV2.chronoManuel} onChange={e=>setOptionsV2({...optionsV2,chronoManuel:!e.target.checked})}/>Démarrer le chrono au lancement du tournoi</label>
-                <section className="tourneo-preflight" aria-label={tr('Vérification avant lancement')}><strong>{tr('Prêt à jouer ?')}</strong>{validerConfiguration(equipes)&&<p role="status">{tr(validerConfiguration(equipes))}</p>}{verifierPreparation(equipes,[],optionsV2).length?<ul>{verifierPreparation(equipes,[],optionsV2).map((a,i)=><li key={i}>{tr(a.texte)}</li>)}</ul>:<p>{tr('La liste des participants et les réglages sont prêts.')}</p>}{optionsV2.participantsPrevus&&optionsV2.participantsPrevus!==equipes.length&&<p>{trModele('La simulation prévoyait {0} participants ; vous en avez ajouté {1}. Vérifiez la durée avec cet effectif.',optionsV2.participantsPrevus,equipes.length)}</p>}</section>
-                <button style={styles.primaryButton} disabled={operationTournoi||(!tournoiId&&(!!validerConfiguration(equipes)||verifierPreparation(equipes,[],optionsV2).some(a=>a.niveau==='bloquant')))} onClick={lancerTournoi}>{operationTournoi ? tr("Enregistrement…") : tr("Démarrer le tournoi")}</button>
+                </details>
                 <TourneoRetour onClick={()=>choisirEtapeCreation('participants')}>{tr('Participants')}</TourneoRetour>
                 {tr(messageCloud)&&<p role="status">{tr(messageCloud)}</p>}
               </>)}
@@ -2234,11 +2263,16 @@ ${lienPartage}`,
                           <div className="tourneo-score-team-label"><strong>{equipe1?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe1Id} reperes={reperes}/></div>
                         </div>
 
-                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe1?.nom ?? "participant 1")} value={match.score1} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score1", event.target.value)}/>
+                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe1?.nom ?? "participant 1")} enterKeyHint="next" onFocus={e=>e.currentTarget.select()} onKeyDown={e=>{
+                          if(e.key==="Enter"&&!e.nativeEvent.isComposing){
+                            e.preventDefault();
+                            e.currentTarget.closest(".tourneo-unified-score-grid")?.querySelectorAll("input")[1]?.focus();
+                          }
+                        }} value={match.score1} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score1", event.target.value)}/>
 
                         <span style={styles.scoreSeparator}>–</span>
 
-                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe2?.nom ?? "participant 2")} value={match.score2} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score2", event.target.value)}/>
+                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe2?.nom ?? "participant 2")} enterKeyHint="done" onFocus={e=>e.currentTarget.select()} onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.blur();}}} value={match.score2} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score2", event.target.value)}/>
 
                         <div style={styles.teamRight}>
                           <div className="tourneo-score-team-label"><strong>{equipe2?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe2Id} reperes={reperes}/></div>

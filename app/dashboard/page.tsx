@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import { supabase } from "@/lib/supabase";
 import TourneoNav from "@/components/TourneoNav";
 import DemandeAvisTourneo from "@/components/DemandeAvisTourneo";
+import {cleCacheTournoi} from "@/lib/synchronisation";
 import {useOptionExpert} from "@/components/ExperienceTourneo";
 import {useOrdinateur} from "@/lib/appareil";
 import dynamic from "next/dynamic";
@@ -69,6 +70,7 @@ export default function DashboardPage() {
     const [seulementFavoris,setSeulementFavoris]=useState(false);
     const favorisSet=useMemo(()=>new Set(favoris),[favoris]);
     const [limite,setLimite]=useState(TAILLE_PAGE_DASHBOARD);
+    const [brouillonLocal,setBrouillonLocal]=useState("");
     const [listeConnue,setListeConnue]=useState(false);
     const [actualiseA,setActualiseA]=useState<number|null>(null);
     const [chargement, setChargement] = useState(true);
@@ -94,7 +96,7 @@ export default function DashboardPage() {
         void charger();
         const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
             if (event === "SIGNED_OUT" || !session) {
-                const precedent=compteActif.current;compteActif.current="";
+                const precedent=compteActif.current;compteActif.current="";setBrouillonLocal("");
                 try { localStorage.removeItem(CACHE_KEY);if(precedent)localStorage.removeItem(`tourneo_dashboard_cache:${precedent}`); } catch { }
                 window.location.href = "/login";
             }
@@ -120,6 +122,10 @@ export default function DashboardPage() {
             try{setFavoris(normaliserFavorisDashboard(JSON.parse(localStorage.getItem(cleFavorisDashboard(user.id))||'[]')));}catch{}
         }
         compteActif.current=user.id;
+        try{
+            const d=JSON.parse(localStorage.getItem(cleCacheTournoi("nouveau",user.id))||"null");
+            setBrouillonLocal(d?.proprietaireCache===user.id&&d.cree===false&&d.tournoiId===""&&Array.isArray(d.equipes)&&typeof d.nomTournoi==="string"&&(d.nomTournoi.trim()||d.sportChoisi||d.equipes.length)?d.nomTournoi.trim()||tr("Sans titre"):"");
+        }catch{setBrouillonLocal("")}
         const cacheKey = `tourneo_dashboard_cache:${user.id}`;
         setCacheCompte(cacheKey);
         try {
@@ -253,7 +259,7 @@ export default function DashboardPage() {
     const idsVisibles=useMemo(()=>new Set(pageResultats.map(t=>t.id)),[pageResultats]);
     const premierTournoi=listeConnue&&!actualisation&&!erreurChargement&&tournois.length===0;
     if (chargement)
-        return <main style={s.page}><div style={s.loader}>{tr("Chargement de vos tournois\u2026")}</div></main>;
+        return <main style={s.page}><div style={s.loader} role="status" className="tn-loading">{tr("Chargement de vos tournois\u2026")}</div></main>;
     return (<main className={ordinateur===false?"dashboard-compact":"dashboard-large"} style={s.page} onClick={() => menuOuvert && setMenuOuvert(null)}>
       <div style={s.shell}>
         <style jsx global>{`
@@ -364,7 +370,8 @@ export default function DashboardPage() {
 
         <TourneoNav active="dashboard" onLogout={logout} primaryLabel={tr("Créer un tournoi")} primaryHref="/tournoi/nouveau"/>
 
-        <section style={s.createHero} className="dashboard-create-hero" aria-label={tr(prochain?"Continuer votre tournoi":premierTournoi?"Créer votre premier tournoi":"Créer un tournoi")}>
+        {brouillonLocal&&<Link href="/tournoi/nouveau" className="tn-resume"><span><small>{tr("Brouillon sur cet appareil")}</small><strong>{brouillonLocal}</strong></span><b>{tr("Reprendre")} →</b></Link>}
+        {(!brouillonLocal||prochain)&&<section style={s.createHero} className="dashboard-create-hero" aria-label={tr(prochain?"Continuer votre tournoi":premierTournoi?"Créer votre premier tournoi":"Créer un tournoi")}>
           <div>
             <span style={s.eyebrow}>{tr(prochain?"Votre prochaine étape":"Démarrer simplement")}</span>
             <h1 style={s.title}>{tr(prochain?"Reprenez là où vous en êtes.":premierTournoi?"Organisez votre premier tournoi.":"Organisez un nouveau tournoi.")}</h1>
@@ -376,10 +383,10 @@ export default function DashboardPage() {
             <button className="dashboard-big-create" style={s.bigCreate} onClick={() => (window.location.href = prochain?`/tournoi/${prochain.id}`:"/tournoi/nouveau")}>
               {tr(prochain?actionTournoiDashboard(resumeProchain!.statut,resumeProchain!.joues,resumeProchain!.matchs.length):premierTournoi?"Créer mon premier tournoi":"Créer un tournoi")} →
             </button>
-            {prochain&&<Link className="dashboard-hero-secondary" href="/tournoi/nouveau" style={s.heroSecondary}>{tr("Créer un autre tournoi")}</Link>}
+            {prochain&&!brouillonLocal&&<Link className="dashboard-hero-secondary" href="/tournoi/nouveau" style={s.heroSecondary}>{tr("Créer un autre tournoi")}</Link>}
             <Link className="dashboard-hero-secondary" href="/aide" style={s.heroHelp}>{tr("Comment ça marche ?")}</Link>
           </div>
-        </section>
+        </section>}
 
         <nav className="tourneo-dashboard-shortcuts" aria-label={tr('Accès rapides')}>
           <Link href="/decouvrir" aria-label={tr('Découvrir les tournois')}><IconeDashboard nom="boussole"/><span className="dashboard-wide-label">{tr('Découvrir les tournois')}</span><span className="dashboard-compact-label" aria-hidden="true">{tr('Découvrir')}</span></Link>

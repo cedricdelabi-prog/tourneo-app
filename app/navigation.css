@@ -25,3 +25,47 @@ html:has(#tourneo-mobile-more[open]){overscroll-behavior:none}
  body.tourneo-arena .tourneo-mobile-bottom-nav :is(a,button){min-height:52px;align-content:center;gap:5px}
  body.tourneo-arena .tourneo-mobile-bottom-nav .tourneo-qr-mobile:not([aria-current]){background:transparent;border:0;color:#9bd9ff}
 }
+
+/* Création et reprise */
+.tn-resume,.tn-recap{box-sizing:border-box;min-width:0;padding:18px;border:1px solid #335674;background:linear-gradient(115deg,#113455,#102236);border-radius:18px;color:#eff8ff;overflow-wrap:anywhere}
+.tn-resume{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;text-decoration:none}
+.tn-resume span{display:grid;min-width:0;gap:4px}
+.tn-resume small,.tn-saved{color:#7fe6ce;font-size:13px;font-weight:600}
+.tn-resume strong{font-size:clamp(17px,3vw,23px)}
+.tn-resume b{flex:none;color:#a6e2ff;font-size:14px}
+.tn-resume:hover,.tn-resume:focus-visible{border-color:#69ddf1}
+.tn-recap h2{margin:0;font-size:clamp(19px,4vw,27px);line-height:1.24;letter-spacing:-.025em}
+.tn-recap p{color:#b4d2ec;margin:6px 0 16px}
+.tn-recap dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding-top:14px;border-top:1px solid #ffffff25}
+.tn-recap dt{color:#b4d2ec;font-size:13px}
+.tn-recap dd{margin:3px 0 0;font-size:19px;font-weight:730}
+.tn-start-error{border-left:3px solid #ffa995;background:#391d29;color:#ffddd6;padding:12px}
+.tn-steps button{position:relative;min-width:0;min-height:48px;line-height:1.25}
+.tn-steps button[aria-current=step]:after{content:"";position:absolute;inset:auto 18% 0;height:3px;background:#67e6ec;border-radius:4px}
+.tn-loading:after{content:"";display:block;width:min(180px,68%);height:3px;margin:14px auto;border-radius:9px;background:linear-gradient(90deg,#194570,#68e6ee,#194570);background-size:200% 100%}
+.tn-eta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;color:#b5cbe0;font-size:13px;margin:8px 0 0}
+.tn-eta strong{color:#84e8d2}
+body .tn-tempo button{min-height:44px}
+body .tn-tempo summary{padding:10px 0 4px;line-height:1.5}
+body .tourneo-unified-score-grid input:focus-visible{outline:3px solid #73d9ff!important;outline-offset:2px}
+.tourneo-create-card[data-experience=simple] .tourneo-step-guidance{line-height:1.4}
+@media(max-width:600px){
+ body .tourneo-create-card .tn-steps{gap:3px!important;padding:3px!important;margin-block:12px!important}
+ body .tourneo-create-card .tn-steps button{padding:8px 2px!important;font-size:clamp(11px,3.2vw,14px)!important;white-space:normal;overflow-wrap:anywhere}
+ .tn-recap{padding:12px}
+ .tn-recap dl{grid-template-columns:1.35fr 1fr 1fr}
+ .tn-recap dt{font-size:12px}
+ .tn-recap dd{font-size:16px}
+ .tn-resume{padding:14px;flex-wrap:wrap}
+ body .tn-tempo{padding:10px}
+ body .tn-tempo header{gap:6px}
+ body .tn-tempo header button{padding-inline:10px}
+ body .tn-tempo time{font-size:18px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tn-loading:after{animation:tn-load 1.4s linear infinite}
+ .tn-recap,.tn-resume,.tn-day-tree,.tn-sheet,.tn-simple-summary{animation:tn-in .16s ease-out}
+ .tn-switch button,.tn-steps button{transition:background-color .15s,border-color .15s}
+}
+@keyframes tn-load{to{background-position:200% 0}}
+@keyframes tn-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}

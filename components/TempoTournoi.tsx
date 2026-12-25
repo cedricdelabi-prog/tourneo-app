@@ -21,23 +21,28 @@ export default function TempoTournoi({options:o,matchs,valides,effectif,format,t
  const possible=format==='doubleElimination'&&tour===1&&effectif>=2&&(effectif&(effectif-1))===0&&matchs.length*2===effectif;
  const choix=format==='poulesFinale'&&poules>0&&!matchs.some(m=>m.id>=100000);
  const nb=choix?q:qualifies;
+ const actuel=useMemo(()=>{
+  try{return projection(matchs,valides,o,format,effectif,poules*qualifies)}catch{return null}
+ },[matchs,valides,o,format,effectif,poules,qualifies]);
  const scenario=useMemo(()=>{
   const n={...o,...draft};
   try{
    if(![n.duree,n.terrains,n.rondes,n.setsGagnants].every(v=>Number.isInteger(v)&&v>0)||n.terrains>32||n.duree>240||n.rondes>32||n.setsGagnants>5||!Number.isInteger(n.repos)||n.repos<0||n.repos>120)return null;
-   const avant=projection(matchs,valides,o,format,effectif,poules*qualifies);
+   if(!actuel)return null;
+   const avant=actuel;
    const change=n.duree!==o.duree||n.terrains!==o.terrains||n.repos!==o.repos||n.setsGagnants!==o.setsGagnants;
    const options=change?adapter(matchs,valides,o,n):n;
-   const apres=projection(matchs,valides,options,direct&&possible?'elimination':format,effectif,poules*nb);
+   const apres=!Object.keys(draft).length&&!direct&&nb===qualifies?avant:projection(matchs,valides,options,direct&&possible?'elimination':format,effectif,poules*nb);
    return {options,avant,apres};
   }catch{return null}
- },[matchs,valides,o,format,effectif,poules,qualifies,draft,direct,possible,nb]);
+ },[matchs,valides,o,format,effectif,poules,qualifies,draft,direct,possible,nb,actuel]);
  const actif=temps(c,now),total=c?Math.max(0,(c.fin||now)-c.debut):0;
  const budget=draft.budgetMinutes??o.budgetMinutes??0;
  const dispo=budget-Math.ceil(total/60000);
  const delta=dispo-(scenario?.apres.minutes??0);
  const finPrevue=new Date(now+(scenario?.apres.minutes??0)*60000).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  function commande(a:'jouer'|'pause'|'fin'){
+  if(a==="fin"&&!window.confirm("Arrêter le chronomètre ? Les matchs restent ouverts et le chrono pourra reprendre."))return;
   const date=Date.now();
   tick(date);
   appliquer({...o,chrono:actionChrono(c,a,date)},qualifies,false);
@@ -53,7 +58,11 @@ export default function TempoTournoi({options:o,matchs,valides,effectif,format,t
  {!termine&&<><button type="button" onClick={()=>commande(c?.reprise?'pause':'jouer')}>{c?.reprise?'Pause':c?'Reprendre':'Démarrer'}</button>
  {c&&!c.fin&&<button type="button" onClick={()=>commande('fin')}>Arrêter</button>}</>}
  </header>
- {c&&<p>Pauses comprises · {horloge(total)}{termine?' · '+effectif+' participants · '+valides.length+' matchs validés':''}</p>}
+ {!termine&&actuel&&actuel.nombre>0&&<div className="tn-eta">
+  <span>{actuel.nombre} {actuel.nombre===1?"match restant":"matchs restants"}</span>
+  <strong>{c?.reprise?"Fin estimée à "+new Date(now+actuel.minutes*60000).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):actuel.minutes+" min estimées"}</strong>
+ </div>}
+ {c&&(termine||c.fin||!c.reprise||total-actif>1000)?<p>Pauses comprises · {horloge(total)}{termine?' · '+effectif+' participants · '+valides.length+' matchs validés':''}</p>:null}
  {!termine&&<>
  {!!o.budgetMinutes&&<p>{total>o.budgetMinutes*60000?'Dépassement':'Temps restant'} · {horloge(Math.abs(o.budgetMinutes*60000-total))}</p>}
  <details><summary>Adapter le tournoi au temps disponible</summary>
