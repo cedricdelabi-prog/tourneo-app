@@ -478,7 +478,7 @@ await page.goto(root+'/tournoi/nouveau');await page.getByRole('heading',{name:'C
    await page.goto(root+'/dashboard');
    const reprise=page.locator('.tn-resume');
    await reprise.waitFor({timeout:30000});
-   assert.match(await reprise.innerText(),/Tournoi test/);
+   assert.match(await reprise.innerText(),/Tournoi Test/);
    await reprise.click();
    await page.getByText('Brouillon repris sur cet appareil',{exact:true}).waitFor({timeout:10000});
    await page.getByText('Les Lions',{exact:true}).first().waitFor({timeout:5000});
@@ -516,7 +516,7 @@ await page.goto(root+'/tournoi/nouveau');await page.getByRole('heading',{name:'C
  await page.getByRole('heading',{name:'Communication du tournoi',exact:true}).waitFor();
  await page.waitForFunction(()=>window.scrollY<=5);
  assert.equal(new URL(page.url()).searchParams.get('etape'),'communication');
- assert.match(await page.locator('.tn-recap').innerText(),/Tournoi test/);
+ assert.match(await page.locator('.tn-recap').innerText(),/Tournoi Test/);
  assert.ok(await page.locator('.tn-recap').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'communication fits the viewport');
  assert.equal(new URL(page.url()).searchParams.get('etape'),'communication','communication route remains active');
