@@ -107,6 +107,7 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  await page.evaluate(tid=>{for(const k of Object.keys(localStorage))if(k.includes(tid))localStorage.removeItem(k)},tid);
  await page.reload();
  const bascule=page.locator('.tourneo-tabs + .tn-switch');
+ await bascule.waitFor();
  assert.deepEqual(await bascule.locator('button').allTextContents(),['Classique','Arbre']);
  await page.locator('.tn-cross summary').first().click();
  assert.equal(await page.locator('.tn-matrix button[data-etat=ok]').count(),8);
