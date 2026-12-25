@@ -2,6 +2,62 @@ const {expert:experienceExpert,simple:experienceSimple}=require('./fixtures-expe
 const assert=require('node:assert/strict'),{spawn}=require('node:child_process'),fs=require('node:fs'),{chromium}=require('playwright'),ts=require('typescript');const cache=new Map();function load(file){if(cache.has(file))return cache.get(file).exports;const m={exports:{}};cache.set(file,m);new Function('require','module','exports',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(id=>id.startsWith('@/')?load(id.slice(2)+'.ts'):require(id),m,m.exports);return m.exports;}
 const{genererMatchs}=load('lib/tournoi.ts'),{OPTIONS_V2}=load('lib/options-v2.ts');const root='http://127.0.0.1:3214',uid='a1100000-0000-4000-8000-000000000001',tid='a2200000-0000-4000-8000-000000000001';
 (async()=>{let browser;const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3214'],{env:{...process.env,NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SUPABASE_URL:'https://kmjfmjhdnokkaiolxiin.supabase.co',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test'},stdio:['ignore','pipe','pipe']});server.stderr.on('data',d=>process.stderr.write(String(d)));try{await new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('startup timeout')),45000);server.stdout.on('data',d=>{if(String(d).includes('Ready')){clearTimeout(t);ok();}});server.on('exit',n=>no(Error('server '+n)));});browser=await chromium.launch({args:['--no-sandbox'],...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{})});for(const width of(process.env.TEST_WIDTHS?process.env.TEST_WIDTHS.split(',').map(Number):[320,390,768,1366])){const ctx=await browser.newContext({viewport:{width,height:900},isMobile:width<500,hasTouch:width<500,locale:'fr-FR'});await ctx.addInitScript(({uid})=>{if(sessionStorage.getItem('guest'))return;const token=btoa(JSON.stringify({alg:'HS256'}))+'.'+btoa(JSON.stringify({sub:uid,exp:Math.floor(Date.now()/1000)+3600}))+'.fixture';localStorage.setItem('sb-kmjfmjhdnokkaiolxiin-auth-token',JSON.stringify({access_token:token,refresh_token:'fixture',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:uid,aud:'authenticated'}}));},{uid});const equipes=Array.from({length:8},(_,i)=>({id:'j'+i,nom:'Joueur '+i,emoji:'',couleur:'#123456'})),matchs=genererMatchs(equipes);matchs[0].score1='13';matchs[0].score2='7';let db={id:tid,user_id:uid,nom:'Tournoi convivial',sport:'petanque',created_at:'2026-01-01T12:00:00Z',revision:1,donnees:{cree:true,equipes,matchs,matchsValides:[1],formatTournoi:'complet',optionsV2:{...OPTIONS_V2,terrains:2,duree:10,repos:2,depart:'2026-12-01T14:00'}}},ouvert=true,pronos=true,avisErreur=false,renommageConfirme=false,archivesLongues=false,comparaisonActive=false,panneAnnuaire=false,pannesSync=0,echecsSync=0,modeOuverture='absent',ecrituresOuverture=0,preferences=process.env.TEST_SIMPLE_ONLY==='1'||process.env.TEST_MODE_SWITCH==='1'?structuredClone(experienceSimple):structuredClone(experienceExpert),ecrituresExperience=0,echecExperience=false;await ctx.route('https://kmjfmjhdnokkaiolxiin.supabase.co/**',async route=>{const req=route.request(),p=new URL(req.url()).pathname;let data=[];if(p.endsWith('/auth/v1/user')){if(req.method()==='PUT'){ecrituresExperience++;if(echecExperience){await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'fixture unavailable'})});return;}preferences={...preferences,...req.postDataJSON().data};}data={id:uid,aud:'authenticated',user_metadata:preferences};}else if(p.endsWith('/tournois')){if(process.env.TEST_OPEN_ONLY==='1'){if(req.method()==='PATCH')ecrituresOuverture++;if(modeOuverture==='absent'){await route.fulfill({status:200,contentType:'application/json',body:'null'});return;}if(modeOuverture==='panne'){await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'fixture unavailable'})});return;}}if(req.method()==='PATCH'&&process.env.TEST_SYNC_ONLY==='1'&&pannesSync>0){pannesSync--;echecsSync++;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'fixture unavailable'})});return;}if(req.method()==='PATCH'&&process.env.TEST_DASHBOARD_ONLY==='1'){if(renommageConfirme){db={...db,...req.postDataJSON(),revision:db.revision+1};data={id:db.id,nom:db.nom};}else data=null;}else {if(req.method()==='PATCH')db={...db,...req.postDataJSON(),revision:db.revision+1};data=process.env.TEST_CREATION_ONLY==='1'&&req.method()==='GET'&&!new URL(req.url()).searchParams.has('id')?[]:process.env.TEST_DASHBOARD_ONLY==='1'?[db,{...db,id:'a2200000-0000-4000-8000-000000000002',nom:'Brouillon basket',sport:'basket',created_at:'2026-02-01T12:00:00Z',donnees:{cree:false,equipes:[],matchs:[]}},...(archivesLongues?Array.from({length:51},(_,i)=>({...db,id:'archive-'+i,nom:'Archive '+String(i+1).padStart(2,'0'),created_at:'2025-01-01T12:00:00Z',donnees:{cree:false,equipes:[],matchs:[]}})):[])]:process.env.TEST_STATS_ONLY==='1'?(comparaisonActive?[db,{...db,id:'a2200000-0000-4000-8000-000000000003',nom:'Édition précédente',donnees:{...db.donnees,equipes:[],matchs:[],matchsValides:[]}}]:[db]):db;}}else if(p.endsWith('/tourneo_evaluations')){if(avisErreur){await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'fixture unavailable'})});return;}data=[{tournoi_id:tid,note:5,commentaire:'Très bon tournoi'},{tournoi_id:tid,note:2,commentaire:'À améliorer'}];}else if(p.endsWith('/profiles'))data=[{id:uid,display_name:'Test',player_code:'TRN-TEST'}];else if(p.endsWith('/rpc/tourneo_mes_participations'))data=[{id:'p1',nom:'Pétanque du club',matchs:[{id:1,journee:1,participant1:'Élodie',participant2:'Jules',score1:'',score2:'',valide:false},{id:2,journee:2,participant1:'Élodie',participant2:'Camille',score1:'0',score2:'2',valide:true}]},{id:'p2',nom:'Tennis',matchs:[]}];else if(p.endsWith('/rpc/tourneo_rechercher_annuaire')){if(panneAnnuaire){await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({message:'fixture unavailable'})});return;}const q=req.postDataJSON();data=(!q.p_lieu||q.p_lieu.toLowerCase()==='calais'||q.p_lieu==='62100')&&(!q.p_sport||q.p_sport==='petanque')?[{id:tid,nom:'Tournoi public de Calais',sport:'petanque',ville:'Calais',code_postal:'62100',date_tournoi:'2027-01-15'}]:[];}else if(p.endsWith('/rpc/tourneo_public_v2'))data=db;else if(p.endsWith('/rpc/tourneo_infos_inscriptions'))data={nom:db.nom,ouvert};else if(p.endsWith('/rpc/tourneo_pronostics_lecture'))data={nom:db.nom,actif:pronos,ferme:!ouvert,demarre:!ouvert,publie:false};else if(p.endsWith('/rpc/tourneo_mon_role_admin'))data=null;await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});});const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+async function verifierFormats(){
+ const {genererMatchsElimination:ko,genererMatchsAllerRetour:ret}=load('lib/tournoi.ts');
+ const {prochaineRondeSuisse}=load('lib/formats-avances.ts');
+ const {prochainTourParcours}=load('lib/parcours.ts');
+ const {genererPartenairesTournants}=load('lib/rotation.ts');
+ const mode=process.env.TEST_SIMPLE_ONLY==='1'?'simple':'expert';
+ for(const format of ['complet','allerRetour','poules','poulesFinale','elimination','doubleElimination','consolante','rotation','suisse']){
+  const joueurs=equipes.map((e,i)=>({...e,nom:i%2?'Club '+i:'Tennis de table de Saint-Martin '+i}));
+  let liste=[],poules=[];
+  const finir=m=>Object.assign(m,{score1:'13',score2:'0'});
+  if(format==='rotation')liste=genererPartenairesTournants(joueurs,5);
+  if(format==='suisse')for(let i=1;i<=3;i++)liste.push(...prochaineRondeSuisse(joueurs,liste,i).matchs.map(finir));
+  if(format==='complet')liste=genererMatchs(joueurs);
+  if(format==='allerRetour')liste=ret(joueurs);
+  if(format.startsWith('poules')){
+   let id=1;
+   poules=[0,1].map(i=>({id:'p'+i,nom:'Poule '+(i+1),equipes:joueurs.slice(i*4,i*4+4)}));
+   liste=poules.flatMap(p=>genererMatchs(p.equipes).map(m=>({...m,id:id++})));
+  }
+  if(format==='elimination'||format==='poulesFinale'){
+   let e=format==='elimination'?joueurs:poules.flatMap(p=>p.equipes.slice(0,2)),id=100000,j=format==='elimination'?1:4;
+   while(e.length>1){liste.push(...ko(e).map(m=>({...m,id:id++,journee:j})));j++;e=e.filter((_,i)=>!(i%2))}
+  }
+  if(format==='doubleElimination'||format==='consolante'){
+   for(let i=0;i<20;i++){const tour=prochainTourParcours(format,joueurs,liste);if(!tour.length)break;liste.push(...tour.map(finir))}
+  }
+  liste.slice(0,-1).forEach(finir);Object.assign(liste.at(-1),{score1:'',score2:''});
+  await page.evaluate(id=>{for(const k of Object.keys(localStorage))if(k.includes(id))localStorage.removeItem(k)},tid);
+  await page.goto('about:blank');
+  db={...db,revision:db.revision+1,donnees:{cree:true,equipes:joueurs,formatTournoi:format,poules,qualifiesParPoule:2,matchs:liste,matchsValides:liste.slice(0,-1).map(m=>m.id),optionsV2:{...OPTIONS_V2,terrains:2,rondes:5}}};
+  await page.goto(root+'/tournoi/'+tid);
+
+  const vue=page.locator('.tn-switch button').last();
+  await vue.waitFor({timeout:15000});
+  const relevé=()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  const classique=await relevé();
+  await vue.click();
+  const cartes=page.locator('.tn-leaf button,.tn-node:enabled');
+  await cartes.first().waitFor({timeout:8000});
+  for(const w of width===390?[320,390]:[768,1366]){
+   await page.setViewportSize({width:w,height:900});
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   const bilan=await page.evaluate(()=>{
+    const all=s=>[...document.querySelectorAll(s)];
+    const coupe=all('.tn-node small,.tn-node,.tn-leaf button,.tn-day h3,.tn-tempo button,.tn-tempo strong,.tn-switch button,.tn-node b,.tn-leaf b').filter(x=>x.offsetWidth&&x.clientWidth&&(x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2));
+    return {page:document.documentElement.scrollWidth-innerWidth,coupes:[...new Set(coupe.map(x=>x.className||x.textContent.slice(0,30)))].slice(0,3),noms:all('.tn-node>span>span').filter(x=>x.scrollWidth>x.clientWidth+1).length,eta:document.querySelector('.tn-eta span')?.innerText};
+   });
+   console.log('AUDIT',mode,format,w,JSON.stringify({...bilan,...(width===w?{classique}:{})}));
+  }
+  const id=await cartes.first().getAttribute('data-match');
+  assert.ok(liste.some(m=>String(m.id)===id));
+  await cartes.first().click({timeout:5000});
+  await page.locator('#organisateur-match-'+id).waitFor({timeout:5000});
+  console.log('FICHE',mode,format,width,id);
+ }
+}
 if(process.env.TEST_MODE_SWITCH==='1'){
  await page.goto(root+'/profil#experience-tourneo');
  const panneau=page.locator('#experience-tourneo');
@@ -49,6 +105,7 @@ if(process.env.TEST_SIMPLE_ONLY==='1'){
  await page.getByRole('button',{name:'Communication',exact:true}).click();
  assert.ok(await page.getByRole('heading',{name:'Communication du tournoi',exact:true}).isVisible());
  assert.equal(await page.getByText('Affiche spectateurs',{exact:true}).count(),0);
+ await verifierFormats();
  await page.goto(root+'/tournoi/'+tid+'/photos');
  await page.getByRole('heading',{name:'Option Expert désactivée',exact:true}).waitFor();
  assert.equal(await page.getByRole('link',{name:'Mon expérience Tourneo',exact:true}).getAttribute('href'),'/profil#experience-tourneo');
@@ -248,6 +305,7 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  await chrono.getByText('Arrêter',{exact:true}).click();
  await chrono.getByText('Durée active',{exact:true}).waitFor();
  console.log('Arbre, chrono, reprise et planning',width,'OK');
+ await verifierFormats();
  assert.deepEqual(errors,[]);await ctx.close();console.log('Ouverture tournoi : absence, panne, copie étrangère ignorée, reprise sans écrasement : OK');continue;
 }
 if(process.env.TEST_SYNC_ONLY==='1'){
