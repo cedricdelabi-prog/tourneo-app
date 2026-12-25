@@ -2660,7 +2660,7 @@ ${lienPartage}`,
           </details>}
           {graphique&&<>
             {planningMatchs}
-            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<ArbreJournees key={tournoiId+formatTournoi} nom={nomTournoi} equipes={equipes} matchs={formatTournoi==="poulesFinale"?matchs.filter(m=>m.id<SEUIL_PHASE_FINALE):matchs} valides={matchsValides} format={formatTournoi==="poulesFinale"?"poules":formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
+            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<ArbreJournees options={optionsV2} key={tournoiId+formatTournoi} nom={nomTournoi} equipes={equipes} matchs={formatTournoi==="poulesFinale"?matchs.filter(m=>m.id<SEUIL_PHASE_FINALE):matchs} valides={matchsValides} format={formatTournoi==="poulesFinale"?"poules":formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
             {arbreDisponible&&<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={ouvrirDepuisTableau}/>}
           </>}
         </>}
