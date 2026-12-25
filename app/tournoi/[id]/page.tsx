@@ -255,8 +255,9 @@ export default function TournoiPage() {
     const [vueMatchs,setVueMatchs]=useState<"liste"|"tableau"|"arbre">("liste");
     const graphique=vueMatchs!=="liste";
     function ouvrirDepuisTableau(id:number){
-        setVueMatchs("liste");
-        setMatchApresValidation(id);
+        // The planner remains mounted under hidden. Reveal and select in one React update.
+        setMatchApresValidation(null);
+        window.dispatchEvent(new CustomEvent("tourneo:voir-match",{detail:{id}}));
     }
     const arbreDisponible=!!formatParcours||formatTournoi==="elimination"||formatTournoi==="poulesFinale";
     useEffect(()=>{
@@ -2606,8 +2607,8 @@ ${lienPartage}`,
         {onglet==="matchs"&&cree&&<>
           <div className="tn-switch" role="group" aria-label="Présentation des matchs">
             <button type="button" aria-pressed={!graphique} onClick={()=>setVueMatchs("liste")}>{tr("Liste")}</button>
-            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<button type="button" aria-pressed={vueMatchs==="tableau"} onClick={()=>setVueMatchs("tableau")}>{tr(formatTournoi==="rotation"||formatTournoi==="suisse"?"Parcours":formatTournoi==="poulesFinale"?"Poules":"Tableau")}</button>}
-            <button type="button" aria-pressed={vueMatchs==="arbre"} onClick={()=>setVueMatchs("arbre")}>{tr("Arbre")}</button>
+            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<button type="button" aria-pressed={vueMatchs==="tableau"} onClick={()=>{setMatchApresValidation(null);setVueMatchs("tableau")}}>{tr(formatTournoi==="rotation"||formatTournoi==="suisse"?"Parcours":formatTournoi==="poulesFinale"?"Poules":"Tableau")}</button>}
+            <button type="button" aria-pressed={vueMatchs==="arbre"} onClick={()=>{setMatchApresValidation(null);setVueMatchs("arbre")}}>{tr("Arbre")}</button>
           </div>
           {vueMatchs==="tableau"&&<ConfrontationsTournoi key={tournoiId+formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
           {vueMatchs==="arbre"&&(arbreDisponible
