@@ -30,7 +30,6 @@ async function verifierFormats(){
   }
   liste.slice(0,-1).forEach(finir);Object.assign(liste.at(-1),{score1:'',score2:''});
   await page.evaluate(id=>{for(const k of Object.keys(localStorage))if(k.includes(id))localStorage.removeItem(k)},tid);
-  await page.goto('about:blank');
   db={...db,revision:db.revision+1,donnees:{cree:true,equipes:joueurs,formatTournoi:format,poules,qualifiesParPoule:2,matchs:liste,matchsValides:liste.slice(0,-1).map(m=>m.id),optionsV2:{...OPTIONS_V2,terrains:2,rondes:5}}};
   await page.goto(root+'/tournoi/'+tid);
 
@@ -47,7 +46,10 @@ async function verifierFormats(){
    const bilan=await page.evaluate(()=>{
     const all=s=>[...document.querySelectorAll(s)];
     const coupe=all('.tn-node small,.tn-node,.tn-leaf button,.tn-day h3,.tn-tempo button,.tn-tempo strong,.tn-switch button,.tn-node b,.tn-leaf b').filter(x=>x.offsetWidth&&x.clientWidth&&(x.scrollWidth>x.clientWidth+2||x.scrollHeight>x.clientHeight+2));
-    return {page:document.documentElement.scrollWidth-innerWidth,coupes:[...new Set(coupe.map(x=>x.className||x.textContent.slice(0,30)))].slice(0,3),noms:all('.tn-node>span>span').filter(x=>x.scrollWidth>x.clientWidth+1).length,eta:document.querySelector('.tn-eta span')?.innerText};
+    const debord=all('.tn-node').filter(x=>x.scrollHeight>x.clientHeight+2);
+    const carte=debord[0];
+    const diagnostic=carte?[debord.length,carte.querySelector('small').innerText,carte.scrollHeight-carte.clientHeight,Math.round(carte.lastElementChild.getBoundingClientRect().bottom-carte.getBoundingClientRect().bottom),getComputedStyle(carte).overflow]:null;
+    return {diagnostic,page:document.documentElement.scrollWidth-innerWidth,coupes:[...new Set(coupe.map(x=>x.className||x.textContent.slice(0,30)))].slice(0,3),noms:all('.tn-node>span>span').filter(x=>x.scrollWidth>x.clientWidth+1).length,eta:document.querySelector('.tn-eta span')?.innerText};
    });
    console.log('AUDIT',mode,format,w,JSON.stringify({...bilan,...(width===w?{classique}:{})}));
   }
