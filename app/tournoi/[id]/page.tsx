@@ -52,6 +52,7 @@ import TourneoRetour from "@/components/TourneoRetour";
 import RepereParticipant from "@/components/RepereParticipant";
 import TempoTournoi from "@/components/TempoTournoi";
 import ConfrontationsTournoi from "@/components/ConfrontationsTournoi";
+import ArbreJournees from "@/components/ArbreJournees";
 import ArbreTournoi from "@/components/ArbreTournoi";
 import {actionChrono,objectif} from "@/lib/tempo";
 import PlanningTournoi from "@/components/PlanningTournoi";
@@ -251,14 +252,15 @@ export default function TournoiPage() {
     const repereEtapeCreation=useRef<HTMLParagraphElement>(null);
     const derniereEtapeAffichee=useRef("");
     const [matchsValides, setMatchsValides] = useState<number[]>([]);
-    const [graphique,setGraphique]=useState(false);
+    const [vueMatchs,setVueMatchs]=useState<"liste"|"tableau"|"arbre">("liste");
+    const graphique=vueMatchs!=="liste";
     function ouvrirDepuisTableau(id:number){
-        setGraphique(false);
+        setVueMatchs("liste");
         setMatchApresValidation(id);
     }
     const arbreDisponible=!!formatParcours||formatTournoi==="elimination"||formatTournoi==="poulesFinale";
     useEffect(()=>{
-        const liste=()=>setGraphique(false);
+        const liste=()=>setVueMatchs("liste");
         liste();
         window.addEventListener("tourneo:voir-match",liste);
         return ()=>window.removeEventListener("tourneo:voir-match",liste);
@@ -2603,19 +2605,20 @@ ${lienPartage}`,
 
         {onglet==="matchs"&&cree&&<>
           <div className="tn-switch" role="group" aria-label="Présentation des matchs">
-            <button type="button" aria-pressed={!graphique} onClick={()=>setGraphique(false)}>{tr("Liste")}</button>
-            <button type="button" aria-pressed={graphique} onClick={()=>setGraphique(true)}>{tr(formatTournoi==="poulesFinale"?"Poules et arbre":arbreDisponible?"Arbre":formatTournoi==="rotation"||formatTournoi==="suisse"?"Parcours":"Tableau")}</button>
+            <button type="button" aria-pressed={!graphique} onClick={()=>setVueMatchs("liste")}>{tr("Liste")}</button>
+            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<button type="button" aria-pressed={vueMatchs==="tableau"} onClick={()=>setVueMatchs("tableau")}>{tr(formatTournoi==="rotation"||formatTournoi==="suisse"?"Parcours":formatTournoi==="poulesFinale"?"Poules":"Tableau")}</button>}
+            <button type="button" aria-pressed={vueMatchs==="arbre"} onClick={()=>setVueMatchs("arbre")}>{tr("Arbre")}</button>
           </div>
-          {graphique&&<>
-            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<ConfrontationsTournoi key={tournoiId+formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
-            {arbreDisponible&&<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={ouvrirDepuisTableau}/>}
-          </>}
+          {vueMatchs==="tableau"&&<ConfrontationsTournoi key={tournoiId+formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
+          {vueMatchs==="arbre"&&(arbreDisponible
+            ?<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={ouvrirDepuisTableau}/>
+            :<ArbreJournees key={tournoiId+formatTournoi} nom={nomTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>)}
         </>}
 
         {expert('discussions')&&onglet === "discussions" && cree && tournoiId && <DiscussionsTournoi tournoiId={tournoiId}/>}
         {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId} occupe={operationTournoi||!!conflitCloud} surOuvrir={href=>{const cible=destinationCommunication(href,tournoiId);if(cible)void preparerSupport(cible.destination,cible.parametres,cible.pack);}}/>{expert('sponsors')&&<><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}</>}
         {onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())} surImprevu={()=>{
-          setGraphique(false);
+          setVueMatchs("liste");
           const aides=document.querySelector('.tourneo-organisation-aides') as HTMLDetailsElement|null;
           if(aides)aides.open=true;
           const assistant=aides?.querySelector('.tourneo-imprevus') as HTMLDetailsElement|null;
