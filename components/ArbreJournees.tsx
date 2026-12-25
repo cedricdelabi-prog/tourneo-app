@@ -40,10 +40,14 @@ export default function ArbreJournees({options,nom,format,equipes,matchs,valides
   {jours.length>8&&<label>{ronde?"Rondes":"Journées"} <select value={numero} onChange={e=>changerPage(Number(e.target.value))}>
    {jours.filter((_,i)=>i%8===0).map((j,i)=><option key={j} value={i}>{j} – {jours[Math.min(jours.length-1,8*i+7)]}</option>)}
   </select></label>}
-  <strong className="tn-root">{joueur?noms.get(joueur):nom}</strong>
+  <div className="tn-rounds">
+  <strong className="tn-root">{joueur?noms.get(joueur):nom}
+   <small>{Array.from(tours.values()).flat().filter(m=>ok.has(m.id)).length} / {Array.from(tours.values()).flat().length} matchs validés</small>
+  </strong>
+  <div className="tn-days">
   {!jours.length&&<p>Aucune rencontre programmée.</p>}
   {jours.slice(8*numero,8*numero+8).map(j=><div key={j} className="tn-day">
-   <h3>{format==="allerRetour"?(j<=aller?"Aller":"Retour"):(ronde?"Ronde":"Journée")} <b>{j>aller&&format==="allerRetour"?j-aller:j}</b></h3>
+   <h3>{format==="allerRetour"?(j<=aller?"Aller":"Retour"):(ronde?"Ronde":"Journée")} <b>{j>aller&&format==="allerRetour"?j-aller:j}</b><small>{tours.get(j)!.filter(m=>ok.has(m.id)).length} / {tours.get(j)!.length} validés</small></h3>
    <div className="tn-leaves">{tours.get(j)!.map(m=>{
     const c=planning.get(m.id),valide=ok.has(m.id),saisi=entame(m);
     return <div key={m.id} className="tn-leaf"><button type="button" data-match={m.id} data-etat={valide?"ok":saisi?"saisi":"libre"} onClick={()=>ouvrir(m.id)}>
@@ -54,5 +58,6 @@ export default function ArbreJournees({options,nom,format,equipes,matchs,valides
     </button></div>;
    })}</div>
   </div>)}
+  </div></div>
  </section>;
 }

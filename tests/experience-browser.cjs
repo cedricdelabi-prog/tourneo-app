@@ -124,6 +124,12 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  console.log('Camping 4 participants / 6 matchs, tableau et retour liste OK',width);
  await bascule.getByRole('button',{name:'Arbre',exact:true}).click();
  assert.equal(await page.locator('.tn-day').count(),3);
+ if(width>=900){
+   const feuille=await page.locator('.tn-leaf button').first().boundingBox();
+   const jour=await page.locator('.tn-day h3').first().boundingBox();
+   const racine=await page.locator('.tn-root').boundingBox();
+   assert.ok(feuille.x+feuille.width<jour.x&&jour.x+jour.width<racine.x);
+ }
  const branches=page.locator('.tn-leaf button');
  assert.deepEqual(await branches.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.match))),six.map(m=>m.id));
  assert.equal(await page.locator('.tn-leaf button[data-etat=ok]').count(),4);
@@ -165,6 +171,15 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  await page.reload();
  await page.locator('.tn-switch button').last().click();
  assert.equal(await page.locator('.tn-node').count(),7);
+ if(width>=900){
+   const arbre=page.locator('.tn-tree');
+   await page.waitForFunction(()=>document.querySelector('.tn-tree').dataset.layout==='desktop');
+   const cartes=await arbre.locator('.tn-node').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().toJSON()));
+   assert.ok(cartes[0].right<cartes[4].left&&cartes[4].right<cartes[6].left);
+   assert.ok(Math.abs((cartes[0].y+cartes[1].y)/2-cartes[4].y)<1);
+   assert.equal(await arbre.locator('svg path').count(),6);
+   console.log('Arbre PC 4 quarts, 2 demies, finale OK');
+ }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  await page.locator('.tn-node').nth(1).click();
  await page.locator('.tn-back').first().click();
