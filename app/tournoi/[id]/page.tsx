@@ -252,20 +252,13 @@ export default function TournoiPage() {
     const repereEtapeCreation=useRef<HTMLParagraphElement>(null);
     const derniereEtapeAffichee=useRef("");
     const [matchsValides, setMatchsValides] = useState<number[]>([]);
-    const [vueMatchs,setVueMatchs]=useState<"liste"|"tableau"|"arbre">("liste");
-    const graphique=vueMatchs!=="liste";
+    const [graphique,setGraphique]=useState(false);
     function ouvrirDepuisTableau(id:number){
-        // The planner remains mounted under hidden. Reveal and select in one React update.
         setMatchApresValidation(null);
         window.dispatchEvent(new CustomEvent("tourneo:voir-match",{detail:{id}}));
     }
     const arbreDisponible=!!formatParcours||formatTournoi==="elimination"||formatTournoi==="poulesFinale";
-    useEffect(()=>{
-        const liste=()=>setVueMatchs("liste");
-        liste();
-        window.addEventListener("tourneo:voir-match",liste);
-        return ()=>window.removeEventListener("tourneo:voir-match",liste);
-    },[params.id,formatTournoi]);
+    useEffect(()=>setGraphique(false),[params.id,formatTournoi]);
     const [matchApresValidation,setMatchApresValidation] = useState<number|null>(null);
     const navigationMatchs=useMemo(()=>bilanCockpitTournoi(matchs,matchsValides,optionsV2).liste,[matchs,matchsValides,optionsV2]);
     useEffect(()=>{
@@ -2161,6 +2154,58 @@ ${lienPartage}`,
             }} onAjouter={enregistrerEquipe}/>
       </main>);
     }
+    const planningMatchs=onglet==="matchs" && <PlanningTournoi arbre={graphique} tournoiId={tournoiId} equipes={equipes} matchs={matchs} options={optionsV2} onChange={setMatchs} valides={matchsValides} titreTour={titreJournee} detailsTour={journee => optionsV2.exemptions.filter(e => e.ronde === journee).map(e => <p key={e.id} style={styles.muted}>{tr("Exempt : ")}{trouverEquipe(e.id)?.nom} (+{optionsV2.pointsVictoire}{tr(" pts)")}</p>)} renderMatch={(match, reperes) => {
+                const equipe1 = trouverEquipe(match.equipe1Id);
+                const equipe2 = trouverEquipe(match.equipe2Id);
+                const pouleDuMatch = poules.find((poule) => poule.equipes.some((equipe) => equipe.id === match.equipe1Id) &&
+                    poule.equipes.some((equipe) => equipe.id === match.equipe2Id));
+                const libelleBranche = match.branche === "repechage" ? "Repêchage" : match.branche === "consolante" ? "Consolante" : match.branche === "finale" ? "Finale" : "Tableau principal";
+                const fini = match.score1 !== "" && match.score2 !== "";
+                const nulInterdit = fini &&
+                    Number(match.score1) === Number(match.score2) &&
+                    (formatParcours || formatTournoi === "elimination" || match.id >= SEUIL_PHASE_FINALE);
+                const editable = scoreModifiable(match);
+                return <>
+                      {pouleDuMatch && match.id < SEUIL_PHASE_FINALE && (<div style={styles.matchMeta}>
+                          <span>{pouleDuMatch.nom}</span>
+                          {pouleDuMatch.terrain && <span>{pouleDuMatch.terrain}</span>}
+                        </div>)}
+
+                      <div className="tourneo-unified-score-grid" style={styles.matchGrid}>
+                        <div style={styles.teamLeft}>
+                          {equipe1 && <TeamAvatar equipe={equipe1} taille={38}/>}
+                          <div className="tourneo-score-team-label"><strong>{equipe1?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe1Id} reperes={reperes}/></div>
+                        </div>
+
+                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe1?.nom ?? "participant 1")} value={match.score1} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score1", event.target.value)}/>
+
+                        <span style={styles.scoreSeparator}>–</span>
+
+                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe2?.nom ?? "participant 2")} value={match.score2} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score2", event.target.value)}/>
+
+                        <div style={styles.teamRight}>
+                          <div className="tourneo-score-team-label"><strong>{equipe2?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe2Id} reperes={reperes}/></div>
+                          {equipe2 && <TeamAvatar equipe={equipe2} taille={38}/>}
+                        </div>
+                      </div>
+
+                      {match.branche && <div style={styles.matchMeta}>{libelleBranche}</div>}
+                      {optionsV2.score === "sets" && <SaisieManches match={match} gagnantes={objectif(match,optionsV2)} disabled={!editable} onChange={manches => changerManches(match, manches)}/>}
+                      {nulInterdit && <div style={styles.inlineWarning}>{tr("Un vainqueur est requis pour poursuivre la phase finale.")}</div>}
+                      {!matchsValides.includes(match.id) && <div className="tourneo-score-actions tourneo-score-validation-actions">
+                          {prochainMatchApres(navigationMatchs,match.id)
+                            ? <><button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match,true)}>{tr("Valider et passer au suivant")}</button>
+                                <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.ghostButton} onClick={() => validerScore(match)}>{tr("Valider sans changer de match")}</button></>
+                            : <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match)}>{tr("Valider ce résultat")}</button>}
+                        </div>}
+                      {matchsValides.includes(match.id) && (<div className="tourneo-score-actions tourneo-score-validation-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                          <span style={{ ...styles.pill, color: matchTermine(match)?"#9EF4C5":"#FFD28A" }}>{tr(matchTermine(match)?"Résultat validé":"Score incomplet ou à corriger")}</span>
+                          {prochainMatchApres(navigationMatchs,match.id)&&<button type="button" style={styles.secondaryButton} onClick={()=>ouvrirMatchSuivant(match.id)}>{tr("Match suivant")}</button>}
+                          <button type="button" style={styles.ghostButton} onClick={() => corrigerScore(match)}>{tr("Modifier le résultat")}</button>
+                        </div>)}
+                      {raccourciMatchAffiche(supportsCommunication.get("match:"+match.id))}
+            </>;
+            }}/>;
     return (<main style={styles.page}>
 
       <style jsx global>{`
@@ -2606,20 +2651,24 @@ ${lienPartage}`,
 
         {onglet==="matchs"&&cree&&<>
           <div className="tn-switch" role="group" aria-label="Présentation des matchs">
-            <button type="button" aria-pressed={!graphique} onClick={()=>setVueMatchs("liste")}>{tr("Liste")}</button>
-            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<button type="button" aria-pressed={vueMatchs==="tableau"} onClick={()=>{setMatchApresValidation(null);setVueMatchs("tableau")}}>{tr(formatTournoi==="rotation"||formatTournoi==="suisse"?"Parcours":formatTournoi==="poulesFinale"?"Poules":"Tableau")}</button>}
-            <button type="button" aria-pressed={vueMatchs==="arbre"} onClick={()=>{setMatchApresValidation(null);setVueMatchs("arbre")}}>{tr("Arbre")}</button>
+            <button type="button" aria-pressed={!graphique} onClick={()=>setGraphique(false)}>{tr("Classique")}</button>
+            <button type="button" aria-pressed={graphique} onClick={()=>{setMatchApresValidation(null);setGraphique(true)}}>{tr("Arbre")}</button>
           </div>
-          {vueMatchs==="tableau"&&<ConfrontationsTournoi key={tournoiId+formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
-          {vueMatchs==="arbre"&&(arbreDisponible
-            ?<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={ouvrirDepuisTableau}/>
-            :<ArbreJournees key={tournoiId+formatTournoi} nom={nomTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>)}
+          {!graphique&&(!arbreDisponible||formatTournoi==="poulesFinale")&&<details className="tn-cross">
+            <summary>{tr(formatTournoi==="rotation"||formatTournoi==="suisse"?"Parcours":formatTournoi==="poulesFinale"?"Poules":"Tableau des confrontations")}</summary>
+            <ConfrontationsTournoi key={tournoiId+formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>
+          </details>}
+          {graphique&&<>
+            {planningMatchs}
+            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<ArbreJournees key={tournoiId+formatTournoi} nom={nomTournoi} equipes={equipes} matchs={formatTournoi==="poulesFinale"?matchs.filter(m=>m.id<SEUIL_PHASE_FINALE):matchs} valides={matchsValides} format={formatTournoi==="poulesFinale"?"poules":formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
+            {arbreDisponible&&<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={ouvrirDepuisTableau}/>}
+          </>}
         </>}
 
         {expert('discussions')&&onglet === "discussions" && cree && tournoiId && <DiscussionsTournoi tournoiId={tournoiId}/>}
         {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId} occupe={operationTournoi||!!conflitCloud} surOuvrir={href=>{const cible=destinationCommunication(href,tournoiId);if(cible)void preparerSupport(cible.destination,cible.parametres,cible.pack);}}/>{expert('sponsors')&&<><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}</>}
         {onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())} surImprevu={()=>{
-          setVueMatchs("liste");
+          setGraphique(false);
           const aides=document.querySelector('.tourneo-organisation-aides') as HTMLDetailsElement|null;
           if(aides)aides.open=true;
           const assistant=aides?.querySelector('.tourneo-imprevus') as HTMLDetailsElement|null;
@@ -2716,7 +2765,7 @@ ${lienPartage}`,
             {syncEnAttente&&<p role="status">{tr("Synchronisez vos résultats avant de supprimer ce tournoi.")}</p>}
           </section>)}
 
-        {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && poules.length > 0 && onglet === "matchs" && !graphique && (<section style={styles.card}>
+        {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && poules.length > 0 && onglet === "matchs" && (<section style={styles.card}>
             <div style={styles.formHeader}>
               <div>
                 <span style={styles.eyebrow}>{tr("R\u00E9partition")}</span>
@@ -2748,60 +2797,7 @@ ${lienPartage}`,
           </section>)}
 
         {onglet === "matchs" && <details className="tourneo-organisation-aides"><summary>{tr('Organisation et aides')}</summary><p>{tr('Règles, annonces de la journée et ajustements du planning.')}</p><ReglesSport key={sport} sport={sport}/><RepereJournee matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} format={formatTournoi}/>{expert('planning')&&<ImprevusTournoi matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} onChange={setOptionsV2}/>}</details>}
-        <div hidden={graphique}>
-        {onglet === "matchs" && <PlanningTournoi tournoiId={tournoiId} equipes={equipes} matchs={matchs} options={optionsV2} onChange={setMatchs} valides={matchsValides} titreTour={titreJournee} detailsTour={journee => optionsV2.exemptions.filter(e => e.ronde === journee).map(e => <p key={e.id} style={styles.muted}>{tr("Exempt : ")}{trouverEquipe(e.id)?.nom} (+{optionsV2.pointsVictoire}{tr(" pts)")}</p>)} renderMatch={(match, reperes) => {
-                const equipe1 = trouverEquipe(match.equipe1Id);
-                const equipe2 = trouverEquipe(match.equipe2Id);
-                const pouleDuMatch = poules.find((poule) => poule.equipes.some((equipe) => equipe.id === match.equipe1Id) &&
-                    poule.equipes.some((equipe) => equipe.id === match.equipe2Id));
-                const libelleBranche = match.branche === "repechage" ? "Repêchage" : match.branche === "consolante" ? "Consolante" : match.branche === "finale" ? "Finale" : "Tableau principal";
-                const fini = match.score1 !== "" && match.score2 !== "";
-                const nulInterdit = fini &&
-                    Number(match.score1) === Number(match.score2) &&
-                    (formatParcours || formatTournoi === "elimination" || match.id >= SEUIL_PHASE_FINALE);
-                const editable = scoreModifiable(match);
-                return <>
-                      {pouleDuMatch && match.id < SEUIL_PHASE_FINALE && (<div style={styles.matchMeta}>
-                          <span>{pouleDuMatch.nom}</span>
-                          {pouleDuMatch.terrain && <span>{pouleDuMatch.terrain}</span>}
-                        </div>)}
-
-                      <div className="tourneo-unified-score-grid" style={styles.matchGrid}>
-                        <div style={styles.teamLeft}>
-                          {equipe1 && <TeamAvatar equipe={equipe1} taille={38}/>}
-                          <div className="tourneo-score-team-label"><strong>{equipe1?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe1Id} reperes={reperes}/></div>
-                        </div>
-
-                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe1?.nom ?? "participant 1")} value={match.score1} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score1", event.target.value)}/>
-
-                        <span style={styles.scoreSeparator}>–</span>
-
-                        <input style={{ ...styles.scoreInput, ...(editable ? {} : styles.scoreLocked) }} type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9} autoComplete="off" placeholder="0" aria-label={trModele("Score de {0}", equipe2?.nom ?? "participant 2")} value={match.score2} disabled={!editable || optionsV2.score === "sets"} onChange={(event) => changerScore(match.id, "score2", event.target.value)}/>
-
-                        <div style={styles.teamRight}>
-                          <div className="tourneo-score-team-label"><strong>{equipe2?.nom ?? tr("Participant supprimé")}</strong><RepereParticipant id={match.equipe2Id} reperes={reperes}/></div>
-                          {equipe2 && <TeamAvatar equipe={equipe2} taille={38}/>}
-                        </div>
-                      </div>
-
-                      {match.branche && <div style={styles.matchMeta}>{libelleBranche}</div>}
-                      {optionsV2.score === "sets" && <SaisieManches match={match} gagnantes={objectif(match,optionsV2)} disabled={!editable} onChange={manches => changerManches(match, manches)}/>}
-                      {nulInterdit && <div style={styles.inlineWarning}>{tr("Un vainqueur est requis pour poursuivre la phase finale.")}</div>}
-                      {!matchsValides.includes(match.id) && <div className="tourneo-score-actions tourneo-score-validation-actions">
-                          {prochainMatchApres(navigationMatchs,match.id)
-                            ? <><button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match,true)}>{tr("Valider et passer au suivant")}</button>
-                                <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.ghostButton} onClick={() => validerScore(match)}>{tr("Valider sans changer de match")}</button></>
-                            : <button type="button" disabled={match.score1 === "" || match.score2 === ""} style={styles.secondaryButton} onClick={() => validerScore(match)}>{tr("Valider ce résultat")}</button>}
-                        </div>}
-                      {matchsValides.includes(match.id) && (<div className="tourneo-score-actions tourneo-score-validation-actions" style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-                          <span style={{ ...styles.pill, color: matchTermine(match)?"#9EF4C5":"#FFD28A" }}>{tr(matchTermine(match)?"Résultat validé":"Score incomplet ou à corriger")}</span>
-                          {prochainMatchApres(navigationMatchs,match.id)&&<button type="button" style={styles.secondaryButton} onClick={()=>ouvrirMatchSuivant(match.id)}>{tr("Match suivant")}</button>}
-                          <button type="button" style={styles.ghostButton} onClick={() => corrigerScore(match)}>{tr("Modifier le résultat")}</button>
-                        </div>)}
-                      {raccourciMatchAffiche(supportsCommunication.get("match:"+match.id))}
-            </>;
-            }}/> }
-        </div>
+        {!graphique && planningMatchs}
 
         {formatParcours && <section style={styles.card}><h2 style={styles.sectionTitle}>{termine ? trModele("Vainqueur : {0}", classement[0]?.equipe.nom ?? "") : tr("Tournoi en cours")}</h2><p style={styles.muted}>{tr("Les tours suivants sont g\u00E9n\u00E9r\u00E9s apr\u00E8s validation de tous les matchs. Les exemptions avancent automatiquement. Le classement devient d\u00E9finitif \u00E0 la fin du tournoi.")}</p></section>}
 

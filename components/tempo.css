@@ -67,3 +67,7 @@
 .tn-leaf button[data-etat=saisi] small{color:#ffd591}
 .tn-leaf button:hover{border-color:#70ceff}
 @media(max-width:400px){.tn-calendar-tree{--stem:6px;--arm:9px;padding:9px}.tn-leaf button{padding:7px}}
+
+.tn-cross,.tn-back{border:1px solid #386688;background:#102840;color:#e3f6ff;border-radius:14px;margin:0 0 12px;min-width:0}
+.tn-cross summary,.tn-back{padding:12px 16px;cursor:pointer;font:inherit;font-weight:700;min-height:44px}
+.tn-back{width:100%;background:#12547a;border-color:#58c9f5}

@@ -41,7 +41,7 @@ export default function ArbreTournoi({matchs,equipes,valides,format,ouvrir,quali
  {noeuds.map((n,i)=>n.sources.map((s,k)=>s&&<path key={i+'-'+k} d={`M${s.x+184} ${s.y} h15 V${n.y+(k?12:-12)} H${n.x}`} fill="none" stroke={n.m?.branche==='repechage'?'#d9b1ff':'#649fda'} strokeWidth={1.6}/>))}
  </svg>
  <div style={{display:'flex',position:'sticky',top:0,zIndex:1,background:'#11192c'}}>{titres.map((t,i)=><strong key={i} style={{width:222,padding:'6px 8px',boxSizing:'border-box'}}>{t}</strong>)}</div>
- {noeuds.map(({m,x,y,noms},i)=><button type="button" className="tn-node" key={i} disabled={!m} style={{left:x,top:y-44}} onClick={()=>m&&ouvrir(m.id)}>
+ {noeuds.map(({m,x,y,noms},i)=><button type="button" className="tn-node" data-match={m?.id} key={i} disabled={!m} style={{left:x,top:y-44}} onClick={()=>m&&ouvrir(m.id)}>
  <small>{m?.branche?branches[m.branche]+' · ':''}{m?ok.has(m.id)?'Validé':'Match '+m.id:'À venir'}</small>
  {noms.map((nom,k)=>{const a=m?(k?m.score2:m.score1):'',b=m?(k?m.score1:m.score2):'';
  return <span key={k} style={{color:m&&ok.has(m.id)&&Number(a)>Number(b)?'#6af1cb':'#edf4ff'}}><span title={nom}>{nom}</span><b>{a||'–'}</b></span>})}

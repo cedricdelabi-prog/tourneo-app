@@ -10,7 +10,8 @@ import AttenteParticipants from "@/components/AttenteParticipants";
 import AppelTournoi from "@/components/AppelTournoi";
 import { supabase } from '@/lib/supabase';
 import {filtrerMatchsCockpit,statutMatchCockpit,prochainMatchPrioritaire,type FiltreMatchsCockpit} from '@/lib/cockpit-tournoi';
-export default function PlanningTournoi({ equipes, matchs, options, onChange, tournoiId, renderMatch, titreTour, detailsTour, valides = [] }: {
+export default function PlanningTournoi({ arbre=false, equipes, matchs, options, onChange, tournoiId, renderMatch, titreTour, detailsTour, valides = [] }: {
+    arbre?: boolean;
     tournoiId?: string;
     equipes: Equipe[];
     matchs: Match[];
@@ -91,10 +92,10 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
         return()=>window.removeEventListener('tourneo:voir-match',aller);
     },[matchs]);
     useEffect(()=>{
-        if(matchCible===null)return;
+        if(arbre||matchCible===null)return;
         const timer=window.setTimeout(()=>setMatchCible(null),4000);
         return()=>window.clearTimeout(timer);
-    },[matchCible]);
+    },[matchCible,arbre]);
     const profils = verification.cle === cleProfils && verification.ids !== null ? new Set(verification.ids) : null;
     const planning=useMemo(()=>planifierMatchs(matchs,options),[matchs,options]);
     const parId = new Map(matchs.map(m => [m.id, m]));
@@ -145,11 +146,11 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
         const fiche=document.getElementById(`organisateur-match-${matchCible}`);
         if(!fiche)return;
         const reduireMouvement=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        fiche.scrollIntoView({behavior:reduireMouvement?'auto':'smooth',block:'center'});
+        fiche.scrollIntoView({behavior:arbre||reduireMouvement?'instant':'smooth',block:'center'});
         fiche.focus({preventScroll:true});
       });
       return()=>window.cancelAnimationFrame(frame);
-    },[matchCible,cibleVisible,navigationRevision]);
+    },[matchCible,cibleVisible,navigationRevision,arbre]);
     function reinitialiserFiltres(){setRechercheMatch('');setStatutChoisi('tous');setTerrainChoisi(null);}
     const etiquettes={tous:tr('Tous les matchs'),aTraiter:tr('Matchs à traiter'),aValider:tr('Scores à valider'),saisieIncomplet:tr('Scores incomplets'),aJouer:tr('À jouer'),valide:tr('Validés')};
     const etiquetteStatut=(statut:FiltreMatchsCockpit)=>etiquettes[statut];
@@ -178,7 +179,19 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
         parTour.get(c.journee)!.push(c);
     }
     const tours = [...parTour.keys()].filter(tour=>parTour.get(tour)!.some(c=>idsVisibles.has(c.matchId)));
+    function retourArbre(){
+        setMatchCible(null);
+        setAnnonceId(null);
+        window.requestAnimationFrame(()=>{
+            const bouton=document.querySelector<HTMLElement>(`.tn-leaf button[data-match="${matchCible}"],.tn-node[data-match="${matchCible}"]`)
+              ?? document.querySelector<HTMLElement>('.tn-switch button[aria-pressed=true]');
+            bouton?.focus({preventScroll:true});
+            bouton?.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+        });
+    }
+    if(arbre&&!cibleVisible)return null;
     return <section className="v2-planning tourneo-match-workspace">
+    {arbre?<button type="button" className="tn-back" onClick={retourArbre}>{tr("Retour à l’arbre")}</button>:<>
     <header className="tourneo-match-summary"><div><span className="v2-eyebrow">{tr("Vue compl\u00E8te")}</span><h2>{tr("Matchs et planning")}</h2><p>{tr("Scores, terrains et appels r\u00E9unis au m\u00EAme endroit.")}</p></div><div className="tourneo-workspace-totals"><span>{matchs.length}{tr(" rencontres")}</span><span>{options.terrains}{tr(" terrain(s)")}</span><span>{planning.reduce((fin, c) => Math.max(fin, c.fin), 0)}{tr(" min estim\u00E9es")}</span></div></header>
     <details className="tourneo-workspace-help"><summary>{tr("Rep\u00E8res joueurs et fonctionnement des appels")}</summary><p>{tr("Un profil li\u00E9 ne garantit pas l\u2019installation de l\u2019application ni la r\u00E9ception d\u2019une alerte. \u00AB Annonce sur place \u00BB pr\u00E9pare un texte et permet un envoi distinct dans l\u2019activit\u00E9 Tourneo des profils \u00E9ligibles.")}</p><p>{tr("D\u00E9placez les rencontres dans un m\u00EAme tour avec les fl\u00E8ches ou la poign\u00E9e. Les temps de repos sont conserv\u00E9s. Le terrain se choisit dans la fiche ou en d\u00E9posant la poign\u00E9e sur une zone de terrain. Les matchs valid\u00E9s sont prot\u00E9g\u00E9s.")}</p><button type="button" disabled={verificationEnCours} onClick={() => setRevisionProfils(v => v + 1)}>{verificationEnCours ? tr('Vérification…') : tr('Vérifier les profils liés')}</button></details>
     <AttenteParticipants equipes={equipes} matchs={matchs} options={options} valides={valides}/>
@@ -237,13 +250,14 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
     {filtresActifs&&<p className="tourneo-filter-reorder-hint">{tr('Réinitialisez les filtres pour modifier l’ordre des rencontres.')}</p>}
     {matchs.length>0&&!visibles.length&&<div className="tourneo-match-empty" role="status"><p>{statutChoisi==='aTraiter'&&aTraiter===0?tr('Tous les matchs sont validés.'):tr('Aucun match ne correspond aux filtres sélectionnés.')}</p><button type="button" onClick={reinitialiserFiltres}>{tr('Afficher tous les matchs')}</button></div>}
     {!matchs.length && <p>{tr("Aucune rencontre g\u00E9n\u00E9r\u00E9e pour le moment.")}</p>}
-    {tours.map(tour => <section className="tourneo-unified-round" key={tour}><header className="tourneo-unified-round-heading"><div><span className="v2-eyebrow">{tr("Calendrier")}</span><h2>{titreTour?.(tour) || trModele("Tour {0}", tour)}</h2>{detailsTour?.(tour)}</div><span>{parTour.get(tour)!.filter(c=>idsVisibles.has(c.matchId)).length}{tr(" match(s)")}</span></header>
-      {options.terrains > 1 && <div className={`tourneo-court-lanes${glisse !== null ? ' is-active' : ''}`} role="group" aria-label={tr("Affecter un terrain par glisser-déposer")}>{Array.from({ length: options.terrains }, (_, i) => i + 1).map(terrain => <div key={terrain} onDragOver={e => { if (glisse !== null) {
+    </>}
+    {tours.filter(tour=>!arbre||parId.get(matchCible!)?.journee===tour).map(tour => <section className="tourneo-unified-round" key={tour}><header className="tourneo-unified-round-heading"><div><span className="v2-eyebrow">{tr("Calendrier")}</span><h2>{titreTour?.(tour) || trModele("Tour {0}", tour)}</h2>{detailsTour?.(tour)}</div><span>{parTour.get(tour)!.filter(c=>idsVisibles.has(c.matchId)).length}{tr(" match(s)")}</span></header>
+      {!arbre && options.terrains > 1 && <div className={`tourneo-court-lanes${glisse !== null ? ' is-active' : ''}`} role="group" aria-label={tr("Affecter un terrain par glisser-déposer")}>{Array.from({ length: options.terrains }, (_, i) => i + 1).map(terrain => <div key={terrain} onDragOver={e => { if (glisse !== null) {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
         } }} onDrop={e => { e.preventDefault(); e.stopPropagation(); if (glisse !== null)
             choisirTerrain(glisse, terrain); setGlisse(null); }}><strong>{tr("Terrain ")}{terrain}</strong><small>{tr("D\u00E9poser un match")}</small></div>)}</div>}
-      <div className="tourneo-unified-match-list">{parTour.get(tour)!.filter(c=>idsVisibles.has(c.matchId)).map(c => {
+      <div className="tourneo-unified-match-list">{parTour.get(tour)!.filter(c=>arbre?c.matchId===matchCible:idsVisibles.has(c.matchId)).map(c => {
                 const m = parId.get(c.matchId)!;
                 const index = indexParId.get(m.id)!;
                 const avant = planning[index - 1], apres = planning[index + 1];
@@ -292,6 +306,6 @@ export default function PlanningTournoi({ equipes, matchs, options, onChange, to
         </article>;
             })}</div>
     </section>)}
-    <p className="tourneo-planning-footnote">{tr("Horaires estim\u00E9s : attendez l\u2019appel de l\u2019organisateur pour rejoindre le terrain.")}</p>
+    {arbre?<button type="button" className="tn-back" onClick={retourArbre}>{tr("Retour à l’arbre")}</button>:<p className="tourneo-planning-footnote">{tr("Horaires estim\u00E9s : attendez l\u2019appel de l\u2019organisateur pour rejoindre le terrain.")}</p>}
   </section>;
 }
