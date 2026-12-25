@@ -40,7 +40,7 @@ export default function ArbreJournees({options,nom,format,equipes,matchs,valides
   {jours.length>8&&<label>{ronde?"Rondes":"Journées"} <select value={numero} onChange={e=>changerPage(Number(e.target.value))}>
    {jours.filter((_,i)=>i%8===0).map((j,i)=><option key={j} value={i}>{j} – {jours[Math.min(jours.length-1,8*i+7)]}</option>)}
   </select></label>}
-  <div className="tn-rounds">
+  <div className="tn-day-tree">
   <strong className="tn-root">{joueur?noms.get(joueur):nom}
    <small>{Array.from(tours.values()).flat().filter(m=>ok.has(m.id)).length} / {Array.from(tours.values()).flat().length} matchs validés</small>
   </strong>

@@ -100,6 +100,24 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  await page.keyboard.press('Escape');
  assert.equal(await gestion.getAttribute('open'),null);assert.ok(await gestion.locator(':scope > summary').evaluate(el=>el===document.activeElement));
 
+ if(width<=760){
+   const neuf=Array.from({length:9},(_,i)=>({...equipes[0],id:'e'+i,nom:String(i+1)}));
+   db={...db,revision:db.revision+1,donnees:{...db.donnees,equipes:neuf,matchs:genererMatchs(neuf),matchsValides:[]}};
+   await page.evaluate(tid=>{for(const k of Object.keys(localStorage))if(k.includes(tid))localStorage.removeItem(k)},tid);
+   await page.reload();
+   await page.locator('.tn-switch').getByText('Arbre',{exact:true}).click();
+   await page.locator('.tn-day').first().waitFor();
+   assert.equal(await page.locator('.tn-day').count(),8);
+   assert.ok(await page.locator('.tn-day-tree').evaluate(el=>{
+     const root=el.querySelector('.tn-root').getBoundingClientRect();
+     const day=el.querySelector('h3').getBoundingClientRect();
+     const card=el.querySelector('button').getBoundingClientRect();
+     return root.bottom<=day.top&&day.bottom<=card.top&&card.width>=el.clientWidth*.8&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1;
+   }),'Mobile tree fits the page and uses its full width');
+   await page.locator('.tn-calendar-tree select').last().selectOption('1');
+   assert.equal(await page.locator('.tn-leaf button').count(),4);
+   console.log('Arbre mobile 9 participants et journée 9 OK',width);
+ }
  const camping=equipes.slice(0,4);
  const six=genererMatchs(camping);
  for(const m of six.slice(0,4)){m.score1='11';m.score2='0'}

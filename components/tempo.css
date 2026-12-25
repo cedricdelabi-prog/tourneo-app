@@ -74,15 +74,27 @@
 
 .tn-root small,.tn-day h3 small{display:none}
 @media(max-width:899px){
- .tn-day h3{font-size:clamp(11px,3vw,13px);padding-inline:0;white-space:nowrap}
- .tn-day{grid-template-columns:minmax(65px,26%) minmax(0,1fr)}
+ .tn-day-tree{display:block;min-width:0}
+ .tn-day-tree .tn-root{display:block;padding:10px 12px}
+ .tn-day-tree .tn-day{display:block;--arm:10px;margin-left:6px;padding:12px 0 0 var(--arm)}
+ .tn-day-tree .tn-day::after{top:32px}
+ .tn-day-tree .tn-day:last-child::before{height:32px;bottom:auto}
+ .tn-day-tree .tn-day h3{font-size:15px;line-height:20px;text-align:left;padding:9px 10px;margin:0}
+ .tn-day-tree .tn-day h3 b{display:inline;font-size:inherit}
+ .tn-day-tree .tn-leaves{padding:0 0 0 8px}
+ .tn-day-tree .tn-leaves::after{display:none}
+ .tn-day-tree .tn-leaf{padding-block:5px}
+ .tn-day-tree .tn-leaf:first-child::before{top:0}
+ .tn-day-tree .tn-leaf button{scroll-margin-block:85px 165px;min-width:0;grid-template-columns:minmax(0,1fr)}
+ .tn-day-tree .tn-leaf button>span>span{min-width:0}
+ .tn-day-tree .tn-leaf button>span>b{flex:none}
 }
 @media(min-width:900px){
  .tn-tree,.tn-calendar-tree{box-sizing:border-box;min-width:0;max-width:100%;padding:20px;background:#0b192c;border:1px solid #305171;border-radius:18px}
  .tn-tree [role=region]{padding-block:3px;scrollbar-color:#4079a7 #101f32}
  .tn-tree strong{color:#92ddff;font-size:15px}
  .tn-calendar-tree label{display:inline-flex;width:47%;margin-right:2%;vertical-align:middle}
- .tn-rounds{display:grid;grid-template-columns:minmax(0,1fr) 24%;align-items:center;--arm:clamp(24px,3.8vw,64px);--branch:#61a7d6}
+ .tn-day-tree{display:grid;grid-template-columns:minmax(0,1fr) 24%;align-items:center;--arm:clamp(24px,3.8vw,64px);--branch:#61a7d6}
  .tn-days{grid-area:1/1}
  .tn-root{grid-area:1/2;position:relative;margin-left:var(--arm);text-align:center;padding:18px 8px;background:#123654;color:#ecfcff;border-color:#62d7eb}
  .tn-root:before{content:"";position:absolute;top:50%;right:100%;width:calc(var(--arm) + 1px);border-top:2px solid var(--branch)}
