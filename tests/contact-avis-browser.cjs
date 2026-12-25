@@ -19,7 +19,7 @@ const root='http://127.0.0.1:3227',google='https://play.google.com/store/apps/de
     return route.fulfill({status:200,contentType:'application/json',body:'{}'});
    });
    const page=await ctx.newPage();
-   await page.goto(root+'/aide',{waitUntil:'domcontentloaded'});
+   await page.goto(root+'/aide',{waitUntil:'networkidle'});
    const bubble=page.getByRole('button',{name:'Contacter Tourneo'});
    await bubble.waitFor({timeout:45000});await bubble.click();
    const dialog=page.locator('#tourneo-contact-dialog');
