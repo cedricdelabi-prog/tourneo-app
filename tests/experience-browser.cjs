@@ -7,6 +7,7 @@ async function verifierFormats(){
  const {prochaineRondeSuisse}=load('lib/formats-avances.ts');
  const {prochainTourParcours}=load('lib/parcours.ts');
  const {genererPartenairesTournants}=load('lib/rotation.ts');
+ await page.route(root+'/test-formats-vide',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Test</title>'}));
  const mode=process.env.TEST_SIMPLE_ONLY==='1'?'simple':'expert';
  for(const format of ['complet','allerRetour','poules','poulesFinale','elimination','doubleElimination','consolante','rotation','suisse']){
   const joueurs=equipes.map((e,i)=>({...e,nom:i%2?'Club '+i:'Tennis de table de Saint-Martin '+i}));
@@ -29,6 +30,7 @@ async function verifierFormats(){
    for(let i=0;i<20;i++){const tour=prochainTourParcours(format,joueurs,liste);if(!tour.length)break;liste.push(...tour.map(finir))}
   }
   liste.slice(0,-1).forEach(finir);Object.assign(liste.at(-1),{score1:'',score2:''});
+  await page.goto(root+'/test-formats-vide');
   await page.evaluate(id=>{for(const k of Object.keys(localStorage))if(k.includes(id))localStorage.removeItem(k)},tid);
   db={...db,revision:db.revision+1,donnees:{cree:true,equipes:joueurs,formatTournoi:format,poules,qualifiesParPoule:2,matchs:liste,matchsValides:liste.slice(0,-1).map(m=>m.id),optionsV2:{...OPTIONS_V2,terrains:2,rondes:5}}};
   await page.goto(root+'/tournoi/'+tid);
