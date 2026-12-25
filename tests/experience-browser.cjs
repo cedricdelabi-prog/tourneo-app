@@ -427,6 +427,19 @@ await page.goto(root+'/tournoi/nouveau');await page.getByRole('heading',{name:'C
  assert.equal(await page.locator('.tourneo-qr-mobile').count(),1,'QR shortcut available');
  assert.equal(new URL(page.url()).searchParams.get('etape'),'participants');
  if(width<=600&&process.env.TEST_CREATION_ONLY==='1'){
+   const plus=page.locator('.tourneo-mobile-bottom-nav button[aria-haspopup=dialog]');
+   await plus.scrollIntoViewIfNeeded();
+   const avantMenu=await page.evaluate(()=>window.scrollY);
+   await plus.click();
+   const liensMenu=page.locator('#tourneo-mobile-more .tn-sheet-links');
+   await liensMenu.waitFor({timeout:5000});
+   assert.ok(await page.evaluate(()=>document.body.style.position==='fixed'&&document.documentElement.style.overflow==='hidden'));
+   await liensMenu.hover();
+   await page.mouse.wheel(0,1200);
+   await page.waitForFunction(()=>{const n=document.querySelector('.tn-sheet-links');return n.scrollHeight<=n.clientHeight||n.scrollTop>0},null,{timeout:4000});
+   await page.locator('.tn-sheet-title button').click();
+   await page.waitForFunction(y=>Math.abs(window.scrollY-y)<2&&document.body.style.position!=='fixed',avantMenu,{timeout:4000});
+   console.log('Menu Plus et retour au formulaire OK',width);
    const equipe=page.getByRole('dialog',{name:'Participant',exact:true});
    const ajouter=page.locator('.tourneo-add-player-main');
    await ajouter.click();

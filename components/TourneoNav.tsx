@@ -37,7 +37,7 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
     const principaux=liensEspace(espace);
     const accueil=principaux[0];
     const [moreOpen, setMoreOpen] = useState(false);
-    const panel = useRef<HTMLDivElement>(null);
+    const panel = useRef<HTMLDialogElement>(null);
     const desktopMore = useRef<HTMLDetailsElement>(null);
     const moreButton = useRef<HTMLButtonElement>(null);
     const selected = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -49,18 +49,25 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
     useEffect(() => {
         if (!moreOpen)
             return;
-        const close = (event: PointerEvent) => {
-            if (!panel.current?.contains(event.target as Node) && !moreButton.current?.contains(event.target as Node))
-                setMoreOpen(false);
+        const sheet=panel.current;
+        if(!sheet)return;
+        const body=document.body,root=document.documentElement;
+        const y=window.scrollY,x=window.scrollX;
+        const avant={position:body.style.position,top:body.style.top,width:body.style.width,overflow:body.style.overflow};
+        const overflow=root.style.overflow;
+        Object.assign(body.style,{position:"fixed",top:-y+"px",width:"100%",overflow:"hidden"});
+        root.style.overflow="hidden";
+        sheet.showModal();
+        const large=window.matchMedia("(min-width:761px)");
+        const fermer=()=>{if(large.matches)setMoreOpen(false)};
+        large.addEventListener("change",fermer);
+        return ()=>{
+            large.removeEventListener("change",fermer);
+            sheet.close();
+            Object.assign(body.style,avant);
+            root.style.overflow=overflow;
+            window.scrollTo({left:x,top:y,behavior:"instant"});
         };
-        const escape = (event: KeyboardEvent) => { if (event.key === "Escape") {
-            setMoreOpen(false);
-            moreButton.current?.focus();
-        } };
-        panel.current?.querySelector<HTMLAnchorElement>("a")?.focus({preventScroll:true});
-        document.addEventListener("pointerdown", close);
-        document.addEventListener("keydown", escape);
-        return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", escape); };
     }, [moreOpen]);
     return <>
     <header className="tourneo-top-nav">
@@ -79,9 +86,14 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
       <Link href={actionMobile} aria-current={selected(actionMobile) ? "page" : undefined} aria-label={tr(lienTournoi ? "Revenir à mon tournoi" : espace === "organisateur" ? "Créer un tournoi" : espace === "arbitre" ? "Outils" : "Activité")}><span aria-hidden="true">{lienTournoi ? "▣" : espace === "organisateur" ? "＋" : espace === "arbitre" ? "⚒" : "◷"}</span><small>{tr(lienTournoi ? "Tournoi" : espace === "organisateur" ? "Créer" : espace === "arbitre" ? "Outils" : "Activité")}</small></Link>
       <Link href="/profil#carte-joueur" className="tourneo-qr-mobile" aria-label={tr("Mon QR code joueur")} onClick={()=>{if(pathname==="/profil")document.getElementById("carte-joueur")?.scrollIntoView({block:"start",behavior:"instant"});}}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h4v4h-7z"/></svg><small>{tr("Mon QR")}</small></Link>
       <Link href="/profil" aria-current={selected("/profil") ? "page" : undefined}><span aria-hidden="true">◎</span><small>{tr("Profil")}</small></Link>
-      <button type="button" ref={moreButton} aria-expanded={moreOpen} aria-controls={moreOpen?"tourneo-mobile-more":undefined} onClick={() => setMoreOpen(v => !v)}><span aria-hidden="true">•••</span><small>{tr("Plus")}</small></button>
+      <button type="button" ref={moreButton} aria-haspopup="dialog" aria-expanded={moreOpen} aria-controls={moreOpen?"tourneo-mobile-more":undefined} onClick={() => setMoreOpen(v => !v)}><span aria-hidden="true">•••</span><small>{tr("Plus")}</small></button>
     </nav>
-    {moreOpen && <div id="tourneo-mobile-more" ref={panel} className="tourneo-mobile-more" role="navigation" aria-label={tr("Autres rubriques")}>
+    {moreOpen && <dialog id="tourneo-mobile-more" ref={panel} className="tourneo-mobile-more" aria-label={tr("Autres rubriques")}
+      onCancel={e=>{e.preventDefault();setMoreOpen(false)}}
+      onClick={e=>{if(e.target===e.currentTarget)setMoreOpen(false)}}>
+      <div className="tn-sheet">
+       <div className="tn-sheet-title"><strong>{tr("Plus")}</strong><button type="button" onClick={()=>setMoreOpen(false)} aria-label={tr("Fermer")}>×</button></div>
+       <nav className="tn-sheet-links" aria-label={tr("Autres rubriques")}>
       {espace==="organisateur"&&<>
         <div className="tourneo-mobile-more-heading">{tr("Organiser")}</div>
         <Link href="/dashboard" onClick={()=>setMoreOpen(false)} aria-current={selected("/dashboard")?"page":undefined}>{tr("Mes tournois")}</Link>
@@ -104,6 +116,6 @@ export default function TourneoNav({ active = "none", onLogout, primaryLabel, pr
       <Link href="/aide" onClick={() => setMoreOpen(false)}>{tr("Comment ça marche ?")}</Link>
       <Link href="/contact" onClick={() => setMoreOpen(false)}>{tr("Contact")}</Link>
 
-    </div>}
+    </nav></div></dialog>}
   </>;
 }

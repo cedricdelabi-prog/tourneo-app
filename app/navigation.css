@@ -1,0 +1,27 @@
+body.tourneo-arena:has([data-tn-home])>.tourneo-access-trigger{display:none!important}
+body.tourneo-arena .tourneo-top-nav .tourneo-brand-link::after{display:none}
+body.tourneo-arena .tourneo-top-nav .tourneo-brand-link img{width:clamp(64px,18vw,82px)!important;height:auto!important;max-width:100%!important;aspect-ratio:1;object-fit:contain;flex-shrink:1}
+.tourneo-alert-settings .tourneo-ios-push-guide summary{display:list-item;padding:10px 0;cursor:pointer;font-size:15px;font-weight:650;color:#9ad9ff}
+.tourneo-alert-settings .tourneo-ios-push-guide{padding:3px 14px}
+.tourneo-alert-settings .v2-entry h3{margin:0 0 4px;font-size:1.05rem}
+.tourneo-alert-settings .v2-entry p{margin:7px 0 12px;line-height:1.45}
+.tourneo-alert-settings .v2-entry .tourneo-ios-push-guide p{font-size:.92rem}
+html:has(#tourneo-mobile-more[open]){overscroll-behavior:none}
+#tourneo-mobile-more::backdrop{background:rgba(2,8,18,.74);backdrop-filter:blur(7px)}
+#tourneo-mobile-more[open]{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,520px);height:auto;max-height:none;max-width:100%;padding:0;display:block;overflow:hidden;border:1px solid #33526b;border-bottom:0;border-radius:24px 24px 0 0;background:#0c1a2c;color:#f1f7ff;box-shadow:0 -16px 54px #0005}
+.tn-sheet{display:flex;flex-direction:column;max-height:calc(94dvh - env(safe-area-inset-top,0px));text-align:left}
+.tn-sheet-title{display:flex;align-items:center;justify-content:space-between;flex:none;padding:12px 16px 12px 22px;border-bottom:1px solid #2a4057}
+.tn-sheet-title strong{font-size:22px;letter-spacing:-.03em}
+#tourneo-mobile-more .tn-sheet-title button{display:grid;place-items:center;min-height:44px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #38516a;background:#192e44;color:#fff;font-size:26px;line-height:1}
+.tn-sheet-links{display:block;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;overflow-y:auto;min-height:0;padding:0 16px calc(22px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+#tourneo-mobile-more .tourneo-mobile-more-heading{margin:20px 6px 6px;padding:0;font-size:12px;color:#7de3e1;letter-spacing:.09em}
+#tourneo-mobile-more nav a{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:48px;color:#e5f1fc;font:550 16px/1.35 var(--font-geist-sans),system-ui,sans-serif;background:#14283d;border-radius:0;border:0;border-bottom:1px solid #2a3e52}
+#tourneo-mobile-more nav a:after{content:"›";font-size:21px;color:#88b2d1;line-height:1}
+#tourneo-mobile-more .tourneo-mobile-more-heading+a{border-radius:13px 13px 0 0}
+#tourneo-mobile-more nav a:is(:last-child,:has(+.tourneo-mobile-more-heading)){border-radius:0 0 13px 13px;border-bottom:0}
+#tourneo-mobile-more nav a:is(:hover,:focus-visible,[aria-current=page]){background:#154363;color:#fff}
+@media(max-width:760px){
+ body.tourneo-arena .tourneo-mobile-bottom-nav{gap:4px;padding:5px;border-radius:19px}
+ body.tourneo-arena .tourneo-mobile-bottom-nav :is(a,button){min-height:52px;align-content:center;gap:5px}
+ body.tourneo-arena .tourneo-mobile-bottom-nav .tourneo-qr-mobile:not([aria-current]){background:transparent;border:0;color:#9bd9ff}
+}

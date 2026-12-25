@@ -63,6 +63,7 @@ export default function AlertesExternes() {
           supabase.from('tourneo_preferences').select('notifications_push,notifications_email,notifications_sportives').eq('user_id', a.data.user.id).maybeSingle(),
         ]);
         if (!present || version !== generation) return;
+        if(cfg.error?.code==='42501'||prefs.error?.code==='42501')throw new Error('Droits alertes');
         if (cfg.error) throw new Error('Configuration des alertes inaccessible (code ' + (cfg.error.code || 'réseau') + ').');
         if (prefs.error) throw new Error('Préférences des alertes inaccessibles (code ' + (prefs.error.code || 'réseau') + ').');
 
@@ -115,7 +116,7 @@ export default function AlertesExternes() {
           const detail = erreur instanceof Error ? erreur.message : '';
           setPret(false);
           setChargement(false);
-          setMessage(detail.startsWith('Configuration des alertes inaccessible') || detail.startsWith('Préférences des alertes inaccessibles')
+          setMessage(detail==='Droits alertes'?'Impossible de vérifier vos alertes pour le moment. Vos préférences sont conservées.':detail.startsWith('Configuration des alertes inaccessible') || detail.startsWith('Préférences des alertes inaccessibles')
             ? detail + ' Réessayez le chargement.'
             : 'Impossible de charger vos alertes. Vérifiez la connexion et réessayez.');
         }
@@ -212,7 +213,7 @@ export default function AlertesExternes() {
       <h3>{tr('Notifications du téléphone')}</h3>
       <p>{tr(chargement?'Chargement des alertes en cours…':!pret?(detailCompatibilite||'État non vérifié'):actif ? 'Cet appareil est enregistré.' : compatible ? 'Cet appareil n’est pas encore enregistré.' : detailCompatibilite || 'Notifications web indisponibles sur cet appareil.')}</p>
       <button type="button" aria-pressed={pret?actif:undefined} className="tourneo-explicit-action" disabled={!pret || occupe || (!actif && (!compatible || !config.push || !sport))} onClick={() => void appareil()}>{tr(actif ? 'Désactiver cet appareil' : 'Activer sur cet appareil')}</button>
-      {iphone.detecte && <div className="tourneo-ios-push-guide">
+      {iphone.detecte && <details className="tourneo-ios-push-guide"><summary>{tr("Aide pour les notifications iPhone")}</summary>
         <strong>{tr(process.env.NEXT_PUBLIC_TOURNEO_V2_PRODUCTION_APPROVED==='true'?'Tourneo · notifications iPhone':'Tourneo V2 (test) · notifications iPhone')}</strong>
         <p>{tr(iphone.installe
           ? 'Application installée détectée. Pour recevoir les alertes, touchez « Activer sur cet appareil » et acceptez la demande iOS.'
@@ -223,7 +224,7 @@ export default function AlertesExternes() {
         {pret && iphone.installe && !actif && iphone.autorisation === 'granted' && <p>{tr('Les notifications sont autorisées, mais cet iPhone n’est pas encore enregistré dans Tourneo V2. Touchez « Activer sur cet appareil ».')}</p>}
         {pret && iphone.installe && actif && <p>{tr('Cet iPhone est inscrit. Pour entendre les alertes : Réglages de l’iPhone → Notifications → Tourneo V2 → Sons et Bannières. Vérifiez aussi le mode Concentration.')}</p>}
         <button type="button" className="tourneo-explicit-action tourneo-action-secondary" disabled={chargement || occupe} onClick={() => window.dispatchEvent(new Event('tourneo-preferences'))}>{tr('Revérifier cet iPhone')}</button>
-      </div>}
+      </details>}
       {pret && !config.push && <p>{tr('Les notifications du téléphone ne sont pas disponibles actuellement.')}</p>}
       {pret && !sport && <p>{tr('Activez d’abord les informations sportives dans vos préférences.')}</p>}
     </div>}
