@@ -51,6 +51,7 @@ const ArbitresTournoi=dynamic(()=>import("@/components/ArbitresTournoi"));
 import TourneoRetour from "@/components/TourneoRetour";
 import RepereParticipant from "@/components/RepereParticipant";
 import TempoTournoi from "@/components/TempoTournoi";
+import ConfrontationsTournoi from "@/components/ConfrontationsTournoi";
 import ArbreTournoi from "@/components/ArbreTournoi";
 import {actionChrono,objectif} from "@/lib/tempo";
 import PlanningTournoi from "@/components/PlanningTournoi";
@@ -250,10 +251,14 @@ export default function TournoiPage() {
     const repereEtapeCreation=useRef<HTMLParagraphElement>(null);
     const derniereEtapeAffichee=useRef("");
     const [matchsValides, setMatchsValides] = useState<number[]>([]);
-    const [arbre,setArbre]=useState(false);
+    const [graphique,setGraphique]=useState(false);
+    function ouvrirDepuisTableau(id:number){
+        setGraphique(false);
+        setMatchApresValidation(id);
+    }
     const arbreDisponible=!!formatParcours||formatTournoi==="elimination"||formatTournoi==="poulesFinale";
     useEffect(()=>{
-        const liste=()=>setArbre(false);
+        const liste=()=>setGraphique(false);
         liste();
         window.addEventListener("tourneo:voir-match",liste);
         return ()=>window.removeEventListener("tourneo:voir-match",liste);
@@ -2189,14 +2194,14 @@ ${lienPartage}`,
             line-height: 1 !important;
           }
 
-          .tourneo-header-actions {
+          .tourneo-organizer-actions {
             width: 100% !important;
             display: grid !important;
             grid-template-columns: repeat(2,minmax(0,1fr)) !important;
             gap: 8px !important;
           }
 
-          .tourneo-header-actions button {
+          .tourneo-organizer-actions button {
             width: 100% !important;
             padding: 10px 8px !important;
             font-size: 12px !important;
@@ -2208,9 +2213,12 @@ ${lienPartage}`,
 
 
           .tourneo-tabs {
-            position: sticky !important;
-            top: 8px !important;
-            z-index: 30 !important;
+            position: static !important;
+          }
+          .tourneo-top-nav .tourneo-header-actions .tourneo-header-access {
+            width:44px !important;
+            flex:0 0 44px !important;
+            box-sizing:border-box;
           }
 
           .tourneo-player-profile-box {
@@ -2593,9 +2601,21 @@ ${lienPartage}`,
           </div></details>}
         </nav>
 
+        {onglet==="matchs"&&cree&&<>
+          <div className="tn-switch" role="group" aria-label="Présentation des matchs">
+            <button type="button" aria-pressed={!graphique} onClick={()=>setGraphique(false)}>{tr("Liste")}</button>
+            <button type="button" aria-pressed={graphique} onClick={()=>setGraphique(true)}>{tr(formatTournoi==="poulesFinale"?"Poules et arbre":arbreDisponible?"Arbre":formatTournoi==="rotation"||formatTournoi==="suisse"?"Parcours":"Tableau")}</button>
+          </div>
+          {graphique&&<>
+            {(!arbreDisponible||formatTournoi==="poulesFinale")&&<ConfrontationsTournoi key={tournoiId+formatTournoi} equipes={equipes} matchs={matchs} valides={matchsValides} format={formatTournoi} poules={poules} ouvrir={ouvrirDepuisTableau}/>}
+            {arbreDisponible&&<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={ouvrirDepuisTableau}/>}
+          </>}
+        </>}
+
         {expert('discussions')&&onglet === "discussions" && cree && tournoiId && <DiscussionsTournoi tournoiId={tournoiId}/>}
         {onglet === "affiches" && cree && tournoiId && <><AffichesTournoi id={tournoiId} occupe={operationTournoi||!!conflitCloud} surOuvrir={href=>{const cible=destinationCommunication(href,tournoiId);if(cible)void preparerSupport(cible.destination,cible.parametres,cible.pack);}}/>{expert('sponsors')&&<><IdentiteVisuelleTournoi valeur={optionsV2.identiteAffiche} onChanger={identite=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(identite)}))}/><details className="tourneo-optional-panel"><summary>{tr('Réutiliser un modèle de logos et sponsors')}</summary><ModelesAffiche onChoisir={modele=>setOptionsV2(o=>({...o,identiteAffiche:copierIdentiteAffiche(modele.identite)}))}/></details></>}</>}
         {onglet === "matchs" && cree && tournoiId && <ProchaineActionTournoi id={tournoiId} matchs={matchs} equipes={equipes} options={optionsV2} valides={matchsValides} termine={tournoiEstTermine(formatTournoi,equipes,matchs,optionsV2,matchsValides)} surOnglet={setOnglet} surPartage={() => void preparerSupport('affiche',parametresResultatsAffiche())} surImprevu={()=>{
+          setGraphique(false);
           const aides=document.querySelector('.tourneo-organisation-aides') as HTMLDetailsElement|null;
           if(aides)aides.open=true;
           const assistant=aides?.querySelector('.tourneo-imprevus') as HTMLDetailsElement|null;
@@ -2692,7 +2712,7 @@ ${lienPartage}`,
             {syncEnAttente&&<p role="status">{tr("Synchronisez vos résultats avant de supprimer ce tournoi.")}</p>}
           </section>)}
 
-        {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && poules.length > 0 && onglet === "matchs" && (<section style={styles.card}>
+        {(formatTournoi === "poules" || formatTournoi === "poulesFinale") && poules.length > 0 && onglet === "matchs" && !graphique && (<section style={styles.card}>
             <div style={styles.formHeader}>
               <div>
                 <span style={styles.eyebrow}>{tr("R\u00E9partition")}</span>
@@ -2724,14 +2744,7 @@ ${lienPartage}`,
           </section>)}
 
         {onglet === "matchs" && <details className="tourneo-organisation-aides"><summary>{tr('Organisation et aides')}</summary><p>{tr('Règles, annonces de la journée et ajustements du planning.')}</p><ReglesSport key={sport} sport={sport}/><RepereJournee matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} format={formatTournoi}/>{expert('planning')&&<ImprevusTournoi matchs={matchs} equipes={equipes} valides={matchsValides} options={optionsV2} onChange={setOptionsV2}/>}</details>}
-        {onglet==="matchs"&&arbreDisponible&&<>
-          <div className="tn-switch" role="group" aria-label="Présentation des matchs">
-            <button type="button" aria-pressed={!arbre} onClick={()=>setArbre(false)}>Liste</button>
-            <button type="button" aria-pressed={arbre} onClick={()=>setArbre(true)}>{formatTournoi==="poulesFinale"?"Arbre final":"Arbre"}</button>
-          </div>
-          {arbre&&<ArbreTournoi matchs={matchs} equipes={equipes} valides={matchsValides} format={formatTournoi} qualifies={qualifiesTheoriques} ouvrir={id=>{setArbre(false);setMatchApresValidation(id)}}/>}
-        </>}
-        <div hidden={arbreDisponible&&arbre}>
+        <div hidden={graphique}>
         {onglet === "matchs" && <PlanningTournoi tournoiId={tournoiId} equipes={equipes} matchs={matchs} options={optionsV2} onChange={setMatchs} valides={matchsValides} titreTour={titreJournee} detailsTour={journee => optionsV2.exemptions.filter(e => e.ronde === journee).map(e => <p key={e.id} style={styles.muted}>{tr("Exempt : ")}{trouverEquipe(e.id)?.nom} (+{optionsV2.pointsVictoire}{tr(" pts)")}</p>)} renderMatch={(match, reperes) => {
                 const equipe1 = trouverEquipe(match.equipe1Id);
                 const equipe2 = trouverEquipe(match.equipe2Id);

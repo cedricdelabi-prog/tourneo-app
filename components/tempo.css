@@ -16,3 +16,31 @@
 .tn-node>span{display:flex;gap:6px;justify-content:space-between;min-width:0}
 .tn-node span span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tn-node:focus-visible,.tn-node:hover{border-color:#73e0fc}
+
+/* Tournament view controls and result matrices */
+.tn-switch,.tn-legs{display:flex;gap:4px;padding:4px;background:#09192b;border:1px solid #2e506b;border-radius:15px;margin:0 0 14px}
+.tn-switch button,.tn-legs button{flex:1;min-width:0;min-height:44px;background:transparent;color:#c5d6e5;border:0;border-radius:11px;cursor:pointer;font:inherit;font-weight:700;padding:6px}
+.tn-switch button[aria-pressed=true],.tn-legs button[aria-pressed=true]{background:#12547a;color:#fff;box-shadow:inset 0 0 0 1px #58c9f599}
+.tn-visual{min-width:0;max-width:100%;margin-bottom:16px;background:#101e32;border:1px solid #2c4965;border-radius:16px;padding:12px;box-sizing:border-box;color:#edf6ff;font-size:14px}
+.tn-visual p{margin:0 0 10px;color:#c6d9eb;line-height:1.45}
+.tn-visual h3{margin:12px 0 6px;font-size:16px}
+.tn-visual select{max-width:100%;min-height:44px;padding:6px;border:1px solid #486886;background:#102840;color:inherit;font-size:16px;border-radius:10px}
+.tn-key{display:flex;flex-wrap:wrap;gap:5px 13px;font-size:13px;font-weight:700;margin-bottom:12px}
+.tn-key span:first-child{color:#a7d6ff}.tn-key span:nth-child(2){color:#ffd591}.tn-key span:last-child{color:#70edcd}
+.tn-matrix,.tn-rounds{overflow:auto;max-height:68vh;max-width:100%;isolation:isolate}
+.tn-matrix table{border-spacing:3px;width:100%;table-layout:auto;font-variant-numeric:tabular-nums}
+.tn-matrix th{background:#101e32;position:sticky;z-index:1;overflow-wrap:anywhere;line-height:1.25;color:#e3efff}
+.tn-matrix thead th{top:0;min-width:44px;max-width:100px;padding:6px 0;text-align:center;color:#90ccff}
+.tn-matrix tr th:first-child{left:0;text-align:left;min-width:69px;max-width:125px;padding-right:4px}
+.tn-matrix thead th:first-child{z-index:2}
+.tn-matrix i{font-style:normal;color:#90ccff;margin-right:5px}
+.tn-matrix td{text-align:center;padding:0}
+.tn-matrix button,.tn-rounds button{box-sizing:border-box;cursor:pointer;min-height:44px;min-width:44px;width:100%;color:#a7d6ff;background:#183754;border:1px solid #3a6184;border-radius:9px;font-weight:700;padding:3px;white-space:nowrap}
+.tn-matrix button[data-etat=ok]{color:#70edcd;background:#10383f;border-color:#20605d}
+.tn-matrix button[data-etat=saisi]{color:#ffd591;background:#3c3022;border-color:#795c34}
+.tn-empty{color:#8296ab}
+.tn-rounds{display:flex;gap:12px;padding-bottom:8px}
+.tn-rounds section{flex:0 0 min(82%,245px)}
+.tn-rounds button{text-align:left;white-space:normal;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}
+.tn-rounds button span{display:flex;justify-content:space-between;gap:8px;color:#edf6ff;margin-top:5px}
+.tn-visual button:focus-visible,.tn-switch button:focus-visible{outline:2px solid #ffdc80;outline-offset:-2px}

@@ -100,9 +100,29 @@ if(process.env.TEST_OPEN_ONLY==='1'){
  await page.keyboard.press('Escape');
  assert.equal(await gestion.getAttribute('open'),null);assert.ok(await gestion.locator(':scope > summary').evaluate(el=>el===document.activeElement));
 
+ const camping=equipes.slice(0,4);
+ const six=genererMatchs(camping);
+ for(const m of six.slice(0,4)){m.score1='11';m.score2='0'}
+ db={...db,revision:db.revision+1,donnees:{...db.donnees,equipes:camping,matchs:six,matchsValides:[1,2,3,4]}};
+ await page.evaluate(tid=>{for(const k of Object.keys(localStorage))if(k.includes(tid))localStorage.removeItem(k)},tid);
+ await page.reload();
+ const bascule=page.locator('.tourneo-tabs + .tn-switch');
+ await bascule.getByRole('button',{name:'Tableau',exact:true}).click();
+ assert.equal(await page.locator('.tn-matrix button[data-etat=ok]').count(),8);
+ assert.equal(await page.locator('.tn-matrix button[data-etat=libre]').count(),4);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ if(width<=760){
+  assert.equal(await page.locator('.tourneo-tabs').evaluate(el=>getComputedStyle(el).position),'static');
+  const acces=await page.locator('.tourneo-header-access').first().boundingBox();
+  assert.ok(acces&&acces.width>=44&&acces.width<=52,'Compact accessible control');
+ }
+ await page.locator('.tn-matrix button[data-etat=libre]').first().click();
+ await page.getByText('Matchs et planning',{exact:true}).waitFor();
+ assert.equal(ecrituresOuverture,0,'View switching must not change any scores');
+ console.log('Camping 4 participants / 6 matchs, tableau et retour liste OK',width);
  const tableau=load('lib/tournoi.ts').genererMatchsElimination(equipes);
  tableau[0].score1='13';tableau[0].score2='7';
- db={...db,revision:db.revision+1,donnees:{...db.donnees,formatTournoi:'elimination',matchs:tableau,matchsValides:[tableau[0].id]}};
+ db={...db,revision:db.revision+1,donnees:{...db.donnees,formatTournoi:'elimination',equipes,matchs:tableau,matchsValides:[tableau[0].id]}};
  await page.evaluate(tid=>{for(const k of Object.keys(localStorage))if(k.includes(tid))localStorage.removeItem(k)},tid);
  await page.reload();
  await page.locator('.tn-switch button').last().click();
